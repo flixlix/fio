@@ -9,4 +9,5 @@ export type EmailJob = {
 export type WorkerEnv = {
   BACKUPS: R2Bucket
   EMAIL_QUEUE: Queue<EmailJob>
+  DATABASE_URL: string
 }

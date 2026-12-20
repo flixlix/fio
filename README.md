@@ -6,8 +6,12 @@ A map of the home electrical panel and network cabinet: what each breaker feeds 
 
 ```sh
 pnpm install
+cp apps/web/.dev.vars.example apps/web/.dev.vars
+pnpm dev:db
 pnpm dev
 ```
+
+`pnpm dev:db` starts a local Postgres server backed by PGlite on port 54329 (data in `packages/db/.data`) and applies the migrations, so no Neon account is needed. `/api/health` reports whether the Worker reaches the database.
 
 `pnpm dev` serves `apps/web` on http://localhost:3000 inside workerd, the Cloudflare Workers runtime, through the Cloudflare Vite plugin. Bindings run locally through Miniflare, so no Cloudflare account is needed.
 
@@ -22,4 +26,16 @@ pnpm dev
 | `EMAIL_QUEUE`     | Queue `fio-email` (producer and consumer) | Outgoing email       |
 | cron `17 3 * * *` | Scheduled trigger                         | Nightly jobs         |
 
+| `DATABASE_URL` | Secret | Postgres connection string; locally from `apps/web/.dev.vars` |
+
 Nothing is deployed yet.
+
+## Database
+
+`packages/db` holds the Drizzle schema, migrations and the site store (ADRs 0001 and 0002).
+
+- Tables: Better Auth's `users`, `sessions`, `accounts` and `verifications`; `sites` (the site document as `jsonb` plus `version`), `site_members`, `site_ops` (the append-only op log), `share_links` and `site_invites`.
+- Neon URLs (`*.neon.tech`) use Neon's HTTP driver; any other URL uses postgres.js over TCP, which is how the Worker reaches the local server.
+- Writes check the version without locks: one SQL statement updates the site only if its version is unchanged and appends the op row, so it works over Neon's HTTP driver. A lost race re-reads and retries.
+- Tests run against in-process PGlite with the real migrations.
+- After changing the schema: `pnpm db:generate`. To apply migrations to a real database: `DATABASE_URL=… pnpm --filter @workspace/db migrate`.
