@@ -1,0 +1,139 @@
+name: Fio
+
+options:
+  bundleIdPrefix: app.fio
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+
+packages:
+  FioKit:
+    path: FioKit
+
+targets:
+  Fio:
+    type: application
+    platform: iOS
+    sources:
+      - path: Fio
+      - path: Shared
+    dependencies:
+      - package: FioKit
+      - target: FioClip
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fio.Fio
+        PRODUCT_NAME: fio
+        PRODUCT_MODULE_NAME: Fio
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: Generated/Fio-Info.plist
+      properties:
+        CFBundleDisplayName: fio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIAppFonts:
+          - Geist-Regular.ttf
+          - Geist-Medium.ttf
+          - Geist-SemiBold.ttf
+          - GeistMono-Regular.ttf
+          - GeistMono-SemiBold.ttf
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: fio uses the camera to scan the QR code on your cabinet and the labels on your breakers.
+        CFBundleURLTypes:
+          - CFBundleURLName: app.fio.Fio
+            CFBundleURLSchemes: [fio]
+    entitlements:
+      path: Generated/Fio.entitlements
+      properties:
+        com.apple.developer.associated-domains:
+          - applinks:fio.app
+          - appclips:fio.app
+
+  FioClip:
+    type: application.on-demand-install-capable
+    platform: iOS
+    sources:
+      - path: FioClip
+      - path: Shared
+    dependencies:
+      - package: FioKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fio.Fio.Clip
+        PRODUCT_NAME: FioClip
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: Generated/FioClip-Info.plist
+      properties:
+        CFBundleDisplayName: fio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIAppFonts:
+          - Geist-Regular.ttf
+          - Geist-Medium.ttf
+          - Geist-SemiBold.ttf
+          - GeistMono-Regular.ttf
+          - GeistMono-SemiBold.ttf
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSAppClip:
+          NSAppClipRequestEphemeralUserNotification: false
+          NSAppClipRequestLocationConfirmation: false
+    entitlements:
+      path: Generated/FioClip.entitlements
+      properties:
+        com.apple.developer.parent-application-identifiers:
+          - $(AppIdentifierPrefix)app.fio.Fio
+        com.apple.developer.associated-domains:
+          - appclips:fio.app
+
+  FioTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FioTests
+    dependencies:
+      - target: Fio
+      - package: FioKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fio.FioTests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Fio:
+    build:
+      targets:
+        Fio: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - FioTests
+        - package: FioKit/FioKitTests
+  FioClip:
+    build:
+      targets:
+        FioClip: all
+    run:
+      config: Debug
+      environmentVariables:
+        _XCAppClipURL: https://fio.app/s/site_seed/f2

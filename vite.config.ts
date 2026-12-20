@@ -76,6 +76,7 @@ export default defineConfig({
         { classes: true, functions: false, variables: true },
       ],
       "no-plusplus": ["error", { allowForLoopAfterthoughts: true }],
+      "no-void": ["error", { allowAsStatement: true }],
       "sort-imports": ["error", { ignoreDeclarationSort: true }],
       "no-magic-numbers": [
         "error",
