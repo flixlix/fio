@@ -5,15 +5,15 @@ import { inSequence } from "./util"
 export const site = "site_seed"
 const viewer = `/s/${site}`
 
-const viewerScreens = [
-  ["site", viewer],
-  ["panel", `${viewer}/panel`],
-  ["ports", `${viewer}/ports`],
-  ["rooms", `${viewer}/rooms`],
-  ["breaker-f7", `${viewer}/b/F7`],
-  ["port-3", `${viewer}/p/3`],
-  ["room-kitchen", `${viewer}/r/kitchen`],
-] as const
+const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
+  ["site", viewer, null],
+  ["panel", `${viewer}/panel`, null],
+  ["ports", `${viewer}/ports`, null],
+  ["rooms", `${viewer}/rooms`, null],
+  ["breaker-f7", `${viewer}/b/F7`, /Switch off F7/u],
+  ["port-3", `${viewer}/p/3`, /Powered over the cable/u],
+  ["room-kitchen", `${viewer}/r/kitchen`, null],
+]
 
 const crawlLimit = 60
 
@@ -54,9 +54,16 @@ export const flows: readonly Flow[] = [
     summary:
       "Viewer pages: site, panel, ports, rooms, a breaker, a port, a room",
     variants: "all",
-    run: async ({ visit, capture }) => {
-      await inSequence(viewerScreens, async ([screen, path]) => {
+    run: async ({ page, visit, capture }) => {
+      await inSequence(viewerScreens, async ([screen, path, ready]) => {
         await visit(path)
+        if (ready) {
+          await page
+            .getByText(ready)
+            .filter({ visible: true })
+            .first()
+            .waitFor()
+        }
         await capture(screen)
       })
     },
