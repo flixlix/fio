@@ -29,7 +29,7 @@ struct RootView: View {
                 }
             }
         }
-        .tint(.fioBreaker)
+        .tint(.fioAccent)
         .sheet(isPresented: $isScanning) {
             ScannerSheet()
         }

@@ -28,7 +28,7 @@ struct ClipRootView: View {
             FindView()
                 .navigationDestination(for: Route.self) { RouteDestination(route: $0) }
         }
-        .tint(.fioBreaker)
+        .tint(.fioAccent)
         .appStoreOverlay(isPresented: $showsAppOverlay) {
             SKOverlay.AppClipConfiguration(position: .bottom)
         }

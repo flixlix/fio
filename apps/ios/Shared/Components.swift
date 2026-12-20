@@ -23,6 +23,7 @@ extension Color {
     static let fioNetInk = Color(light: 0xFFFFFF, dark: 0x0C1626)
     static let fioNetSoft = Color(light: 0xE9F0FB, dark: 0x18243A)
     static let fioMain = Color(light: 0xC92A2A, dark: 0xE05555)
+    static let fioAccent = Color(light: 0x432DD7, dark: 0x7C86FF)
 }
 
 extension PointKind {
