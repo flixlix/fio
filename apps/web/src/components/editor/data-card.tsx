@@ -39,10 +39,11 @@ import {
 
 import { useEditor } from "@/lib/editor"
 import { downloadText } from "@/lib/hooks"
-import { getRepository } from "@/lib/repository"
+import { getRepository, repositoryMode } from "@/lib/repository"
 
 import { exportFilename } from "./data-card-filename"
 import { LabelsCard } from "./labels-card"
+import { ShareLinksCard } from "./share-links-card"
 
 const ERROR_DETAILS_SHOWN = 3
 
@@ -265,12 +266,19 @@ function DeleteCard({ site }: { site: Site }) {
 
 export function DataCard() {
   const { site } = useEditor()
+  const [linksVersion, setLinksVersion] = React.useState(0)
+  const onLinkCreated = React.useCallback(() => {
+    setLinksVersion((count) => count + 1)
+  }, [])
   return (
     <div className="flex flex-col gap-4">
-      <LabelsCard site={site} />
+      <LabelsCard site={site} onLinkCreated={onLinkCreated} />
       <ExportCard site={site} />
       <ImportCard />
       <DeleteCard site={site} />
+      {repositoryMode() === "remote" && (
+        <ShareLinksCard key={linksVersion} siteId={site.id} />
+      )}
     </div>
   )
 }

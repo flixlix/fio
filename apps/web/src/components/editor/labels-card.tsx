@@ -22,20 +22,30 @@ import { downloadLabels } from "@/lib/labels"
 import { remoteRepository, repositoryMode } from "@/lib/repository"
 import { createLabelsShareLink } from "@/lib/share-links"
 
-async function qrUrl(site: Site, wanted: boolean): Promise<string | null> {
+async function qrUrl(
+  site: Site,
+  wanted: boolean,
+  onLinkCreated: () => void
+): Promise<string | null> {
   if (!wanted) return null
   try {
     await remoteRepository().flush()
-    return await createLabelsShareLink(site.id)
+    const url = await createLabelsShareLink(site.id)
+    onLinkCreated()
+    return url
   } catch {
     toast.error("Couldn't create a share link, so the labels have no QR code.")
     return null
   }
 }
 
-async function makeLabels(site: Site, withQr: boolean) {
+async function makeLabels(
+  site: Site,
+  withQr: boolean,
+  onLinkCreated: () => void
+) {
   try {
-    await downloadLabels(site, await qrUrl(site, withQr))
+    await downloadLabels(site, await qrUrl(site, withQr, onLinkCreated))
   } catch {
     toast.error("Couldn't make the labels.")
   }
@@ -62,13 +72,19 @@ function QrSwitch({
   )
 }
 
-export function LabelsCard({ site }: { site: Site }) {
+export function LabelsCard({
+  site,
+  onLinkCreated,
+}: {
+  site: Site
+  onLinkCreated: () => void
+}) {
   const signedIn = repositoryMode() === "remote"
   const [withQr, setWithQr] = React.useState(true)
   const [busy, setBusy] = React.useState(false)
   const download = async () => {
     setBusy(true)
-    await makeLabels(site, signedIn && withQr)
+    await makeLabels(site, signedIn && withQr, onLinkCreated)
     setBusy(false)
   }
   return (
