@@ -21,7 +21,7 @@ const forbiddenPaths: readonly Rule[] = [
     "Agent skills stay out of git. Remove .agents/ from the index (git rm -r --cached .agents).",
   ],
   [
-    /^\.claude\//u,
+    /^\.claude\/(?!skills\/pr\/)/u,
     "Agent settings stay out of git. Remove .claude/ from the index (git rm -r --cached .claude).",
   ],
   [

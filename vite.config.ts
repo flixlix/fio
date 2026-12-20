@@ -128,9 +128,7 @@ export default defineConfig({
       },
       {
         files: [
-          "vite.config.ts",
-          "**/vite.config.ts",
-          "**/{cloudflare,drizzle}.config.ts",
+          "**/{vite,cloudflare,drizzle}.config.ts",
           "apps/web/src/server.ts",
           "tooling/**",
           "**/scripts/**",
@@ -158,6 +156,7 @@ export default defineConfig({
           "max-statements": "off",
           "no-magic-numbers": "off",
           "vitest/require-hook": "off",
+          "vitest/prefer-to-be-truthy": "off",
         },
       },
       {
