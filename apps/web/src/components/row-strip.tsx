@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from "react"
 
 import { TYPE_BAR } from "@/components/code-tone"
 
-const UNIT = "2rem"
+const UNIT = "1.5rem"
 const SCROLLS_AFTER = 12
 
 function centerActive(list: HTMLElement | null, key: string) {
@@ -87,7 +87,7 @@ function StripCell({
       style={style}
       className={cn(
         "relative flex h-14 items-center justify-center border-r text-foreground/70 last:border-r-0",
-        active && "z-10 text-primary"
+        active && "z-10 text-foreground"
       )}
     >
       <span

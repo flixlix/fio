@@ -9,7 +9,7 @@ import { ItemLink } from "@/components/item-link"
 const CELL = cn(
   "relative flex min-w-0 flex-col border-r bg-card text-card-foreground transition-colors duration-150 outline-none",
   "data-[related=true]:bg-primary/5 data-[related=true]:outline-1 data-[related=true]:-outline-offset-4 data-[related=true]:outline-primary/60 data-[related=true]:outline-dashed",
-  "data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary",
+  "data-[selected=true]:bg-primary/10 data-[selected=true]:shadow-[inset_0_0_0_2px_var(--color-primary)]",
   "data-[dimmed=true]:text-muted-foreground"
 )
 
@@ -183,7 +183,7 @@ function ModuleFace({
         {m.code}
       </span>
       {!mini && (
-        <span className="line-clamp-3 hidden text-xs leading-snug break-words hyphens-auto text-muted-foreground in-data-[selected=true]:text-primary/80 sm:block">
+        <span className="line-clamp-3 hidden text-xs leading-snug break-words hyphens-auto text-muted-foreground in-data-[related=true]:text-foreground/80 in-data-[selected=true]:text-foreground/80 sm:block">
           {m.label}
         </span>
       )}
