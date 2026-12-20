@@ -162,6 +162,7 @@ export default defineConfig({
       ".vinxi/",
       "coverage/",
       "apps/web/src/routeTree.gen.ts",
+      "**/*.xcassets/**",
     ],
   },
 })
