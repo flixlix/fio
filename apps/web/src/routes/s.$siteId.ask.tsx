@@ -18,7 +18,7 @@ import {
   MessageScrollerViewport,
 } from "@workspace/ui/components/message-scroller"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import type { FormEvent, ReactNode } from "react"
 
 import { CodeBadge, itemCode, itemTone } from "@/components/code-badge"
@@ -95,8 +95,9 @@ function AskPage() {
     }
   }
 
-  const askRef = useRef(ask)
-  askRef.current = ask
+  const askFromLink = useEffectEvent((question: string) => {
+    void ask(question)
+  })
   const handled = useRef<string | null>(null)
   const pendingAbort = useRef(0)
 
@@ -104,7 +105,7 @@ function AskPage() {
     if (!q || handled.current === q) return
     handled.current = q
     void navigate({ search: {}, replace: true })
-    void askRef.current(q)
+    askFromLink(q)
   }, [q, navigate])
 
   useEffect(() => {
@@ -267,7 +268,7 @@ function Answer({ text, index }: { text: string; index: SiteIndex }) {
   for (const line of text.split("\n")) {
     const bullet = /^\s*[-•]\s+(.*)$/.exec(line)
     if (bullet) {
-      bullets.push(bullet[1])
+      bullets.push(bullet[1] ?? "")
       continue
     }
     flush()
@@ -287,7 +288,7 @@ function Inline({ text, index }: { text: string; index: SiteIndex }) {
   const parts = text.split(/(\*\*[^*]+\*\*|\b[A-Z]{1,4}\d+\b)/g)
   return parts.map((part, i) => {
     const bold = /^\*\*(.+)\*\*$/.exec(part)
-    const inner = bold ? bold[1] : part
+    const inner = bold?.[1] ?? part
     const item = /^[A-Z]{1,4}\d+$/.test(inner)
       ? resolveItem(index, inner)
       : null

@@ -1,31 +1,40 @@
-import { Link, getRouteApi } from "@tanstack/react-router"
-import type { ComponentProps } from "react"
+import { useLocation, useRouter } from "@tanstack/react-router"
+import type { ComponentProps, MouseEvent } from "react"
 
-import { markOpenedInApp } from "@/lib/selection"
-
-const siteRoute = getRouteApi("/s/$siteId")
-
-function withItem(item: string) {
-  return ((prev: Record<string, unknown>) => ({ ...prev, item })) as never
-}
+import { useSelection } from "@/lib/selection"
 
 export function ItemLink({
   itemKey,
   onClick,
+  children,
   ...props
-}: Omit<ComponentProps<typeof Link>, "to" | "search"> & { itemKey: string }) {
-  const { item } = siteRoute.useSearch()
+}: ComponentProps<"a"> & { itemKey: string }) {
+  const router = useRouter()
+  const { open } = useSelection()
+  useLocation({ select: (location) => location.href })
+  const href = router.buildLocation({
+    to: ".",
+    search: (prev) => ({ ...prev, item: itemKey }),
+  }).href
+
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event)
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
+    event.preventDefault()
+    open(itemKey)
+  }
+
   return (
-    <Link
-      to="."
-      search={withItem(itemKey)}
-      replace={Boolean(item)}
-      resetScroll={false}
-      onClick={(event) => {
-        if (!item) markOpenedInApp()
-        onClick?.(event)
-      }}
-      {...props}
-    />
+    <a href={href} onClick={handleClick} {...props}>
+      {children}
+    </a>
   )
 }

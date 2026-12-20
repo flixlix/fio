@@ -13,16 +13,15 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { ItemDetails } from "@/components/item-details"
 import { useSelection } from "@/lib/selection"
 
 export function DetailsDrawer() {
   const { item, close } = useSelection()
-  const last = useRef(item)
-  if (item) last.current = item
-  const shown = item ?? last.current
+  const [shown, setShown] = useState(item)
+  if (item && item !== shown) setShown(item)
 
   return (
     <Drawer
@@ -55,8 +54,9 @@ export function DetailsPane() {
     if (!item) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return
-      const target = event.target as HTMLElement
-      if (target.closest("dialog, [popover]")) return
+      const { target } = event
+      if (target instanceof Element && target.closest("dialog, [popover]"))
+        return
       close()
     }
     window.addEventListener("keydown", onKey)

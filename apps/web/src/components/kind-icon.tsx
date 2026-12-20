@@ -31,6 +31,9 @@ export function KindIcon({
 }) {
   const Icon = KIND_ICONS[kind]
   return (
-    <Icon aria-label={KIND_LABELS[kind]} role="img" className={className} />
+    <>
+      <Icon aria-hidden className={className} />
+      <span className="sr-only">{KIND_LABELS[kind]}</span>
+    </>
   )
 }

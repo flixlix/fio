@@ -8,10 +8,6 @@ const siteRoute = getRouteApi("/s/$siteId")
 
 let openedInApp = false
 
-export function markOpenedInApp() {
-  openedInApp = true
-}
-
 export function useSelection() {
   const { index } = useSite()
   const { item: key } = siteRoute.useSearch()

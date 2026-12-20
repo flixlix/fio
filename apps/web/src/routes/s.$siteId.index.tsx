@@ -45,12 +45,13 @@ function FindPage() {
   const query = useDeferredValue(q)
   const results = useMemo(() => search(index, query), [index, query])
 
-  const setQuery = (value: string) =>
-    navigate({
+  const setQuery = (value: string) => {
+    void navigate({
       search: (prev) => ({ ...prev, q: value || undefined }),
       replace: true,
       resetScroll: false,
     })
+  }
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 pt-4 lg:px-8 lg:pt-10">

@@ -393,13 +393,15 @@ export function entriesForRoom(index: SiteIndex, room: string) {
 
 export function protectsRange(rcd: PanelModule, index: SiteIndex) {
   const list = rcd.protects
-  if (!list.length) return ""
+  const head = list[0]
+  const tail = list.at(-1)
+  if (!head || !tail) return ""
   if (list.length <= 2) return list.map((m) => m.code).join(" and ")
   const breakers = index.breakers.filter((m) => m.panelId === rcd.panelId)
-  const first = breakers.indexOf(list[0])
+  const first = breakers.indexOf(head)
   const contiguous = list.every((m, i) => breakers[first + i] === m)
   return contiguous
-    ? `${list[0].code}–${list[list.length - 1].code}`
+    ? `${head.code}–${tail.code}`
     : list.map((m) => m.code).join(", ")
 }
 

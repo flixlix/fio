@@ -22,7 +22,7 @@ function highlightSets(panel: PanelIndex, selectedKey?: string | null) {
   return { selected: selected?.key, related }
 }
 
-function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+function moveFocus(event: KeyboardEvent<HTMLAnchorElement>) {
   const keys = [
     "ArrowLeft",
     "ArrowRight",
@@ -32,13 +32,10 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
     "End",
   ]
   if (!keys.includes(event.key)) return
-  const current = (event.target as HTMLElement).closest<HTMLElement>(
-    "[data-module]"
-  )
-  if (!current) return
-  const all = [
-    ...event.currentTarget.querySelectorAll<HTMLElement>("[data-module]"),
-  ]
+  const current = event.currentTarget
+  const root = current.closest("[data-panel]")
+  if (!root) return
+  const all = [...root.querySelectorAll<HTMLElement>("[data-module]")]
   const i = all.indexOf(current)
   const row = Number(current.dataset.row)
   const slot = Number(current.dataset.col)
@@ -86,10 +83,7 @@ export function PanelView({
         className
       )}
     >
-      <div
-        className="flex flex-col gap-3"
-        onKeyDown={mini ? undefined : moveFocus}
-      >
+      <div data-panel="" className="flex flex-col gap-3">
         {panel.rows.map(({ row, modules }) => (
           <div key={row} className="flex flex-col gap-1">
             {!mini && (
@@ -192,6 +186,7 @@ function ModuleCell({
       aria-label={`${m.code}${m.label ? `, ${m.label}` : ""}`}
       aria-current={selected ? "true" : undefined}
       data-module=""
+      onKeyDown={moveFocus}
       data-row={m.row}
       data-col={m.slot}
       className={cn(

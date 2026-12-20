@@ -24,13 +24,14 @@ const SHOW = ["all", "power", "network"] as const
 type Show = (typeof SHOW)[number]
 type RoomsSearch = { room?: string; show?: Show }
 
+function isShow(value: unknown): value is Show {
+  return SHOW.some((s) => s === value)
+}
+
 export const Route = createFileRoute("/s/$siteId/rooms")({
   validateSearch: (s: Record<string, unknown>): RoomsSearch => ({
     room: typeof s.room === "string" && s.room ? s.room : undefined,
-    show:
-      SHOW.includes(s.show as Show) && s.show !== "all"
-        ? (s.show as Show)
-        : undefined,
+    show: isShow(s.show) && s.show !== "all" ? s.show : undefined,
   }),
   component: RoomsPage,
 })
@@ -70,16 +71,17 @@ function RoomsPage() {
           spacing={0}
           value={[show]}
           deselectable={false}
-          onValueChange={(value) =>
-            navigate({
+          onValueChange={(value) => {
+            const next = value[0]
+            void navigate({
               search: (prev) => ({
                 ...prev,
-                show: value[0] === "all" ? undefined : (value[0] as Show),
+                show: isShow(next) && next !== "all" ? next : undefined,
               }),
               replace: true,
               resetScroll: false,
             })
-          }
+          }}
           className="w-full lg:w-auto"
         >
           <ToggleGroupItem value="all" className="h-11 flex-1 px-4">
