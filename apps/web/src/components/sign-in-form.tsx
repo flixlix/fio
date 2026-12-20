@@ -85,6 +85,20 @@ function OtherWays({
   )
 }
 
+function FormHeading({ creating }: { creating: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-1 text-center">
+      <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        {creating ? "Create your account" : "Sign in to sync"}
+      </h1>
+      <p className="text-sm text-balance text-muted-foreground">
+        Your sites are saved to your account and work on every device, even
+        without signal once opened.
+      </p>
+    </div>
+  )
+}
+
 function ModeSwitch({
   creating,
   onToggle,
@@ -93,7 +107,7 @@ function ModeSwitch({
   onToggle: () => void
 }) {
   return (
-    <FieldDescription>
+    <FieldDescription className="text-center">
       <button
         type="button"
         className="underline underline-offset-4"
@@ -115,9 +129,14 @@ export function SignInForm() {
 
   if (status.kind === "link-sent") {
     return (
-      <p className="text-pretty">
-        We sent a sign-in link to {status.email}. Open it on this device.
-      </p>
+      <div className="flex flex-col items-center gap-1 text-center">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Check your email
+        </h1>
+        <p className="text-sm text-balance text-muted-foreground">
+          We sent a sign-in link to {status.email}. Open it on this device.
+        </p>
+      </div>
     )
   }
 
@@ -130,6 +149,7 @@ export function SignInForm() {
       }}
     >
       <FieldGroup>
+        <FormHeading creating={creating} />
         {creating && (
           <TextField
             id="sign-in-name"

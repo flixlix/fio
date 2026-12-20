@@ -236,6 +236,9 @@ importers:
       '@workspace/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@workspace/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
       '@workspace/client':
         specifier: workspace:*
         version: link:../../packages/client
