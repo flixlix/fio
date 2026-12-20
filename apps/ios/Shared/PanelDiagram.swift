@@ -1,7 +1,7 @@
 import FioKit
 import SwiftUI
 
-private struct ModuleUnits: LayoutValueKey {
+struct ModuleUnits: LayoutValueKey {
     static let defaultValue = 1
 }
 

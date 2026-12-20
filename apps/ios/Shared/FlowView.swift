@@ -1,0 +1,97 @@
+import FioKit
+import SwiftUI
+
+struct FlowView: View {
+    let flow: Flow
+
+    @Environment(AppModel.self) private var model
+    @State private var editor: SiteEditor?
+    @State private var navigator = FlowNavigator()
+
+    var body: some View {
+        Group {
+            if let editor {
+                NavigationStack(path: $navigator.path) {
+                    root
+                        .navigationDestination(for: FlowStep.self) { destination($0) }
+                }
+                .environment(editor)
+                .environment(navigator)
+                .alert("That didn’t work", isPresented: problemShown(editor)) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(editor.problem ?? "")
+                }
+            } else {
+                ProgressView()
+            }
+        }
+        .tint(.fioAccent)
+        .task {
+            if editor == nil { editor = await model.makeEditor(for: flow) }
+        }
+    }
+
+    @ViewBuilder
+    private var root: some View {
+        switch flow {
+        case .setup: StartView()
+        case .mapping: ChooseWayView()
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ step: FlowStep) -> some View {
+        switch step {
+        case .size(let panelID): PanelSizeView(panelID: panelID)
+        case .fill(let panelID, let row): FillRowView(panelID: panelID, row: row)
+        case .rooms: RoomsSetupView()
+        case .choose: ChooseWayView()
+        case .nextSwitch(let ref): NextSwitchView(requested: ref)
+        case .walk(let ref): WalkView(ref: ref)
+        case .name(let thing): NameThingView(prefill: thing)
+        case .flip(let thing, let hunch): FlipView(thing: thing, hunch: hunch)
+        case .review: MappingReviewView()
+        }
+    }
+
+    private func problemShown(_ editor: SiteEditor) -> Binding<Bool> {
+        Binding(get: { editor.problem != nil }, set: { if !$0 { editor.problem = nil } })
+    }
+}
+
+private struct FlowChrome: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(SiteEditor.self) private var editor
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(editor.isDraft ? "Cancel" : "Close") { model.flow = nil }
+                }
+            }
+    }
+}
+
+extension View {
+    func flowChrome() -> some View {
+        modifier(FlowChrome())
+    }
+}
+
+struct LeadText: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.fio(.callout))
+            .foregroundStyle(.secondary)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+    }
+}

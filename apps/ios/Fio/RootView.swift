@@ -33,6 +33,11 @@ struct RootView: View {
         .sheet(isPresented: $isScanning) {
             ScannerSheet()
         }
+        .fullScreenCover(item: $model.flow) { flow in
+            FlowView(flow: flow)
+                .environment(model)
+                .font(.fio(.body))
+        }
         .alert("Can't open that site", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -91,6 +96,11 @@ struct SiteMenu: View {
                 ForEach(model.sites) { site in
                     Text(site.name).tag(Optional(site.id))
                 }
+            }
+            Button {
+                model.flow = .setup(nil)
+            } label: {
+                Label("New site", systemImage: "plus")
             }
             if let link = model.link() {
                 ShareLink(item: link.universalURL) {
