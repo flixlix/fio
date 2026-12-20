@@ -18,26 +18,24 @@ struct PanelView: View {
                     }
                     .listRowBackground(Color.clear)
                 } else {
-                    MappingSection(site: index.site)
-                }
-                ForEach(index.layouts) { layout in
                     Section {
-                        PanelDiagram(layout: layout)
-                    } header: {
-                        if index.layouts.count > 1 { Text(layout.panel.name) }
-                    } footer: {
-                        Text("Tap a module to see what it feeds. Red is the main switch, blue are RCDs.")
-                    }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-
-                    ForEach(layout.rows.filter { !$0.modules.isEmpty }) { row in
-                        Section(index.layouts.count > 1 ? "\(layout.panel.name) · Row \(row.number)" : "Row \(row.number)") {
-                            ForEach(row.modules) { placed in
-                                NavigationLink(value: Route.module(placed.module.id)) {
-                                    ModuleRow(module: placed.module, index: index)
-                                }
-                            }
+                        RowBrowser(site: index.site) { module in
+                            model.panelPath.append(.module(module.id))
                         }
+                        .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
+                        .listRowBackground(Color.clear)
+                    } header: {
+                        Text("Tap a switch to see what it feeds")
+                    }
+                    MappingSection(site: index.site)
+                    Section {
+                        Button {
+                            model.showsLabels = true
+                        } label: {
+                            Label("Print labels", systemImage: "printer")
+                        }
+                    } footer: {
+                        Text("Strips for each row, a QR code and the full table on one A4 sheet.")
                     }
                 }
             }
