@@ -1,0 +1,17 @@
+{
+  "name": "@workspace/lint",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vp test run"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^6.0.2",
+    "vite-plus": "catalog:"
+  },
+  "exports": {
+    "./plugin": "./src/plugin.ts"
+  }
+}
