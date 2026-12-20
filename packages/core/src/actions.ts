@@ -6,18 +6,18 @@ import {
   splitCode,
 } from "./codes"
 import { createId } from "./ids"
-import type { Op } from "./ops"
-import {
-  SCHEMA_VERSION,
-  type Cabinet,
-  type Floor,
-  type Module,
-  type ModuleType,
-  type Panel,
-  type Point,
-  type PointKind,
-  type Room,
-  type Site,
+import type { Op } from "./op-types"
+import { SCHEMA_VERSION } from "./schema"
+import type {
+  Cabinet,
+  Floor,
+  Module,
+  ModuleType,
+  Panel,
+  Point,
+  PointKind,
+  Room,
+  Site,
 } from "./schema"
 
 export function newRoom(name: string): Room {
@@ -28,7 +28,7 @@ export function newFloor(name: string, roomNames: string[] = []): Floor {
   return {
     id: createId("floor"),
     name: name.trim(),
-    rooms: roomNames.map(newRoom),
+    rooms: roomNames.map((roomName) => newRoom(roomName)),
   }
 }
 
@@ -122,14 +122,15 @@ export function addModulesOp(
     )
   }
   return {
-    op: added.length
-      ? {
-          type: "module.add",
-          panelId: panel.id,
-          modules: added,
-          afterId: options.afterId ?? null,
-        }
-      : null,
+    op:
+      added.length > 0
+        ? {
+            type: "module.add",
+            panelId: panel.id,
+            modules: added,
+            afterId: options.afterId ?? null,
+          }
+        : null,
     skipped,
     added,
   }
@@ -143,7 +144,7 @@ export function duplicateModuleOp(panel: Panel, moduleId: string): Op | null {
   let code = `${source.code}′`
   if (n !== null) {
     let next = n + 1
-    while (taken.has(`${prefix}${next}`.toUpperCase())) next++
+    while (taken.has(`${prefix}${next}`.toUpperCase())) next += 1
     code = `${prefix}${next}`
   }
   const copy: Module = {
@@ -180,5 +181,5 @@ export function renumberOps(panel: Panel, prefix: string, start = 1): Op[] {
 }
 
 export function sortedByCode(modules: Module[]): Module[] {
-  return modules.slice().sort((a, b) => compareCodes(a.code, b.code))
+  return modules.toSorted((a, b) => compareCodes(a.code, b.code))
 }

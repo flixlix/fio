@@ -295,6 +295,7 @@ export default defineConfig({
       "coverage/",
       "apps/web/src/routeTree.gen.ts",
       "**/*.xcassets/**",
+      "packages/core/fixtures/apply-ops.json",
     ],
   },
 })

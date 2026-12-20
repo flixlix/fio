@@ -1,89 +1,103 @@
 import type { ModuleType } from "./schema"
 
 const rangePattern =
-  /^([A-Za-zÄÖÜäöü]*)(\d+)\s*(?:-|–|—|\.\.|to)\s*([A-Za-zÄÖÜäöü]*)(\d+)$/
+  /^(?<prefix>[A-Za-zÄÖÜäöü]*)(?<start>\d+)\s*(?:-|–|—|\.\.|to)\s*(?<endPrefix>[A-Za-zÄÖÜäöü]*)(?<end>\d+)$/u
 
 export const MAX_BULK = 96
 
+type RangeParts = { prefix: string; a: string; b: string }
+
+function rangeParts(token: string): RangeParts | null {
+  const groups = rangePattern.exec(token)?.groups
+  if (!groups) return null
+  const { prefix = "", start = "", endPrefix = "", end = "" } = groups
+  const samePrefix =
+    !endPrefix || endPrefix.toLowerCase() === prefix.toLowerCase()
+  return samePrefix ? { prefix, a: start, b: end } : null
+}
+
+function expandRange(token: string): string[] {
+  const parts = rangeParts(token)
+  if (!parts) return [token]
+  const { prefix, a, b } = parts
+  const start = Number(a)
+  const end = Number(b)
+  const width = a.length > 1 && a.startsWith("0") ? a.length : 0
+  const step = start <= end ? 1 : -1
+  const count = Math.abs(end - start) + 1
+  if (count > MAX_BULK) throw new RangeError(`"${token}" is too many`)
+  return Array.from(
+    { length: count },
+    (_, i) => `${prefix}${String(start + i * step).padStart(width, "0")}`
+  )
+}
+
 export function expandCodes(input: string): string[] {
-  const normalized = input
-    .replace(/\s*(-|–|—|\.\.)\s*/g, "$1")
-    .replace(/\s+to\s+/gi, "-")
-  const tokens = normalized
-    .split(/[\s,;]+/)
+  return input
+    .replaceAll(/\s*(?<dash>-|–|—|\.\.)\s*/gu, "$<dash>")
+    .replaceAll(/\s+to\s+/giu, "-")
+    .split(/[\s,;]+/u)
     .map((t) => t.trim())
     .filter(Boolean)
-  const out: string[] = []
-  for (const token of tokens) {
-    const m = rangePattern.exec(token)
-    if (m) {
-      const [, p1 = "", a = "", p2 = "", b = ""] = m
-      if (p2 && p2.toLowerCase() !== p1.toLowerCase()) {
-        out.push(token)
-        continue
-      }
-      const start = Number(a)
-      const end = Number(b)
-      const width = a.length > 1 && a.startsWith("0") ? a.length : 0
-      const step = start <= end ? 1 : -1
-      const count = Math.abs(end - start) + 1
-      if (count > MAX_BULK) throw new RangeError(`"${token}" is too many`)
-      for (let i = 0; i < count; i++) {
-        const n = String(start + i * step).padStart(width, "0")
-        out.push(`${p1}${n}`)
-      }
-    } else {
-      out.push(token)
-    }
-  }
-  return out
+    .flatMap((token) => expandRange(token))
 }
 
 export function expandNumbers(input: string): number[] {
   return expandCodes(input)
-    .map((c) => (/^\d+$/.test(c) ? Number(c) : Number.NaN))
+    .map((c) => (/^\d+$/u.test(c) ? Number(c) : Number.NaN))
     .filter((n) => Number.isInteger(n) && n > 0)
 }
 
 export function guessModuleType(code: string): ModuleType {
   const c = code.trim().toUpperCase()
-  if (/^(FI|RCD|RCCB|FID|RCBO)/.test(c)) return "rcd"
-  if (/^(Q|HS|MAIN|SLS|HAS)\d*$/.test(c)) return "main"
-  if (/^(SPD|ÜSS|USS|SPS|ZS|TS|K|KL)\d*$/.test(c)) return "other"
+  if (/^(?:FI|RCD|RCCB|FID|RCBO)/u.test(c)) return "rcd"
+  if (/^(?:Q|HS|MAIN|SLS|HAS)\d*$/u.test(c)) return "main"
+  if (/^(?:SPD|ÜSS|USS|SPS|ZS|TS|K|KL)\d*$/u.test(c)) return "other"
   return "breaker"
 }
 
+const units: Record<ModuleType, number> = {
+  breaker: 1,
+  rcd: 2,
+  main: 3,
+  other: 1,
+}
+
 export function defaultUnits(type: ModuleType): number {
-  if (type === "rcd") return 2
-  if (type === "main") return 3
-  return 1
+  return units[type]
+}
+
+const ratings: Record<ModuleType, string> = {
+  breaker: "B16",
+  rcd: "40 A 30 mA",
+  main: "63 A",
+  other: "",
 }
 
 export function defaultRating(type: ModuleType): string {
-  if (type === "breaker") return "B16"
-  if (type === "rcd") return "40 A 30 mA"
-  if (type === "main") return "63 A"
-  return ""
+  return ratings[type]
 }
 
 export function splitCode(code: string): { prefix: string; n: number | null } {
-  const m = /^(.*?)(\d+)$/.exec(code.trim())
-  if (!m) return { prefix: code.trim(), n: null }
-  return { prefix: m[1] ?? "", n: Number(m[2]) }
+  const groups = /^(?<prefix>.*?)(?<n>\d+)$/u.exec(code.trim())?.groups
+  if (!groups) return { prefix: code.trim(), n: null }
+  const { prefix = "", n = "" } = groups
+  return { prefix, n: Number(n) }
 }
 
 export function nextCode(existing: string[], prefix = "F"): string {
-  let max = 0
   const p = prefix.toUpperCase()
-  for (const code of existing) {
-    const s = splitCode(code)
-    if (s.prefix.toUpperCase() === p && s.n !== null) max = Math.max(max, s.n)
-  }
-  return `${prefix}${max + 1}`
+  const used = existing
+    .map((code) => splitCode(code))
+    .filter((s) => s.prefix.toUpperCase() === p)
+    .map((s) => s.n ?? 0)
+  return `${prefix}${Math.max(0, ...used) + 1}`
 }
 
+const collator = new Intl.Collator([], { numeric: true, sensitivity: "base" })
+
 export function compareCodes(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
+  return collator.compare(a, b)
 }
 
 export const commonRatings = [

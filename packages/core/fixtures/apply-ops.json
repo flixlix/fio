@@ -2768,8 +2768,8 @@
           "panelId": "panel_a",
           "moduleId": "mod_f2",
           "patch": {
-            "label": "Hall lights",
-            "rating": "B6"
+            "rating": "B6",
+            "label": "Hall lights"
           }
         }
       ],
@@ -3119,7 +3119,9 @@
         {
           "type": "module.remove",
           "panelId": "panel_a",
-          "moduleIds": ["mod_fi2"]
+          "moduleIds": [
+            "mod_fi2"
+          ]
         }
       ],
       "expected": {
@@ -3807,7 +3809,10 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "mod_fi2",
-          "moduleIds": ["mod_f1", "mod_f2"]
+          "moduleIds": [
+            "mod_f1",
+            "mod_f2"
+          ]
         }
       ],
       "expected": {
@@ -3981,7 +3986,10 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": null,
-          "moduleIds": ["mod_f3", "mod_q1"]
+          "moduleIds": [
+            "mod_f3",
+            "mod_q1"
+          ]
         }
       ],
       "expected": {
@@ -4344,8 +4352,8 @@
           "moduleId": "mod_f1",
           "pointId": "pt_2",
           "patch": {
-            "roomId": "room_hall",
-            "name": "Dryer"
+            "name": "Dryer",
+            "roomId": "room_hall"
           }
         }
       ],
@@ -5223,8 +5231,8 @@
           "type": "cabinet.update",
           "cabinetId": "cab_a",
           "patch": {
-            "portCount": 12,
-            "name": "Rack"
+            "name": "Rack",
+            "portCount": 12
           }
         }
       ],
@@ -6092,7 +6100,10 @@
         {
           "type": "port.clear",
           "cabinetId": "cab_a",
-          "ns": [1, 2]
+          "ns": [
+            1,
+            2
+          ]
         }
       ],
       "expected": {
@@ -6296,7 +6307,9 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "mod_fi2",
-          "moduleIds": ["mod_f4"]
+          "moduleIds": [
+            "mod_f4"
+          ]
         }
       ],
       "expected": {
@@ -6522,7 +6535,9 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "mod_f1",
-          "moduleIds": ["mod_f2"]
+          "moduleIds": [
+            "mod_f2"
+          ]
         }
       ],
       "expected": {

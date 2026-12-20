@@ -5,67 +5,86 @@ export const SCHEMA_VERSION = 1
 export const pointKinds = ["light", "socket", "appliance"] as const
 export const moduleTypes = ["breaker", "rcd", "main", "other"] as const
 
-export const idSchema = z.string().min(1).max(64)
+export const limits = {
+  id: 64,
+  name: 80,
+  text: 120,
+  code: 16,
+  rating: 32,
+  jack: 40,
+  rows: 20,
+  units: 12,
+  minUnitsPerRow: 4,
+  maxUnitsPerRow: 48,
+  ports: 192,
+} as const
+
+export const idSchema = z.string().min(1).max(limits.id)
+const nameSchema = z.string().trim().min(1).max(limits.name)
 
 export const roomSchema = z.object({
   id: idSchema,
-  name: z.string().trim().min(1).max(80),
+  name: nameSchema,
 })
 
 export const floorSchema = z.object({
   id: idSchema,
-  name: z.string().trim().min(1).max(80),
+  name: nameSchema,
   rooms: z.array(roomSchema),
 })
 
 export const pointSchema = z.object({
   id: idSchema,
   roomId: idSchema.nullable(),
-  name: z.string().trim().min(1).max(120),
+  name: z.string().trim().min(1).max(limits.text),
   kind: z.enum(pointKinds),
 })
 
 export const moduleSchema = z.object({
   id: idSchema,
-  code: z.string().trim().min(1).max(16),
+  code: z.string().trim().min(1).max(limits.code),
   type: z.enum(moduleTypes),
-  rating: z.string().trim().max(32),
-  label: z.string().trim().max(120),
-  row: z.number().int().min(1).max(20),
-  units: z.number().int().min(1).max(12),
+  rating: z.string().trim().max(limits.rating),
+  label: z.string().trim().max(limits.text),
+  row: z.number().int().min(1).max(limits.rows),
+  units: z.number().int().min(1).max(limits.units),
   rcdId: idSchema.nullable(),
   points: z.array(pointSchema),
 })
 
 export const panelSchema = z.object({
   id: idSchema,
-  name: z.string().trim().min(1).max(80),
+  name: nameSchema,
   roomId: idSchema.nullable(),
-  rowCount: z.number().int().min(1).max(20),
-  unitsPerRow: z.number().int().min(4).max(48),
+  rowCount: z.number().int().min(1).max(limits.rows),
+  unitsPerRow: z
+    .number()
+    .int()
+    .min(limits.minUnitsPerRow)
+    .max(limits.maxUnitsPerRow),
   modules: z.array(moduleSchema),
 })
 
 export const portSchema = z.object({
-  n: z.number().int().min(1).max(192),
+  n: z.number().int().min(1).max(limits.ports),
   roomId: idSchema.nullable(),
-  jack: z.string().trim().max(40),
-  device: z.string().trim().max(80),
+  jack: z.string().trim().max(limits.jack),
+  device: z.string().trim().max(limits.name),
   poe: z.boolean(),
 })
 
 export const cabinetSchema = z.object({
   id: idSchema,
-  name: z.string().trim().min(1).max(80),
+  name: nameSchema,
   roomId: idSchema.nullable(),
-  portCount: z.number().int().min(0).max(192),
+  portCount: z.number().int().min(0).max(limits.ports),
   ports: z.array(portSchema),
 })
 
 export const siteSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   id: idSchema,
-  name: z.string().trim().min(1).max(80),
+  name: nameSchema,
   version: z.number().int().min(0).default(0),
   updatedAt: z.iso.datetime(),
   floors: z.array(floorSchema),
