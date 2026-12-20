@@ -1,5 +1,10 @@
-export type Finding = { file: string; line?: number; message: string }
+export type Finding = {
+  readonly file: string
+  readonly line?: number
+  readonly message: string
+}
 
-export type CheckResult = { errors: Finding[]; warnings: Finding[] }
-
-export type RepoFile = { path: string; read: () => Buffer }
+export type RepoFile = {
+  readonly path: string
+  readonly read: () => Buffer
+}

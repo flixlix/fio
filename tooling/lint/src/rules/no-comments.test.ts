@@ -6,7 +6,7 @@ ruleTester.run("no-comments", noComments, {
   valid: [
     "const answer = 42",
     'const url = "https://fio.app//double"',
-    "const pattern = /a\\/\\/b/",
+    String.raw`const pattern = /a\/\/b/`,
     "// @ts-expect-error: the third-party types are wrong\nconst value: string = 1",
     '/// <reference types="vite/client" />\nexport {}',
     { code: "const a = <div>{`//`}</div>", filename: "view.tsx" },

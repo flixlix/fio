@@ -5,67 +5,92 @@ const colorUtility =
   "bg|text|border|border-[trblxy]|border-[se]|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|shadow|accent|caret|divide|placeholder|inset-shadow|inset-ring"
 
 const paletteColor = new RegExp(
-  `^-?(?:${colorUtility})-(?:(?:${palette})-\\d{2,3}|black|white)(?:/\\S+)?$`
+  `^-?(?:${colorUtility})-(?:(?:${palette})-\\d{2,3}|black|white)(?:/\\S+)?$`,
+  "u"
 )
 
-const arbitraryColor = /\[(?:#|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\()/
+const arbitraryColor = /\[(?:#|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\()/u
 
-const sizeUtility = /^(w|h)-(\d+(?:\.\d+)?|px|\[[^\]]+\])$/
+const sizeUtility = /^(?<axis>w|h)-(?<value>\d+(?:\.\d+)?|px|\[[^\]]+\])$/u
 
 const overlayPart =
-  /^(?:AlertDialog|Dialog|Drawer|Sheet|Popover|DropdownMenu|ContextMenu|Menubar|NavigationMenu|Select|Tooltip|HoverCard|Command|Combobox|Toast)\w*$/
+  /^(?:AlertDialog|Dialog|Drawer|Sheet|Popover|DropdownMenu|ContextMenu|Menubar|NavigationMenu|Select|Tooltip|HoverCard|Command|Combobox|Toast)\w*$/u
 
 export type ClassProblem =
   | "darkVariant"
-  | "spaceBetween"
-  | "sizePair"
-  | "rawColor"
   | "overlayZIndex"
+  | "rawColor"
+  | "sizePair"
+  | "spaceBetween"
 
-export const isOverlayComponent = (name: string) => overlayPart.test(name)
+type Token = { utility: string; variants: string }
 
-const utilityOf = (token: string) => {
-  let depth = 0
-  let last = -1
-  for (let i = 0; i < token.length; i++) {
-    const char = token[i]
-    if (char === "[") depth++
-    else if (char === "]") depth--
-    else if (char === ":" && depth === 0) last = i
-  }
-  const utility = token.slice(last + 1)
-  return utility.startsWith("!") ? utility.slice(1) : utility
+export function isOverlayComponent(name: string): boolean {
+  return overlayPart.test(name)
 }
 
-const variantsOf = (token: string) => {
-  const utility = utilityOf(token)
-  return token.slice(0, token.length - utility.length)
+function splitToken(token: string): Token {
+  let depth = 0
+  let last = -1
+  for (let index = 0; index < token.length; index += 1) {
+    const char = token.charAt(index)
+    if (char === "[") {
+      depth += 1
+    } else if (char === "]") {
+      depth -= 1
+    } else if (char === ":" && depth === 0) {
+      last = index
+    }
+  }
+  const utility = token.slice(last + 1)
+  return {
+    utility: utility.startsWith("!") ? utility.slice(1) : utility,
+    variants: token.slice(0, last + 1),
+  }
+}
+
+function tokenProblems(token: Token, overlay: boolean): ClassProblem[] {
+  const checks: [boolean, ClassProblem][] = [
+    [`:${token.variants}`.includes(":dark:"), "darkVariant"],
+    [/^-?space-[xy]-/u.test(token.utility), "spaceBetween"],
+    [
+      paletteColor.test(token.utility) || arbitraryColor.test(token.utility),
+      "rawColor",
+    ],
+    [overlay && /^-?z-/u.test(token.utility), "overlayZIndex"],
+  ]
+  return checks.filter(([failed]) => failed).map(([, problem]) => problem)
+}
+
+function hasSizePair(tokens: readonly Token[]): boolean {
+  const axesByValue = new Map<string, Set<string>>()
+  for (const token of tokens) {
+    const groups = sizeUtility.exec(token.utility)?.groups
+    const axis = groups?.["axis"]
+    const value = groups?.["value"]
+    if (typeof axis === "string" && typeof value === "string") {
+      const key = `${token.variants}${value}`
+      const axes = axesByValue.get(key) ?? new Set<string>()
+      axes.add(axis)
+      axesByValue.set(key, axes)
+    }
+  }
+  return [...axesByValue.values()].some((axes) => axes.size === 2)
 }
 
 export function findClassProblems(
   classes: string,
   options: { overlay?: boolean } = {}
 ): ClassProblem[] {
-  const problems = new Set<ClassProblem>()
-  const sizes = new Map<string, Set<string>>()
-  for (const token of classes.split(/\s+/).filter(Boolean)) {
-    const utility = utilityOf(token)
-    const variants = variantsOf(token)
-    if (/(?:^|:)dark:/.test(`:${variants}`)) problems.add("darkVariant")
-    if (/^-?space-[xy]-/.test(utility)) problems.add("spaceBetween")
-    if (paletteColor.test(utility) || arbitraryColor.test(utility))
-      problems.add("rawColor")
-    if (options.overlay && /^-?z-/.test(utility)) problems.add("overlayZIndex")
-    const size = sizeUtility.exec(utility)
-    if (size) {
-      const key = `${variants}${size[2]}`
-      const axes = sizes.get(key) ?? new Set<string>()
-      axes.add(size[1] ?? "")
-      sizes.set(key, axes)
-    }
-  }
-  for (const axes of sizes.values()) {
-    if (axes.size === 2) problems.add("sizePair")
+  const tokens = classes
+    .split(/\s+/u)
+    .filter((token) => token !== "")
+    .map((token) => splitToken(token))
+  const problems = new Set(
+    tokens.flatMap((token) => tokenProblems(token, options.overlay === true))
+  )
+  if (hasSizePair(tokens)) {
+    problems.add("sizePair")
   }
   return [...problems]
 }

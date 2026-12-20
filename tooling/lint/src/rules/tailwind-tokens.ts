@@ -1,105 +1,104 @@
 import { defineRule } from "vite-plus/lint/plugins"
 import type { ESTree } from "vite-plus/lint/plugins"
 
+import { childrenOf } from "./ast.ts"
 import { findClassProblems, isOverlayComponent } from "./class-tokens.ts"
-import type { ClassProblem } from "./class-tokens.ts"
-
-const classFunctions = new Set(["cn", "cva", "clsx", "cx"])
 
 type Node = ESTree.Node
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === "object" &&
-  value !== null &&
-  "type" in value &&
-  typeof value.type === "string"
+type ClassString = { node: Node; text: string }
 
-const childrenOf = (node: Node): Node[] => {
-  const children: Node[] = []
-  for (const [key, value] of Object.entries(node)) {
-    if (key === "parent") continue
-    const items: unknown[] = Array.isArray(value) ? value : [value]
-    for (const item of items) {
-      if (isNode(item)) children.push(item)
-    }
+const classFunctions = new Set(["clsx", "cn", "cva", "cx"])
+
+function stringsIn(node: Node): ClassString[] {
+  if (node.type === "Literal") {
+    return typeof node.value === "string" ? [{ node, text: node.value }] : []
   }
-  return children
+  if (node.type === "TemplateElement") {
+    return [{ node, text: node.value.cooked ?? node.value.raw }]
+  }
+  if (node.type === "JSXText") {
+    return []
+  }
+  return childrenOf(node).flatMap((child) => stringsIn(child))
 }
 
-const stringsIn = (node: Node, found: { node: Node; text: string }[] = []) => {
-  if (node.type === "Literal" && typeof node.value === "string") {
-    found.push({ node, text: node.value })
-  } else if (node.type === "TemplateElement") {
-    found.push({ node, text: node.value.cooked ?? node.value.raw })
-  } else if (node.type === "JSXText") {
-    return found
-  } else {
-    for (const child of childrenOf(node)) stringsIn(child, found)
+function elementName(name: ESTree.JSXElementName): string {
+  if (name.type === "JSXIdentifier") {
+    return name.name
   }
-  return found
-}
-
-const elementName = (name: ESTree.JSXElementName): string => {
-  if (name.type === "JSXIdentifier") return name.name
-  if (name.type === "JSXMemberExpression") return name.property.name
+  if (name.type === "JSXMemberExpression") {
+    return name.property.name
+  }
   return name.name.name
 }
 
-const insideClassName = (node: Node) => {
+function isClassNameAttribute(node: Node): node is ESTree.JSXAttribute {
+  return (
+    node.type === "JSXAttribute" &&
+    node.name.type === "JSXIdentifier" &&
+    node.name.name === "className"
+  )
+}
+
+function insideClassName(node: Node): boolean {
   for (let current = node.parent; current; current = current.parent) {
-    if (
-      current.type === "JSXAttribute" &&
-      current.name.type === "JSXIdentifier" &&
-      current.name.name === "className"
-    ) {
+    if (isClassNameAttribute(current)) {
       return true
     }
   }
   return false
 }
 
+function isClassFunctionCall(node: ESTree.CallExpression): boolean {
+  return (
+    node.callee.type === "Identifier" &&
+    classFunctions.has(node.callee.name) &&
+    !insideClassName(node)
+  )
+}
+
 export const tailwindTokens = defineRule({
-  meta: {
-    type: "problem",
-    messages: {
-      darkVariant:
-        "Don't override colours with dark:. Use semantic tokens (bg-background, text-muted-foreground, border-border, bg-primary ...) that already switch with the theme, or add a variant to the component in packages/ui.",
-      spaceBetween:
-        "Don't use space-x-* or space-y-*. Use flex or grid with gap-* instead.",
-      sizePair: "Width and height are the same. Use size-* instead of w-* h-*.",
-      rawColor:
-        "Raw colour in a class. Use a semantic token from packages/ui/src/styles/globals.css (bg-primary, text-destructive, bg-chart-1 ...), or add one there.",
-      overlayZIndex:
-        "Don't set z-index on overlay components. Dialog, Drawer, Popover, Select and friends already stack correctly.",
-    },
-  },
   create(context) {
-    const check = (node: Node, overlay: boolean) => {
+    function check(node: Node, overlay: boolean): void {
       for (const found of stringsIn(node)) {
-        for (const problem of findClassProblems(found.text, { overlay })) {
-          context.report({
-            node: found.node,
-            messageId: problem satisfies ClassProblem,
-          })
+        for (const messageId of findClassProblems(found.text, { overlay })) {
+          context.report({ messageId, node: found.node })
         }
       }
     }
     return {
-      JSXAttribute(node) {
-        if (node.name.type !== "JSXIdentifier") return
-        if (node.name.name !== "className" || !node.value) return
+      CallExpression(node): void {
+        if (isClassFunctionCall(node)) {
+          for (const argument of node.arguments) {
+            check(argument, false)
+          }
+        }
+      },
+      JSXAttribute(node): void {
+        if (!isClassNameAttribute(node) || node.value === null) {
+          return
+        }
         const opening = node.parent
         const overlay =
           opening.type === "JSXOpeningElement" &&
           isOverlayComponent(elementName(opening.name))
         check(node.value, overlay)
       },
-      CallExpression(node) {
-        if (node.callee.type !== "Identifier") return
-        if (!classFunctions.has(node.callee.name)) return
-        if (insideClassName(node)) return
-        for (const argument of node.arguments) check(argument, false)
-      },
     }
+  },
+  meta: {
+    messages: {
+      darkVariant:
+        "Don't override colours with dark:. Use semantic tokens (bg-background, text-muted-foreground, border-border, bg-primary ...) that already switch with the theme, or add a variant to the component in packages/ui.",
+      overlayZIndex:
+        "Don't set z-index on overlay components. Dialog, Drawer, Popover, Select and friends already stack correctly.",
+      rawColor:
+        "Raw colour in a class. Use a semantic token from packages/ui/src/styles/globals.css (bg-primary, text-destructive, bg-chart-1 ...), or add one there.",
+      sizePair: "Width and height are the same. Use size-* instead of w-* h-*.",
+      spaceBetween:
+        "Don't use space-x-* or space-y-*. Use flex or grid with gap-* instead.",
+    },
+    type: "problem",
   },
 })

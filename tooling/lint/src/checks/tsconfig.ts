@@ -1,5 +1,7 @@
-import { dirname, posix } from "node:path"
+import path from "node:path"
 
+import { objectField, parseJsonObject } from "./json.ts"
+import type { JsonObject } from "./json.ts"
 import type { Finding, RepoFile } from "./types.ts"
 
 export const baseConfig = "tsconfig.base.json"
@@ -7,21 +9,93 @@ export const baseConfig = "tsconfig.base.json"
 export const requiredFlags = [
   "strict",
   "noUncheckedIndexedAccess",
+  "exactOptionalPropertyTypes",
   "noImplicitOverride",
+  "noImplicitReturns",
+  "noPropertyAccessFromIndexSignature",
   "noFallthroughCasesInSwitch",
+  "noUnusedLocals",
+  "noUnusedParameters",
+  "noUncheckedSideEffectImports",
   "verbatimModuleSyntax",
+  "erasableSyntaxOnly",
+  "isolatedModules",
+] as const
+
+export const forbiddenFlags = [
+  "allowUnreachableCode",
+  "allowUnusedLabels",
 ] as const
 
 const packageConfig =
-  /^(apps|packages|tooling)\/[^/]+\/tsconfig(\.[\w-]+)?\.json$/
+  /^(?:apps|packages|tooling)\/[^/]+\/tsconfig(?:\.[\w-]+)?\.json$/u
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
+function isCheckedConfig(file: RepoFile): boolean {
+  return file.path === "tsconfig.json" || packageConfig.test(file.path)
+}
 
-export function checkTsconfigs(files: RepoFile[]): Finding[] {
-  const findings: Finding[] = []
-  const paths = new Set(files.map((file) => file.path))
-  if (!paths.has(baseConfig)) {
+function extendsFindings(file: RepoFile, config: JsonObject): Finding[] {
+  const expected = path.posix.relative(
+    path.posix.dirname(file.path),
+    baseConfig
+  )
+  const extended = config["extends"]
+  const extendsList: readonly unknown[] = Array.isArray(extended)
+    ? extended
+    : [extended]
+  if (extendsList.includes(expected) || extendsList.includes(`./${expected}`)) {
+    return []
+  }
+  return [
+    {
+      file: file.path,
+      message: `Add "extends": "${expected}" so this package gets the shared strict flags (${requiredFlags.join(", ")}).`,
+    },
+  ]
+}
+
+function flagFindings(file: RepoFile, options: JsonObject): Finding[] {
+  const weakened = requiredFlags.filter((flag) => options[flag] === false)
+  const loosened = forbiddenFlags.filter((flag) => options[flag] === true)
+  return [...weakened, ...loosened].map((flag) => ({
+    file: file.path,
+    message: `Don't change ${flag} from the shared base. Fix the code it reports instead.`,
+  }))
+}
+
+function aliasFindings(file: RepoFile, options: JsonObject): Finding[] {
+  return Object.keys(objectField(options, "paths"))
+    .filter((alias) => alias.startsWith("@workspace/"))
+    .filter(
+      (alias) => !file.path.startsWith(`packages/${alias.split("/")[1] ?? ""}/`)
+    )
+    .map((alias) => ({
+      file: file.path,
+      message: `Remove the "${alias}" path alias. Import workspace packages through their package.json "exports" so the boundary holds.`,
+    }))
+}
+
+function configFindings(file: RepoFile): Finding[] {
+  const config = parseJsonObject(file.read().toString("utf8"))
+  if (config === null) {
+    return [
+      {
+        file: file.path,
+        message:
+          "Not a valid JSON object. Remove comments and trailing commas.",
+      },
+    ]
+  }
+  const options = objectField(config, "compilerOptions")
+  return [
+    ...extendsFindings(file, config),
+    ...flagFindings(file, options),
+    ...aliasFindings(file, options),
+  ]
+}
+
+export function checkTsconfigs(files: readonly RepoFile[]): Finding[] {
+  if (!files.some((file) => file.path === baseConfig)) {
     return [
       {
         file: baseConfig,
@@ -29,56 +103,7 @@ export function checkTsconfigs(files: RepoFile[]): Finding[] {
       },
     ]
   }
-  for (const file of files) {
-    if (!packageConfig.test(file.path) && file.path !== "tsconfig.json")
-      continue
-    let config: unknown
-    try {
-      config = JSON.parse(file.read().toString("utf8"))
-    } catch {
-      findings.push({
-        file: file.path,
-        message: "Not valid JSON. Remove comments and trailing commas.",
-      })
-      continue
-    }
-    if (!isRecord(config)) continue
-    const extended = config.extends
-    const expected = posix.relative(dirname(file.path), baseConfig)
-    const extendsList = Array.isArray(extended) ? extended : [extended]
-    if (
-      !extendsList.includes(expected) &&
-      !extendsList.includes(`./${expected}`)
-    ) {
-      findings.push({
-        file: file.path,
-        message: `Add "extends": "${expected}" so this package gets the shared strict flags (${requiredFlags.join(", ")}).`,
-      })
-    }
-    const options = isRecord(config.compilerOptions)
-      ? config.compilerOptions
-      : {}
-    for (const flag of requiredFlags) {
-      if (options[flag] === false) {
-        findings.push({
-          file: file.path,
-          message: `Don't turn off ${flag}. Fix the code it reports instead.`,
-        })
-      }
-    }
-    if (isRecord(options.paths)) {
-      for (const alias of Object.keys(options.paths)) {
-        if (
-          alias.startsWith("@workspace/") &&
-          !file.path.startsWith(`packages/${alias.split("/")[1]}/`)
-        ) {
-          findings.push({
-            file: file.path,
-            message: `Remove the "${alias}" path alias. Import workspace packages through their package.json "exports" so the boundary holds.`,
-          })
-        }
-      }
-    }
-  }
-  return findings
+  return files
+    .filter((file) => isCheckedConfig(file))
+    .flatMap((file) => configFindings(file))
 }

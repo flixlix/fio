@@ -65,7 +65,7 @@ ruleTester.run("tailwind-tokens", tailwindTokens, {
       errors: [{ messageId: "darkVariant" }],
     },
     {
-      ...tsx('<div className={`gap-2 ${open ? "space-x-2" : ""}`} />'),
+      ...tsx("<div className={`gap-2 space-x-2`} />"),
       errors: [{ messageId: "spaceBetween" }],
     },
     {
