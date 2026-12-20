@@ -6,16 +6,16 @@ import { cn } from "cn"
 
 import { Button } from "@workspace/ui/components/button"
 import {
-  RiCloseLine,
   RiCheckboxCircleLine,
-  RiInformationLine,
-  RiErrorWarningLine,
   RiCloseCircleLine,
+  RiCloseLine,
+  RiErrorWarningLine,
+  RiInformationLine,
   RiLoaderLine,
 } from "@remixicon/react"
 
-const toast = ToastPrimitive.toast
-const createToaster = ToastPrimitive.createToaster
+const { toast } = ToastPrimitive
+const { createToaster } = ToastPrimitive
 
 function ToastRegion({
   className,
@@ -100,12 +100,17 @@ function ToastDescription({
 
 function ToastAction({
   className,
-  render = <Button variant="outline" size="sm" />,
+  render,
   ...props
 }: React.ComponentProps<typeof ToastPrimitive.ToastAction>) {
   return (
     <ToastPrimitive.ToastAction
-      render={render}
+      render={
+        render ??
+        ((actionProps) => (
+          <Button {...actionProps} variant="outline" size="sm" />
+        ))
+      }
       className={cn("shrink-0", className)}
       {...props}
     />
@@ -115,13 +120,18 @@ function ToastAction({
 function ToastClose({
   className,
   children,
-  render = <Button variant="ghost" size="icon-sm" />,
+  render,
   ...props
 }: React.ComponentProps<typeof ToastPrimitive.ToastClose>) {
   return (
     <ToastPrimitive.ToastClose
       aria-label="Close toast"
-      render={render}
+      render={
+        render ??
+        ((closeProps) => (
+          <Button {...closeProps} variant="ghost" size="icon-sm" />
+        ))
+      }
       className={cn(
         "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
         className

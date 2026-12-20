@@ -1,34 +1,34 @@
 import * as React from "react"
 
-export function useMediaQuery(query: string, fallback = false) {
+const REVOKE_DELAY_MS = 1000
+const nonTextInputs = new Set(["checkbox", "radio", "button", "submit", "range"])
+
+export function useMediaQuery(query: string, fallback = false): boolean {
   const subscribe = React.useCallback(
-    (cb: () => void) => {
-      const mql = window.matchMedia(query)
-      mql.addEventListener("change", cb)
-      return () => mql.removeEventListener("change", cb)
+    (onChange: () => void) => {
+      const mql = globalThis.matchMedia(query)
+      mql.addEventListener("change", onChange)
+      return () => {
+        mql.removeEventListener("change", onChange)
+      }
     },
     [query]
   )
   return React.useSyncExternalStore(
     subscribe,
-    () => window.matchMedia(query).matches,
+    () => globalThis.matchMedia(query).matches,
     () => fallback
   )
 }
 
-export function isEditableTarget(target: EventTarget | null) {
+export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
-  const tag = target.tagName
-  if (tag === "TEXTAREA" || tag === "SELECT") return true
-  if (target instanceof HTMLInputElement)
-    return !["checkbox", "radio", "button", "submit", "range"].includes(
-      target.type
-    )
-  return false
+  if (target instanceof HTMLInputElement) return !nonTextInputs.has(target.type)
+  return target.tagName === "TEXTAREA" || target.tagName === "SELECT"
 }
 
-export function isMod(event: KeyboardEvent | React.KeyboardEvent) {
+export function isMod(event: KeyboardEvent | React.KeyboardEvent): boolean {
   return event.metaKey || event.ctrlKey
 }
 
@@ -36,7 +36,7 @@ export function downloadText(
   filename: string,
   text: string,
   type = "application/json"
-) {
+): void {
   const url = URL.createObjectURL(new Blob([text], { type }))
   const a = document.createElement("a")
   a.href = url
@@ -44,16 +44,17 @@ export function downloadText(
   document.body.append(a)
   a.click()
   a.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  globalThis.setTimeout(() => {
+    URL.revokeObjectURL(url)
+  }, REVOKE_DELAY_MS)
 }
 
-export function slugify(text: string) {
-  return (
-    text
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "site"
-  )
+export function slugify(text: string): string {
+  const slug = text
+    .toLowerCase()
+    .normalize("NFD")
+    .replaceAll(/[\u0300-\u036F]/gu, "")
+    .replaceAll(/[^a-z0-9]+/gu, "-")
+    .replaceAll(/^-+|-+$/gu, "")
+  return slug === "" ? "site" : slug
 }

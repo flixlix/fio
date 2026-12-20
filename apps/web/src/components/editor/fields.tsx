@@ -72,7 +72,7 @@ export function QuickAdd({
 }: {
   placeholder: string
   label: string
-  onSubmit: (text: string) => boolean | void
+  onSubmit: (text: string) => unknown
   buttonLabel?: string
   id?: string
 }) {
@@ -92,7 +92,9 @@ export function QuickAdd({
         autoCapitalize="characters"
         autoComplete="off"
         spellCheck={false}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value)
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault()
@@ -134,7 +136,9 @@ export function Stepper({
         size="icon"
         aria-label={`Fewer ${label.toLowerCase()}`}
         disabled={value <= min}
-        onClick={() => onChange(value - 1)}
+        onClick={() => {
+          onChange(value - 1)
+        }}
       >
         <RiSubtractLine />
       </Button>
@@ -144,7 +148,7 @@ export function Stepper({
         className="w-14 text-center tabular-nums"
         value={String(value)}
         onChange={(e) => {
-          const n = Number(e.target.value.replace(/\D/g, ""))
+          const n = Number(e.target.value.replaceAll(/\D/gu, ""))
           if (Number.isFinite(n) && n >= min && n <= max) onChange(n)
         }}
       />
@@ -153,7 +157,9 @@ export function Stepper({
         size="icon"
         aria-label={`More ${label.toLowerCase()}`}
         disabled={value >= max}
-        onClick={() => onChange(value + 1)}
+        onClick={() => {
+          onChange(value + 1)
+        }}
       >
         <RiAddLine />
       </Button>
@@ -223,7 +229,9 @@ function RenameForm({
         <Input
           id="rename-input"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value)
+          }}
         />
       </Field>
       <DialogFooter>
@@ -233,11 +241,4 @@ function RenameForm({
       </DialogFooter>
     </form>
   )
-}
-
-export function splitList(text: string): string[] {
-  return text
-    .split(/[,;\n]+/)
-    .map((s) => s.trim())
-    .filter(Boolean)
 }

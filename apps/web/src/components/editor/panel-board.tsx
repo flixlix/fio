@@ -1,24 +1,21 @@
 import * as React from "react"
-import { layoutPanel, type Module, type Panel } from "@workspace/core"
+import { layoutPanel } from "@workspace/core"
+import type { Module, Panel } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
+import { hasContent } from "@workspace/ui/lib/nodes"
+import { cssVars } from "@workspace/ui/lib/css-vars"
 import { cn } from "@workspace/ui/lib/utils"
 
-export const rcdTones = [
-  "bg-primary text-primary-foreground",
-  "bg-foreground text-background",
-  "bg-chart-1 text-foreground",
-  "bg-destructive text-primary-foreground",
-  "bg-muted-foreground text-background",
-] as const
+const typeLabels: Record<Module["type"], string> = {
+  breaker: "breaker",
+  rcd: "RCD",
+  main: "main switch",
+  other: "other",
+}
 
-export function rcdToneMap(panel: Panel) {
-  const map = new Map<string, string>()
-  panel.modules
-    .filter((m) => m.type === "rcd")
-    .forEach((m, i) =>
-      map.set(m.id, rcdTones[i % rcdTones.length] ?? rcdTones[0])
-    )
-  return map
+function tileLabel(module: Module) {
+  const extras = [module.rating, module.label].filter((part) => part !== "")
+  return [module.code, typeLabels[module.type], ...extras].join(", ")
 }
 
 const leverTone: Record<Module["type"], string> = {
@@ -28,7 +25,7 @@ const leverTone: Record<Module["type"], string> = {
   other: "bg-muted-foreground/60",
 }
 
-export interface PanelBoardProps {
+export type PanelBoardProps = {
   panel: Panel
   selectedId?: string | null
   onActivate: (module: Module) => void
@@ -36,47 +33,11 @@ export interface PanelBoardProps {
     event: React.KeyboardEvent<HTMLButtonElement>,
     module: Module
   ) => void
-  tileBadge?: (module: Module) => React.ReactNode
+  renderTileBadge?: (module: Module) => React.ReactNode
   dimmed?: (module: Module) => boolean
-  rowFooter?: (row: number) => React.ReactNode
-  rowAction?: (row: number) => React.ReactNode
+  renderRowFooter?: (row: number) => React.ReactNode
+  renderRowAction?: (row: number) => React.ReactNode
   ariaLabel?: string
-}
-
-export function focusModuleTile(id: string) {
-  requestAnimationFrame(() => {
-    document.querySelector<HTMLElement>(`[data-module-id="${id}"]`)?.focus()
-  })
-}
-
-export function moveTileFocus(from: HTMLElement, delta: number) {
-  const board = from.closest("[data-panel-board]")
-  if (!board) return
-  const tiles = [...board.querySelectorAll<HTMLElement>("[data-module-id]")]
-  const i = tiles.indexOf(from)
-  tiles[Math.max(0, Math.min(tiles.length - 1, i + delta))]?.focus()
-}
-
-export function moveTileFocusRow(from: HTMLElement, delta: number) {
-  const board = from.closest("[data-panel-board]")
-  const row = from.closest<HTMLElement>("[data-panel-row]")
-  if (!board || !row) return
-  const rows = [...board.querySelectorAll<HTMLElement>("[data-panel-row]")]
-  for (
-    let i = rows.indexOf(row) + delta;
-    i >= 0 && i < rows.length;
-    i += delta
-  ) {
-    const tiles = [
-      ...(rows[i]?.querySelectorAll<HTMLElement>("[data-module-id]") ?? []),
-    ]
-    const index = [...row.querySelectorAll("[data-module-id]")].indexOf(from)
-    const target = tiles[Math.min(index, tiles.length - 1)]
-    if (target) {
-      target.focus()
-      return
-    }
-  }
 }
 
 export function PanelBoard({
@@ -84,10 +45,10 @@ export function PanelBoard({
   selectedId,
   onActivate,
   onTileKeyDown,
-  tileBadge,
+  renderTileBadge,
   dimmed,
-  rowFooter,
-  rowAction,
+  renderRowFooter,
+  renderRowAction,
   ariaLabel,
 }: PanelBoardProps) {
   const rows = layoutPanel(panel)
@@ -105,7 +66,7 @@ export function PanelBoard({
               {row.usedUnits}/{panel.unitsPerRow} units
             </span>
             {row.overflow && <Badge variant="destructive">Too wide</Badge>}
-            <span className="ms-auto">{rowAction?.(row.row)}</span>
+            <span className="ms-auto">{renderRowAction?.(row.row)}</span>
           </div>
           <div className="relative">
             <div
@@ -114,20 +75,22 @@ export function PanelBoard({
             />
             <ul
               className="relative grid min-h-20 grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1 sm:min-h-28"
-              style={{ "--cols": panel.unitsPerRow }}
+              style={cssVars({ "--cols": panel.unitsPerRow })}
               aria-label={`Row ${row.row}`}
             >
               {row.modules.map(({ module }) => (
                 <li
                   key={module.id}
                   className="col-span-(--u) flex"
-                  style={{ "--u": Math.min(module.units, panel.unitsPerRow) }}
+                  style={cssVars({
+                    "--u": Math.min(module.units, panel.unitsPerRow),
+                  })}
                 >
                   <ModuleTile
                     module={module}
                     selected={module.id === selectedId}
                     dimmed={dimmed?.(module) ?? false}
-                    badge={tileBadge?.(module)}
+                    badge={renderTileBadge?.(module)}
                     onActivate={onActivate}
                     onKeyDown={onTileKeyDown}
                   />
@@ -140,7 +103,7 @@ export function PanelBoard({
               )}
             </ul>
           </div>
-          {rowFooter?.(row.row)}
+          {renderRowFooter?.(row.row)}
         </div>
       ))}
     </div>
@@ -158,25 +121,25 @@ function ModuleTile({
   module: Module
   selected: boolean
   dimmed: boolean
-  badge?: React.ReactNode
+  badge: React.ReactNode
   onActivate: (m: Module) => void
-  onKeyDown?: (e: React.KeyboardEvent<HTMLButtonElement>, m: Module) => void
+  onKeyDown:
+    | ((e: React.KeyboardEvent<HTMLButtonElement>, m: Module) => void)
+    | undefined
 }) {
-  const typeLabel =
-    module.type === "rcd"
-      ? "RCD"
-      : module.type === "main"
-        ? "main switch"
-        : module.type
   return (
     <button
       type="button"
       data-module-id={module.id}
-      data-selected={selected || undefined}
+      data-selected={selected ? true : null}
       aria-pressed={selected}
-      aria-label={`${module.code}, ${typeLabel}${module.rating ? `, ${module.rating}` : ""}${module.label ? `, ${module.label}` : ""}`}
-      onClick={() => onActivate(module)}
-      onKeyDown={(e) => onKeyDown?.(e, module)}
+      aria-label={tileLabel(module)}
+      onClick={() => {
+        onActivate(module)
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e, module)
+      }}
       className={cn(
         "group/tile relative flex h-20 w-full flex-col items-center gap-1 overflow-hidden rounded-lg border border-foreground/10 bg-background px-0 pt-1.5 pb-1 text-center shadow-xs transition-[box-shadow,opacity,transform] outline-none select-none hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-[0.97] sm:h-28 data-selected:border-primary data-selected:ring-2 data-selected:ring-primary",
         dimmed && "opacity-45"
@@ -195,7 +158,7 @@ function ModuleTile({
       <span className="hidden px-0.5 text-[10px] leading-tight text-muted-foreground sm:line-clamp-3">
         {module.label}
       </span>
-      {badge && (
+      {hasContent(badge) && (
         <span className="mt-auto flex max-w-full justify-center">{badge}</span>
       )}
     </button>

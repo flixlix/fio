@@ -12,19 +12,19 @@ export const Route = createFileRoute("/edit/")({
 function EditIndex() {
   const navigate = useNavigate()
   React.useEffect(() => {
-    void getRepository()
-      .list()
-      .then((sites) => {
-        const last = lastSiteId()
-        const target = sites.find((s) => s.id === last) ?? sites[0]
-        if (target)
-          void navigate({
+    const redirect = async () => {
+      const sites = await getRepository().list()
+      const last = lastSiteId()
+      const target = sites.find((s) => s.id === last) ?? sites[0]
+      await (target
+        ? navigate({
             to: "/edit/$siteId",
             params: { siteId: target.id },
             replace: true,
           })
-        else void navigate({ to: "/setup", replace: true })
-      })
+        : navigate({ to: "/setup", replace: true }))
+    }
+    void redirect()
   }, [navigate])
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4">

@@ -3,7 +3,7 @@ import * as SelectPrimitive from "@ui-sdk/react/select"
 import { cn } from "cn"
 import { RiArrowDownSLine, RiCheckLine } from "@remixicon/react"
 
-const Select = SelectPrimitive.Select
+const { Select } = SelectPrimitive
 
 function SelectGroup({
   className,
@@ -110,7 +110,9 @@ function SelectItem({
       {...props}
     >
       <SelectPrimitive.SelectItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
-        {typeof children === "string" ? children : () => children}
+        {typeof children === "string"
+          ? children
+          : () => <span className="contents">{children}</span>}
       </SelectPrimitive.SelectItemText>
       <SelectPrimitive.SelectItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
         <RiCheckLine className="pointer-events-none" />

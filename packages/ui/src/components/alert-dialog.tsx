@@ -154,7 +154,9 @@ function AlertDialogCancel({
   return (
     <AlertDialogPrimitive.AlertDialogClose
       className={cn(className)}
-      render={<Button variant={variant} size={size} />}
+      render={(buttonProps) => (
+        <Button {...buttonProps} variant={variant} size={size} />
+      )}
       {...props}
     />
   )

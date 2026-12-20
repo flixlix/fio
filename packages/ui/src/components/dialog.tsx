@@ -65,13 +65,14 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.DialogClose
-            render={
+            render={(buttonProps) => (
               <Button
+                {...buttonProps}
                 variant="ghost"
                 className="absolute top-4 right-4 bg-secondary"
                 size="icon-sm"
               />
-            }
+            )}
           >
             <RiCloseLine />
             <span className="sr-only">Close</span>
@@ -111,7 +112,11 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.DialogClose render={<Button variant="outline" />}>
+        <DialogPrimitive.DialogClose
+          render={(buttonProps) => (
+            <Button {...buttonProps} variant="outline" />
+          )}
+        >
           Close
         </DialogPrimitive.DialogClose>
       )}

@@ -2,6 +2,7 @@ import * as React from "react"
 import { Link } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 import { Toaster } from "@workspace/ui/components/toast"
+import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   RiArrowGoBackLine,
@@ -12,21 +13,16 @@ import {
 } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
+import type { SaveState } from "@/lib/editor"
 import { isEditableTarget, isMod } from "@/lib/hooks"
 
-export function EditorShell({
-  nav,
-  actions,
-  footer,
-  children,
-}: {
-  nav?: React.ReactNode
-  actions?: React.ReactNode
-  footer?: React.ReactNode
-  children: React.ReactNode
-}) {
-  const { site, canUndo, canRedo, undo, redo, saveState } = useEditor()
+const saveLabels = {
+  saved: { Icon: RiCheckLine, text: "Saved" },
+  saving: { Icon: RiLoader4Line, text: "Saving" },
+  error: { Icon: RiErrorWarningLine, text: "Not saved" },
+} as const
 
+function useUndoKeys(undo: () => void, redo: () => void) {
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!isMod(e) || isEditableTarget(e.target)) return
@@ -39,9 +35,54 @@ export function EditorShell({
         redo()
       }
     }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
+    globalThis.addEventListener("keydown", onKey)
+    return () => {
+      globalThis.removeEventListener("keydown", onKey)
+    }
   }, [undo, redo])
+}
+
+function HistoryButtons() {
+  const { canUndo, canRedo, undo, redo } = useEditor()
+  return (
+    <div className="flex items-center">
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        aria-label="Undo"
+        title="Undo (Ctrl+Z)"
+        disabled={!canUndo}
+        onClick={undo}
+      >
+        <RiArrowGoBackLine />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        aria-label="Redo"
+        title="Redo (Ctrl+Shift+Z)"
+        disabled={!canRedo}
+        onClick={redo}
+      >
+        <RiArrowGoForwardLine />
+      </Button>
+    </div>
+  )
+}
+
+export function EditorShell({
+  nav,
+  actions,
+  footer,
+  children,
+}: {
+  nav?: React.ReactNode
+  actions?: React.ReactNode
+  footer?: React.ReactNode
+  children: React.ReactNode
+}) {
+  const { site, undo, redo, saveState } = useEditor()
+  useUndoKeys(undo, redo)
 
   return (
     <Toaster>
@@ -61,36 +102,17 @@ export function EditorShell({
               {site.name}
             </span>
             <SaveIndicator state={saveState} />
-            <div className="flex items-center">
-              <Button
-                variant="ghost"
-                size="icon-lg"
-                aria-label="Undo"
-                title="Undo (Ctrl+Z)"
-                disabled={!canUndo}
-                onClick={undo}
-              >
-                <RiArrowGoBackLine />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-lg"
-                aria-label="Redo"
-                title="Redo (Ctrl+Shift+Z)"
-                disabled={!canRedo}
-                onClick={redo}
-              >
-                <RiArrowGoForwardLine />
-              </Button>
-            </div>
+            <HistoryButtons />
             {actions}
           </div>
-          {nav && <div className="mx-auto max-w-6xl px-4 pb-2">{nav}</div>}
+          {hasContent(nav) && (
+            <div className="mx-auto max-w-6xl px-4 pb-2">{nav}</div>
+          )}
         </header>
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-5 pb-28">
           {children}
         </main>
-        {footer && (
+        {hasContent(footer) && (
           <footer className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
             <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
               {footer}
@@ -102,15 +124,8 @@ export function EditorShell({
   )
 }
 
-function SaveIndicator({ state }: { state: "saved" | "saving" | "error" }) {
-  const Icon =
-    state === "saved"
-      ? RiCheckLine
-      : state === "saving"
-        ? RiLoader4Line
-        : RiErrorWarningLine
-  const text =
-    state === "saved" ? "Saved" : state === "saving" ? "Saving" : "Not saved"
+function SaveIndicator({ state }: { state: SaveState }) {
+  const { Icon, text } = saveLabels[state]
   return (
     <output
       className={cn(
@@ -140,7 +155,7 @@ export function PageHeading({
       <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
         {title}
       </h1>
-      {description && (
+      {hasContent(description) && (
         <p className="max-w-prose text-sm text-muted-foreground">
           {description}
         </p>
