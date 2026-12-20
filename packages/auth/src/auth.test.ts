@@ -1,0 +1,87 @@
+import { createTestDatabase } from "@workspace/db/testing"
+import { describe, expect, it } from "vite-plus/test"
+import { createAuth } from "./auth"
+import type { AuthEmail } from "./auth"
+import { authSettingsFromEnv } from "./settings"
+
+const baseURL = "http://localhost:3000"
+
+async function setup(env: Record<string, string> = {}) {
+  const db = await createTestDatabase()
+  const outbox: AuthEmail[] = []
+  const settings = authSettingsFromEnv({
+    BETTER_AUTH_SECRET: "test-secret-that-is-long-enough-for-better-auth",
+    BETTER_AUTH_URL: baseURL,
+    AUTH_EMAIL_PASSWORD: "true",
+    ...env,
+  })
+  const auth = createAuth({
+    db,
+    settings,
+    sendEmail: async (email) => {
+      await Promise.resolve()
+      outbox.push(email)
+    },
+  })
+  return { auth, outbox }
+}
+
+function post(path: string, body: unknown) {
+  return new Request(`${baseURL}/api/auth${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: baseURL },
+    body: JSON.stringify(body),
+  })
+}
+
+const credentials = {
+  email: "luca@example.com",
+  password: "a-long-test-password",
+  name: "Luca",
+}
+
+describe("auth", () => {
+  it("signs up, signs in and resolves the session from a cookie", async () => {
+    const { auth } = await setup()
+    const signUp = await auth.handler(post("/sign-up/email", credentials))
+    expect(signUp.status).toBe(200)
+    const signIn = await auth.handler(
+      post("/sign-in/email", {
+        email: credentials.email,
+        password: credentials.password,
+      })
+    )
+    const cookie = String(signIn.headers.get("set-cookie"))
+    const session = await auth.api.getSession({
+      headers: new Headers({ cookie }),
+    })
+    expect(session?.user.email).toBe(credentials.email)
+  })
+
+  it("resolves the session from a bearer token for native apps", async () => {
+    const { auth } = await setup()
+    const signUp = await auth.handler(post("/sign-up/email", credentials))
+    const token = String(signUp.headers.get("set-auth-token"))
+    expect(token).toMatch(/\S{20,}/u)
+    const session = await auth.api.getSession({
+      headers: new Headers({ authorization: `Bearer ${token}` }),
+    })
+    expect(session?.user.name).toBe("Luca")
+  })
+
+  it("rejects password sign-up when it is turned off", async () => {
+    const { auth } = await setup({ AUTH_EMAIL_PASSWORD: "false" })
+    const signUp = await auth.handler(post("/sign-up/email", credentials))
+    expect(signUp.status).not.toBe(200)
+  })
+
+  it("emails a magic link", async () => {
+    const { auth, outbox } = await setup()
+    const response = await auth.handler(
+      post("/sign-in/magic-link", { email: "new@example.com" })
+    )
+    expect(response.status).toBe(200)
+    expect(outbox).toHaveLength(1)
+    expect(outbox[0]?.text).toContain("/api/auth/magic-link/verify")
+  })
+})

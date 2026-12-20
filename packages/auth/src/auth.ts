@@ -1,0 +1,78 @@
+import { passkey } from "@better-auth/passkey"
+import {
+  accounts,
+  passkeys,
+  sessions,
+  users,
+  verifications,
+} from "@workspace/db"
+import type { Database } from "@workspace/db"
+import { betterAuth } from "better-auth"
+import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { bearer, magicLink } from "better-auth/plugins"
+import type { AuthSettings } from "./settings"
+
+export type AuthEmail = {
+  to: string
+  subject: string
+  text: string
+}
+
+export type AuthOptions = {
+  db: Database
+  settings: AuthSettings
+  sendEmail: (email: AuthEmail) => Promise<void>
+}
+
+const appName = "fio"
+
+function socialProviders(settings: AuthSettings) {
+  return {
+    ...(settings.google && { google: settings.google }),
+    ...(settings.apple && {
+      apple: {
+        clientId: settings.apple.clientId,
+        clientSecret: settings.apple.clientSecret,
+        ...(settings.apple.appBundleIdentifier !== null && {
+          appBundleIdentifier: settings.apple.appBundleIdentifier,
+        }),
+      },
+    }),
+  }
+}
+
+export function createAuth(options: AuthOptions) {
+  const { settings } = options
+  return betterAuth({
+    appName,
+    secret: settings.secret,
+    baseURL: settings.baseURL,
+    trustedOrigins: [settings.baseURL, "https://appleid.apple.com"],
+    database: drizzleAdapter(options.db, {
+      provider: "pg",
+      usePlural: true,
+      schema: { users, sessions, accounts, verifications, passkeys },
+    }),
+    emailAndPassword: { enabled: settings.emailPassword },
+    socialProviders: socialProviders(settings),
+    plugins: [
+      bearer(),
+      passkey({ rpName: appName }),
+      magicLink({
+        sendMagicLink: async ({ email, url }) => {
+          await options.sendEmail({
+            to: email,
+            subject: "Sign in to fio",
+            text: `Open this link to sign in to fio:\n\n${url}\n\nIt expires in 5 minutes. If you didn't ask for it, ignore this email.`,
+          })
+        },
+      }),
+    ],
+  })
+}
+
+export type Auth = ReturnType<typeof createAuth>
+
+export type AuthSession = NonNullable<
+  Awaited<ReturnType<Auth["api"]["getSession"]>>
+>

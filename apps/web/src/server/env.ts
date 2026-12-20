@@ -10,4 +10,12 @@ export type WorkerEnv = {
   BACKUPS: R2Bucket
   EMAIL_QUEUE: Queue<EmailJob>
   DATABASE_URL: string
+  BETTER_AUTH_SECRET: string
+  BETTER_AUTH_URL: string
+  AUTH_EMAIL_PASSWORD?: string
+  GOOGLE_CLIENT_ID?: string
+  GOOGLE_CLIENT_SECRET?: string
+  APPLE_CLIENT_ID?: string
+  APPLE_CLIENT_SECRET?: string
+  APPLE_APP_BUNDLE_ID?: string
 }

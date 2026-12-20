@@ -5,15 +5,14 @@ import type {
 import handler from "@tanstack/react-start/server-entry"
 import type { EmailJob, WorkerEnv } from "./server/env"
 import { runEmailBatch, runScheduled } from "./server/jobs"
-import { healthResponse } from "./server/health"
+import { routeRequest } from "./server/router"
 import { bindWorkerEnv } from "./server/runtime"
 
 const worker = {
   fetch: async (request: Request, env: WorkerEnv): Promise<Response> => {
     bindWorkerEnv(env)
-    if (new URL(request.url).pathname === "/api/health") {
-      return healthResponse(env)
-    }
+    const routed = await routeRequest(request, env)
+    if (routed) return routed
     const response = await handler.fetch(request)
     return response
   },
