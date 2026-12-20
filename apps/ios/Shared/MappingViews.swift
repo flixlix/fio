@@ -215,7 +215,6 @@ struct WalkView: View {
                     Text("Walk around. Add each thing that went dead.").font(.fio(.callout)).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
 
             Section {
@@ -245,11 +244,12 @@ struct WalkView: View {
                         } label: {
                             HStack {
                                 Image(systemName: "plus.circle.fill").foregroundStyle(Color.fioAccent)
-                                Text(thing.name).foregroundStyle(.primary)
+                                Text(thing.name)
                                 Spacer()
                                 Text(thing.kind.title).font(.fio(.footnote)).foregroundStyle(.secondary)
                             }
                         }
+                        .tint(.primary)
                     }
                 }
             }
@@ -263,13 +263,14 @@ struct WalkView: View {
                             HStack(spacing: 12) {
                                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioOff).font(.title3)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(point.name).foregroundStyle(.primary)
+                                    Text(point.name)
                                     Text(meta(point)).font(.fio(.footnote)).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
                             }
                         }
+                        .tint(.primary)
                     }
                     .onDelete { offsets in
                         let ids = offsets.map { points[$0].id }
@@ -347,7 +348,7 @@ struct WalkView: View {
         let point = Point(id: FioID.make("pt"), roomId: nil, name: trimmed, kind: kind)
         if editor.perform(.pointAdd(panelId: ref.panelId, moduleId: ref.moduleId, points: [point])) {
             name = ""
-            nameFocused = true
+            nameFocused = false
         }
     }
 }
@@ -370,7 +371,6 @@ struct MappingReviewView: View {
                     Text(summary(left: left)).font(.fio(.callout)).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
             ForEach(Array(open.enumerated()), id: \.offset) { _, item in
                 Section {
@@ -469,8 +469,8 @@ struct NameThingView: View {
                             roomID = thing.roomId
                         } label: {
                             LabeledContent(thing.name, value: thing.kind.title)
-                                .foregroundStyle(.primary)
                         }
+                        .tint(.primary)
                     }
                 }
             }
@@ -484,8 +484,8 @@ struct NameThingView: View {
                     LabeledContent("Room") {
                         Text(editor.site.room(id: roomID)?.name ?? "Optional")
                     }
-                    .foregroundStyle(.primary)
                 }
+                .tint(.primary)
             }
             Section {
                 DisclosureGroup(isExpanded: $showsHunch) {

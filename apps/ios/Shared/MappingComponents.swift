@@ -93,8 +93,8 @@ struct RowStrip: View {
     var height: CGFloat = 58
 
     @State private var width: CGFloat = 0
-    private let spacing: CGFloat = 4
-    private let minimumSlot: CGFloat = 28
+    private let spacing: CGFloat = 3
+    private let minimumSlot: CGFloat = 24
 
     private var modules: [Module] { panel.modules.filter { $0.row == row } }
     private var used: Int { modules.reduce(0) { $0 + max(1, $1.units) } }
@@ -112,11 +112,13 @@ struct RowStrip: View {
                 DINRailLayout(columns: columns, spacing: spacing) {
                     ForEach(modules) { module in
                         tile(module)
+                            .frame(height: height)
                             .id(module.id)
                             .layoutValue(key: ModuleUnits.self, value: max(1, module.units))
                     }
                     if showsFreeSlots, free > 0 {
                         FreeSlots(units: free)
+                            .frame(height: height)
                             .layoutValue(key: ModuleUnits.self, value: free)
                     }
                 }
@@ -155,7 +157,7 @@ struct RowStrip: View {
     }
 
     private func reveal(_ proxy: ScrollViewProxy) {
-        guard let focus else { return }
+        guard let focus, contentWidth > width + 1 else { return }
         withAnimation(.snappy) { proxy.scrollTo(focus, anchor: .center) }
     }
 }
@@ -305,13 +307,14 @@ struct SearchOrAddField: View {
         ForEach(matches, id: \.self) { name in
             Button { pick(name) } label: {
                 HStack {
-                    Text(name).foregroundStyle(.primary)
+                    Text(name)
                     Spacer()
                     if name == matches.first {
                         Text("Return").font(.fio(.footnote)).foregroundStyle(.secondary)
                     }
                 }
             }
+            .tint(.primary)
         }
         if !query.isEmpty, !Suggest.isExact(query, in: matches) {
             Button { pick(query) } label: {
@@ -394,13 +397,14 @@ struct RoomPicker: View {
             dismiss()
         } label: {
             HStack {
-                Text(title).foregroundStyle(.primary)
+                Text(title)
                 Spacer()
                 if selected {
                     Image(systemName: "checkmark").foregroundStyle(Color.fioAccent)
                 }
             }
         }
+        .tint(.primary)
     }
 
     private func submit() {
@@ -472,11 +476,13 @@ struct PrimaryButton: View {
         self.action = action
     }
 
+    @Environment(\.isEnabled) private var isEnabled
+
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.fio(.body, .semibold))
-                .foregroundStyle(ink)
+                .foregroundStyle(isEnabled ? ink : Color.secondary)
                 .frame(maxWidth: .infinity, minHeight: 30)
         }
         .buttonStyle(.borderedProminent)

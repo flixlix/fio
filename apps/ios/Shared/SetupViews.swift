@@ -40,8 +40,8 @@ struct StartView: View {
                     LabeledContent("Where is it?") {
                         Text(editor.site.room(id: roomID)?.name ?? "Optional")
                     }
-                    .foregroundStyle(.primary)
                 }
+                .tint(.primary)
             } footer: {
                 Text("Pick the room the panel is in, or add it. You can skip this.")
             }
