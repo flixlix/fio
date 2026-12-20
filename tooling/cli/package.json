@@ -1,0 +1,25 @@
+{
+  "name": "@workspace/fio-cli",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "fio": "./bin/fio"
+  },
+  "scripts": {
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@workspace/core": "workspace:*",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^6.0.2",
+    "vite-plus": "catalog:"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

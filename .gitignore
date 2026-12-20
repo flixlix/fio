@@ -19,3 +19,5 @@ todos.json
 .agents/
 .claude/
 skills-lock.json
+
+.fio/

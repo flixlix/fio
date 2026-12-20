@@ -8,7 +8,8 @@
     "check": "vp check && vp run --filter @workspace/lint test && vp run guards",
     "lint": "vp lint",
     "format": "vp fmt",
-    "test": "vp run -r test"
+    "test": "vp run -r test",
+    "fio": "vpx ./tooling/cli/src/bin.ts"
   },
   "devDependencies": {
     "typescript": "^6.0.2",
