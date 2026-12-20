@@ -24,6 +24,12 @@ extension Color {
     static let fioNetSoft = Color(light: 0xE9F0FB, dark: 0x18243A)
     static let fioMain = Color(light: 0xC92A2A, dark: 0xE05555)
     static let fioAccent = Color(light: 0x432DD7, dark: 0x7C86FF)
+    static let fioPatchPanel = Color(light: 0x2A2A2A, dark: 0x0D0D0D)
+    static let fioPortFace = Color(light: 0x1C1C1C, dark: 0x1A1A1A)
+    static let fioPortHole = Color(light: 0x0A0A0A, dark: 0x050505)
+    static let fioPortEdge = Color(light: 0x555555, dark: 0x4A4A4A)
+    static let fioPortLabel = Color(light: 0x999999, dark: 0x8A8A8A)
+    static let fioPortLabelActive = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
 }
 
 extension PointKind {

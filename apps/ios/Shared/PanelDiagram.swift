@@ -138,7 +138,7 @@ struct PatchPanelGrid: View {
                 }
             }
             .padding(8)
-            .background(Color(white: 0.16), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Color.fioPatchPanel, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .padding(10)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -176,18 +176,18 @@ struct PortTile: View {
             Text("\(n)")
                 .font(.fio(.caption2, mono: true))
                 .monospacedDigit()
-                .foregroundStyle(inUse ? .white : Color(white: 0.6))
+                .foregroundStyle(inUse ? Color.fioPortLabelActive : Color.fioPortLabel)
             RoundedRectangle(cornerRadius: 2)
-                .fill(Color(white: 0.05))
+                .fill(Color.fioPortHole)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 2).strokeBorder(inUse ? Color.fioNet : Color(white: 0.35), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 2).strokeBorder(inUse ? Color.fioNet : Color.fioPortEdge, lineWidth: 1)
                 }
                 .aspectRatio(5 / 4, contentMode: .fit)
                 .padding(.horizontal, 4)
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
-        .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 4))
+        .background(Color.fioPortFace, in: RoundedRectangle(cornerRadius: 4))
         .overlay {
             if isHighlighted {
                 RoundedRectangle(cornerRadius: 4).strokeBorder(Color.fioBreaker, lineWidth: 2)
