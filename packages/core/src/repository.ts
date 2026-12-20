@@ -1,9 +1,11 @@
 import { z } from "zod"
-import { parseSite } from "./io"
-import { applyOps, OpError, type Op } from "./ops"
+import { OpError } from "./op-types"
+import type { Op } from "./op-types"
+import { applyOps } from "./ops"
+import { parseSite } from "./parse"
 import type { Site } from "./schema"
 
-export interface SiteSummary {
+export type SiteSummary = {
   id: string
   name: string
   version: number
@@ -14,7 +16,7 @@ export type RepositoryEvent =
   | { type: "saved"; site: Site }
   | { type: "removed"; siteId: string }
 
-export interface ApplyOpsInput {
+export type ApplyOpsInput = {
   baseVersion: number
   ops: Op[]
   clientMutationId: string
@@ -24,38 +26,41 @@ export type ApplyOpsResult =
   | { site: Site; version: number }
   | { conflict: { version: number; site: Site; error: string } }
 
-export interface SiteRepository {
-  list(): Promise<SiteSummary[]>
-  get(id: string): Promise<Site | null>
-  save(site: Site): Promise<Site>
-  applyOps(siteId: string, input: ApplyOpsInput): Promise<ApplyOpsResult>
-  remove(id: string): Promise<void>
-  subscribe(listener: (event: RepositoryEvent) => void): () => void
+export type SiteRepository = {
+  list: () => Promise<SiteSummary[]>
+  get: (id: string) => Promise<Site | null>
+  save: (site: Site) => Promise<Site>
+  applyOps: (siteId: string, input: ApplyOpsInput) => Promise<ApplyOpsResult>
+  remove: (id: string) => Promise<void>
+  subscribe: (listener: (event: RepositoryEvent) => void) => () => void
 }
 
 export class SiteNotFoundError extends Error {
-  constructor(readonly siteId: string) {
+  public readonly siteId: string
+
+  public constructor(siteId: string) {
     super(`Site ${siteId} not found`)
     this.name = "SiteNotFoundError"
+    this.siteId = siteId
   }
 }
 
-export interface RepositoryOptions {
+export type RepositoryOptions = {
   now?: () => Date
 }
 
-interface Store {
-  read(id: string): Site | null
-  write(site: Site): void
-  delete(id: string): void
-  summaries(): SiteSummary[]
-  seen(siteId: string, clientMutationId: string): boolean
-  remember(siteId: string, clientMutationId: string): void
+export type SiteStore = {
+  read: (id: string) => Site | null
+  write: (site: Site) => void
+  delete: (id: string) => void
+  summaries: () => SiteSummary[]
+  seen: (siteId: string, clientMutationId: string) => boolean
+  remember: (siteId: string, clientMutationId: string) => void
 }
 
-const MUTATION_MEMORY = 200
+export const MUTATION_MEMORY = 200
 
-const summaryListSchema = z.array(
+export const summaryListSchema = z.array(
   z.object({
     id: z.string(),
     name: z.string(),
@@ -63,9 +68,8 @@ const summaryListSchema = z.array(
     updatedAt: z.string(),
   })
 )
-const stringListSchema = z.array(z.string())
 
-function summary(site: Site): SiteSummary {
+export function summaryOf(site: Site): SiteSummary {
   return {
     id: site.id,
     name: site.name,
@@ -78,13 +82,26 @@ function byRecent(a: SiteSummary, b: SiteSummary) {
   return b.updatedAt.localeCompare(a.updatedAt)
 }
 
-function createRepository(
-  store: Store,
+function tryApply(site: Site, ops: Op[]): Site | string {
+  try {
+    return applyOps(site, ops)
+  } catch (error) {
+    if (error instanceof OpError) return error.message
+    throw error
+  }
+}
+
+const tick = Promise.resolve()
+
+export function createRepository(
+  store: SiteStore,
   options: RepositoryOptions
 ): SiteRepository {
   const now = options.now ?? (() => new Date())
   const listeners = new Set<(event: RepositoryEvent) => void>()
-  const emit = (event: RepositoryEvent) => listeners.forEach((l) => l(event))
+  const emit = (event: RepositoryEvent) => {
+    for (const listener of listeners) listener(event)
+  }
   const commit = (site: Site, version: number) => {
     const saved = parseSite({
       ...structuredClone(site),
@@ -96,150 +113,46 @@ function createRepository(
     return structuredClone(saved)
   }
   return {
-    async list() {
-      return store.summaries().sort(byRecent)
+    list: async () => {
+      await tick
+      return store.summaries().toSorted(byRecent)
     },
-    async get(id) {
+    get: async (id) => {
+      await tick
       return store.read(id)
     },
-    async save(site) {
+    save: async (site) => {
+      await tick
       const current = store.read(site.id)
       return commit(site, Math.max(current?.version ?? 0, site.version) + 1)
     },
-    async applyOps(siteId, input) {
+    applyOps: async (siteId, input) => {
+      await tick
       const current = store.read(siteId)
       if (!current) throw new SiteNotFoundError(siteId)
-      if (store.seen(siteId, input.clientMutationId))
+      if (store.seen(siteId, input.clientMutationId)) {
         return { site: current, version: current.version }
-      let next: Site
-      try {
-        next = applyOps(current, input.ops)
-      } catch (error) {
-        if (!(error instanceof OpError)) throw error
+      }
+      const next = tryApply(current, input.ops)
+      if (typeof next === "string") {
         return {
-          conflict: {
-            version: current.version,
-            site: current,
-            error: error.message,
-          },
+          conflict: { version: current.version, site: current, error: next },
         }
       }
       const saved = commit(next, current.version + 1)
       store.remember(siteId, input.clientMutationId)
       return { site: saved, version: saved.version }
     },
-    async remove(id) {
+    remove: async (id) => {
+      await tick
       store.delete(id)
       emit({ type: "removed", siteId: id })
     },
-    subscribe(listener) {
+    subscribe: (listener) => {
       listeners.add(listener)
-      return () => listeners.delete(listener)
+      return () => {
+        listeners.delete(listener)
+      }
     },
   }
-}
-
-export function createMemoryRepository(
-  initial: Site[] = [],
-  options: RepositoryOptions = {}
-): SiteRepository {
-  const sites = new Map(initial.map((s) => [s.id, structuredClone(s)]))
-  const mutations = new Map<string, string[]>()
-  return createRepository(
-    {
-      read: (id) => {
-        const site = sites.get(id)
-        return site ? structuredClone(site) : null
-      },
-      write: (site) => void sites.set(site.id, structuredClone(site)),
-      delete: (id) => {
-        sites.delete(id)
-        mutations.delete(id)
-      },
-      summaries: () => [...sites.values()].map(summary),
-      seen: (siteId, id) => mutations.get(siteId)?.includes(id) ?? false,
-      remember: (siteId, id) =>
-        void mutations.set(
-          siteId,
-          [...(mutations.get(siteId) ?? []), id].slice(-MUTATION_MEMORY)
-        ),
-    },
-    options
-  )
-}
-
-export interface StorageLike {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
-}
-
-export interface LocalStorageRepositoryOptions extends RepositoryOptions {
-  storage?: StorageLike
-  prefix?: string
-}
-
-export function createLocalStorageRepository(
-  options: LocalStorageRepositoryOptions = {}
-): SiteRepository {
-  const storage = options.storage ?? globalThis.localStorage
-  const prefix = options.prefix ?? "fio"
-  const indexKey = `${prefix}:sites`
-  const siteKey = (id: string) => `${prefix}:site:${id}`
-  const mutationKey = (id: string) => `${prefix}:mutations:${id}`
-  const readJson = (key: string): unknown => {
-    try {
-      const raw = storage.getItem(key)
-      return raw ? JSON.parse(raw) : null
-    } catch {
-      return null
-    }
-  }
-  const readIndex = (): SiteSummary[] => {
-    const value = readJson(indexKey)
-    return summaryListSchema.safeParse(value).data ?? []
-  }
-  const readMutations = (id: string): string[] => {
-    const value = readJson(mutationKey(id))
-    return stringListSchema.safeParse(value).data ?? []
-  }
-  return createRepository(
-    {
-      read: (id) => {
-        const value = readJson(siteKey(id))
-        if (!value) return null
-        try {
-          return parseSite(value)
-        } catch {
-          return null
-        }
-      },
-      write: (site) => {
-        storage.setItem(siteKey(site.id), JSON.stringify(site))
-        storage.setItem(
-          indexKey,
-          JSON.stringify([
-            ...readIndex().filter((s) => s.id !== site.id),
-            summary(site),
-          ])
-        )
-      },
-      delete: (id) => {
-        storage.removeItem(siteKey(id))
-        storage.removeItem(mutationKey(id))
-        storage.setItem(
-          indexKey,
-          JSON.stringify(readIndex().filter((s) => s.id !== id))
-        )
-      },
-      summaries: () => readIndex(),
-      seen: (siteId, id) => readMutations(siteId).includes(id),
-      remember: (siteId, id) =>
-        storage.setItem(
-          mutationKey(siteId),
-          JSON.stringify([...readMutations(siteId), id].slice(-MUTATION_MEMORY))
-        ),
-    },
-    options
-  )
 }
