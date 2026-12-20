@@ -4,6 +4,8 @@ import { describe, expect, it } from "vite-plus/test"
 import { z } from "zod"
 import { alice, bob, createHarness } from "./testing"
 
+const pgliteTestTimeout = 30_000
+
 const createdSchema = z.object({
   id: z.string(),
   token: z.string(),
@@ -44,7 +46,7 @@ async function withLink(visibility: "full" | "public") {
   return { ...harness, site, link, status: response.status }
 }
 
-describe("share links", () => {
+describe("share links", { timeout: pgliteTestTimeout }, () => {
   it("creates a link whose token opens the site without an account", async () => {
     const { call, link, status } = await withLink("full")
     expect(status).toBe(201)
@@ -92,7 +94,7 @@ describe("share links", () => {
   })
 })
 
-describe("members", () => {
+describe("members", { timeout: pgliteTestTimeout }, () => {
   it("invites an editor by email who can then edit", async () => {
     const { call, site, outbox } = await withLink("full")
     const invited = await call(alice, {

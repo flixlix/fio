@@ -2,12 +2,23 @@ import FioKit
 import SwiftUI
 
 struct PanelView: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         SiteContent { index in
             List {
                 if index.layouts.isEmpty {
-                    ContentUnavailableView("No panel yet", systemImage: "square.grid.3x2")
-                        .listRowBackground(Color.clear)
+                    ContentUnavailableView {
+                        Label("No panel yet", systemImage: "square.grid.3x2")
+                    } description: {
+                        Text("Describe the panel in about 2 minutes, then find out what each switch does.")
+                    } actions: {
+                        Button("Set up a panel") { model.flow = .setup(index.site.id) }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    .listRowBackground(Color.clear)
+                } else {
+                    MappingSection(site: index.site)
                 }
                 ForEach(index.layouts) { layout in
                     Section {
@@ -33,6 +44,35 @@ struct PanelView: View {
             .listStyle(.insetGrouped)
         }
         .navigationTitle("Panel")
+    }
+}
+
+private struct MappingSection: View {
+    @Environment(AppModel.self) private var model
+    let site: Site
+
+    var body: some View {
+        let progress = Mapping(site: site, state: model.mappingState(for: site.id))
+        let total = progress.totalCount()
+        let mapped = progress.mappedCount()
+        Section {
+            Button {
+                model.flow = .mapping(site.id)
+            } label: {
+                LabeledContent {
+                    Text("\(mapped) of \(total)").monospacedDigit()
+                } label: {
+                    Label(mapped < total ? "Map the switches" : "Check the mapping", systemImage: "checklist")
+                }
+            }
+            Button {
+                model.flow = .setup(site.id)
+            } label: {
+                Label("Add another panel", systemImage: "plus.square.on.square")
+            }
+        } footer: {
+            Text(mapped < total ? "Switch each switch off and note what goes dark." : "Every switch is mapped.")
+        }
     }
 }
 

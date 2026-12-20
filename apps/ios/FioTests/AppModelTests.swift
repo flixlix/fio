@@ -50,4 +50,48 @@ import FioKit
         #expect(m.link(for: .module("mod_fi2"))?.universalURL.absoluteString == "https://fio.app/s/site_seed/fi2")
         #expect(m.link(for: .port(cabinetID: "cab_main", n: 3))?.key == "p3")
     }
+
+    @Test func siteWithoutPanelsOpensSetup() async {
+        var empty = Site.new(name: "Flat")
+        empty.id = "site_flat"
+        let m = AppModel(repository: InMemorySiteRepository([empty]), defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        await m.start()
+        #expect(m.flow == .setup("site_flat"))
+    }
+
+    @Test func noSitesOpensSetupForANewOne() async {
+        let m = AppModel(repository: InMemorySiteRepository([]), defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        await m.start()
+        #expect(m.flow == .setup(nil))
+    }
+
+    @Test func clipNeverOpensSetup() async {
+        let m = AppModel(repository: InMemorySiteRepository([]), usesSingleStack: true, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        await m.start()
+        #expect(m.flow == nil)
+    }
+
+    @Test func editsSaveThroughTheRepository() async throws {
+        let m = make()
+        await m.start()
+        let editor = await m.makeEditor(for: .setup(nil))
+        #expect(editor.isDraft)
+        let panel = Panel(id: "panel_new", name: "Main panel", roomId: nil, rowCount: 1, unitsPerRow: 12, modules: [])
+        #expect(editor.perform([.siteRename(name: "Flat 3"), .panelAdd(panel: panel)]))
+        editor.commit()
+        let fill = RowFill(panel: editor.site.panels[0], letter: "A")
+        #expect(editor.perform(.moduleAdd(panelId: "panel_new", modules: fill.fillRest(row: 1))))
+        try await Task.sleep(for: .milliseconds(200))
+        let saved = try await m.repository.get(editor.site.id)
+        #expect(saved?.name == "Flat 3")
+        #expect(saved?.panels.first?.modules.count == 12)
+        #expect(m.siteID == editor.site.id)
+    }
+
+    @Test func mappingStateIsKeptPerSite() async {
+        let m = make()
+        m.setMappingState(MappingState(checked: ["mod_f1"]), for: "site_a")
+        #expect(m.mappingState(for: "site_a").checked == ["mod_f1"])
+        #expect(m.mappingState(for: "site_b").checked.isEmpty)
+    }
 }

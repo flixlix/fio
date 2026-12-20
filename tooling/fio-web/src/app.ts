@@ -108,6 +108,8 @@ export async function serveApp(root: string, log: string): Promise<RunningApp> {
     "preview",
     "--port",
     String(port),
+    "--host",
+    "127.0.0.1",
     "--strictPort",
     "--bypass-lock",
   ]

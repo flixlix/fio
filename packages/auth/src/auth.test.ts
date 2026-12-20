@@ -5,6 +5,7 @@ import type { AuthEmail } from "./auth"
 import { authSettingsFromEnv } from "./settings"
 
 const baseURL = "http://localhost:3000"
+const pgliteAndScryptTimeout = 30_000
 
 async function setup(env: Record<string, string> = {}) {
   const db = await createTestDatabase()
@@ -40,7 +41,7 @@ const credentials = {
   name: "Luca",
 }
 
-describe("auth", () => {
+describe("auth", { timeout: pgliteAndScryptTimeout }, () => {
   it("signs up, signs in and resolves the session from a cookie", async () => {
     const { auth } = await setup()
     const signUp = await auth.handler(post("/sign-up/email", credentials))
