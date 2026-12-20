@@ -1,0 +1,79 @@
+# @workspace/fio-web (`fio-web`)
+
+Runs the web app in Chromium before and after your change and ends in one verdict.
+
+```sh
+pnpm fio-web changed --base origin/main --publish
+```
+
+```
+fio-web: 3 changed file(s) → viewer, find-breaker, crawl
+**fio-web: Accept** · `main@06b1f32..feat/x@14180bb`
+
+| | Before | After |
+| --- | --- | --- |
+| phone /s/site_seed/panel | ![](…before.png) | ![](…after.png) |
+| desktop dark /s/site_seed/panel | ![](…) | ![](…) |
+
+console 0 · requests 0 · overflow 0 · layout shift 0 · a11y 0 · links 0 · 78 screens unchanged
+```
+
+Exit 0 is **Accept**, 1 is **Refuse**, 2 means fio-web itself failed. Paste the block into the PR.
+
+## Commands
+
+|           |                                                                 |
+| --------- | --------------------------------------------------------------- |
+| `changed` | flows the diff touches, base vs working tree                    |
+| `compare` | chosen flows (`--flows a,b`, default all), base vs working tree |
+| `run`     | working tree only; any finding refuses                          |
+| `flows`   | list flows                                                      |
+
+`pnpm fio-web --help` has every option.
+
+## Refuse
+
+Only what the working tree adds:
+
+|              |                                            |
+| ------------ | ------------------------------------------ |
+| console      | `console.error` or uncaught error          |
+| requests     | failed request or status ≥ 400             |
+| overflow     | page wider than the viewport               |
+| layout shift | CLS > 0.1                                  |
+| a11y         | serious or critical axe rule (WCAG 2 A/AA) |
+| links        | same-origin link answering ≥ 400           |
+| flows        | a step that fails (selector gone, timeout) |
+
+Changed pixels never refuse; they are the evidence.
+
+## How
+
+```
+origin/main ─ git worktree (.fio/web/base/<sha>) ─ build ─ vp preview ─┐
+working tree ───────────────────────────────────── build ─ vp preview ─┤
+                                                                         ├─ fio storage site_seed → localStorage
+   flows × phone/desktop × light/dark ─ screenshot + probes ─────────────┘
+   pixelmatch (tolerance 0) → report in .fio/web/runs/<time>/{index.html,report.md,summary.json}
+   --publish → orphan `evidence` branch, <branch>/<variant>--<flow>--<screen>--{before,after}.png
+```
+
+Screens are deterministic (fixed clock, seeded state, reduced motion), so unchanged screens match pixel for pixel.
+
+## Flows
+
+| flow         | screens                                                  |
+| ------------ | -------------------------------------------------------- |
+| home         | `/`                                                      |
+| viewer       | site, panel, ports, rooms, `/b/F7`, `/p/3`, `/r/kitchen` |
+| find-breaker | search "dishwasher" → open F2                            |
+| ask          | ask the assistant about the dishwasher                   |
+| setup        | name a new site → start setup                            |
+| edit-breaker | editor → Circuits → relabel                              |
+| crawl        | every same-origin link from `/` (phone, light)           |
+
+Flows live in `src/flows.ts` and use roles and labels only. `src/changed.ts` maps paths to flows; `packages/ui`, `packages/core`, styles and the lockfile run everything.
+
+## Chromium
+
+`FIO_WEB_CHROMIUM=/path/to/chrome`, else `/opt/pw-browsers/chromium` when present, else Playwright's own (`npx playwright@1.63.0 install chromium` on a Mac).
