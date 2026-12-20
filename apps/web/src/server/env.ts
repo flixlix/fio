@@ -18,4 +18,7 @@ export type WorkerEnv = {
   APPLE_CLIENT_ID?: string
   APPLE_CLIENT_SECRET?: string
   APPLE_APP_BUNDLE_ID?: string
+  RESEND_API_KEY?: string
+  EMAIL_FROM?: string
+  SENTRY_DSN?: string
 }
