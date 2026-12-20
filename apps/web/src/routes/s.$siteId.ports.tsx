@@ -112,7 +112,7 @@ function CabinetSection({
                     {p.room || "No room"}
                     {p.jack ? ` · ${p.jack}` : ""}
                   </span>
-                  <span className="truncate text-sm text-muted-foreground">
+                  <span className="truncate text-sm text-foreground/70">
                     {p.device || "Not in use"}
                   </span>
                 </span>

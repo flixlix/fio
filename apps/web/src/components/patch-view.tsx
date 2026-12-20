@@ -68,7 +68,9 @@ function PortCell({
         className={cn(
           PORT,
           "rounded-md py-0.5 text-[9px]",
-          selected !== "" && !isSelected && "opacity-40"
+          selected !== "" &&
+            !isSelected &&
+            "text-background/70 *:nth-2:opacity-40"
         )}
         {...dataState}
       >
