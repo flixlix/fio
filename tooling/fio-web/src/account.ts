@@ -63,3 +63,5 @@ export async function signIn(context: BrowserContext, url: string) {
     })
   )
 }
+
+export const signedInStorage: Record<string, string> = { "fio:mode": "remote" }
