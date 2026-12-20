@@ -456,10 +456,10 @@ extension View {
 struct PrimaryButton: View {
     let title: String
     var tint: Color = .fioAccent
-    var ink: Color = .white
+    var ink: Color = .fioAccentInk
     let action: () -> Void
 
-    init(_ title: String, tint: Color = .fioAccent, ink: Color = .white, action: @escaping () -> Void) {
+    init(_ title: String, tint: Color = .fioAccent, ink: Color = .fioAccentInk, action: @escaping () -> Void) {
         self.title = title
         self.tint = tint
         self.ink = ink

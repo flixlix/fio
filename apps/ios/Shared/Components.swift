@@ -18,7 +18,8 @@ extension Color {
     }
 
     static let fioCell = Color(light: 0xFFFFFF, dark: 0x2C2C2E)
-    static let fioAccent = Color(light: 0x432DD7, dark: 0x7C86FF)
+    static let fioAccent = Color(light: 0x0069A8, dark: 0x00BCFF)
+    static let fioAccentInk = Color(light: 0xF0F9FF, dark: 0x052F4A)
     static let fioOff = Color(light: 0xF2A900, dark: 0xFFC23D)
     static let fioOffInk = Color(light: 0x1A1300, dark: 0x1A1300)
 }
