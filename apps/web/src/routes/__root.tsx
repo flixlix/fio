@@ -2,6 +2,7 @@ import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
 
 import appCss from "@workspace/ui/globals.css?url"
 import viewerCss from "@/styles/viewer.css?url"
+import { SyncOnReconnect } from "@/components/sync-on-reconnect"
 
 export const Route = createRootRoute({
   head: () => ({
@@ -84,6 +85,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
+        <SyncOnReconnect />
         <Scripts />
       </body>
     </html>
