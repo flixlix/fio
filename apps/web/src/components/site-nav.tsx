@@ -21,7 +21,7 @@ export function BottomTabs() {
               to={to}
               params={params}
               activeOptions={activeOptions}
-              className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground outline-none select-none focus-visible:text-foreground data-[status=active]:text-primary"
+              className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground outline-none select-none focus-visible:text-foreground data-[status=active]:text-primary-text"
             >
               <Icon aria-hidden className="size-6" />
               {label}
