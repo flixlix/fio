@@ -85,29 +85,52 @@ struct PortTile: View {
     var isDimmed = false
 
     var body: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 4) {
             Text("\(n)")
-                .font(.fio(.caption2, mono: true))
+                .font(.fio(.caption2, .medium, mono: true))
                 .monospacedDigit()
-                .foregroundStyle(inUse ? Color.fioPortLabelActive : Color.fioPortLabel)
-            RoundedRectangle(cornerRadius: 2)
-                .fill(Color.fioPortHole)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 2).strokeBorder(inUse ? Color.fioNet : Color.fioPortEdge, lineWidth: 1)
-                }
-                .aspectRatio(5 / 4, contentMode: .fit)
-                .padding(.horizontal, 4)
+                .foregroundStyle(isHighlighted ? Color.fioOff : inUse ? Color.fioPortLabelActive : Color.fioPortLabel)
+            Jack(inUse: inUse, isHighlighted: isHighlighted)
+                .aspectRatio(1.1, contentMode: .fit)
+                .padding(.horizontal, 3)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 5)
         .frame(maxWidth: .infinity)
-        .background(Color.fioPortFace, in: RoundedRectangle(cornerRadius: 4))
+        .background(Color.fioPortFace, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
         .overlay {
-            if isHighlighted {
-                RoundedRectangle(cornerRadius: 4).strokeBorder(Color.fioBreaker, lineWidth: 2)
-            }
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .strokeBorder(isHighlighted ? Color.fioOff : Color.white.opacity(0.06), lineWidth: isHighlighted ? 2 : 0.5)
         }
-        .opacity(isDimmed ? 0.45 : 1)
+        .opacity(isDimmed ? 0.4 : 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n)")
+    }
+}
+
+private struct Jack: View {
+    let inUse: Bool
+    let isHighlighted: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width
+            let h = proxy.size.height
+            ZStack(alignment: .bottom) {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(Color.fioPortHole)
+                    .frame(width: w, height: h * 0.78)
+                RoundedRectangle(cornerRadius: 1, style: .continuous)
+                    .fill(Color.fioPortHole)
+                    .frame(width: w * 0.45, height: h * 0.3)
+                    .offset(y: -h * 0.7)
+                if inUse {
+                    Capsule()
+                        .fill(isHighlighted ? Color.fioOff : Color.fioNetLED)
+                        .frame(width: w * 0.5, height: 2)
+                        .offset(y: -3)
+                }
+            }
+            .frame(width: w, height: h, alignment: .bottom)
+        }
     }
 }

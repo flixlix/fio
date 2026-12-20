@@ -33,6 +33,12 @@ extension Color {
     static let fioPortLabel = Color(light: 0x999999, dark: 0x8A8A8A)
     static let fioPortLabelActive = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
     static let fioOff = Color(light: 0xF2A900, dark: 0xFFC23D)
+    static let fioNetLED = Color(light: 0x34C759, dark: 0x30D158)
+    static let fioEnclosure = Color(light: 0xE6E6EB, dark: 0x1F1F22)
+    static let fioRail = Color(light: 0xC9CACF, dark: 0x3A3A3F)
+    static let fioModuleFace = Color(light: 0xFFFFFF, dark: 0x3A3A3C)
+    static let fioLeverSlot = Color(light: 0xE4E4E9, dark: 0x232326)
+    static let fioLever = Color(light: 0x3A3A3F, dark: 0xD1D1D6)
     static let fioOffInk = Color(light: 0x1A1300, dark: 0x1A1300)
 }
 

@@ -11,47 +11,53 @@ enum SwitchState {
 struct SwitchTile: View {
     let module: Module
     let state: SwitchState
+    var compact = false
 
     var body: some View {
-        VStack(spacing: 1) {
+        VStack(spacing: compact ? 3 : 5) {
             Text(module.code)
-                .font(.fio(.caption, .semibold, mono: true))
+                .font(.fio(.caption2, .semibold, mono: true))
+                .foregroundStyle(state == .off ? Color.fioOffInk : Color.primary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.4)
-            if module.type != .breaker, module.units > 1 {
+                .minimumScaleFactor(0.5)
+            Lever(isDown: state == .off, isMain: module.type == .main, compact: compact)
+            if !compact, module.type != .breaker, module.units > 1 {
                 Text(module.type.shortTitle)
-                    .font(.fio(.caption2))
+                    .font(.fio(.caption2, .medium))
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
         }
-        .padding(.horizontal, 3)
+        .padding(.horizontal, 2)
+        .padding(.vertical, compact ? 4 : 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .foregroundStyle(foreground)
-        .background(background, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(state == .off ? Color.primary : Color(.separator), lineWidth: state == .off ? 2 : 1)
+        .background {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(face)
+                .shadow(color: .black.opacity(state == .off ? 0.18 : 0.1), radius: state == .off ? 3 : 1, y: 1)
         }
-        .opacity(state == .dimmed ? 0.4 : 1)
+        .overlay {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .strokeBorder(state == .off ? Color.fioOff : Color.primary.opacity(0.08), lineWidth: state == .off ? 2 : 0.5)
+        }
+        .overlay(alignment: .topTrailing) {
+            if state == .mapped {
+                Circle()
+                    .fill(Color.fioAccent)
+                    .frame(width: 5, height: 5)
+                    .padding(4)
+            }
+        }
+        .opacity(state == .dimmed ? 0.35 : 1)
+        .animation(.snappy(duration: 0.22), value: state)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }
 
-    private var foreground: Color {
-        switch state {
-        case .mapped: Color(.systemBackground)
-        case .off: .fioOffInk
-        case .todo, .dimmed: .primary
-        }
-    }
-
-    private var background: Color {
-        switch state {
-        case .mapped: .primary
-        case .off: .fioOff
-        case .todo, .dimmed: Color(.systemBackground)
-        }
+    private var face: AnyShapeStyle {
+        if state == .off { return AnyShapeStyle(Color.fioOff.opacity(0.22).gradient) }
+        return AnyShapeStyle(Color.fioModuleFace.gradient)
     }
 
     private var accessibilityText: String {
@@ -64,22 +70,60 @@ struct SwitchTile: View {
     }
 }
 
+private struct Lever: View {
+    let isDown: Bool
+    let isMain: Bool
+    let compact: Bool
+
+    var body: some View {
+        let width: CGFloat = compact ? 9 : 11
+        let height: CGFloat = compact ? 16 : 22
+        RoundedRectangle(cornerRadius: 3, style: .continuous)
+            .fill(Color.fioLeverSlot)
+            .frame(width: width + 4, height: height)
+            .overlay(alignment: isDown ? .bottom : .top) {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(knob)
+                    .frame(width: width, height: height / 2)
+                    .shadow(color: .black.opacity(0.2), radius: 0.5, y: 0.5)
+                    .padding(2)
+            }
+    }
+
+    private var knob: Color {
+        if isDown { return .fioOff }
+        return isMain ? .fioMain : .fioLever
+    }
+}
+
 private struct FreeSlots: View {
     let units: Int
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 7, style: .continuous)
-            .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-            .foregroundStyle(.tertiary)
-            .overlay(alignment: .leading) {
+        RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .fill(Color.fioModuleFace.opacity(0.35))
+            .overlay {
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .foregroundStyle(Color.primary.opacity(0.18))
+            }
+            .overlay {
                 Text(units == 1 ? "free" : "\(units) free")
-                    .font(.fio(.caption2))
+                    .font(.fio(.caption2, .medium))
                     .foregroundStyle(.tertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 6)
             }
             .accessibilityLabel(plural(units, "free slot"))
+    }
+}
+
+struct PressableStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
@@ -132,8 +176,28 @@ struct RowStrip: View {
         }
         .frame(height: height)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .padding(8)
-        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 12)
+        .background {
+            ZStack {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.fioEnclosure)
+                Rectangle()
+                    .fill(Color.fioRail)
+                    .frame(height: 10)
+                    .overlay {
+                        VStack {
+                            Rectangle().fill(Color.white.opacity(0.25)).frame(height: 0.5)
+                            Spacer()
+                            Rectangle().fill(Color.black.opacity(0.12)).frame(height: 0.5)
+                        }
+                    }
+            }
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+        }
         .simultaneousGesture(
             DragGesture(minimumDistance: 24).onEnded { value in
                 guard let onSwipe else { return }
@@ -148,10 +212,10 @@ struct RowStrip: View {
 
     @ViewBuilder
     private func tile(_ module: Module) -> some View {
-        let tile = SwitchTile(module: module, state: state(module))
+        let tile = SwitchTile(module: module, state: state(module), compact: height < 50)
         if let onTap {
             Button { onTap(module) } label: { tile }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableStyle())
         } else {
             tile
         }
