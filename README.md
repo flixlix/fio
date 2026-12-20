@@ -27,6 +27,11 @@ pnpm dev
 | cron `17 3 * * *` | Scheduled trigger                         | Nightly jobs         |
 
 | `DATABASE_URL` | Secret | Postgres connection string; locally from `apps/web/.dev.vars` |
+| `BETTER_AUTH_SECRET` | Secret | Signs sessions; at least 32 characters (`openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | Secret | Public base URL, for example `http://localhost:3000` |
+| `AUTH_EMAIL_PASSWORD` | Secret | `true` turns on email and password sign-up (for local testing) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Secrets | Turn on Google sign-in when both are set |
+| `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_ID` | Secrets | Turn on Sign in with Apple when the ID and secret are set |
 
 Nothing is deployed yet.
 
@@ -39,3 +44,11 @@ Nothing is deployed yet.
 - Writes check the version without locks: one SQL statement updates the site only if its version is unchanged and appends the op row, so it works over Neon's HTTP driver. A lost race re-reads and retries.
 - Tests run against in-process PGlite with the real migrations.
 - After changing the schema: `pnpm db:generate`. To apply migrations to a real database: `DATABASE_URL=… pnpm --filter @workspace/db migrate`.
+
+## Auth
+
+`packages/auth` configures Better Auth (ADR 0005) on the same database. The Worker serves it under `/api/auth/*`.
+
+- Always on: magic link (the email goes to `EMAIL_QUEUE`) and passkeys.
+- Configurable: Google and Apple turn on when their client ID and secret are set; email and password turns on with `AUTH_EMAIL_PASSWORD=true`.
+- The web app uses the session cookie. Native apps send `Authorization: Bearer <token>`, where the token comes from the `set-auth-token` response header on sign-in (bearer plugin).
