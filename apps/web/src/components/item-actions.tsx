@@ -12,7 +12,6 @@ import { useMemo, useState } from "react"
 
 import { itemCode } from "@/data/site-search"
 import type { SiteItem } from "@/data/site-search"
-import { background } from "@/lib/background"
 import { useSite } from "@/lib/site-context"
 
 const COPIED_MS = 1800
@@ -48,7 +47,7 @@ function CopyLink({ item }: { item: SiteItem }) {
       size="lg"
       className="col-span-2 h-11"
       onClick={() => {
-        background(copy())
+        void copy()
       }}
     >
       {copied ? (

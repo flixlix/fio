@@ -10,7 +10,6 @@ import { useEffect, useEffectEvent, useRef, useState } from "react"
 import type { KeyboardEvent } from "react"
 
 import { AskThread } from "@/components/ask-thread"
-import { background } from "@/lib/background"
 import { useSite } from "@/lib/site-context"
 import { useAsk } from "@/lib/use-ask"
 
@@ -107,16 +106,16 @@ function AskPage() {
   const { messages, busy, ask, stop } = useAsk(index)
   const handled = useRef("")
   const askNow = (question: string) => {
-    background(ask(question))
+    void ask(question)
   }
   const askFromLink = useEffectEvent((question: string) => {
-    background(ask(question))
+    void ask(question)
   })
 
   useEffect(() => {
     if (q === "" || handled.current === q) return
     handled.current = q
-    background(navigate({ search: {}, replace: true }))
+    void navigate({ search: {}, replace: true })
     askFromLink(q)
   }, [q, navigate])
 

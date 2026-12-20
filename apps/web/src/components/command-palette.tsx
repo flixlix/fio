@@ -16,7 +16,6 @@ import type { CodeTone } from "@/components/code-tone"
 import { KindIcon } from "@/components/kind-icon"
 import type { IndexEntryKind, SiteIndex } from "@/data/site-index"
 import { normalizeText } from "@/data/text"
-import { background } from "@/lib/background"
 import { useSelection } from "@/lib/selection"
 import { useSite } from "@/lib/site-context"
 
@@ -146,13 +145,11 @@ export function CommandPalette({
     }
     const room = groups.rooms.find((o) => o.value === value)
     if (!room) return
-    background(
-      navigate({
-        to: "/s/$siteId/rooms",
-        params,
-        search: { room: room.target },
-      })
-    )
+    void navigate({
+      to: "/s/$siteId/rooms",
+      params,
+      search: { room: room.target },
+    })
   }
 
   return (

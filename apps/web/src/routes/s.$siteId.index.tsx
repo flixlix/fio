@@ -19,7 +19,6 @@ import { CodeBadge } from "@/components/code-badge"
 import { ItemLink } from "@/components/item-link"
 import { ResultCard } from "@/components/result-card"
 import { searchSite } from "@/data/site-search"
-import { background } from "@/lib/background"
 import { useSite } from "@/lib/site-context"
 
 type FindSearch = { q?: string }
@@ -181,14 +180,12 @@ function FindPage() {
   const navigate = useNavigate({ from: Route.fullPath })
 
   const setQuery = (value: string) => {
-    background(
-      navigate({
-        search: ({ q: _previous, ...rest }) =>
-          value === "" ? rest : { ...rest, q: value },
-        replace: true,
-        resetScroll: false,
-      })
-    )
+    void navigate({
+      search: ({ q: _previous, ...rest }) =>
+        value === "" ? rest : { ...rest, q: value },
+      replace: true,
+      resetScroll: false,
+    })
   }
 
   return (

@@ -10,7 +10,6 @@ import { useEffect, useMemo } from "react"
 import { RoomCard } from "@/components/room-card"
 import type { FloorView, IndexEntry, SiteIndex } from "@/data/site-index"
 import { entriesForRoom } from "@/data/site-search"
-import { background } from "@/lib/background"
 import { useSite } from "@/lib/site-context"
 
 const SHOW = ["all", "power", "network"] as const
@@ -66,14 +65,12 @@ function ShowToggle({ show }: { show: Show }) {
       value={value}
       deselectable={false}
       onValueChange={([next]) => {
-        background(
-          navigate({
-            search: ({ show: _previous, ...rest }) =>
-              isShow(next) && next !== "all" ? { ...rest, show: next } : rest,
-            replace: true,
-            resetScroll: false,
-          })
-        )
+        void navigate({
+          search: ({ show: _previous, ...rest }) =>
+            isShow(next) && next !== "all" ? { ...rest, show: next } : rest,
+          replace: true,
+          resetScroll: false,
+        })
       }}
       className="w-full lg:w-auto"
     >
