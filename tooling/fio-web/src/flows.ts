@@ -21,6 +21,26 @@ const crawlLimit = 60
 
 const pdfMagic = "%PDF-"
 
+function addLocalSite({ from, name }: { from: string; name: string }) {
+  const storage = globalThis.localStorage
+  const source: unknown = JSON.parse(
+    storage.getItem(`fio:site:${from}`) ?? "{}"
+  )
+  const id = "site_garage"
+  const base = typeof source === "object" && source !== null ? source : {}
+  const copy = { ...base, id, name }
+  storage.setItem(`fio:site:${id}`, JSON.stringify(copy))
+  const index: unknown = JSON.parse(storage.getItem("fio:sites") ?? "[]")
+  const list: unknown[] = Array.isArray(index) ? index : []
+  const summary = {
+    id,
+    name,
+    version: 1,
+    updatedAt: "2026-02-01T09:00:00.000Z",
+  }
+  storage.setItem("fio:sites", JSON.stringify([...list, summary]))
+}
+
 function localPaths() {
   return [...globalThis.document.querySelectorAll("a[href]")]
     .filter((a) => a instanceof HTMLAnchorElement)
@@ -139,6 +159,7 @@ export const flows: readonly Flow[] = [
     needsDb: true,
     run: async ({ page, visit, capture }) => {
       await visit("/sign-in")
+      await page.evaluate(addLocalSite, { from: site, name: "Garage" })
       await capture("sign-in")
       await page.getByLabel("Email").fill(account.email)
       await page.getByLabel("Password").fill(account.password)

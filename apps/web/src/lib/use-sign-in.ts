@@ -2,7 +2,11 @@ import { useNavigate } from "@tanstack/react-router"
 import * as React from "react"
 
 import { authClient } from "@/lib/auth-client"
-import { setRepositoryMode } from "@/lib/repository"
+import {
+  adoptLocal,
+  rememberLinkSent,
+  setRepositoryMode,
+} from "@/lib/repository"
 
 export type SignInStatus =
   | { kind: "idle" }
@@ -22,6 +26,7 @@ export function useSignIn() {
 
   const finish = React.useCallback(async () => {
     setRepositoryMode("remote")
+    await adoptLocal()
     await navigate({ to: "/" })
   }, [navigate])
 
@@ -46,7 +51,12 @@ export function useSignIn() {
       email,
       callbackURL: "/",
     })
-    setStatus(error ? failed(error.message) : { kind: "link-sent", email })
+    if (error) {
+      setStatus(failed(error.message))
+      return
+    }
+    rememberLinkSent()
+    setStatus({ kind: "link-sent", email })
   }, [])
 
   const withPasskey = React.useCallback(async () => {

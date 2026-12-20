@@ -5,11 +5,12 @@ import {
 } from "@workspace/core"
 import type { AiEditor, SiteRepository } from "@workspace/core"
 import {
+  adoptLocalSites,
   createApiClient,
   createLocalCache,
   createSyncedRepository,
 } from "@workspace/client"
-import type { SyncedRepository } from "@workspace/client"
+import type { AdoptReport, SyncedRepository } from "@workspace/client"
 
 import { authClient } from "@/lib/auth-client"
 
@@ -19,9 +20,12 @@ let local: SiteRepository | null = null
 let remote: SyncedRepository | null = null
 let aiEditor: AiEditor | null = null
 let checked: Promise<RepositoryMode> | null = null
+let adopting: Promise<AdoptReport> | null = null
 
 const lastSiteKey = "fio:last-site"
 const modeKey = "fio:mode"
+const linkSentKey = "fio:link-sent"
+const linkLifetimeMs = 900_000
 
 function hasLocalStorage(): boolean {
   return "localStorage" in globalThis
@@ -44,18 +48,67 @@ function localRepository(): SiteRepository {
   return local
 }
 
+function apiClient() {
+  return createApiClient({
+    baseUrl: globalThis.location.origin,
+    fetch: async (input, init) => {
+      const response = await globalThis.fetch(input, init)
+      return response
+    },
+  })
+}
+
 export function remoteRepository(): SyncedRepository {
   remote ??= createSyncedRepository({
-    api: createApiClient({
-      baseUrl: globalThis.location.origin,
-      fetch: async (input, init) => {
-        const response = await globalThis.fetch(input, init)
-        return response
-      },
-    }),
+    api: apiClient(),
     cache: createLocalCache(globalThis.localStorage),
   })
   return remote
+}
+
+async function runAdopt(): Promise<AdoptReport> {
+  try {
+    const report = await adoptLocalSites({
+      api: apiClient(),
+      local: localRepository(),
+    })
+    return report
+  } finally {
+    adopting = null
+  }
+}
+
+export async function adoptLocal(): Promise<AdoptReport> {
+  adopting ??= runAdopt()
+  const report = await adopting
+  return report
+}
+
+export function rememberLinkSent(): boolean {
+  try {
+    globalThis.localStorage.setItem(linkSentKey, String(Date.now()))
+    return true
+  } catch {
+    return false
+  }
+}
+
+function forgetLinkSent(): boolean {
+  try {
+    globalThis.localStorage.removeItem(linkSentKey)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function linkPending(): boolean {
+  try {
+    const sent = Number(globalThis.localStorage.getItem(linkSentKey))
+    return sent > 0 && Date.now() - sent < linkLifetimeMs
+  } catch {
+    return false
+  }
 }
 
 export function repositoryMode(): RepositoryMode {
@@ -77,6 +130,10 @@ async function checkSession(): Promise<RepositoryMode> {
     if (error) return repositoryMode()
     const mode = data ? "remote" : "local"
     setRepositoryMode(mode)
+    if (mode === "remote") {
+      forgetLinkSent()
+      await adoptLocal()
+    }
     return mode
   } catch {
     return repositoryMode()
@@ -84,7 +141,8 @@ async function checkSession(): Promise<RepositoryMode> {
 }
 
 export async function ensureRepositoryMode(): Promise<RepositoryMode> {
-  if (!hasLocalStorage() || storedMode() === "local") return "local"
+  if (!hasLocalStorage()) return "local"
+  if (storedMode() === "local" && !linkPending()) return "local"
   checked ??= checkSession()
   const mode = await checked
   return mode
