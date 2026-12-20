@@ -4,7 +4,7 @@ The fio identity: logo sources, app icons and Open Graph templates.
 
 ## The mark
 
-“Fio” is Portuguese and Italian for wire. The mark is one cable that leaves a terminal (the copper dot), runs down the stem of an **i**, turns along the bottom and closes into the loop of an **o**. The wordmark is Satoshi Medium, outlined, with the dot of the i set in copper.
+“Fio” is Portuguese and Italian for wire. The mark is one cable that leaves a terminal (the copper dot), runs down the stem of an **i**, turns along the bottom and closes into the loop of an **o**. The wordmark is Geist Medium, outlined, with the dot of the i set in copper.
 
 | File                     | Use                                                                 |
 | ------------------------ | ------------------------------------------------------------------- |
@@ -31,9 +31,11 @@ The app keeps the shadcn neutral theme with indigo for actions, links and focus.
 
 ## Type
 
-Satoshi (Indian Type Foundry, via Fontshare) for everything: Medium (500) for the wordmark, Bold (700) for headlines, Regular (400) for body. Use tabular figures for breaker and port codes such as `F12` or `P07`.
+The wordmark is drawn from Geist Medium and lives only as outlines in the logo files; never retype it.
 
-Satoshi is licensed under the ITF Free Font License. It may be used and self-hosted for fio's own website and apps, and in logos and images. It may not be modified (no subsetting or format conversion), shared through a public repository, or offered to third parties. Keep this repository private while it contains the font files, and get any new copy from fontshare.com.
+Satoshi (Indian Type Foundry, via Fontshare) is the typeface for everything else: headings in Bold (700), body in Regular (400), labels and buttons in Medium (500). Use tabular figures for breaker and port codes such as `F12` or `P07`.
+
+Satoshi is licensed under the ITF Free Font License. It may be used and self-hosted for fio's own website and apps, and in images such as the OG cards. It may not be modified (no subsetting or format conversion), shared through a public repository, or offered to third parties. Keep this repository private while it contains the font files, and get any new copy from fontshare.com.
 
 ## Printed labels
 
