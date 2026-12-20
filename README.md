@@ -36,7 +36,22 @@ pnpm dev
 | `RESEND_API_KEY`, `EMAIL_FROM` | Secrets | Send queued email through Resend; without a key, queued email is dropped (use `AUTH_EMAIL_PASSWORD=true` locally) |
 | `SENTRY_DSN` | Secret | Report Worker errors to Sentry; off when unset |
 
-Nothing is deployed yet.
+## Deploy
+
+Production runs at https://fio.luca-felix.com: the Worker `fio` on Cloudflare, served through Cloudflare for SaaS on the `ciborro.casa` zone (DNS for `fio` stays at Vercel), with the Neon project `fio` in Frankfurt.
+
+`.github/workflows/ci.yml`:
+
+| Event          | Jobs                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| Pull request   | `pnpm check` and `pnpm test`; then a Neon branch `pr-<N>`, migrated, and a preview version with a comment |
+| Push to `main` | `pnpm check` and `pnpm test`; migrate production Neon; `cf deploy`; check `/api/health`                   |
+| PR closed      | Delete the Neon branch `pr-<N>`                                                                           |
+
+- Previews upload to a separate Worker, `fio-preview`, so a production deploy never inherits a preview's secrets. `FIO_DEPLOY_TARGET=preview` switches `cloudflare.config.ts` to it: its own queue (`fio-email-preview`, no consumer, so previews never send email) and bucket (`fio-preview-backups`), and no cron.
+- Each preview version carries its own secrets: the Neon branch URL, a fresh `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` set to `https://pr-<N>-fio-preview.<subdomain>.workers.dev` (so sign-in and passkeys work there) and email and password sign-up on.
+- Repository settings → Secrets and variables → Actions: secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `NEON_API_KEY`, variable `NEON_PROJECT_ID`.
+- Routes and the custom hostname are managed in Cloudflare, not in the config; `cf deploy` leaves routes it does not declare in place.
 
 ## Database
 
