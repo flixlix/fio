@@ -183,7 +183,7 @@ function ModuleFace({
         {m.code}
       </span>
       {!mini && (
-        <span className="line-clamp-3 hidden text-xs leading-snug break-words hyphens-auto text-muted-foreground in-data-[related=true]:text-foreground/80 in-data-[selected=true]:text-foreground/80 sm:block">
+        <span className="line-clamp-3 hidden text-xs leading-snug hyphens-auto text-muted-foreground in-data-[related=true]:text-foreground/80 in-data-[selected=true]:text-foreground/80 sm:block">
           {m.label}
         </span>
       )}
