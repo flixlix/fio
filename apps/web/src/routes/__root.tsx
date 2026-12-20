@@ -15,12 +15,51 @@ export const Route = createRootRoute({
       {
         title: "fio",
       },
+      {
+        name: "description",
+        content: "Your electrical panel and network cabinet, mapped.",
+      },
+      {
+        name: "theme-color",
+        media: "(prefers-color-scheme: light)",
+        content: "#ffffff",
+      },
+      {
+        name: "theme-color",
+        media: "(prefers-color-scheme: dark)",
+        content: "#0a0a0a",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "fio" },
+      { property: "og:title", content: "fio" },
+      {
+        property: "og:description",
+        content: "Your electrical panel and network cabinet, mapped.",
+      },
+      { property: "og:image", content: "/og.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: "fio: know what every breaker feeds.",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "fio" },
+      {
+        name: "twitter:description",
+        content: "Your electrical panel and network cabinet, mapped.",
+      },
+      { name: "twitter:image", content: "/og.png" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
     ],
   }),
   notFoundComponent: () => (
