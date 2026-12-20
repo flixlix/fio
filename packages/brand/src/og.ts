@@ -30,7 +30,7 @@ const nameSize = (name: string) => {
 
 const embed = (svg: string, x: number, y: number, height: number) => {
   const viewBox = /viewBox="([^"]+)"/.exec(svg)?.[1] ?? "0 0 1 1"
-  const [, , w, h] = viewBox.split(" ").map(Number)
+  const [, , w = 1, h = 1] = viewBox.split(" ").map(Number)
   const width = (w / h) * height
   const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")
   return `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="${viewBox}">${inner}</svg>`
