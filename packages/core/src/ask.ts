@@ -2,12 +2,11 @@ import type { Site } from "./schema"
 import {
   buildSiteIndex,
   locationOf,
-  lowerFirst,
-  normalizeText,
   protectsRange,
   searchSite,
 } from "./site-index"
 import type { SiteIndex } from "./site-index"
+import { lowerFirst, normalizeText } from "./text"
 
 export type AskRole = "user" | "assistant"
 

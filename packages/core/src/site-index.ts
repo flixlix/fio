@@ -1,8 +1,17 @@
-import { layoutPanel, roomIndex } from "./derive"
+import { layoutPanel } from "./derive"
 import type { Cabinet, Module, Panel, PointKind, Site } from "./schema"
+import { normalizeText, slugify } from "./text"
+
+export type RoomView = {
+  id: string
+  name: string
+  slug: string
+  floor: string
+}
 
 export type PointView = {
   id: string
+  roomId: string | null
   room: string
   name: string
   kind: PointKind
@@ -20,6 +29,7 @@ export type PanelModule = Omit<Module, "points"> & {
 export type PortView = {
   key: string
   n: number
+  roomId: string | null
   room: string
   jack: string
   device: string
@@ -46,6 +56,7 @@ export type IndexEntryKind = PointKind | "data"
 
 export type IndexEntry = {
   kind: IndexEntryKind
+  roomId: string | null
   room: string
   name: string
   module: PanelModule | null
@@ -64,6 +75,8 @@ export type SiteItem =
       cabinetId: string
     }
 
+export type FloorView = { id: string; name: string; rooms: RoomView[] }
+
 export type SiteIndex = {
   site: Site
   name: string
@@ -74,10 +87,18 @@ export type SiteIndex = {
   rcds: PanelModule[]
   ports: PortView[]
   entries: IndexEntry[]
-  floors: { name: string; rooms: string[] }[]
-  rooms: string[]
+  floors: FloorView[]
+  rooms: RoomView[]
   byKey: Map<string, PanelModule>
-  roomBySlug: Map<string, string>
+  roomById: Map<string, RoomView>
+  roomBySlug: Map<string, RoomView>
+}
+
+export const NO_ROOM: RoomView = {
+  id: "",
+  name: "No room",
+  slug: "no-room",
+  floor: "",
 }
 
 const KIND_WORDS: Record<IndexEntryKind, string> = {
@@ -95,49 +116,53 @@ const STOP_WORDS = new Set(
 
 const CODE_TOKEN = /^[a-z]{1,4}\d+(?:~\d+)?$/
 
-export function normalizeText(value: string) {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[\u2018\u2019]/g, "'")
-}
-
-export function slugify(value: string) {
-  return normalizeText(value)
-    .replace(/'/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
-
-export function lowerFirst(text: string) {
-  const [first = ""] = text.split(/\s/)
-  if (/[A-Z]/.test(first.slice(1))) return text
-  return text.charAt(0).toLowerCase() + text.slice(1)
-}
-
 export function portKey(n: number, ordinal = 1) {
   return ordinal > 1 ? `P${n}~${ordinal}` : `P${n}`
 }
 
+function freeKey(taken: Map<string, unknown>, base: string) {
+  if (!taken.has(base)) return base
+  let n = 2
+  while (taken.has(`${base}~${n}`)) n++
+  return `${base}~${n}`
+}
+
+function roomViews(site: Site) {
+  const bySlug = new Map<string, RoomView>()
+  const floors: FloorView[] = site.floors.map((floor) => ({
+    id: floor.id,
+    name: floor.name,
+    rooms: floor.rooms.map((room) => {
+      const base = slugify(room.name) || "room"
+      const withFloor = `${base}-${slugify(floor.name)}`
+      let slug = bySlug.has(base) ? withFloor : base
+      for (let n = 2; bySlug.has(slug); n++) slug = `${withFloor}-${n}`
+      const view = { id: room.id, name: room.name, slug, floor: floor.name }
+      bySlug.set(slug, view)
+      return view
+    }),
+  }))
+  return { floors, bySlug }
+}
+
 export function buildSiteIndex(site: Site): SiteIndex {
-  const roomRefs = roomIndex(site)
-  const floorOfRoom = new Map(
-    [...roomRefs.values()].map(({ room, floor }) => [room.name, floor.name])
-  )
+  const { floors, bySlug } = roomViews(site)
+  const roomById = new Map(floors.flatMap((f) => f.rooms).map((r) => [r.id, r]))
   const roomName = (id: string | null) =>
-    id ? (roomRefs.get(id)?.room.name ?? "") : ""
+    id ? (roomById.get(id)?.name ?? "") : ""
+  const floorName = (id: string | null) =>
+    id ? (roomById.get(id)?.floor ?? "") : ""
 
   const byKey = new Map<string, PanelModule>()
-  const panels: PanelIndex[] = site.panels.map((panel, p) => {
+  const panels: PanelIndex[] = site.panels.map((panel) => {
     const byId = new Map<string, PanelModule>()
-    const rows = layoutPanel(panel)
+    const layout = layoutPanel(panel)
+    const rows = layout
       .filter((r) => r.modules.length)
       .map((r) => ({
         row: r.row,
         modules: r.modules.map(({ module: m, slot }) => {
-          const code = m.code.toUpperCase()
-          const key = byKey.has(code) ? `${code}~${p + 1}` : code
+          const key = freeKey(byKey, m.code.toUpperCase())
           const view: PanelModule = {
             ...m,
             key,
@@ -145,6 +170,7 @@ export function buildSiteIndex(site: Site): SiteIndex {
             panelId: panel.id,
             points: m.points.map((pt) => ({
               id: pt.id,
+              roomId: pt.roomId,
               room: roomName(pt.roomId),
               name: pt.name,
               kind: pt.kind,
@@ -165,7 +191,7 @@ export function buildSiteIndex(site: Site): SiteIndex {
         up.protects.push(m)
       }
     }
-    const used = Math.max(0, ...layoutPanel(panel).map((r) => r.usedUnits))
+    const used = Math.max(0, ...layout.map((r) => r.usedUnits))
     return { panel, rows, modules, cols: Math.max(panel.unitsPerRow, used) }
   })
 
@@ -175,6 +201,7 @@ export function buildSiteIndex(site: Site): SiteIndex {
       .map((port) => ({
         key: portKey(port.n, c + 1),
         n: port.n,
+        roomId: port.roomId,
         room: roomName(port.roomId),
         jack: port.jack,
         device: port.device,
@@ -197,8 +224,8 @@ export function buildSiteIndex(site: Site): SiteIndex {
     if (m.type !== "breaker") continue
     for (const pt of m.points) {
       entries.push(
-        makeEntry(pt.kind, pt.room, pt.name, m, null, [
-          floorOfRoom.get(pt.room) ?? "",
+        makeEntry(pt.kind, pt.roomId, pt.room, pt.name, m, null, [
+          floorName(pt.roomId),
           m.code,
           m.label,
           m.rating,
@@ -209,8 +236,8 @@ export function buildSiteIndex(site: Site): SiteIndex {
   for (const p of ports) {
     if (!p.room && !p.jack && !p.device) continue
     entries.push(
-      makeEntry("data", p.room, p.jack || "Jack", null, p, [
-        floorOfRoom.get(p.room) ?? "",
+      makeEntry("data", p.roomId, p.room, p.jack || "Jack", null, p, [
+        floorName(p.roomId),
         `P${p.n}`,
         p.device,
         p.poe ? "poe" : "",
@@ -218,15 +245,11 @@ export function buildSiteIndex(site: Site): SiteIndex {
     )
   }
 
-  const floors = site.floors.map((f) => ({
-    name: f.name,
-    rooms: f.rooms.map((r) => r.name),
-  }))
-  const unplaced = entries.some((e) => !e.room)
-  if (unplaced) floors.push({ name: "No room", rooms: [""] })
-  const rooms = floors
-    .flatMap((f) => f.rooms)
-    .filter((r) => r && entries.some((e) => e.room === r))
+  const placed = (id: string) => entries.some((e) => e.roomId === id)
+  const unplaced = entries.some((e) => !e.roomId || !roomById.has(e.roomId))
+  const allFloors = unplaced
+    ? [...floors, { id: "", name: NO_ROOM.name, rooms: [NO_ROOM] }]
+    : floors
 
   return {
     site,
@@ -238,15 +261,17 @@ export function buildSiteIndex(site: Site): SiteIndex {
     rcds: modules.filter((m) => m.type === "rcd"),
     ports,
     entries,
-    floors,
-    rooms,
+    floors: allFloors,
+    rooms: floors.flatMap((f) => f.rooms).filter((r) => placed(r.id)),
     byKey,
-    roomBySlug: new Map(rooms.map((r) => [slugify(r), r])),
+    roomById,
+    roomBySlug: bySlug,
   }
 }
 
 function makeEntry(
   kind: IndexEntryKind,
+  roomId: string | null,
   room: string,
   name: string,
   module: PanelModule | null,
@@ -258,6 +283,7 @@ function makeEntry(
   )
   return {
     kind,
+    roomId,
     room,
     name,
     module,
@@ -267,11 +293,11 @@ function makeEntry(
   }
 }
 
-export function panelOf(index: SiteIndex, module: PanelModule) {
+export function indexPanelOf(index: SiteIndex, module: PanelModule) {
   return index.panels.find((p) => p.panel.id === module.panelId) ?? null
 }
 
-export function cabinetOf(index: SiteIndex, cabinetId: string) {
+export function indexCabinetOf(index: SiteIndex, cabinetId: string) {
   return index.cabinets.find((c) => c.cabinet.id === cabinetId) ?? null
 }
 
@@ -384,8 +410,13 @@ export function searchSite(
   )
 }
 
-export function entriesForRoom(index: SiteIndex, room: string) {
-  return index.entries.filter((e) => e.room === room)
+export function entriesForRoom(index: SiteIndex, roomId: string) {
+  if (roomId === NO_ROOM.id) {
+    return index.entries.filter(
+      (e) => !e.roomId || !index.roomById.has(e.roomId)
+    )
+  }
+  return index.entries.filter((e) => e.roomId === roomId)
 }
 
 export function protectsRange(rcd: PanelModule, index: SiteIndex) {
