@@ -1,11 +1,8 @@
 import lockupDark from "@workspace/brand/svg/lockup-dark.svg?url"
 import lockup from "@workspace/brand/svg/lockup.svg?url"
-import logomarkDark from "@workspace/brand/svg/logomark-dark.svg?url"
-import logomark from "@workspace/brand/svg/logomark.svg?url"
 
 const ASSETS = {
   lockup: { light: lockup, dark: lockupDark },
-  logomark: { light: logomark, dark: logomarkDark },
 }
 
 export function BrandMark({

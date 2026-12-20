@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router"
 
 import { BrandMark } from "@/components/brand-mark"
 import { SignInForm } from "@/components/sign-in-form"
+import { DemoPanelRow, SignInShowcase } from "@/components/sign-in-showcase"
 
 export const Route = createFileRoute("/sign-in")({
   ssr: false,
@@ -19,13 +20,16 @@ function SignIn() {
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-center">
-          <div className="w-full max-w-xs">
+          <div className="flex w-full max-w-xs flex-col gap-8">
+            <div aria-hidden className="md:hidden">
+              <DemoPanelRow />
+            </div>
             <SignInForm />
           </div>
         </div>
       </main>
-      <div className="relative hidden items-center justify-center bg-muted md:flex">
-        <BrandMark variant="logomark" alt="" className="size-40" />
+      <div className="hidden items-center justify-center bg-muted p-10 md:flex">
+        <SignInShowcase />
       </div>
     </div>
   )
