@@ -17,7 +17,7 @@ struct SwitchTile: View {
             Text(module.code)
                 .font(.fio(.caption, .semibold, mono: true))
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .minimumScaleFactor(0.4)
             if module.type != .breaker, module.units > 1 {
                 Text(module.type.shortTitle)
                     .font(.fio(.caption2))
@@ -25,7 +25,7 @@ struct SwitchTile: View {
                     .minimumScaleFactor(0.6)
             }
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, 3)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(foreground)
         .background(background, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
@@ -71,12 +71,13 @@ private struct FreeSlots: View {
         RoundedRectangle(cornerRadius: 7, style: .continuous)
             .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
             .foregroundStyle(.tertiary)
-            .overlay {
+            .overlay(alignment: .leading) {
                 Text(units == 1 ? "free" : "\(units) free")
                     .font(.fio(.caption2))
                     .foregroundStyle(.tertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 8)
             }
             .accessibilityLabel(plural(units, "free slot"))
     }
@@ -94,7 +95,7 @@ struct RowStrip: View {
 
     @State private var width: CGFloat = 0
     private let spacing: CGFloat = 3
-    private let minimumSlot: CGFloat = 24
+    private let minimumSlot: CGFloat = 22
 
     private var modules: [Module] { panel.modules.filter { $0.row == row } }
     private var used: Int { modules.reduce(0) { $0 + max(1, $1.units) } }
@@ -108,7 +109,7 @@ struct RowStrip: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: contentWidth > width + 1) {
                 DINRailLayout(columns: columns, spacing: spacing) {
                     ForEach(modules) { module in
                         tile(module)
@@ -158,7 +159,7 @@ struct RowStrip: View {
 
     private func reveal(_ proxy: ScrollViewProxy) {
         guard let focus, contentWidth > width + 1 else { return }
-        withAnimation(.snappy) { proxy.scrollTo(focus, anchor: .center) }
+        withAnimation(.snappy) { proxy.scrollTo(focus, anchor: .trailing) }
     }
 }
 
@@ -480,14 +481,25 @@ struct PrimaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.fio(.body, .semibold))
-                .foregroundStyle(isEnabled ? ink : Color.secondary)
-                .frame(maxWidth: .infinity, minHeight: 30)
+            Text(title).font(.fio(.body, .semibold))
         }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
-        .tint(tint)
+        .buttonStyle(FilledButtonStyle(fill: isEnabled ? tint : Color(.systemGray5), ink: isEnabled ? ink : Color(.secondaryLabel)))
+    }
+}
+
+private struct FilledButtonStyle: ButtonStyle {
+    let fill: Color
+    let ink: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(ink)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(fill, in: Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .contentShape(Capsule())
     }
 }
 

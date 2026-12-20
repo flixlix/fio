@@ -29,11 +29,9 @@ struct StartView: View {
                 choice("Network cabinet", detail: "Patch ports, PoE · comes later", selected: false)
                     .disabled(true)
             }
-            Section("Panel name") {
+            Section {
                 TextField("Main panel", text: $panelName)
                     .textInputAutocapitalization(.sentences)
-            }
-            Section {
                 Button {
                     choosingRoom = true
                 } label: {
@@ -42,8 +40,10 @@ struct StartView: View {
                     }
                 }
                 .tint(.primary)
+            } header: {
+                Text("Panel")
             } footer: {
-                Text("Pick the room the panel is in, or add it. You can skip this.")
+                Text("The room is optional.")
             }
         }
         .navigationTitle(editor.site.panels.isEmpty ? "New panel" : "Another panel")
@@ -414,6 +414,7 @@ struct RoomsSetupView: View {
             }
         }
         .navigationTitle("Rooms")
+        .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
         .flowBottomBar {
             PrimaryButton("Start mapping") { navigator.push(.choose) }
