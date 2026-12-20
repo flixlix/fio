@@ -1,32 +1,11 @@
-import {
-  RiFridgeLine,
-  RiLightbulbLine,
-  RiPlugLine,
-  RiRouterLine,
-} from "@remixicon/react"
-import type { RemixiconComponentType } from "@remixicon/react"
-
-import type { EntryKind } from "@/data/site-index"
-
-export const KIND_ICONS: Record<EntryKind, RemixiconComponentType> = {
-  light: RiLightbulbLine,
-  socket: RiPlugLine,
-  appliance: RiFridgeLine,
-  data: RiRouterLine,
-}
-
-export const KIND_LABELS: Record<EntryKind, string> = {
-  light: "Light",
-  socket: "Socket",
-  appliance: "Appliance",
-  data: "Network jack",
-}
+import { KIND_ICONS, KIND_LABELS } from "@/components/kinds"
+import type { IndexEntryKind } from "@/data/site-index"
 
 export function KindIcon({
   kind,
-  className,
+  className = "",
 }: {
-  kind: EntryKind
+  kind: IndexEntryKind
   className?: string
 }) {
   const Icon = KIND_ICONS[kind]

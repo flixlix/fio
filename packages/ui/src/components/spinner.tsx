@@ -9,8 +9,7 @@ function Spinner({
   return (
     <RiLoaderLine
       data-slot="spinner"
-      role="status"
-      aria-label="Loading"
+      aria-hidden
       className={cn("size-4 animate-spin", className)}
       {...props}
     />

@@ -13,7 +13,7 @@ import {
   InputGroup,
   InputGroupAddon,
 } from "@workspace/ui/components/input-group"
-import { RiSearchLine, RiCheckLine } from "@remixicon/react"
+import { RiCheckLine, RiSearchLine } from "@remixicon/react"
 
 function Command({
   className,
@@ -71,7 +71,7 @@ function CommandInput({
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
       <InputGroup className="h-8! bg-input/50">
         <CommandPrimitive.CommandInput
-          aria-label={props.placeholder || "Search"}
+          aria-label={props.placeholder ?? "Search"}
           className={cn(
             "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
             className
@@ -134,7 +134,7 @@ function CommandGroup({
       )}
       {...props}
     >
-      {heading && (
+      {heading !== null && heading !== false && heading !== "" && (
         <CommandPrimitive.CommandGroupLabel cmdk-group-heading="">
           {heading}
         </CommandPrimitive.CommandGroupLabel>

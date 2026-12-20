@@ -3,25 +3,113 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { ItemLink } from "@/components/item-link"
 import { portKey } from "@/data/site-index"
-import type { CabinetIndex } from "@/data/site-index"
+import type { CabinetIndex, PortView } from "@/data/site-index"
+
+const PORT = cn(
+  "flex aspect-[3/4] flex-col items-center justify-between rounded-lg border border-background/15 bg-background/5 py-1 text-xs tabular-nums outline-none",
+  "data-[used=true]:bg-background/15",
+  "data-[selected=true]:border-primary data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+)
+
+function isUsed(port: PortView | null) {
+  return port !== null && (port.device !== "" || port.room !== "")
+}
+
+function portLabel(n: number, port: PortView | null) {
+  return port ? `Port ${n}, ${port.room} ${port.jack}` : `Port ${n}, spare`
+}
+
+function PortFace({
+  n,
+  port,
+  mini,
+}: {
+  n: number
+  port: PortView | null
+  mini: boolean
+}) {
+  return (
+    <>
+      <span>{n}</span>
+      <span
+        className={cn(
+          "block aspect-[5/4] w-3/5 rounded-[3px] border border-background/30 bg-foreground",
+          isUsed(port) && "border-background/70"
+        )}
+      />
+      <span className="flex h-3 items-center">
+        {port?.poe === true && !mini && (
+          <RiFlashlightFill aria-label="PoE" className="size-3" />
+        )}
+      </span>
+    </>
+  )
+}
+
+function PortCell({
+  n,
+  cabinet,
+  selected,
+  mini,
+}: {
+  n: number
+  cabinet: CabinetIndex
+  selected: string
+  mini: boolean
+}) {
+  const key = portKey(n, cabinet.ordinal)
+  const port = cabinet.portByN.get(n) ?? null
+  const isSelected = selected === key
+  const dataState = { "data-selected": isSelected, "data-used": isUsed(port) }
+
+  if (mini) {
+    return (
+      <div
+        className={cn(
+          PORT,
+          "rounded-md py-0.5 text-[9px]",
+          selected !== "" && !isSelected && "opacity-40"
+        )}
+        {...dataState}
+      >
+        <PortFace n={n} port={port} mini />
+      </div>
+    )
+  }
+
+  return (
+    <ItemLink
+      itemKey={key}
+      aria-label={portLabel(n, port)}
+      aria-current={isSelected}
+      className={cn(
+        PORT,
+        "min-h-11 hover:bg-background/25 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.97]"
+      )}
+      {...dataState}
+    >
+      <PortFace n={n} port={port} mini={false} />
+    </ItemLink>
+  )
+}
 
 export function PatchView({
   cabinet,
-  selectedKey,
+  selectedKey = "",
   mini = false,
-  className,
+  className = "",
 }: {
   cabinet: CabinetIndex
-  selectedKey?: string | null
+  selectedKey?: string
   mini?: boolean
   className?: string
 }) {
   const numbers = Array.from({ length: cabinet.portCount }, (_, i) => i + 1)
-  const selected = selectedKey?.toUpperCase()
+  const selected = selectedKey.toUpperCase()
 
   return (
     <div
-      aria-hidden={mini || undefined}
+      aria-hidden={mini}
       className={cn(
         "rounded-3xl bg-foreground p-3 text-background",
         mini && "pointer-events-none p-2",
@@ -34,58 +122,11 @@ export function PatchView({
           mini ? "grid-cols-12 gap-1" : "grid-cols-6 sm:grid-cols-12"
         )}
       >
-        {numbers.map((n) => {
-          const key = portKey(n, cabinet.ordinal)
-          const port = cabinet.portByN.get(n)
-          const used = Boolean(port?.device || port?.room)
-          const isSelected = selected === key
-          const className = cn(
-            "flex aspect-[3/4] flex-col items-center justify-between rounded-lg border border-background/15 bg-background/5 py-1 text-xs tabular-nums outline-none",
-            used && "bg-background/15",
-            "data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground",
-            mini && "rounded-md py-0.5 text-[9px]",
-            mini && selected && !isSelected && "opacity-40"
-          )
-          const content = (
-            <>
-              <span>{n}</span>
-              <span
-                className={cn(
-                  "block aspect-[5/4] w-3/5 rounded-[3px] border border-background/30 bg-foreground",
-                  used && "border-background/70"
-                )}
-              />
-              <span className="flex h-3 items-center">
-                {port?.poe && !mini && (
-                  <RiFlashlightFill aria-label="PoE" className="size-3" />
-                )}
-              </span>
-            </>
-          )
-          const state = { "data-selected": isSelected ? "" : undefined }
-          return (
-            <li key={n}>
-              {mini ? (
-                <div className={className} {...state}>
-                  {content}
-                </div>
-              ) : (
-                <ItemLink
-                  itemKey={key}
-                  aria-label={`Port ${n}${port ? `, ${port.room} ${port.jack}` : ", spare"}`}
-                  aria-current={isSelected ? "true" : undefined}
-                  className={cn(
-                    className,
-                    "min-h-11 hover:bg-background/25 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.97]"
-                  )}
-                  {...state}
-                >
-                  {content}
-                </ItemLink>
-              )}
-            </li>
-          )
-        })}
+        {numbers.map((n) => (
+          <li key={n}>
+            <PortCell n={n} cabinet={cabinet} selected={selected} mini={mini} />
+          </li>
+        ))}
       </ol>
     </div>
   )

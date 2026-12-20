@@ -3,6 +3,17 @@ import type { ComponentProps, MouseEvent } from "react"
 
 import { useSelection } from "@/lib/selection"
 
+function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  )
+}
+
 export function ItemLink({
   itemKey,
   onClick,
@@ -12,22 +23,14 @@ export function ItemLink({
   const router = useRouter()
   const { open } = useSelection()
   useLocation({ select: (location) => location.href })
-  const href = router.buildLocation({
+  const { href } = router.buildLocation({
     to: ".",
     search: (prev) => ({ ...prev, item: itemKey }),
-  }).href
+  })
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event)
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return
+    if (!isPlainClick(event)) return
     event.preventDefault()
     open(itemKey)
   }

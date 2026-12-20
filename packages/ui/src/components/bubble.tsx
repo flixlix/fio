@@ -1,10 +1,8 @@
 import * as React from "react"
-import {
-  mergeProps,
-  renderElement,
-  type RenderProp,
-} from "@ui-sdk/react/primitive"
-import { cva, type VariantProps } from "class-variance-authority"
+import { mergeProps, renderElement } from "@ui-sdk/react/primitive"
+import type { RenderProp } from "@ui-sdk/react/primitive"
+import { cva } from "class-variance-authority"
+import type { VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {

@@ -1,48 +1,53 @@
 import { getRouteApi, useNavigate, useRouter } from "@tanstack/react-router"
 import { useCallback, useMemo } from "react"
 
-import { resolveItem } from "@/data/site-index"
+import { resolveItem } from "@/data/site-search"
+import { background } from "@/lib/background"
 import { useSite } from "@/lib/site-context"
 
 const siteRoute = getRouteApi("/s/$siteId")
 
-let openedInApp = false
+const opened = { inApp: false }
 
 export function useSelection() {
   const { index } = useSite()
-  const { item: key } = siteRoute.useSearch()
+  const key = siteRoute.useSearch().item ?? ""
   const navigate = useNavigate()
   const router = useRouter()
   const item = useMemo(
-    () => (key ? resolveItem(index, key) : null),
+    () => (key === "" ? null : resolveItem(index, key)),
     [index, key]
   )
 
   const open = useCallback(
     (next: string) => {
-      if (!key) openedInApp = true
-      void navigate({
-        to: ".",
-        search: (prev) => ({ ...prev, item: next }),
-        replace: Boolean(key),
-        resetScroll: false,
-      })
+      if (key === "") opened.inApp = true
+      background(
+        navigate({
+          to: ".",
+          search: (prev) => ({ ...prev, item: next }),
+          replace: key !== "",
+          resetScroll: false,
+        })
+      )
     },
     [navigate, key]
   )
 
   const close = useCallback(() => {
-    if (openedInApp) {
-      openedInApp = false
+    if (opened.inApp) {
+      opened.inApp = false
       router.history.back()
       return
     }
-    void navigate({
-      to: ".",
-      search: (prev) => ({ ...prev, item: undefined }),
-      replace: true,
-      resetScroll: false,
-    })
+    background(
+      navigate({
+        to: ".",
+        search: ({ item: _closed, ...rest }) => rest,
+        replace: true,
+        resetScroll: false,
+      })
+    )
   }, [navigate, router])
 
   return { item, open, close }

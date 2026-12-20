@@ -1,51 +1,26 @@
-import {
-  RiHome4Line,
-  RiLayoutGridLine,
-  RiRouterLine,
-  RiSearchLine,
-  RiSparkling2Line,
-} from "@remixicon/react"
+import { RiSearchLine } from "@remixicon/react"
 import { Link } from "@tanstack/react-router"
-import type { RemixiconComponentType } from "@remixicon/react"
-import { Button } from "@workspace/ui/components/button"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
+import { cn } from "@workspace/ui/lib/utils"
 
+import { SITE_TABS } from "@/components/site-tabs"
 import { useSite } from "@/lib/site-context"
 
-type Tab = {
-  to:
-    | "/s/$siteId"
-    | "/s/$siteId/panel"
-    | "/s/$siteId/rooms"
-    | "/s/$siteId/ports"
-    | "/s/$siteId/ask"
-  label: string
-  icon: RemixiconComponentType
-  exact?: boolean
-}
-
-export const TABS: Tab[] = [
-  { to: "/s/$siteId", label: "Find", icon: RiSearchLine, exact: true },
-  { to: "/s/$siteId/panel", label: "Panel", icon: RiLayoutGridLine },
-  { to: "/s/$siteId/rooms", label: "Rooms", icon: RiHome4Line },
-  { to: "/s/$siteId/ports", label: "Ports", icon: RiRouterLine },
-  { to: "/s/$siteId/ask", label: "Ask", icon: RiSparkling2Line },
-]
-
 export function BottomTabs() {
-  const { siteId } = useSite()
+  const { params } = useSite()
   return (
     <nav
       aria-label="Sections"
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {TABS.map(({ to, label, icon: Icon, exact }) => (
+        {SITE_TABS.map(({ to, label, icon: Icon, activeOptions }) => (
           <li key={to}>
             <Link
               to={to}
-              params={{ siteId }}
-              activeOptions={{ exact, includeSearch: false }}
+              params={params}
+              activeOptions={activeOptions}
               className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground outline-none select-none focus-visible:text-foreground data-[status=active]:text-primary"
             >
               <Icon aria-hidden className="size-6" />
@@ -72,8 +47,13 @@ export function MobileHeader() {
   )
 }
 
+const desktopTab = cn(
+  buttonVariants({ variant: "ghost", size: "lg" }),
+  "text-muted-foreground data-[status=active]:bg-muted data-[status=active]:text-foreground"
+)
+
 export function DesktopHeader() {
-  const { siteId, index, openPalette } = useSite()
+  const { params, index, openPalette } = useSite()
   return (
     <header className="sticky top-0 z-20 hidden h-16 items-center gap-6 border-b bg-background/90 px-6 backdrop-blur-lg lg:flex">
       <div className="flex min-w-0 items-baseline gap-3">
@@ -85,23 +65,17 @@ export function DesktopHeader() {
         </span>
       </div>
       <nav aria-label="Sections" className="flex items-center gap-1">
-        {TABS.map(({ to, label, icon: Icon, exact }) => (
-          <Button
+        {SITE_TABS.map(({ to, label, icon: Icon, activeOptions }) => (
+          <Link
             key={to}
-            variant="ghost"
-            size="lg"
-            className="text-muted-foreground data-[status=active]:bg-muted data-[status=active]:text-foreground"
-            render={
-              <Link
-                to={to}
-                params={{ siteId }}
-                activeOptions={{ exact, includeSearch: false }}
-              />
-            }
+            to={to}
+            params={params}
+            activeOptions={activeOptions}
+            className={desktopTab}
           >
             <Icon data-icon="inline-start" />
             {label}
-          </Button>
+          </Link>
         ))}
       </nav>
       <Button

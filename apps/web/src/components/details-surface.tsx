@@ -13,7 +13,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 
 import { ItemDetails } from "@/components/item-details"
 import { useSelection } from "@/lib/selection"
@@ -48,28 +48,26 @@ export function DetailsDrawer() {
 
 export function DetailsPane() {
   const { item, close } = useSelection()
-  const ref = useRef<HTMLElement>(null)
+  const onEscape = useEffectEvent((event: KeyboardEvent) => {
+    if (!item || event.key !== "Escape" || event.defaultPrevented) return
+    const { target } = event
+    if (target instanceof Element && target.closest("dialog, [popover]")) return
+    close()
+  })
 
   useEffect(() => {
-    if (!item) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return
-      const { target } = event
-      if (target instanceof Element && target.closest("dialog, [popover]"))
-        return
-      close()
+    const listener = (event: KeyboardEvent) => {
+      onEscape(event)
     }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [item, close])
-
-  useEffect(() => {
-    ref.current?.scrollTo({ top: 0 })
-  }, [item?.key])
+    globalThis.addEventListener("keydown", listener)
+    return () => {
+      globalThis.removeEventListener("keydown", listener)
+    }
+  }, [])
 
   return (
     <aside
-      ref={ref}
+      key={item?.key ?? "none"}
       aria-label="Details"
       className="sticky top-16 hidden h-[calc(100svh-4rem)] overflow-y-auto border-l bg-background lg:block"
     >

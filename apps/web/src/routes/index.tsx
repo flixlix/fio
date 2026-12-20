@@ -1,14 +1,36 @@
 import { RiArrowRightSLine, RiPencilLine } from "@remixicon/react"
+import type { SiteSummary } from "@workspace/core"
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { Button } from "@workspace/ui/components/button"
+import { buttonVariants } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
+import { useMemo } from "react"
 
 import { listSites } from "@/data/reader"
 
 export const Route = createFileRoute("/")({
   ssr: false,
-  loader: () => listSites(),
+  loader: async () => {
+    const sites = await listSites()
+    return sites
+  },
   component: Home,
 })
+
+function SiteRow({ site }: { site: SiteSummary }) {
+  const params = useMemo(() => ({ siteId: site.id }), [site.id])
+  return (
+    <li>
+      <Link
+        to="/s/$siteId"
+        params={params}
+        className="flex min-h-16 items-center gap-3 px-4 outline-none hover:bg-muted focus-visible:bg-muted"
+      >
+        <span className="flex-1 font-medium">{site.name}</span>
+        <RiArrowRightSLine className="size-5 text-muted-foreground" />
+      </Link>
+    </li>
+  )
+}
 
 function Home() {
   const sites = Route.useLoaderData()
@@ -25,27 +47,19 @@ function Home() {
       </div>
       <ul className="flex flex-col divide-y overflow-hidden rounded-3xl border">
         {sites.map((s) => (
-          <li key={s.id}>
-            <Link
-              to="/s/$siteId"
-              params={{ siteId: s.id }}
-              className="flex min-h-16 items-center gap-3 px-4 outline-none hover:bg-muted focus-visible:bg-muted"
-            >
-              <span className="flex-1 font-medium">{s.name}</span>
-              <RiArrowRightSLine className="size-5 text-muted-foreground" />
-            </Link>
-          </li>
+          <SiteRow key={s.id} site={s} />
         ))}
       </ul>
-      <Button
-        variant="outline"
-        size="lg"
-        className="h-11 self-start"
-        render={<Link to="/setup" />}
+      <Link
+        to="/setup"
+        className={cn(
+          buttonVariants({ variant: "outline", size: "lg" }),
+          "h-11 self-start"
+        )}
       >
         <RiPencilLine data-icon="inline-start" />
         Set up a new site
-      </Button>
+      </Link>
     </main>
   )
 }

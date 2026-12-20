@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react"
 import { CodeBadge } from "@/components/code-badge"
 import { ItemLink } from "@/components/item-link"
 import { PanelView } from "@/components/panel-view"
-import { locationOf } from "@/data/site-index"
+import { locationOf } from "@/data/site-search"
 import type { PanelIndex } from "@/data/site-index"
 import { useSite } from "@/lib/site-context"
 
@@ -24,12 +24,12 @@ const siteRoute = getRouteApi("/s/$siteId")
 
 function PanelPage() {
   const { index } = useSite()
-  const { item } = siteRoute.useSearch()
+  const item = siteRoute.useSearch().item ?? ""
   const ref = useRef<HTMLDivElement>(null)
   const several = index.panels.length > 1
 
   useEffect(() => {
-    if (!item) return
+    if (item === "") return
     const el = ref.current?.querySelector<HTMLElement>("[aria-current=true]")
     el?.scrollIntoView({ block: "nearest", inline: "center" })
   }, [item])
@@ -58,7 +58,7 @@ function PanelPage() {
             </EmptyMedia>
             <EmptyTitle>No panel recorded yet</EmptyTitle>
             <EmptyDescription>
-              The owner hasn't added the electrical panel to this site.
+              The owner hasn&apos;t added the electrical panel to this site.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -83,10 +83,10 @@ function PanelSection({
   showName,
 }: {
   panel: PanelIndex
-  selectedKey?: string
+  selectedKey: string
   showName: boolean
 }) {
-  const selected = selectedKey?.toUpperCase()
+  const selected = selectedKey.toUpperCase()
   return (
     <section className="flex flex-col gap-4">
       {showName && (
@@ -104,7 +104,7 @@ function PanelSection({
             <li key={m.id}>
               <ItemLink
                 itemKey={m.key}
-                aria-current={selected === m.key ? "true" : undefined}
+                aria-current={selected === m.key}
                 className="flex min-h-16 items-center gap-3 px-4 py-2 outline-none hover:bg-muted focus-visible:bg-muted aria-[current=true]:bg-muted"
               >
                 <CodeBadge code={m.code} tone={m.type} />

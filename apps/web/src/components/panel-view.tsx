@@ -1,9 +1,9 @@
-import type { KeyboardEvent } from "react"
+import type { ModuleType } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
+import { useMemo } from "react"
+import type { KeyboardEvent } from "react"
 
 import { ItemLink } from "@/components/item-link"
-import type { ModuleType } from "@workspace/core"
-
 import type { PanelIndex, PanelModule } from "@/data/site-index"
 
 const LEVER: Record<ModuleType, string> = {
@@ -13,47 +13,64 @@ const LEVER: Record<ModuleType, string> = {
   other: "bg-muted-foreground/40",
 }
 
-function highlightSets(panel: PanelIndex, selectedKey?: string | null) {
-  const key = selectedKey?.toUpperCase()
+const CELL = cn(
+  "relative flex flex-col items-center rounded-xl border bg-card text-card-foreground outline-none",
+  "data-[selected=true]:z-10 data-[selected=true]:border-primary data-[selected=true]:ring-3 data-[selected=true]:ring-primary/40",
+  "data-[related=true]:border-dashed data-[related=true]:border-primary",
+  "data-[dimmed=true]:*:opacity-40"
+)
+
+const NAV_KEYS = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+])
+
+function highlightSets(panel: PanelIndex, selectedKey: string) {
+  const key = selectedKey.toUpperCase()
   const selected = panel.modules.find((m) => m.key === key)
   const related = new Set<string>()
   if (selected?.upstream) related.add(selected.upstream.key)
   for (const m of selected?.protects ?? []) related.add(m.key)
-  return { selected: selected?.key, related }
+  return { selected: selected?.key ?? "", related }
+}
+
+function rowOf(el: HTMLElement) {
+  return Number(el.dataset["row"])
+}
+
+function colOf(el: HTMLElement) {
+  return Number(el.dataset["col"])
+}
+
+function verticalTarget(all: HTMLElement[], current: HTMLElement, up: boolean) {
+  const rows = [...new Set(all.map((el) => rowOf(el)))]
+  const target = rows[rows.indexOf(rowOf(current)) + (up ? -1 : 1)]
+  const inRow = all.filter((el) => rowOf(el) === target)
+  return (
+    inRow.findLast((el) => colOf(el) <= colOf(current)) ?? inRow.at(0) ?? null
+  )
+}
+
+function focusTarget(key: string, all: HTMLElement[], current: HTMLElement) {
+  const i = all.indexOf(current)
+  if (key === "ArrowLeft") return all.at(Math.max(0, i - 1)) ?? null
+  if (key === "ArrowRight") return all[i + 1] ?? null
+  if (key === "Home") return all.at(0) ?? null
+  if (key === "End") return all.at(-1) ?? null
+  return verticalTarget(all, current, key === "ArrowUp")
 }
 
 function moveFocus(event: KeyboardEvent<HTMLAnchorElement>) {
-  const keys = [
-    "ArrowLeft",
-    "ArrowRight",
-    "ArrowUp",
-    "ArrowDown",
-    "Home",
-    "End",
-  ]
-  if (!keys.includes(event.key)) return
+  if (!NAV_KEYS.has(event.key)) return
   const current = event.currentTarget
   const root = current.closest("[data-panel]")
   if (!root) return
   const all = [...root.querySelectorAll<HTMLElement>("[data-module]")]
-  const i = all.indexOf(current)
-  const row = Number(current.dataset.row)
-  const slot = Number(current.dataset.col)
-  let next: HTMLElement | undefined
-  if (event.key === "ArrowLeft") next = all[i - 1]
-  if (event.key === "ArrowRight") next = all[i + 1]
-  if (event.key === "Home") next = all[0]
-  if (event.key === "End") next = all.at(-1)
-  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-    const rows = [...new Set(all.map((el) => Number(el.dataset.row)))]
-    const target = rows[rows.indexOf(row) + (event.key === "ArrowUp" ? -1 : 1)]
-    if (target !== undefined) {
-      const inRow = all.filter((el) => Number(el.dataset.row) === target)
-      next =
-        [...inRow].reverse().find((el) => Number(el.dataset.col) <= slot) ??
-        inRow[0]
-    }
-  }
+  const next = focusTarget(event.key, all, current)
   if (!next) return
   event.preventDefault()
   next.focus()
@@ -62,21 +79,24 @@ function moveFocus(event: KeyboardEvent<HTMLAnchorElement>) {
 
 export function PanelView({
   panel,
-  selectedKey,
+  selectedKey = "",
   mini = false,
-  className,
+  className = "",
 }: {
   panel: PanelIndex
-  selectedKey?: string | null
+  selectedKey?: string
   mini?: boolean
   className?: string
 }) {
   const { selected, related } = highlightSets(panel, selectedKey)
-  const hasSelection = Boolean(selected)
+  const gridStyle = useMemo(
+    () => ({ gridTemplateColumns: `repeat(${panel.cols}, minmax(0, 1fr))` }),
+    [panel.cols]
+  )
 
   return (
     <div
-      aria-hidden={mini || undefined}
+      aria-hidden={mini}
       className={cn(
         "rounded-3xl bg-muted p-3",
         mini && "pointer-events-none p-2",
@@ -91,12 +111,7 @@ export function PanelView({
                 Row {row}
               </span>
             )}
-            <div
-              className="relative grid gap-0.5 sm:gap-1"
-              style={{
-                gridTemplateColumns: `repeat(${panel.cols}, minmax(0, 1fr))`,
-              }}
-            >
+            <div className="relative grid gap-0.5 sm:gap-1" style={gridStyle}>
               <div className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded-sm bg-border" />
               {modules.map((m) => (
                 <ModuleCell
@@ -107,7 +122,7 @@ export function PanelView({
                   related={related.has(m.key)}
                   dimmed={
                     mini &&
-                    hasSelection &&
+                    selected !== "" &&
                     selected !== m.key &&
                     !related.has(m.key)
                   }
@@ -121,27 +136,14 @@ export function PanelView({
   )
 }
 
-function ModuleCell({
+function ModuleFace({
   module: m,
   mini,
-  selected,
-  related,
-  dimmed,
 }: {
   module: PanelModule
   mini: boolean
-  selected: boolean
-  related: boolean
-  dimmed: boolean
 }) {
-  const className = cn(
-    "relative flex flex-col items-center rounded-xl border bg-card text-card-foreground outline-none",
-    mini ? "h-12 gap-1 pt-1.5" : "h-24 gap-2 pt-2 pb-1.5 sm:px-1 lg:h-32",
-    "data-[selected]:z-10 data-[selected]:border-primary data-[selected]:ring-3 data-[selected]:ring-primary/40",
-    "data-[related]:border-dashed data-[related]:border-primary",
-    "data-[dimmed]:*:opacity-40"
-  )
-  const content = (
+  return (
     <>
       <span
         className={cn(
@@ -165,17 +167,36 @@ function ModuleCell({
       )}
     </>
   )
-  const style = { gridColumn: `span ${m.units}` }
-  const state = {
-    "data-selected": selected ? "" : undefined,
-    "data-related": related ? "" : undefined,
-    "data-dimmed": dimmed ? "" : undefined,
+}
+
+function ModuleCell({
+  module: m,
+  mini,
+  selected,
+  related,
+  dimmed,
+}: {
+  module: PanelModule
+  mini: boolean
+  selected: boolean
+  related: boolean
+  dimmed: boolean
+}) {
+  const style = useMemo(() => ({ gridColumn: `span ${m.units}` }), [m.units])
+  const dataState = {
+    "data-selected": selected,
+    "data-related": related,
+    "data-dimmed": dimmed,
   }
 
   if (mini) {
     return (
-      <div className={className} style={style} {...state}>
-        {content}
+      <div
+        className={cn(CELL, "h-12 gap-1 pt-1.5")}
+        style={style}
+        {...dataState}
+      >
+        <ModuleFace module={m} mini />
       </div>
     )
   }
@@ -183,20 +204,20 @@ function ModuleCell({
   return (
     <ItemLink
       itemKey={m.key}
-      aria-label={`${m.code}${m.label ? `, ${m.label}` : ""}`}
-      aria-current={selected ? "true" : undefined}
+      aria-label={m.label === "" ? m.code : `${m.code}, ${m.label}`}
+      aria-current={selected}
       data-module=""
       onKeyDown={moveFocus}
       data-row={m.row}
       data-col={m.slot}
       className={cn(
-        className,
-        "transition-transform hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
+        CELL,
+        "h-24 gap-2 pt-2 pb-1.5 transition-transform hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] sm:px-1 lg:h-32"
       )}
       style={style}
-      {...state}
+      {...dataState}
     >
-      {content}
+      <ModuleFace module={m} mini={false} />
     </ItemLink>
   )
 }

@@ -1,31 +1,26 @@
-import {
-  Outlet,
-  createFileRoute,
-  notFound,
-  useRouter,
-} from "@tanstack/react-router"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import type { Site } from "@workspace/core"
+import { Link, Outlet, createFileRoute } from "@tanstack/react-router"
+import { useCallback, useMemo, useState } from "react"
 
 import { CommandPalette } from "@/components/command-palette"
 import { DetailsDrawer, DetailsPane } from "@/components/details-surface"
 import { BottomTabs, DesktopHeader, MobileHeader } from "@/components/site-nav"
 import { readSite } from "@/data/reader"
-import { buildIndex } from "@/data/site-index"
-import { isEditableTarget, isMod, useMediaQuery } from "@/lib/hooks"
-import { getRepository } from "@/lib/repository"
+import { buildSiteIndex } from "@/data/site-index"
+import { useMediaQuery } from "@/lib/hooks"
 import { SiteContext } from "@/lib/site-context"
+import { usePaletteShortcuts, useSiteRefresh } from "@/lib/site-hooks"
 
 type SiteSearch = { item?: string }
 
 export const Route = createFileRoute("/s/$siteId")({
-  validateSearch: (search: Record<string, unknown>): SiteSearch => ({
-    item:
-      typeof search.item === "string" && search.item ? search.item : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): SiteSearch => {
+    const { item } = search
+    return typeof item === "string" && item !== "" ? { item } : {}
+  },
   ssr: false,
   loader: async ({ params }) => {
     const site = await readSite(params.siteId)
-    if (!site) throw notFound()
     return site
   },
   head: ({ loaderData }) => ({
@@ -34,42 +29,36 @@ export const Route = createFileRoute("/s/$siteId")({
   component: SiteLayout,
 })
 
-function SiteLayout() {
-  const data = Route.useLoaderData()
-  const { siteId } = Route.useParams()
-  const index = useMemo(() => buildIndex(data), [data])
+function SiteNotFound() {
+  return (
+    <main className="mx-auto flex min-h-svh max-w-lg flex-col gap-3 px-4 pt-16">
+      <h1 className="text-2xl font-semibold tracking-tight">Site not found</h1>
+      <p className="text-muted-foreground">
+        This link doesn&apos;t match a site saved on this device.
+      </p>
+      <Link
+        to="/"
+        className="font-medium text-primary underline-offset-4 hover:underline"
+      >
+        See your sites
+      </Link>
+    </main>
+  )
+}
+
+function SiteShell({ site, siteId }: { site: Site; siteId: string }) {
+  const index = useMemo(() => buildSiteIndex(site), [site])
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const openPalette = useCallback(() => setPaletteOpen(true), [])
+  const openPalette = useCallback(() => {
+    setPaletteOpen(true)
+  }, [])
   const isDesktop = useMediaQuery("(min-width: 1024px)")
-  const router = useRouter()
   const value = useMemo(
-    () => ({ siteId, index, openPalette }),
+    () => ({ siteId, params: { siteId }, index, openPalette }),
     [siteId, index, openPalette]
   )
-
-  useEffect(
-    () =>
-      getRepository().subscribe((event) => {
-        const id = event.type === "saved" ? event.site.id : event.siteId
-        if (id === siteId) void router.invalidate()
-      }),
-    [router, siteId]
-  )
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const typing = isEditableTarget(event.target)
-      if (isMod(event) && event.key.toLowerCase() === "k") {
-        event.preventDefault()
-        setPaletteOpen((open) => !open)
-      } else if (event.key === "/" && !typing) {
-        event.preventDefault()
-        setPaletteOpen(true)
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [])
+  useSiteRefresh(siteId)
+  usePaletteShortcuts(setPaletteOpen)
 
   return (
     <SiteContext value={value}>
@@ -88,4 +77,11 @@ function SiteLayout() {
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </SiteContext>
   )
+}
+
+function SiteLayout() {
+  const site = Route.useLoaderData()
+  const { siteId } = Route.useParams()
+  if (!site) return <SiteNotFound />
+  return <SiteShell site={site} siteId={siteId} />
 }

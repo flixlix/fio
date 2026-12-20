@@ -27,7 +27,7 @@ const siteRoute = getRouteApi("/s/$siteId")
 
 function PortsPage() {
   const { index } = useSite()
-  const { item } = siteRoute.useSearch()
+  const item = siteRoute.useSearch().item ?? ""
   const several = index.cabinets.length > 1
 
   return (
@@ -52,7 +52,7 @@ function PortsPage() {
             </EmptyMedia>
             <EmptyTitle>No network cabinet recorded yet</EmptyTitle>
             <EmptyDescription>
-              The owner hasn't added patch ports to this site.
+              The owner hasn&apos;t added patch ports to this site.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -76,10 +76,10 @@ function CabinetSection({
   showName,
 }: {
   cabinet: CabinetIndex
-  selectedKey?: string
+  selectedKey: string
   showName: boolean
 }) {
-  const selected = selectedKey?.toUpperCase()
+  const selected = selectedKey.toUpperCase()
   const spare = cabinet.portCount - cabinet.ports.length
   return (
     <section className="flex flex-col gap-4">
@@ -103,7 +103,7 @@ function CabinetSection({
             <li key={p.n}>
               <ItemLink
                 itemKey={p.key}
-                aria-current={selected === p.key ? "true" : undefined}
+                aria-current={selected === p.key}
                 className="flex min-h-16 items-center gap-3 px-4 py-2 outline-none hover:bg-muted focus-visible:bg-muted aria-[current=true]:bg-muted"
               >
                 <CodeBadge code={`P${p.n}`} tone="port" />

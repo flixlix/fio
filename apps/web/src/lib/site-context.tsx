@@ -4,6 +4,7 @@ import type { SiteIndex } from "@/data/site-index"
 
 export type SiteContextValue = {
   siteId: string
+  params: { siteId: string }
   index: SiteIndex
   openPalette: () => void
 }

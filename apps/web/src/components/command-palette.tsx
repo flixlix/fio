@@ -12,17 +12,108 @@ import {
 import { useMemo } from "react"
 
 import { CodeBadge } from "@/components/code-badge"
+import type { CodeTone } from "@/components/code-tone"
 import { KindIcon } from "@/components/kind-icon"
-import { normalize, slugify } from "@/data/site-index"
+import type { IndexEntryKind, SiteIndex } from "@/data/site-index"
+import { normalizeText } from "@/data/text"
+import { background } from "@/lib/background"
 import { useSelection } from "@/lib/selection"
 import { useSite } from "@/lib/site-context"
 
+type Option = {
+  value: string
+  target: string
+  label: string
+  code: string
+  tone: CodeTone
+  kind: IndexEntryKind | null
+  keywords: string[]
+}
+
 function matchAll(item: { label: string; keywords?: string[] }, query: string) {
-  const text = normalize([item.label, ...(item.keywords ?? [])].join(" "))
-  return normalize(query)
-    .split(/\s+/)
-    .filter(Boolean)
+  const text = normalizeText([item.label, ...(item.keywords ?? [])].join(" "))
+  return normalizeText(query)
+    .split(/\s+/u)
+    .filter((token) => token !== "")
     .every((token) => text.includes(token))
+}
+
+function pointOptions(index: SiteIndex): Option[] {
+  return index.entries.map((e, i) => {
+    const code = e.module ? e.module.code : `P${e.port?.n ?? 0}`
+    return {
+      value: `point:${i}`,
+      target: e.module ? e.module.key : (e.port?.key ?? ""),
+      label: `${e.room} · ${e.name}`,
+      code,
+      tone: e.module ? "breaker" : "port",
+      kind: e.kind,
+      keywords: [e.room, e.name, code, e.haystack],
+    }
+  })
+}
+
+function moduleOptions(index: SiteIndex): Option[] {
+  return index.modules.map((m) => ({
+    value: `item:${m.key}`,
+    target: m.key,
+    label: m.label,
+    code: m.code,
+    tone: m.type,
+    kind: null,
+    keywords: [m.code, m.label, m.rating, m.type],
+  }))
+}
+
+function portOptions(index: SiteIndex): Option[] {
+  return index.ports.map((p) => ({
+    value: `item:${p.key}`,
+    target: p.key,
+    label: `${p.room} · ${p.device === "" ? p.jack : p.device}`,
+    code: `P${p.n}`,
+    tone: "port",
+    kind: null,
+    keywords: [`P${p.n}`, `port ${p.n}`, p.room, p.jack, p.device],
+  }))
+}
+
+function roomOptions(index: SiteIndex): Option[] {
+  return index.rooms.map((r) => ({
+    value: `room:${r.slug}`,
+    target: r.slug,
+    label: r.name,
+    code: "",
+    tone: "other",
+    kind: null,
+    keywords: [r.name, r.floor],
+  }))
+}
+
+function OptionGroup({
+  heading,
+  options,
+}: {
+  heading: string
+  options: Option[]
+}) {
+  return (
+    <CommandGroup heading={heading}>
+      {options.map((o) => (
+        <CommandItem key={o.value} value={o.value} keywords={o.keywords}>
+          {o.kind === null ? null : (
+            <KindIcon kind={o.kind} className="text-muted-foreground" />
+          )}
+          {o.code === "" ? (
+            <RiHome4Line className="text-muted-foreground" />
+          ) : null}
+          <span className="flex-1 truncate">{o.label}</span>
+          {o.code === "" ? null : (
+            <CodeBadge code={o.code} tone={o.tone} size="sm" />
+          )}
+        </CommandItem>
+      ))}
+    </CommandGroup>
+  )
 }
 
 export function CommandPalette({
@@ -32,38 +123,36 @@ export function CommandPalette({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { siteId, index } = useSite()
+  const { params, index } = useSite()
   const { open: openItem } = useSelection()
   const navigate = useNavigate()
-
-  const points = useMemo(
-    () =>
-      index.entries.map((e, i) => ({
-        value: `point:${i}`,
-        entry: e,
-        target: e.module ? e.module.key : (e.port?.key ?? ""),
-        code: e.module ? e.module.code : `P${e.port?.n ?? 0}`,
-      })),
+  const groups = useMemo(
+    () => ({
+      points: pointOptions(index),
+      modules: moduleOptions(index),
+      ports: portOptions(index),
+      rooms: roomOptions(index),
+    }),
     [index]
   )
 
   const run = (value: string) => {
     onOpenChange(false)
-    const split = value.indexOf(":")
-    const kind = value.slice(0, split)
-    const rest = value.slice(split + 1)
-    if (kind === "item") openItem(rest)
-    if (kind === "point") {
-      const point = points.find((p) => p.value === value)
-      if (point) openItem(point.target)
+    const all = [...groups.points, ...groups.modules, ...groups.ports]
+    const picked = all.find((o) => o.value === value)
+    if (picked) {
+      openItem(picked.target)
+      return
     }
-    if (kind === "room") {
-      void navigate({
+    const room = groups.rooms.find((o) => o.value === value)
+    if (!room) return
+    background(
+      navigate({
         to: "/s/$siteId/rooms",
-        params: { siteId },
-        search: { room: rest },
+        params,
+        search: { room: room.target },
       })
-    }
+    )
   }
 
   return (
@@ -78,63 +167,13 @@ export function CommandPalette({
         <CommandInput placeholder="Bathroom light, F7, port 5…" />
         <CommandEmpty>Nothing matches.</CommandEmpty>
         <CommandList className="max-h-[min(60svh,28rem)]">
-          <CommandGroup heading="Lights, sockets and jacks">
-            {points.map(({ value, entry, code }) => (
-              <CommandItem
-                key={value}
-                value={value}
-                keywords={[entry.room, entry.name, code, entry.haystack]}
-              >
-                <KindIcon kind={entry.kind} className="text-muted-foreground" />
-                <span className="flex-1 truncate">
-                  {entry.room} · {entry.name}
-                </span>
-                <CodeBadge
-                  code={code}
-                  tone={entry.module ? "breaker" : "port"}
-                  size="sm"
-                />
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandGroup heading="Panel">
-            {index.modules.map((m) => (
-              <CommandItem
-                key={m.id}
-                value={`item:${m.key}`}
-                keywords={[m.code, m.label, m.rating, m.type]}
-              >
-                <CodeBadge code={m.code} tone={m.type} size="sm" />
-                <span className="truncate">{m.label}</span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandGroup heading="Patch ports">
-            {index.ports.map((p) => (
-              <CommandItem
-                key={p.n}
-                value={`item:${p.key}`}
-                keywords={[`P${p.n}`, `port ${p.n}`, p.room, p.jack, p.device]}
-              >
-                <CodeBadge code={`P${p.n}`} tone="port" size="sm" />
-                <span className="truncate">
-                  {p.room} · {p.device || p.jack}
-                </span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandGroup heading="Rooms">
-            {index.rooms.map((room) => (
-              <CommandItem
-                key={room}
-                value={`room:${slugify(room)}`}
-                keywords={[room]}
-              >
-                <RiHome4Line className="text-muted-foreground" />
-                {room}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+          <OptionGroup
+            heading="Lights, sockets and jacks"
+            options={groups.points}
+          />
+          <OptionGroup heading="Panel" options={groups.modules} />
+          <OptionGroup heading="Patch ports" options={groups.ports} />
+          <OptionGroup heading="Rooms" options={groups.rooms} />
         </CommandList>
       </Command>
     </CommandDialog>
