@@ -17,5 +17,8 @@ todos.json
 *.tsbuildinfo
 
 .agents/
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/pr/
 skills-lock.json
