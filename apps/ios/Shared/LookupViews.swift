@@ -376,7 +376,7 @@ struct AnswerView: View {
                     page
                 } else {
                     page.flowBottomBar {
-                        PrimaryButton(need == .job ? "It’s off" : "It’s back on", tint: .primary, ink: Color(.systemBackground)) {
+                        PrimaryButton(need == .job ? "It’s off" : "It’s back on") {
                             model.findPath = []
                         }
                         if let next = fallback(for: module, in: index) {
@@ -384,8 +384,8 @@ struct AnswerView: View {
                                 model.findPath.append(.answer(need, moduleID: next.id, pointIDs: pointIDs))
                             }
                             .font(.fio(.body))
-                            .tint(.secondary)
-                            .frame(minHeight: 44)
+                            .foregroundStyle(Color(.label))
+                            .frame(maxWidth: .infinity, minHeight: 44)
                         }
                     }
                 }
