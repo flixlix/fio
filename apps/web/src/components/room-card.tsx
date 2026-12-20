@@ -9,7 +9,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { CodeBadge } from "@/components/code-badge"
 import { ItemLink } from "@/components/item-link"
 import { KindIcon } from "@/components/kind-icon"
-import type { IndexEntry, RoomView } from "@/data/site-index"
+import type { IndexEntry, RoomView } from "@workspace/core"
 
 function entryTarget(entry: IndexEntry) {
   if (entry.module) return { key: entry.module.key, code: entry.module.code }

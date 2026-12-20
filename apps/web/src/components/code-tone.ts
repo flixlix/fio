@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority"
 import type { VariantProps } from "class-variance-authority"
 
-import type { SiteItem } from "@/data/site-search"
+import type { SiteItem } from "@workspace/core"
 
 export const codeBadgeVariants = cva(
   "inline-grid shrink-0 place-items-center rounded-xl font-semibold tracking-tight whitespace-nowrap tabular-nums",

@@ -1,8 +1,8 @@
 import { CodeBadge } from "@/components/code-badge"
 import { itemTone } from "@/components/code-tone"
 import { ItemLink } from "@/components/item-link"
-import type { SiteIndex } from "@/data/site-index"
-import { itemCode, resolveItem } from "@/data/site-search"
+import { itemCode, resolveItem } from "@workspace/core"
+import type { SiteIndex } from "@workspace/core"
 
 type Block =
   | { id: string; type: "p"; text: string }

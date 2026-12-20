@@ -12,7 +12,7 @@ import {
 import { Spinner } from "@workspace/ui/components/spinner"
 
 import { AskAnswer } from "@/components/ask-answer"
-import type { AskMessage } from "@/data/ask"
+import type { AskMessage } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 const SUGGESTIONS = [

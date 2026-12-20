@@ -10,8 +10,8 @@ import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo, useState } from "react"
 
-import { itemCode } from "@/data/site-search"
-import type { SiteItem } from "@/data/site-search"
+import { itemCode } from "@workspace/core"
+import type { SiteItem } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 const COPIED_MS = 1800

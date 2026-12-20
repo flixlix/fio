@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 
-import { assistant } from "@/data/ask"
-import type { AskMessage } from "@/data/ask"
-import type { SiteIndex } from "@/data/site-index"
+import { createMockAssistant } from "@workspace/core"
+import type { AskMessage, SiteIndex } from "@workspace/core"
+
+const assistant = createMockAssistant()
 
 const ids = { next: 0 }
 

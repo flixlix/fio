@@ -13,9 +13,13 @@ import type { ReactNode } from "react"
 import { CodeBadge } from "@/components/code-badge"
 import type { CodeTone } from "@/components/code-tone"
 import { KindIcon } from "@/components/kind-icon"
-import type { IndexEntryKind, PanelModule } from "@/data/site-index"
-import { itemCode, locationOf, protectsRange } from "@/data/site-search"
-import type { SearchResult, SiteItem } from "@/data/site-search"
+import { itemCode, locationOf, protectsRange } from "@workspace/core"
+import type {
+  IndexEntryKind,
+  PanelModule,
+  SearchResult,
+  SiteItem,
+} from "@workspace/core"
 import { ItemLink } from "@/components/item-link"
 import { useSite } from "@/lib/site-context"
 

@@ -1,5 +1,5 @@
 import { KIND_ICONS, KIND_LABELS } from "@/components/kinds"
-import type { IndexEntryKind } from "@/data/site-index"
+import type { IndexEntryKind } from "@workspace/core"
 
 export function KindIcon({
   kind,

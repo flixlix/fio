@@ -6,14 +6,13 @@ import { ItemActions } from "@/components/item-actions"
 import { ModuleBody, PortBody } from "@/components/item-bodies"
 import { PanelView } from "@/components/panel-view"
 import { PatchView } from "@/components/patch-view"
-import type { PanelModule, SiteIndex } from "@/data/site-index"
 import {
   indexCabinetOf,
   indexPanelOf,
   itemCode,
   locationOf,
-} from "@/data/site-search"
-import type { SiteItem } from "@/data/site-search"
+} from "@workspace/core"
+import type { PanelModule, SiteIndex, SiteItem } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 type PortItem = Extract<SiteItem, { type: "port" }>

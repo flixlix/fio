@@ -12,8 +12,8 @@ import { useEffect, useRef } from "react"
 import { CodeBadge } from "@/components/code-badge"
 import { ItemLink } from "@/components/item-link"
 import { PanelView } from "@/components/panel-view"
-import { locationOf } from "@/data/site-search"
-import type { PanelIndex } from "@/data/site-index"
+import { locationOf } from "@workspace/core"
+import type { PanelIndex } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 export const Route = createFileRoute("/s/$siteId/panel")({

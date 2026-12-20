@@ -1,10 +1,9 @@
-import type { ModuleType } from "@workspace/core"
+import type { ModuleType, PanelIndex, PanelModule } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 import type { KeyboardEvent } from "react"
 
 import { ItemLink } from "@/components/item-link"
-import type { PanelIndex, PanelModule } from "@/data/site-index"
 
 const LEVER: Record<ModuleType, string> = {
   breaker: "bg-foreground/80",

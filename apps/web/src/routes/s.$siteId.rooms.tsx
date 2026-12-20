@@ -8,8 +8,8 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useEffect, useMemo } from "react"
 
 import { RoomCard } from "@/components/room-card"
-import type { FloorView, IndexEntry, SiteIndex } from "@/data/site-index"
-import { entriesForRoom } from "@/data/site-search"
+import { entriesForRoom } from "@workspace/core"
+import type { FloorView, IndexEntry, SiteIndex } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 const SHOW = ["all", "power", "network"] as const

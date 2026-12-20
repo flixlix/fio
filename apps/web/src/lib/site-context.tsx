@@ -1,6 +1,6 @@
 import { createContext, use } from "react"
 
-import type { SiteIndex } from "@/data/site-index"
+import type { SiteIndex } from "@workspace/core"
 
 export type SiteContextValue = {
   siteId: string

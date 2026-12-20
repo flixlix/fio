@@ -6,7 +6,7 @@ import {
 } from "@remixicon/react"
 import type { RemixiconComponentType } from "@remixicon/react"
 
-import type { IndexEntryKind } from "@/data/site-index"
+import type { IndexEntryKind } from "@workspace/core"
 
 export const KIND_ICONS: Record<IndexEntryKind, RemixiconComponentType> = {
   light: RiLightbulbLine,

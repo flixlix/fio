@@ -2,8 +2,8 @@ import { RiFlashlightFill } from "@remixicon/react"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { ItemLink } from "@/components/item-link"
-import { portKey } from "@/data/site-index"
-import type { CabinetIndex, PortView } from "@/data/site-index"
+import { portKey } from "@workspace/core"
+import type { CabinetIndex, PortView } from "@workspace/core"
 
 const PORT = cn(
   "flex aspect-[3/4] flex-col items-center justify-between rounded-lg border border-background/15 bg-background/5 py-1 text-xs tabular-nums outline-none",

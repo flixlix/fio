@@ -1,7 +1,7 @@
 import { getRouteApi, useNavigate, useRouter } from "@tanstack/react-router"
 import { useCallback, useMemo } from "react"
 
-import { resolveItem } from "@/data/site-search"
+import { resolveItem } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 const siteRoute = getRouteApi("/s/$siteId")

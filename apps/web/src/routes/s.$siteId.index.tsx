@@ -18,7 +18,7 @@ import { useDeferredValue, useMemo } from "react"
 import { CodeBadge } from "@/components/code-badge"
 import { ItemLink } from "@/components/item-link"
 import { ResultCard } from "@/components/result-card"
-import { searchSite } from "@/data/site-search"
+import { searchSite } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 type FindSearch = { q?: string }

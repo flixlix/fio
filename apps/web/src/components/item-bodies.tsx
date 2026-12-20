@@ -13,9 +13,13 @@ import type { ReactNode } from "react"
 import { CodeBadge } from "@/components/code-badge"
 import { ItemLink } from "@/components/item-link"
 import { KindIcon } from "@/components/kind-icon"
-import type { PanelModule, PointView, PortView } from "@/data/site-index"
-import { protectsRange } from "@/data/site-search"
-import type { SiteItem } from "@/data/site-search"
+import { protectsRange } from "@workspace/core"
+import type {
+  PanelModule,
+  PointView,
+  PortView,
+  SiteItem,
+} from "@workspace/core"
 import { lowerFirst } from "@/data/text"
 import { useSite } from "@/lib/site-context"
 

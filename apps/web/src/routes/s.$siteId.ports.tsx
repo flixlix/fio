@@ -16,7 +16,7 @@ import {
 import { CodeBadge } from "@/components/code-badge"
 import { ItemLink } from "@/components/item-link"
 import { PatchView } from "@/components/patch-view"
-import type { CabinetIndex } from "@/data/site-index"
+import type { CabinetIndex } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 export const Route = createFileRoute("/s/$siteId/ports")({
