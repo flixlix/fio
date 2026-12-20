@@ -43,7 +43,9 @@ async function adoptSite(
   options: AdoptOptions,
   site: Site
 ): Promise<AdoptOutcome> {
-  const remote = await options.api.getSite(site.id)
+  const account = await options.api.listSites()
+  const member = account.some((s) => s.id === site.id)
+  const remote = member ? await options.api.getSite(site.id) : null
   if (remote && sameContent(remote, site)) return "already-synced"
   if (remote) {
     await createUnderNewId(options, site, `${site.name}${deviceSuffix}`)
