@@ -199,6 +199,7 @@ export function createSeedSite(): Site {
     schemaVersion: SCHEMA_VERSION,
     id: "site_seed",
     name: "Lindenweg 12",
+    version: 0,
     updatedAt: "2026-12-01T09:00:00.000Z",
     floors: floors.map((f) => ({
       id: f.id,

@@ -66,6 +66,7 @@ export const siteSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   id: idSchema,
   name: z.string().trim().min(1).max(80),
+  version: z.number().int().min(0).default(0),
   updatedAt: z.iso.datetime(),
   floors: z.array(floorSchema),
   panels: z.array(panelSchema),
