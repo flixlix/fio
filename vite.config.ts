@@ -105,6 +105,7 @@ export default defineConfig({
       "oxc/no-optional-chaining": "off",
       "oxc/no-async-await": "off",
       "react/react-in-jsx-scope": "off",
+      "react/todo": "off",
       "react/jsx-filename-extension": ["error", { extensions: [".tsx"] }],
       "react/jsx-no-literals": "off",
       "react/jsx-props-no-spreading": "off",
@@ -161,6 +162,13 @@ export default defineConfig({
         files: ["apps/web/src/routes/**", "apps/web/src/router.tsx"],
         rules: {
           "react/only-export-components": "off",
+          "unicorn/filename-case": "off",
+        },
+      },
+      {
+        files: ["packages/*/src/index.ts"],
+        rules: {
+          "oxc/no-barrel-file": "off",
         },
       },
       {
