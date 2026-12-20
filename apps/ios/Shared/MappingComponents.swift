@@ -23,11 +23,12 @@ struct SwitchTile: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 if state == .off {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(Color.fioAccent, lineWidth: 2)
+                        .padding(3)
                 }
             }
-            .opacity(state == .dimmed ? 0.3 : 1)
+            .background(state == .dimmed ? Color(.tertiarySystemFill) : .clear)
             .contentShape(Rectangle())
             .animation(.easeOut(duration: 0.2), value: state)
             .accessibilityElement(children: .ignore)
@@ -37,7 +38,8 @@ struct SwitchTile: View {
     private var ink: Color {
         switch state {
         case .off: .fioAccent
-        case .todo, .mapped, .dimmed: .secondary
+        case .todo, .mapped: .secondary
+        case .dimmed: Color(.tertiaryLabel)
         }
     }
 
@@ -84,7 +86,7 @@ struct RowStrip: View {
 
     @State private var width: CGFloat = 0
     @State private var taps = 0
-    private let minimumSlot: CGFloat = 28
+    private let minimumSlot: CGFloat = 32
     private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     private var modules: [Module] { panel.modules.filter { $0.row == row } }
@@ -224,8 +226,7 @@ struct SwitchPicker: View {
                     onTap: { module in
                         guard canPick(module) else { return }
                         selection = ModuleRef(panelId: panel.id, moduleId: module.id)
-                    },
-                    showsFreeSlots: false
+                    }
                 )
             }
         }

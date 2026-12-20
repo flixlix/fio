@@ -92,8 +92,9 @@ struct PortTile: View {
             .background(Color.fioCell)
             .overlay {
                 if isHighlighted {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(Color.fioAccent, lineWidth: 2)
+                        .padding(3)
                 }
             }
             .contentShape(Rectangle())

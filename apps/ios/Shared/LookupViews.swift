@@ -46,7 +46,7 @@ extension Need {
 
     func heading(for module: Module) -> String {
         switch self {
-        case .off: "Switch \(module.code)"
+        case .off: module.type == .main ? "Switch \(module.code) back on" : "Flip \(module.code) back up"
         case .job: "Switch off \(module.code)"
         case .code: module.code
         }
@@ -330,7 +330,7 @@ private struct SeveralSwitchesView: View {
                                     Spacer(minLength: 0)
                                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                                 }
-                                RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id, showsFreeSlots: false, height: 44)
+                                RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id, height: 44)
                                     .allowsHitTesting(false)
                             }
                             .padding(16)
@@ -429,7 +429,7 @@ struct AnswerCard: View {
             }
             if let panel {
                 VStack(alignment: .leading, spacing: 8) {
-                    RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id, showsFreeSlots: false)
+                    RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                     Text("\(Position.stepper(module.row, of: max(1, panel.rowCount))) · \(panel.name)")
@@ -440,15 +440,18 @@ struct AnswerCard: View {
             if let meta { Text(meta).font(.fio(.subheadline)).foregroundStyle(.secondary) }
             switch module.type {
             case .breaker:
+                if !pointIDs.isEmpty {
+                    AlsoCutsCard(module: module, others: others, index: index)
+                }
                 if need == .off, let rcd, let panel {
                     RcdCheckCard(module: module, rcd: rcd, panel: panel, index: index)
-                } else {
-                    if !pointIDs.isEmpty {
-                        AlsoCutsCard(module: module, others: others, index: index)
-                    }
                 }
             case .rcd:
-                RcdResetCard(rcd: module, index: index, expanded: need == .off)
+                if need == .job {
+                    AlsoCutsCard(module: module, others: index.breakers(protectedBy: module).flatMap(\.points).filter { !pointIDs.contains($0.id) }, index: index)
+                } else {
+                    RcdResetCard(rcd: module, index: index, expanded: need == .off)
+                }
             case .main:
                 Text("Cuts power to everything on this panel, the network cabinet too if it’s fed from here.")
                     .font(.fio(.callout))
@@ -462,7 +465,7 @@ struct AnswerCard: View {
 
     private var eyebrow: String? {
         if need == .off, module.type != .main, pointIDs.isEmpty { return "Most likely" }
-        let picked = module.points.filter { pointIDs.contains($0.id) }
+        let picked = index.site.panels.flatMap(\.modules).flatMap(\.points).filter { pointIDs.contains($0.id) }
         guard let first = picked.first else { return nil }
         let names = picked.count == 1 ? first.name : Lookup.join(picked.map(\.name))
         guard let room = index.roomName(first.roomId) else { return names }
@@ -544,8 +547,6 @@ struct RcdCheckCard: View {
             ResetSteps(rcd: rcd, expanded: false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -562,8 +563,6 @@ struct RcdResetCard: View {
             ResetSteps(rcd: rcd, expanded: expanded)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -729,8 +728,7 @@ struct RowBrowser: View {
                 RowStrip(
                     panel: panel,
                     row: row,
-                    onTap: onPick,
-                    showsFreeSlots: false
+                    onTap: onPick
                 )
                 let modules = panel.modules.filter { $0.row == row }
                 if modules.isEmpty {

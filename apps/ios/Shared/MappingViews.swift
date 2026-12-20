@@ -64,8 +64,7 @@ struct NextSwitchView: View {
                         panel: panel,
                         row: module.row,
                         state: { $0.id == module.id ? .off : editor.state(of: $0) },
-                        focus: module.id,
-                        showsFreeSlots: false
+                        focus: module.id
                     )
                     StepCard(steps: ["Flip \(module.code) down", "Walk around and note what went dead"])
                 } else {
@@ -580,8 +579,7 @@ struct FlipView: View {
                             panel: panel,
                             row: module.row,
                             state: { $0.id == module.id ? .off : .dimmed },
-                            focus: module.id,
-                            showsFreeSlots: false
+                            focus: module.id
                         )
                         StepCard(steps: ["Flip \(module.code) down", "Check “\(thing.name)”"])
                         Text("Is “\(thing.name)” off now?").fioHeading(.title2)
