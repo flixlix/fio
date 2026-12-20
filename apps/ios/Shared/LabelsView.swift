@@ -173,7 +173,7 @@ struct StripPreview: View {
 
     private var scale: CGFloat {
         guard width > 0 else { return 2 }
-        return max(1.9, min(3.2, width / CGFloat(strip.widthMillimetres)))
+        return max(2.6, min(3.6, width / CGFloat(strip.widthMillimetres)))
     }
 
     private var scrolls: Bool { CGFloat(strip.widthMillimetres) * scale > width + 1 }
@@ -190,11 +190,11 @@ struct StripPreview: View {
                             Text(cell.code).font(.fio(.caption, .semibold, mono: true))
                             Text(cell.text)
                                 .font(.fio(.caption2))
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.5)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.75)
                         }
                         .padding(4)
-                        .frame(width: CGFloat(cell.widthMillimetres) * scale, height: CGFloat(LabelSheet.stripHeightMillimetres) * scale, alignment: .topLeading)
+                        .frame(width: CGFloat(cell.widthMillimetres) * scale, height: 58, alignment: .topLeading)
                         .background(cell.isLong ? Color.fioOff.opacity(0.3) : Color.white)
                         .overlay {
                             Rectangle()

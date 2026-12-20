@@ -131,8 +131,9 @@ private struct PickRoomView: View {
                     if floor.id == floors.first?.id {
                         Text(need == .off ? "Which room went dark? Tap it." : "Which room is it in? Tap it.")
                             .font(.fio(.callout))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color(.secondaryLabel))
                             .textCase(nil)
+                            .accessibilityRemoveTraits(.isHeader)
                     }
                     Text(index.site.floors.count > 1 ? floor.name : "Rooms")
                 }
@@ -253,8 +254,9 @@ struct ThingsView: View {
                     } header: {
                         Text(need.thingsLead)
                             .font(.fio(.callout))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color(.secondaryLabel))
                             .textCase(nil)
+                            .accessibilityRemoveTraits(.isHeader)
                     }
                     if contents.circuits.count > 1 {
                         Section {
