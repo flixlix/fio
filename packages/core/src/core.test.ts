@@ -62,12 +62,15 @@ describe("seed", () => {
     expect(stats.rcds).toBe(2)
     expect(stats.portsInUse).toBe(14)
     expect(siteIssues(site).filter((i) => i.level === "error")).toEqual([])
+    expect(siteIssues(site).filter((i) => i.code === "row-overflow")).toEqual(
+      []
+    )
   })
 
   it("lays out rows by units", () => {
     const rows = layoutPanel(createSeedSite().panels[0]!)
     expect(rows).toHaveLength(3)
-    expect(rows[0]!.modules.map((m) => m.slot)).toEqual([1, 4, 6, 8, 9, 10, 13])
+    expect(rows[0]!.modules.map((m) => m.slot)).toEqual([1, 4, 5, 7, 8, 9, 12])
   })
 })
 

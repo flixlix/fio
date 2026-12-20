@@ -93,7 +93,7 @@ export function createSeedSite(): Site {
   pointSeq = 0
   const modules: Module[] = [
     mod("Q1", 1, "main", "63 A", "Main switch", null),
-    mod("SPD", 1, "other", "Type 2", "Surge protection", null, [], 2),
+    mod("SPD", 1, "other", "Type 2", "Surge protection", null, [], 1),
     mod("FI1", 1, "rcd", "40 A 30 mA", "RCD ground floor", null),
     mod("F1", 1, "breaker", "B16", "Kitchen sockets", "FI1", [
       ["kitchen", "Counter sockets left", "socket"],
