@@ -79,6 +79,7 @@ Nothing is deployed yet.
 - `createApiClient` is a typed client for `/api/v1`. A failed `fetch` or a 5xx response becomes `OfflineError`.
 - `createSyncedRepository` implements core's `SiteRepository` over the API. It keeps the last snapshot of each site and an outbox of pending writes in `localStorage`. Reads fall back to the snapshot when offline, with queued ops applied on top. Writes are queued first and sent in order. An op that no longer applies is reported as a conflict and dropped.
 - `push(siteId, ops)` sends `Op[]` with the site's version and a new `clientMutationId`. The editor will call it once it turns its changes into ops.
+- `onConflict(listener)` reports every op the server rejects, including ones sent later from the outbox. Each report is `{ siteId, clientMutationId, error, server }`, where `server` is the current site on the server.
 
 In `apps/web`, signed-out users keep the local `localStorage` repository. After signing in at `/sign-in`, `getRepository()` returns the synced repository, and the outbox is flushed on start and whenever the browser comes back online.
 

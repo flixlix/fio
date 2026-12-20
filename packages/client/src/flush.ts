@@ -1,13 +1,22 @@
-import type { ApplyOpsResult, RepositoryEvent } from "@workspace/core"
+import type { ApplyOpsResult, RepositoryEvent, Site } from "@workspace/core"
 import type { ApiClient } from "./api"
 import { ApiError } from "./api-error"
 import { OfflineError } from "./errors"
 import type { LocalCache, OutboxEntry } from "./cache"
 
+export type SyncConflict = {
+  siteId: string
+  clientMutationId: string
+  error: string
+  server: Site
+}
+
 export type FlushContext = {
   api: ApiClient
   cache: LocalCache
   emit: (event: RepositoryEvent) => void
+  conflict: (conflict: SyncConflict) => void
+  waiting: Set<string>
   outcomes: Map<string, ApplyOpsResult>
 }
 
@@ -28,9 +37,21 @@ async function sendReplace(context: FlushContext, entry: OutboxEntry) {
 async function sendOps(context: FlushContext, entry: OutboxEntry) {
   if (entry.kind !== "ops") return
   const result = await context.api.postOps(entry.siteId, entry.request)
-  context.outcomes.set(entry.request.clientMutationId, result)
-  const site = "conflict" in result ? result.conflict.site : result.site
-  context.cache.writeSite(site)
+  const { clientMutationId } = entry.request
+  if (context.waiting.has(clientMutationId)) {
+    context.outcomes.set(clientMutationId, result)
+  }
+  if ("conflict" in result) {
+    context.cache.writeSite(result.conflict.site)
+    context.conflict({
+      siteId: entry.siteId,
+      clientMutationId,
+      error: result.conflict.error,
+      server: result.conflict.site,
+    })
+    return
+  }
+  context.cache.writeSite(result.site)
 }
 
 async function sendEntry(
