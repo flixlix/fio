@@ -128,9 +128,7 @@ export default defineConfig({
       },
       {
         files: [
-          "vite.config.ts",
-          "**/vite.config.ts",
-          "**/cloudflare.config.ts",
+          "**/{vite,cloudflare,drizzle}.config.ts",
           "apps/web/src/server.ts",
           "tooling/**",
           "**/scripts/**",
@@ -140,6 +138,7 @@ export default defineConfig({
           "import/no-nodejs-modules": "off",
           "node/no-sync": "off",
           "node/no-top-level-await": "off",
+          "node/no-process-env": "off",
           "no-magic-numbers": "off",
         },
       },

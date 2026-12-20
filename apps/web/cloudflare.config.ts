@@ -26,6 +26,7 @@ export default defineConfig({
       EMAIL_QUEUE: bindings.queue({
         name: "fio-email",
       }),
+      DATABASE_URL: bindings.secret(),
     },
   },
 })

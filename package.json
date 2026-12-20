@@ -8,7 +8,9 @@
     "check": "vp check && vp run --filter @workspace/lint test && vp run guards",
     "lint": "vp lint",
     "format": "vp fmt",
-    "test": "vp run -r test"
+    "test": "vp run -r test",
+    "dev:db": "vp run --filter @workspace/db dev:db",
+    "db:generate": "vp run --filter @workspace/db generate"
   },
   "devDependencies": {
     "typescript": "^6.0.2",
