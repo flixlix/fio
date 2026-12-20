@@ -441,7 +441,7 @@ struct AnswerCard: View {
             switch module.type {
             case .breaker:
                 if !pointIDs.isEmpty {
-                    AlsoCutsCard(module: module, others: others, index: index)
+                    AlsoCutsCard(module: module, others: others, index: index, title: need == .off ? "Also on \(module.code)" : "This also turns off")
                 }
                 if need == .off, let rcd, let panel {
                     RcdCheckCard(module: module, rcd: rcd, panel: panel, index: index)
@@ -503,6 +503,7 @@ struct AlsoCutsCard: View {
     let module: Module
     let others: [Point]
     let index: SiteIndex
+    var title = "This also turns off"
 
     var body: some View {
         if others.isEmpty {
@@ -511,7 +512,7 @@ struct AlsoCutsCard: View {
                 .foregroundStyle(.secondary)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                Text("This also turns off")
+                Text(title)
                     .font(.fio(.subheadline, .medium))
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 4)

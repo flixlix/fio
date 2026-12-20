@@ -63,12 +63,20 @@ struct FlowView: View {
 private struct FlowChrome: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(SiteEditor.self) private var editor
+    @Environment(FlowNavigator.self) private var navigator
 
     func body(content: Content) -> some View {
         content
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(editor.isDraft ? "Cancel" : "Close") { model.flow = nil }
+                if navigator.path.isEmpty {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(editor.isDraft ? "Cancel" : "Close") { model.flow = nil }
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(editor.isDraft ? "Cancel" : "Close", systemImage: "xmark") { model.flow = nil }
+                            .labelStyle(.iconOnly)
+                    }
                 }
             }
     }

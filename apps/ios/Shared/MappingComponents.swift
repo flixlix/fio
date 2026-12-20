@@ -17,15 +17,15 @@ struct SwitchTile: View {
             .font(.fio(.footnote, .semibold, mono: true))
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, 2)
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, state == .off ? 6 : 2)
             .foregroundStyle(ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 if state == .off {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(Color.fioAccent, lineWidth: 2)
-                        .padding(3)
+                        .padding(2)
                 }
             }
             .background(state == .dimmed ? Color(.tertiarySystemFill) : .clear)
@@ -86,7 +86,7 @@ struct RowStrip: View {
 
     @State private var width: CGFloat = 0
     @State private var taps = 0
-    private let minimumSlot: CGFloat = 32
+    private let minimumSlot: CGFloat = 24
     private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     private var modules: [Module] { panel.modules.filter { $0.row == row } }
