@@ -1,115 +1,77 @@
-import {
-  RiArrowRightSLine,
-  RiCloseLine,
-  RiSearchLine,
-  RiSparkling2Line,
-} from "@remixicon/react"
+import { RiArrowLeftLine, RiSparkling2Line } from "@remixicon/react"
+import { searchSite } from "@workspace/core"
+import type { SearchResult, SiteItem } from "@workspace/core"
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@workspace/ui/components/input-group"
 import { cn } from "@workspace/ui/lib/utils"
 import { useDeferredValue, useMemo } from "react"
 
+import { AnswerCard } from "@/components/answer-card"
 import { CodeBadge } from "@/components/code-badge"
+import { itemTone } from "@/components/code-tone"
+import { FindSearchField } from "@/components/find-search-field"
+import { FindStart } from "@/components/find-start"
 import { ItemLink } from "@/components/item-link"
 import { ResultCard } from "@/components/result-card"
-import { searchSite } from "@workspace/core"
+import { isNeed, needCopy } from "@/lib/find-needs"
+import type { Need } from "@/lib/find-needs"
 import { useSite } from "@/lib/site-context"
 
-type FindSearch = { q?: string }
+type FindSearch = { q?: string; need?: Need }
 
 export const Route = createFileRoute("/s/$siteId/")({
   validateSearch: (search: Record<string, unknown>): FindSearch => {
-    const { q } = search
-    return typeof q === "string" && q !== "" ? { q } : {}
+    const { q, need } = search
+    return {
+      ...(typeof q === "string" && q !== "" ? { q } : {}),
+      ...(isNeed(need) ? { need } : {}),
+    }
   },
   component: FindPage,
 })
+
+const SAFETY = "Check with a voltage tester before you touch any wires."
 
 const ASK_LINK = cn(
   buttonVariants({ variant: "outline", size: "lg" }),
   "h-12 justify-start rounded-2xl border-dashed"
 )
 
-function SearchField({
-  query,
-  onQuery,
+function Chips({
+  items,
+  selected,
+  onPick,
+  label,
+  wrap = false,
 }: {
-  query: string
-  onQuery: (value: string) => void
+  items: readonly string[]
+  selected: string
+  onPick: (value: string) => void
+  label: string
+  wrap?: boolean
 }) {
-  return (
-    <search className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 -mx-4 bg-background px-4 py-2 lg:top-16 lg:mx-0 lg:px-0">
-      <InputGroup className="h-14 rounded-2xl bg-muted">
-        <InputGroupAddon>
-          <RiSearchLine className="size-5" />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          aria-label="What are you working on?"
-          placeholder="e.g. bathroom mirror light"
-          value={query}
-          onChange={(event) => {
-            onQuery(event.target.value)
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") event.currentTarget.blur()
-          }}
-          className="text-base [&::-webkit-search-cancel-button]:hidden"
-        />
-        {query !== "" && (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              size="icon-sm"
-              className="size-11"
-              aria-label="Clear search"
-              onClick={() => {
-                onQuery("")
-              }}
-            >
-              <RiCloseLine />
-            </InputGroupButton>
-          </InputGroupAddon>
-        )}
-      </InputGroup>
-    </search>
-  )
-}
-
-function RoomChips({
-  query,
-  onQuery,
-}: {
-  query: string
-  onQuery: (value: string) => void
-}) {
-  const { index } = useSite()
   return (
     <ul
-      aria-label="Rooms"
-      className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
+      aria-label={label}
+      className={cn(
+        "flex gap-2 pb-1",
+        wrap
+          ? "flex-wrap"
+          : "-mx-4 [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-4 lg:mx-0 lg:flex-wrap lg:px-0"
+      )}
     >
-      {index.rooms.map((room) => (
-        <li key={room.id} className="shrink-0">
+      {items.map((item) => (
+        <li key={item} className="shrink-0">
           <Button
-            variant={room.name === query ? "default" : "outline"}
+            variant={item === selected ? "default" : "outline"}
             size="lg"
-            className="h-11 rounded-full px-4"
-            aria-pressed={room.name === query}
+            className="h-11 rounded-full px-4 tabular-nums"
+            aria-pressed={item === selected}
             onClick={() => {
-              onQuery(room.name === query ? "" : room.name)
+              onPick(item === selected ? "" : item)
             }}
           >
-            {room.name}
+            {item}
           </Button>
         </li>
       ))}
@@ -117,20 +79,98 @@ function RoomChips({
   )
 }
 
-function Results({ query }: { query: string }) {
+function Shortcuts({
+  need,
+  query,
+  onQuery,
+}: {
+  need: Need
+  query: string
+  onQuery: (value: string) => void
+}) {
+  const { index } = useSite()
+  const rooms = useMemo(() => index.rooms.map((r) => r.name), [index])
+  const codes = useMemo(() => index.breakers.map((m) => m.code), [index])
+  return need === "code" ? (
+    <Chips
+      items={codes}
+      selected={query}
+      onPick={onQuery}
+      label="Switches"
+      wrap
+    />
+  ) : (
+    <Chips items={rooms} selected={query} onPick={onQuery} label="Rooms" />
+  )
+}
+
+function TopAnswer({
+  result,
+  need,
+}: {
+  result: SearchResult
+  need: Need | null
+}) {
+  const { item } = result
+  if (item.type === "module" && item.module.type === "breaker") {
+    return <AnswerCard module={item.module} result={result} need={need} />
+  }
+  return <ResultCard result={result} />
+}
+
+function itemLabel(item: SiteItem) {
+  if (item.type === "port") {
+    return item.port && item.port.device !== ""
+      ? item.port.device
+      : `Patch port ${item.n}`
+  }
+  return item.module.label === "" ? item.module.code : item.module.label
+}
+
+function AlsoFound({ results }: { results: SearchResult[] }) {
+  if (results.length === 0) return null
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-sm font-medium text-muted-foreground">
+        Also on this search
+      </h2>
+      <ul className="flex flex-col divide-y overflow-hidden rounded-3xl border">
+        {results.map(({ item }) => (
+          <li key={item.key}>
+            <ItemLink
+              itemKey={item.key}
+              className="flex min-h-14 items-center gap-3 px-4 py-2 outline-none hover:bg-muted focus-visible:bg-muted"
+            >
+              <CodeBadge
+                code={item.type === "port" ? `P${item.n}` : item.module.code}
+                tone={itemTone(item)}
+                size="sm"
+              />
+              <span className="truncate">{itemLabel(item)}</span>
+            </ItemLink>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Results({ query, need }: { query: string; need: Need | null }) {
   const { index, params } = useSite()
   const deferred = useDeferredValue(query)
   const results = useMemo(() => searchSite(index, deferred), [index, deferred])
   const askSearch = useMemo(() => ({ q: query }), [query])
+  const [top, ...rest] = results
   return (
-    <section aria-live="polite" className="flex flex-col gap-3">
-      {results.length > 0 ? (
-        results.map((r) => <ResultCard key={r.item.key} result={r} />)
+    <section aria-live="polite" className="flex flex-col gap-4">
+      {top ? (
+        <TopAnswer result={top} need={need} />
       ) : (
         <p className="py-6 text-muted-foreground">
-          Nothing matches “{query}”. Try a room name or a breaker like F4.
+          Nothing matches “{query}”. Try a room name or a switch code.
         </p>
       )}
+      <AlsoFound results={rest} />
       <Link
         to="/s/$siteId/ask"
         params={params}
@@ -144,40 +184,58 @@ function Results({ query }: { query: string }) {
   )
 }
 
-function AllCircuits() {
-  const { index } = useSite()
+function Heading({ need }: { need: Need | null }) {
+  const { index, params } = useSite()
+  if (need === null) {
+    return (
+      <div className="flex flex-col gap-1">
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance lg:text-4xl">
+          What do you need?
+        </h1>
+        <p className="text-muted-foreground">
+          Search a room, a light, a socket or a switch, or pick one below.
+        </p>
+      </div>
+    )
+  }
   return (
-    <section className="flex flex-col gap-2 pt-2">
-      <h2 className="text-sm font-medium text-muted-foreground">
-        All circuits
-      </h2>
-      <ul className="flex flex-col divide-y overflow-hidden rounded-3xl border">
-        {index.breakers.map((m) => (
-          <li key={m.id}>
-            <ItemLink
-              itemKey={m.key}
-              className="flex min-h-16 items-center gap-3 px-4 py-2 outline-none hover:bg-muted focus-visible:bg-muted"
-            >
-              <CodeBadge code={m.code} tone="breaker" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-medium">{m.label}</span>
-                <span className="text-sm text-muted-foreground">
-                  {m.points.length} point{m.points.length === 1 ? "" : "s"}
-                  {m.rating === "" ? "" : ` · ${m.rating}`}
-                </span>
-              </span>
-              <RiArrowRightSLine className="size-5 text-muted-foreground" />
-            </ItemLink>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="flex flex-col items-start gap-2">
+      <Link
+        to="/s/$siteId"
+        params={params}
+        className="-ml-2 flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <RiArrowLeftLine className="size-4" />
+        Start over
+      </Link>
+      <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance lg:text-4xl">
+        {needCopy(need, index).label}
+      </h1>
+    </div>
   )
 }
 
+function FindBody({
+  query,
+  need,
+  onQuery,
+}: {
+  query: string
+  need: Need | null
+  onQuery: (value: string) => void
+}) {
+  if (query.trim() !== "") return <Results query={query} need={need} />
+  if (need === null) return <FindStart />
+  return <Shortcuts need={need} query={query} onQuery={onQuery} />
+}
+
 function FindPage() {
-  const query = Route.useSearch().q ?? ""
+  const { index } = useSite()
+  const search = Route.useSearch()
+  const query = search.q ?? ""
+  const need = search.need ?? null
   const navigate = useNavigate({ from: Route.fullPath })
+  const copy = need ? needCopy(need, index) : null
 
   const setQuery = (value: string) => {
     void navigate({
@@ -190,18 +248,16 @@ function FindPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 pt-4 lg:px-8 lg:pt-10">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance lg:text-4xl">
-          What are you working on?
-        </h1>
-        <p className="text-muted-foreground">
-          Name a light, socket, room or breaker. We&apos;ll tell you what to
-          switch off.
-        </p>
-      </div>
-      <SearchField query={query} onQuery={setQuery} />
-      <RoomChips query={query} onQuery={setQuery} />
-      {query.trim() === "" ? <AllCircuits /> : <Results query={query} />}
+      <Heading need={need} />
+      <FindSearchField
+        query={query}
+        onQuery={setQuery}
+        label={copy?.label ?? "Search this site"}
+        placeholder={copy?.placeholder ?? "e.g. kitchen, bathroom light"}
+        focusKey={need ?? ""}
+      />
+      <FindBody query={query} need={need} onQuery={setQuery} />
+      <p className="pt-2 text-sm text-muted-foreground">{SAFETY}</p>
     </div>
   )
 }
