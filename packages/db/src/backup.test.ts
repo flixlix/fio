@@ -5,7 +5,9 @@ import { backupSites } from "./backup"
 import { createSiteStore } from "./site-store"
 import { createTestDatabase } from "./testing"
 
-describe("backups", () => {
+const pgliteTestTimeout = 30_000
+
+describe("backups", { timeout: pgliteTestTimeout }, () => {
   it("writes every site as fio.site JSON and a manifest", async () => {
     const db = await createTestDatabase()
     await db

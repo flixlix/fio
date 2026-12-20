@@ -2,6 +2,8 @@ import { newSite } from "@workspace/core"
 import { describe, expect, it } from "vite-plus/test"
 import { createClientHarness } from "./testing"
 
+const pgliteTestTimeout = 30_000
+
 const rename = (name: string) => [{ type: "site.rename", name }] as const
 
 async function withSite() {
@@ -10,7 +12,7 @@ async function withSite() {
   return { ...harness, site }
 }
 
-describe("synced repository", () => {
+describe("synced repository", { timeout: pgliteTestTimeout }, () => {
   it("creates a site on the server through save", async () => {
     const { repository, site } = await withSite()
     await expect(repository.list()).resolves.toMatchObject([
@@ -77,7 +79,7 @@ describe("synced repository", () => {
   })
 })
 
-describe("background conflicts", () => {
+describe("background conflicts", { timeout: pgliteTestTimeout }, () => {
   it("tells listeners when a queued op is rejected after reconnecting", async () => {
     const { repository, network, site } = await withSite()
     const conflicts: string[] = []
