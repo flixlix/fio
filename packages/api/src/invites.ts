@@ -1,0 +1,54 @@
+import {
+  acceptInvite,
+  findOpenInvite,
+  findSite,
+  insertInvite,
+} from "@workspace/db"
+import type { MemberRole } from "@workspace/db"
+import type { ApiDeps, ApiUser } from "./context"
+import { hashToken, newId, newToken } from "./tokens"
+
+const inviteDays = 7
+const dayMs = 86_400_000
+
+export async function sendInvite(
+  deps: ApiDeps,
+  input: { siteId: string; email: string; role: MemberRole; from: ApiUser }
+): Promise<void> {
+  const site = await findSite(deps.db, input.siteId)
+  const token = newToken()
+  await insertInvite(deps.db, {
+    id: newId("invite"),
+    siteId: input.siteId,
+    email: input.email.toLowerCase(),
+    role: input.role,
+    tokenHash: await hashToken(token),
+    expiresAt: new Date(deps.now().getTime() + inviteDays * dayMs),
+    createdBy: input.from.id,
+  })
+  const url = new URL(`/invite/${token}`, deps.publicUrl).toString()
+  await deps.sendEmail({
+    to: input.email,
+    subject: `${input.from.name} invited you to edit ${site?.name ?? "a site"} on fio`,
+    text: `${input.from.name} invited you to edit ${site?.name ?? "a site"} on fio.\n\nOpen this link to accept:\n\n${url}\n\nIt expires in ${String(inviteDays)} days.`,
+  })
+}
+
+export type AcceptResult =
+  | { ok: true; siteId: string }
+  | { ok: false; reason: "invalid" | "expired" | "other-email" }
+
+export async function redeemInvite(
+  deps: ApiDeps,
+  token: string,
+  user: ApiUser
+): Promise<AcceptResult> {
+  const invite = await findOpenInvite(deps.db, await hashToken(token))
+  if (!invite) return { ok: false, reason: "invalid" }
+  if (invite.expiresAt <= deps.now()) return { ok: false, reason: "expired" }
+  if (invite.email !== user.email.toLowerCase()) {
+    return { ok: false, reason: "other-email" }
+  }
+  await acceptInvite(deps.db, invite, { userId: user.id, at: deps.now() })
+  return { ok: true, siteId: invite.siteId }
+}

@@ -9,6 +9,8 @@
     "lint": "vp lint",
     "format": "vp fmt",
     "test": "vp run -r test",
+    "dev:db": "vp run --filter @workspace/db dev:db",
+    "db:generate": "vp run --filter @workspace/db generate",
     "fio": "vpx ./tooling/cli/src/bin.ts"
   },
   "devDependencies": {

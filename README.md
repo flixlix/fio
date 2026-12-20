@@ -1,3 +1,70 @@
 # fio
 
 A map of the home electrical panel and network cabinet: what each breaker feeds and where each patch port leads.
+
+## Development
+
+```sh
+pnpm install
+cp apps/web/.dev.vars.example apps/web/.dev.vars
+pnpm dev:db
+pnpm dev
+```
+
+`pnpm dev:db` starts a local Postgres server backed by PGlite on port 54329 (data in `packages/db/.data`) and applies the migrations, so no Neon account is needed. `/api/health` reports whether the Worker reaches the database.
+
+`pnpm dev` serves `apps/web` on http://localhost:3000 inside workerd, the Cloudflare Workers runtime, through the Cloudflare Vite plugin. Bindings run locally through Miniflare, so no Cloudflare account is needed.
+
+- Worker configuration: `apps/web/cloudflare.config.ts` (name, compatibility date, bindings, cron and queue triggers). The Vite plugin reads this file; it replaces `wrangler.jsonc`.
+- Worker entry: `apps/web/src/server.ts` exports `fetch`, `scheduled` and `queue`.
+- Run the nightly cron locally: `curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=17+3+*+*+*"`.
+- Preview a production build in workerd: `pnpm --filter web build && pnpm --filter web preview`.
+
+| Binding           | Type                                      | Purpose              |
+| ----------------- | ----------------------------------------- | -------------------- |
+| `BACKUPS`         | R2 bucket `fio-backups` (EU jurisdiction) | Nightly site backups |
+| `EMAIL_QUEUE`     | Queue `fio-email` (producer and consumer) | Outgoing email       |
+| cron `17 3 * * *` | Scheduled trigger                         | Nightly jobs         |
+
+| `DATABASE_URL` | Secret | Postgres connection string; locally from `apps/web/.dev.vars` |
+| `BETTER_AUTH_SECRET` | Secret | Signs sessions; at least 32 characters (`openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | Secret | Public base URL, for example `http://localhost:3000` |
+| `AUTH_EMAIL_PASSWORD` | Secret | `true` turns on email and password sign-up (for local testing) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Secrets | Turn on Google sign-in when both are set |
+| `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_ID` | Secrets | Turn on Sign in with Apple when the ID and secret are set |
+
+Nothing is deployed yet.
+
+## Database
+
+`packages/db` holds the Drizzle schema, migrations and the site store (ADRs 0001 and 0002).
+
+- Tables: Better Auth's `users`, `sessions`, `accounts` and `verifications`; `sites` (the site document as `jsonb` plus `version`), `site_members`, `site_ops` (the append-only op log), `share_links` and `site_invites`.
+- Neon URLs (`*.neon.tech`) use Neon's HTTP driver; any other URL uses postgres.js over TCP, which is how the Worker reaches the local server.
+- Writes check the version without locks: one SQL statement updates the site only if its version is unchanged and appends the op row, so it works over Neon's HTTP driver. A lost race re-reads and retries.
+- Tests run against in-process PGlite with the real migrations.
+- After changing the schema: `pnpm db:generate`. To apply migrations to a real database: `DATABASE_URL=… pnpm --filter @workspace/db migrate`.
+
+## Auth
+
+`packages/auth` configures Better Auth (ADR 0005) on the same database. The Worker serves it under `/api/auth/*`.
+
+- Always on: magic link (the email goes to `EMAIL_QUEUE`) and passkeys.
+- Configurable: Google and Apple turn on when their client ID and secret are set; email and password turns on with `AUTH_EMAIL_PASSWORD=true`.
+- The web app uses the session cookie. Native apps send `Authorization: Bearer <token>`, where the token comes from the `set-auth-token` response header on sign-in (bearer plugin).
+
+## API
+
+`packages/api` is the REST API under `/api/v1` (ADR 0004), built with Hono and `@hono/zod-openapi`. Request bodies are validated with the zod schemas from `@workspace/core` (`siteSchema`, `opsSchema`). The OpenAPI 3.1 document is served at `/api/v1/openapi.json`, ready for generating native clients.
+
+| Method and path                                         | Who            | What                                                                                     |
+| ------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------- |
+| `GET /sites`, `POST /sites`                             | Signed in      | List your sites; create or import one (you become its owner)                             |
+| `GET /sites/{id}`                                       | Member         | Read a site; `ETag` and `If-None-Match` return 304 when unchanged                        |
+| `PUT /sites/{id}`, `DELETE /sites/{id}`                 | Member, owner  | Replace (import) or delete                                                               |
+| `POST /sites/{id}/ops`                                  | Member         | Apply ops with the version check; 409 with `{ conflict }` when an op no longer applies   |
+| `GET /sites/{id}/history`                               | Member         | The op log, newest first                                                                 |
+| `GET/POST /sites/{id}/share-links`, `DELETE …/{linkId}` | Member         | List, create (token returned once) and revoke share links                                |
+| `GET /shared/{token}`                                   | Anyone         | Read through a share link; `public` links hide device names; cached at the edge for 60 s |
+| `GET /sites/{id}/members`, `DELETE …/{userId}`          | Member, owner  | List members; remove one (or yourself)                                                   |
+| `POST /sites/{id}/invites`, `POST /invites/accept`      | Owner, invitee | Email an invite link; accept it as the signed-in user                                    |
