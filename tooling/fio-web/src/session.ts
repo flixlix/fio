@@ -6,8 +6,11 @@ import type { Browser } from "playwright-core"
 
 import { buildApp, prepareBaseline, resolveRef, serveApp, sh } from "./app"
 import type { RunningApp } from "./app"
+import { prepareAccount } from "./account"
 import { fixedTime, launch } from "./browser"
 import { runSide } from "./capture"
+import { appEnv, startDatabase } from "./database"
+import type { LocalDatabase } from "./database"
 import { publishEvidence } from "./publish"
 import { evidence, writeReport } from "./report"
 import type { Range } from "./report"
@@ -22,6 +25,7 @@ export type SessionOptions = {
   base: string | null
   url: string | null
   build: boolean
+  db: boolean
   publish: boolean
   tolerance: number
   out: string
@@ -31,16 +35,58 @@ export type SessionResult = { verdict: Verdict; markdown: string; out: string }
 
 export const root = repoRoot
 
+function seedSite() {
+  return { ...createSeedSite(), updatedAt: fixedTime.toISOString() }
+}
+
 async function storage() {
-  const site = { ...createSeedSite(), updatedAt: fixedTime.toISOString() }
-  const entries = await localStorageSnapshot([site])
+  const entries = await localStorageSnapshot([seedSite()])
   return entries
+}
+
+async function withAccount(app: RunningApp, database: LocalDatabase) {
+  try {
+    await prepareAccount(app.url, [seedSite()])
+  } catch (error) {
+    app.stop?.()
+    database.stop()
+    throw error
+  }
+  return {
+    url: app.url,
+    stop: () => {
+      app.stop?.()
+      database.stop()
+    },
+  }
+}
+
+async function launchApp(
+  dir: string,
+  label: string,
+  options: SessionOptions
+): Promise<RunningApp> {
+  const log = path.join(options.out, `${label}.log`)
+  const database = options.db
+    ? await startDatabase(
+        dir,
+        path.join(options.out, `${label}-pg`),
+        path.join(options.out, `${label}-db.log`)
+      )
+    : null
+  if (database === null) {
+    const app = await serveApp({ root: dir, log })
+    return app
+  }
+  const app = await serveApp({ root: dir, log, env: appEnv(database) })
+  const ready = await withAccount(app, database)
+  return ready
 }
 
 async function startHead(options: SessionOptions): Promise<RunningApp> {
   if (options.url !== null) return { url: options.url, stop: null }
   if (options.build) await buildApp(root)
-  const app = await serveApp(root, path.join(options.out, "head.log"))
+  const app = await launchApp(root, "head", options)
   return app
 }
 
@@ -49,7 +95,7 @@ async function startBase(
   sha: string
 ): Promise<RunningApp> {
   const dir = await prepareBaseline(root, sha)
-  const app = await serveApp(dir, path.join(options.out, "base.log"))
+  const app = await launchApp(dir, "base", options)
   return app
 }
 

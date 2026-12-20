@@ -31,6 +31,14 @@ Exit 0 is **Accept**, 1 is **Refuse**, 2 means fio-web itself failed. Paste the 
 
 `pnpm fio-web --help` has every option.
 
+## Signed in (`--db`)
+
+```sh
+pnpm fio-web changed --base origin/main --db
+```
+
+Each side gets its own local Postgres (PGlite via `pnpm dev:db`, data under the run folder), the app runs with `DATABASE_URL`, `BETTER_AUTH_*` and email+password sign-in, a test account `fio-web@fio.test` is signed up and `site_seed` is created through `POST /api/v1/sites`. Without `--db` the `sign-in` and `synced` flows are skipped.
+
 ## Refuse
 
 Only what the working tree adds:
@@ -69,6 +77,8 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | find-breaker | search "dishwasher" → open F2                            |
 | ask          | ask the assistant about the dishwasher                   |
 | setup        | name a new site → start setup                            |
+| sign-in      | `/sign-in` → email + password → "Synced as" (`--db`)     |
+| synced       | signed in: viewer and editor from `/api/v1` (`--db`)     |
 | edit-breaker | editor → Circuits → relabel                              |
 | labels       | editor → Data → Download labels (checks the PDF)         |
 | crawl        | every same-origin link from `/` (phone, light)           |

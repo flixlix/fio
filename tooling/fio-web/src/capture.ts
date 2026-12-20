@@ -3,6 +3,7 @@ import path from "node:path"
 
 import type { Browser, Page } from "playwright-core"
 
+import { signIn, signedInStorage } from "./account"
 import { openContext } from "./browser"
 import { attachProbe, watchLayoutShift } from "./probes"
 import type {
@@ -112,7 +113,7 @@ async function runFlow(
   const context = await openContext(
     run.browser,
     run.variant,
-    run.options.storage
+    run.flow.signedIn === true ? signedInStorage : run.options.storage
   )
   await context.addInitScript(watchLayoutShift)
   const page = await context.newPage()
@@ -147,13 +148,20 @@ async function runFlow(
     await page.goto(new URL(target, run.options.url).href)
   }
   try {
+    if (run.flow.signedIn === true) await signIn(context, run.options.url)
     await run.flow.run({ page, capture, visit })
     return { shots, failure: null }
   } catch (error) {
-    const message =
+    const firstLine =
       error instanceof Error
         ? (error.message.split("\n")[0] ?? "")
         : String(error)
+    const evidence = shotFile(run, "failed")
+    const saved = await page
+      .screenshot({ path: evidence })
+      .then(() => ` (screenshot: ${evidence})`)
+      .catch(() => "")
+    const message = `${firstLine} at ${page.url()}${saved}`
     return {
       shots,
       failure: { flow: run.flow.name, variant: run.variant, error: message },

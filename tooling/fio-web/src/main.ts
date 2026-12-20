@@ -7,6 +7,7 @@ import { findFlows, flows } from "./flows"
 import { help } from "./help"
 import { root, runSession } from "./session"
 import type { SessionOptions } from "./session"
+import type { Flow } from "./types"
 import { variantName } from "./types"
 
 export type Output = {
@@ -22,6 +23,7 @@ const options = {
   out: { type: "string" },
   tolerance: { type: "string" },
   build: { type: "boolean" },
+  db: { type: "boolean" },
   publish: { type: "boolean" },
   all: { type: "boolean" },
   json: { type: "boolean" },
@@ -69,6 +71,7 @@ function sessionOptions(
     base,
     url: values.url ?? null,
     build: values.build !== false,
+    db: values.db === true,
     publish: values.publish === true,
     tolerance: Number(values.tolerance ?? "0"),
     out: path.resolve(
@@ -113,8 +116,27 @@ function flowList() {
     .join("\n")
 }
 
+function withoutDbFlows(
+  picked: readonly Flow[],
+  values: Values,
+  output: Output
+) {
+  if (values.db === true) return picked
+  const skipped = picked.filter((f) => f.needsDb === true)
+  if (skipped.length > 0) {
+    output.stderr(
+      `fio-web: skipping ${skipped.map((f) => f.name).join(", ")} (add --db)\n`
+    )
+  }
+  return picked.filter((f) => f.needsDb !== true)
+}
+
 async function execute(command: string, values: Values, output: Output) {
-  const picked = await selectFlows(command, values, output)
+  const picked = withoutDbFlows(
+    await selectFlows(command, values, output),
+    values,
+    output
+  )
   if (picked.length === 0) {
     output.stdout("**fio-web: Accept** · no web screens affected\n")
     return 0

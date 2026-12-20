@@ -18,6 +18,7 @@ describe("fio-web smoke", () => {
         base: null,
         url: null,
         build: true,
+        db: false,
         publish: false,
         tolerance: 0,
         out: mkdtempSync(path.join(tmpdir(), "fio-web-smoke-")),

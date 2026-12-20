@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 
+import { account } from "./account"
 import type { Flow, FlowContext } from "./types"
 import { inSequence } from "./util"
 
@@ -129,6 +130,37 @@ export const flows: readonly Flow[] = [
       await label.blur()
       await page.getByRole("status").filter({ hasText: "Saved" }).waitFor()
       await capture("edit-relabelled")
+    },
+  },
+  {
+    name: "sign-in",
+    summary: "Sign in with email and password (needs --db)",
+    variants: "all",
+    needsDb: true,
+    run: async ({ page, visit, capture }) => {
+      await visit("/sign-in")
+      await capture("sign-in")
+      await page.getByLabel("Email").fill(account.email)
+      await page.getByLabel("Password").fill(account.password)
+      await page.getByRole("button", { name: "Sign in", exact: true }).click()
+      await page.getByText(`Synced as ${account.email}`).waitFor()
+      await capture("signed-in-home")
+    },
+  },
+  {
+    name: "synced",
+    summary:
+      "Signed in: the viewer and editor read site_seed from /api/v1 (needs --db)",
+    variants: "all",
+    needsDb: true,
+    signedIn: true,
+    run: async ({ page, visit, capture }) => {
+      await visit(viewer)
+      await page.getByRole("searchbox").waitFor()
+      await capture("synced-site")
+      await visit(`/edit/${site}`)
+      await page.getByRole("tab", { name: "Circuits" }).waitFor()
+      await capture("synced-edit")
     },
   },
   {

@@ -15,6 +15,8 @@ Options:
   --variants <list>    phone-light, phone-dark, desktop-light, desktop-dark (default all)
   --url <url>          Use a running app for the working tree instead of building one
   --no-build           Serve the existing apps/web/dist without rebuilding
+  --db                 Start local Postgres (PGlite, pnpm dev:db) per side, sign up a test user, put
+                       site_seed on /api/v1, and run the signed-in flows (sign-in, synced)
   --tolerance <ratio>  Share of pixels that may differ before a screen counts as changed (default 0)
   --publish            Push changed screens to the orphan branch evidence/<branch> and print image links
   --out <dir>          Report folder (default .fio/web/runs/<time>)

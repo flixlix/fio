@@ -27,7 +27,16 @@ describe("changed files to flows", () => {
     ])
   })
 
-  it("runs everything for shared UI and core", () => {
+  it("maps sign-in and account files to the signed-in flows", () => {
+    expect(
+      mapChanges(["apps/web/src/components/account-bar.tsx"]).flows
+    ).toStrictEqual(["home", "sign-in", "synced"])
+  })
+
+  it("runs everything for shared UI, core and the backend", () => {
+    expect(mapChanges(["packages/api/src/routes-sites.ts"]).flows).toHaveLength(
+      flows.length
+    )
     expect(
       mapChanges(["packages/ui/src/components/button.tsx"]).flows
     ).toHaveLength(flows.length)
