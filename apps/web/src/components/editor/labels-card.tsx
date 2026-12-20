@@ -1,0 +1,103 @@
+import * as React from "react"
+import type { Site } from "@workspace/core"
+import { Button } from "@workspace/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@workspace/ui/components/field"
+import { Spinner } from "@workspace/ui/components/spinner"
+import { Switch } from "@workspace/ui/components/switch"
+import { toast } from "@workspace/ui/components/toast"
+import { RiPrinterLine } from "@remixicon/react"
+
+import { downloadLabels } from "@/lib/labels"
+import { remoteRepository, repositoryMode } from "@/lib/repository"
+import { createLabelsShareLink } from "@/lib/share-links"
+
+async function qrUrl(site: Site, wanted: boolean): Promise<string | null> {
+  if (!wanted) return null
+  try {
+    await remoteRepository().flush()
+    return await createLabelsShareLink(site.id)
+  } catch {
+    toast.error("Couldn't create a share link, so the labels have no QR code.")
+    return null
+  }
+}
+
+async function makeLabels(site: Site, withQr: boolean) {
+  try {
+    await downloadLabels(site, await qrUrl(site, withQr))
+  } catch {
+    toast.error("Couldn't make the labels.")
+  }
+}
+
+function QrSwitch({
+  checked,
+  onChange,
+}: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <Field orientation="horizontal">
+      <div className="flex flex-col gap-1">
+        <FieldLabel htmlFor="labels-qr">Add QR code</FieldLabel>
+        <FieldDescription>
+          Scanning it opens a read-only view of this site. Each download with a
+          QR code creates a new share link.
+        </FieldDescription>
+      </div>
+      <Switch id="labels-qr" checked={checked} onCheckedChange={onChange} />
+    </Field>
+  )
+}
+
+export function LabelsCard({ site }: { site: Site }) {
+  const signedIn = repositoryMode() === "remote"
+  const [withQr, setWithQr] = React.useState(true)
+  const [busy, setBusy] = React.useState(false)
+  const download = async () => {
+    setBusy(true)
+    await makeLabels(site, signedIn && withQr)
+    setBusy(false)
+  }
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Labels</CardTitle>
+        <CardDescription>
+          A PDF to print: strips to stick under each row of breakers and a table
+          of every circuit.
+          {signedIn ? "" : " Sign in to add a QR code to the table."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {signedIn && <QrSwitch checked={withQr} onChange={setWithQr} />}
+        <Button
+          className="self-start"
+          disabled={busy}
+          onClick={() => {
+            void download()
+          }}
+        >
+          {busy ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <RiPrinterLine data-icon="inline-start" />
+          )}
+          Download labels
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
