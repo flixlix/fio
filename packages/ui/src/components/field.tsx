@@ -1,10 +1,12 @@
 "use client"
 
 import { useMemo } from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
+import type { VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { Label } from "@workspace/ui/components/label"
+import { hasContent } from "@workspace/ui/lib/nodes"
 import { Separator } from "@workspace/ui/components/separator"
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
@@ -77,7 +79,6 @@ function Field({
 }: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
   return (
     <div
-      role="group"
       data-slot="field"
       data-orientation={orientation}
       className={cn(fieldVariants({ orientation }), className)}
@@ -151,10 +152,11 @@ function FieldSeparator({
 }: React.ComponentProps<"div"> & {
   children?: React.ReactNode
 }) {
+  const showContent = hasContent(children)
   return (
     <div
       data-slot="field-separator"
-      data-content={!!children}
+      data-content={showContent}
       className={cn(
         "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
         className
@@ -162,7 +164,7 @@ function FieldSeparator({
       {...props}
     >
       <Separator className="absolute inset-0 top-1/2" />
-      {children && (
+      {showContent && (
         <span
           className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
           data-slot="field-separator-content"
@@ -174,44 +176,49 @@ function FieldSeparator({
   )
 }
 
+function FieldErrorList({ messages }: { messages: string[] }) {
+  const [first] = messages
+  if (messages.length === 1) return first
+  return (
+    <ul className="ml-4 flex list-disc flex-col gap-1">
+      {messages.map((message) => (
+        <li key={message}>{message}</li>
+      ))}
+    </ul>
+  )
+}
+
 function FieldError({
   className,
   children,
   errors,
   ...props
 }: React.ComponentProps<"div"> & {
-  errors?: Array<{ message?: string } | undefined>
+  errors?: ({ message?: string } | undefined)[]
 }) {
-  const content = useMemo(() => {
-    if (children) {
-      return children
-    }
+  const messages = useMemo(
+    () => [
+      ...new Set(
+        (errors ?? []).flatMap((entry) =>
+          typeof entry?.message === "string" && entry.message !== ""
+            ? [entry.message]
+            : []
+        )
+      ),
+    ],
+    [errors]
+  )
+  const hasChildren = hasContent(children)
 
-    if (!errors?.length) {
-      return null
-    }
-
-    const uniqueErrors = [
-      ...new Map(errors.map((error) => [error?.message, error])).values(),
-    ]
-
-    if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map(
-          (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>
-        )}
-      </ul>
-    )
-  }, [children, errors])
-
-  if (!content) {
+  if (!hasChildren && messages.length === 0) {
     return null
   }
+
+  const content = hasChildren ? (
+    children
+  ) : (
+    <FieldErrorList messages={messages} />
+  )
 
   return (
     <div

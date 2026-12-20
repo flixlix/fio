@@ -1,0 +1,95 @@
+import type { Panel } from "@workspace/core"
+import { limits } from "@workspace/core"
+import { Button } from "@workspace/ui/components/button"
+import { Card, CardContent } from "@workspace/ui/components/card"
+import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
+import { RiDeleteBinLine } from "@remixicon/react"
+
+import { useEditor } from "@/lib/editor"
+import { CommitInput, Stepper } from "./fields"
+import { RoomPicker } from "./room-picker"
+
+function NameAndRoom({ panel }: { panel: Panel }) {
+  const { run } = useEditor()
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field>
+        <FieldLabel htmlFor="panel-name">Panel name</FieldLabel>
+        <CommitInput
+          id="panel-name"
+          value={panel.name}
+          onCommit={(name) => {
+            run(
+              { type: "panel.update", panelId: panel.id, patch: { name } },
+              { merge: `panel-name:${panel.id}` }
+            )
+          }}
+        />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="panel-room">Where it is</FieldLabel>
+        <RoomPicker
+          id="panel-room"
+          value={panel.roomId}
+          onChange={(roomId) => {
+            run({ type: "panel.update", panelId: panel.id, patch: { roomId } })
+          }}
+        />
+      </Field>
+    </div>
+  )
+}
+
+export function PanelSettings({
+  panel,
+  onDeleted,
+}: {
+  panel: Panel
+  onDeleted: () => void
+}) {
+  const { site, run } = useEditor()
+  return (
+    <Card size="sm">
+      <CardContent>
+        <FieldGroup>
+          <NameAndRoom panel={panel} />
+          <Field orientation="horizontal">
+            <FieldLabel>Units per row</FieldLabel>
+            <Stepper
+              label="Units"
+              value={panel.unitsPerRow}
+              min={limits.minUnitsPerRow}
+              max={limits.maxUnitsPerRow}
+              onChange={(unitsPerRow) => {
+                run(
+                  {
+                    type: "panel.update",
+                    panelId: panel.id,
+                    patch: { unitsPerRow },
+                  },
+                  { merge: `panel-units:${panel.id}` }
+                )
+              }}
+            />
+          </Field>
+          {site.panels.length > 1 && (
+            <Button
+              variant="destructive"
+              className="self-start"
+              onClick={() => {
+                run(
+                  { type: "panel.remove", panelId: panel.id },
+                  { undoLabel: `Deleted ${panel.name}` }
+                )
+                onDeleted()
+              }}
+            >
+              <RiDeleteBinLine data-icon="inline-start" />
+              Delete this panel
+            </Button>
+          )}
+        </FieldGroup>
+      </CardContent>
+    </Card>
+  )
+}

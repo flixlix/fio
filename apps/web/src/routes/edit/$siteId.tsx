@@ -1,7 +1,5 @@
 import * as React from "react"
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
-import { z } from "zod"
-import { Button } from "@workspace/ui/components/button"
+import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import {
   Tabs,
   TabsContent,
@@ -9,51 +7,37 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 
-import { CircuitEditor } from "@/components/editor/circuit-editor"
-import { DataCard } from "@/components/editor/data-card"
-import { DescribeBox } from "@/components/editor/describe-card"
+import { TabPane } from "@/components/editor/edit-page-panes"
+import {
+  editSearchSchema,
+  tabLabels,
+  tabs,
+} from "@/components/editor/edit-page-tabs"
+import type { EditSearch, Tab } from "@/components/editor/edit-page-tabs"
+import { issueSearch } from "@/components/editor/editor-search"
 import { EditorShell } from "@/components/editor/editor-shell"
-import { NetworkEditor } from "@/components/editor/network-editor"
-import { PanelEditor } from "@/components/editor/panel-editor"
-import { RcdEditor } from "@/components/editor/rcd-editor"
-import { Review, type IssueTarget } from "@/components/editor/review"
-import { SiteEditor } from "@/components/editor/site-editor"
+import type { IssueTarget } from "@/components/editor/review"
+import { SiteLinkButton } from "@/components/editor/site-link-button"
 import { SiteLoader } from "@/components/editor/site-loader"
-
-const tabs = [
-  "describe",
-  "rooms",
-  "panel",
-  "rcd",
-  "circuits",
-  "network",
-  "data",
-] as const
-type Tab = (typeof tabs)[number]
-
-const tabLabels: Record<Tab, string> = {
-  describe: "Describe",
-  rooms: "Rooms",
-  panel: "Panel",
-  rcd: "RCDs",
-  circuits: "Circuits",
-  network: "Network",
-  data: "Data",
-}
-
-const searchSchema = z.object({
-  tab: z.enum(tabs).optional().catch(undefined),
-  panel: z.string().optional().catch(undefined),
-  cabinet: z.string().optional().catch(undefined),
-  module: z.string().optional().catch(undefined),
-})
+import { lenientSearch, patchSearch } from "@/lib/search-params"
+import type { SearchPatch } from "@/lib/search-params"
 
 export const Route = createFileRoute("/edit/$siteId")({
   ssr: false,
-  validateSearch: searchSchema,
+  validateSearch: lenientSearch(editSearchSchema),
   head: () => ({ meta: [{ title: "Edit · fio" }] }),
   component: EditRoute,
 })
+
+const tabClasses: Record<Tab, string> = {
+  describe: "flex flex-col gap-8",
+  rooms: "",
+  panel: "",
+  rcd: "",
+  circuits: "",
+  network: "",
+  data: "",
+}
 
 function EditRoute() {
   const { siteId } = Route.useParams()
@@ -64,56 +48,56 @@ function EditRoute() {
   )
 }
 
+function useEditNavigation() {
+  const navigate = useNavigate({ from: Route.fullPath })
+  const setSearch = React.useCallback(
+    (patch: SearchPatch<EditSearch>, replace = true) => {
+      void navigate({
+        search: (prev) => patchSearch(editSearchSchema, prev, patch),
+        replace,
+      })
+    },
+    [navigate]
+  )
+  const fix = React.useCallback(
+    (target: IssueTarget) => {
+      setSearch({ tab: target.step, ...issueSearch(target) }, false)
+      globalThis.scrollTo({ top: 0 })
+    },
+    [setSearch]
+  )
+  const selectTab = React.useCallback(
+    (value: unknown) => {
+      const next = tabs.find((t) => t === value) ?? null
+      if (next !== null) setSearch({ tab: next, module: null }, false)
+    },
+    [setSearch]
+  )
+  return { setSearch, fix, selectTab }
+}
+
 function Editor({ siteId }: { siteId: string }) {
   const search = Route.useSearch()
   const tab: Tab = search.tab ?? "describe"
-  const navigate = useNavigate({ from: Route.fullPath })
-  const setSearch = React.useCallback(
-    (patch: Partial<z.infer<typeof searchSchema>>, replace = true) =>
-      void navigate({ search: (prev) => ({ ...prev, ...patch }), replace }),
-    [navigate]
+  const { setSearch, fix, selectTab } = useEditNavigation()
+  const actions = React.useMemo(
+    () => (
+      <SiteLinkButton
+        siteId={siteId}
+        target="setup"
+        variant="outline"
+        size="sm"
+        className="hidden sm:inline-flex"
+      >
+        Setup guide
+      </SiteLinkButton>
+    ),
+    [siteId]
   )
-  const fix = (target: IssueTarget) => {
-    const tab: Tab = target.step
-    setSearch(
-      {
-        tab,
-        panel: "panelId" in target ? target.panelId : undefined,
-        cabinet: "cabinetId" in target ? target.cabinetId : undefined,
-        module: "moduleId" in target ? target.moduleId : undefined,
-      },
-      false
-    )
-    window.scrollTo({ top: 0 })
-  }
 
   return (
-    <EditorShell
-      actions={
-        <Button
-          variant="outline"
-          size="sm"
-          className="hidden sm:inline-flex"
-          render={
-            <Link
-              to="/setup/$siteId"
-              params={{ siteId }}
-              search={{ step: "site" }}
-            />
-          }
-        >
-          Setup guide
-        </Button>
-      }
-    >
-      <Tabs
-        value={tab}
-        onValueChange={(v) => {
-          const next = tabs.find((t) => t === v)
-          if (next) setSearch({ tab: next, module: undefined }, false)
-        }}
-        className="gap-5"
-      >
+    <EditorShell actions={actions}>
+      <Tabs value={tab} onValueChange={selectTab} className="gap-5">
         <div className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4">
           <TabsList aria-label="Edit sections">
             {tabs.map((t) => (
@@ -123,63 +107,18 @@ function Editor({ siteId }: { siteId: string }) {
             ))}
           </TabsList>
         </div>
-
-        <TabsContent value="describe" className="flex flex-col gap-8">
-          {tab === "describe" && (
-            <>
-              <DescribeBox
-                id="describe-site"
-                panelId={search.panel}
-                cabinetId={search.cabinet}
-                label="Tell fio what changed"
-                placeholder="e.g. F7 is the kitchen sockets and the dishwasher, behind FI1. Port 15 is the garage camera, PoE."
-                description="Write one change per sentence. You'll see the changes before anything is saved."
+        {tabs.map((t) => (
+          <TabsContent key={t} value={t} className={tabClasses[t]}>
+            {tab === t && (
+              <TabPane
+                tab={t}
+                search={search}
+                setSearch={setSearch}
+                onFix={fix}
               />
-              <Review onFix={fix} />
-            </>
-          )}
-        </TabsContent>
-        <TabsContent value="rooms">
-          {tab === "rooms" && <SiteEditor />}
-        </TabsContent>
-        <TabsContent value="panel">
-          {tab === "panel" && (
-            <PanelEditor
-              panelId={search.panel}
-              onPanelChange={(panel) => setSearch({ panel })}
-              onEditCircuit={(module) =>
-                setSearch({ tab: "circuits", module }, false)
-              }
-            />
-          )}
-        </TabsContent>
-        <TabsContent value="rcd">
-          {tab === "rcd" && (
-            <RcdEditor
-              panelId={search.panel}
-              onPanelChange={(panel) => setSearch({ panel })}
-            />
-          )}
-        </TabsContent>
-        <TabsContent value="circuits">
-          {tab === "circuits" && (
-            <CircuitEditor
-              panelId={search.panel}
-              moduleId={search.module}
-              onPanelChange={(panel) => setSearch({ panel, module: undefined })}
-              onModuleChange={(module) => setSearch({ module })}
-            />
-          )}
-        </TabsContent>
-        <TabsContent value="network">
-          {tab === "network" && (
-            <NetworkEditor
-              cabinetId={search.cabinet}
-              onCabinetChange={(cabinet) => setSearch({ cabinet })}
-            />
-          )}
-        </TabsContent>
-        <TabsContent value="data">{tab === "data" && <DataCard />}</TabsContent>
+            )}
+          </TabsContent>
+        ))}
       </Tabs>
     </EditorShell>
   )

@@ -35,14 +35,13 @@ function useDrawer() {
 function Drawer({
   modal = true,
   showSwipeHandle = false,
-  snapPoints,
   swipeDirection = "down",
   ...props
 }: Omit<React.ComponentProps<typeof DrawerPrimitive.Drawer>, "side"> & {
   showSwipeHandle?: boolean
   swipeDirection?: SwipeDirection
 }) {
-  const hasSnapPoints = snapPoints != null && snapPoints.length > 0
+  const hasSnapPoints = (props.snapPoints?.length ?? 0) > 0
   const contextValue = React.useMemo(
     () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
     [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
@@ -52,7 +51,6 @@ function Drawer({
     <DrawerContext.Provider value={contextValue}>
       <DrawerPrimitive.Drawer
         modal={modal}
-        snapPoints={snapPoints}
         side={SIDES[swipeDirection]}
         {...props}
       />
@@ -123,7 +121,7 @@ function DrawerContent({
       <DrawerPrimitive.DrawerContent
         data-swipe-axis={swipeAxis}
         data-swipe-direction={swipeDirection}
-        data-snap-points={hasSnapPoints ? "" : undefined}
+        data-snap-points={hasSnapPoints}
         className={cn(
           "group/drawer-popup flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col rounded-[min(var(--radius-4xl),24px)] border border-popover bg-popover text-sm text-popover-foreground shadow-xl outline-none [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] [--drawer-stacked-shadow:0_-20px_25px_-5px_rgb(0_0_0/0.1),0_-8px_10px_-6px_rgb(0_0_0/0.1)] data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)] data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow) data-[swipe-axis=x]:sm:max-w-sm dark:border-border",
           className

@@ -2,41 +2,42 @@ import {
   createLocalStorageRepository,
   createMemoryRepository,
   createMockAiEditor,
-  type AiEditor,
-  type SiteRepository,
 } from "@workspace/core"
+import type { AiEditor, SiteRepository } from "@workspace/core"
 
 let repository: SiteRepository | null = null
 let aiEditor: AiEditor | null = null
 
+const lastSiteKey = "fio:last-site"
+
+function hasLocalStorage(): boolean {
+  return "localStorage" in globalThis
+}
+
 export function getRepository(): SiteRepository {
-  if (!repository) {
-    repository =
-      typeof window !== "undefined" && window.localStorage
-        ? createLocalStorageRepository()
-        : createMemoryRepository()
-  }
+  repository ??= hasLocalStorage()
+    ? createLocalStorageRepository()
+    : createMemoryRepository()
   return repository
 }
 
 export function getAiEditor(): AiEditor {
-  if (!aiEditor) aiEditor = createMockAiEditor()
+  aiEditor ??= createMockAiEditor()
   return aiEditor
 }
 
-const lastSiteKey = "fio:last-site"
-
-export function rememberSite(id: string) {
+export function rememberSite(id: string): boolean {
   try {
-    window.localStorage.setItem(lastSiteKey, id)
+    globalThis.localStorage.setItem(lastSiteKey, id)
+    return true
   } catch {
-    return
+    return false
   }
 }
 
 export function lastSiteId(): string | null {
   try {
-    return window.localStorage.getItem(lastSiteKey)
+    return globalThis.localStorage.getItem(lastSiteKey)
   } catch {
     return null
   }

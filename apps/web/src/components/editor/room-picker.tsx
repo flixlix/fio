@@ -1,5 +1,6 @@
 import * as React from "react"
-import { newFloor, newRoom, type Op } from "@workspace/core"
+import { newFloor, newRoom } from "@workspace/core"
+import type { Op } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
@@ -65,7 +66,7 @@ export function RoomPicker({
         value={value ?? NONE}
         onValueChange={(next) => {
           if (next === NEW) setCreating(true)
-          else onChange(next === NONE || next === null ? null : String(next))
+          else onChange(next === NONE || next === null ? null : next)
         }}
       >
         <SelectTrigger
@@ -81,7 +82,7 @@ export function RoomPicker({
             <SelectItem value={NONE}>No room</SelectItem>
           </SelectGroup>
           {site.floors.map((f) =>
-            f.rooms.length ? (
+            f.rooms.length > 0 ? (
               <SelectGroup key={f.id}>
                 <SelectLabel>{f.name}</SelectLabel>
                 {f.rooms.map((r) => (
@@ -101,7 +102,9 @@ export function RoomPicker({
       <NewRoomDialog
         open={creating}
         onOpenChange={setCreating}
-        onCreated={(roomId) => onChange(roomId)}
+        onCreated={(roomId) => {
+          onChange(roomId)
+        }}
       />
     </>
   )
@@ -136,17 +139,21 @@ function NewRoomForm({ onDone }: { onDone: (roomId: string) => void }) {
   const { site, run } = useEditor()
   const [name, setName] = React.useState("")
   const [floorId, setFloorId] = React.useState<string | null>(null)
-  const floors = site.floors
-  const effectiveFloor = floorId ?? floors[floors.length - 1]?.id ?? null
+  const { floors } = site
+  const effectiveFloor = floorId ?? floors.at(-1)?.id ?? null
+  const floorItems = React.useMemo(
+    () => floors.map((f) => ({ value: f.id, label: f.name })),
+    [floors]
+  )
 
-  const submit = (event: React.FormEvent) => {
+  const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmed = name.trim()
-    if (!trimmed) return
+    if (trimmed === "") return
     const room = newRoom(trimmed)
     const ops: Op[] = []
     let target = effectiveFloor
-    if (!target) {
+    if (target === null) {
       const floor = newFloor("Home")
       ops.push({ type: "floor.add", floor })
       target = floor.id
@@ -160,7 +167,7 @@ function NewRoomForm({ onDone }: { onDone: (roomId: string) => void }) {
       <DialogHeader>
         <DialogTitle>New room</DialogTitle>
         <DialogDescription>
-          It's added to your floors and rooms list too.
+          It&apos;s added to your floors and rooms list too.
         </DialogDescription>
       </DialogHeader>
       <FieldGroup>
@@ -169,7 +176,9 @@ function NewRoomForm({ onDone }: { onDone: (roomId: string) => void }) {
           <Input
             id="new-room-name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value)
+            }}
             placeholder="e.g. Garage"
           />
         </Field>
@@ -177,9 +186,11 @@ function NewRoomForm({ onDone }: { onDone: (roomId: string) => void }) {
           <Field>
             <FieldLabel>Floor</FieldLabel>
             <Select
-              items={floors.map((f) => ({ value: f.id, label: f.name }))}
+              items={floorItems}
               value={effectiveFloor}
-              onValueChange={(v) => setFloorId(v === null ? null : String(v))}
+              onValueChange={(v) => {
+                setFloorId(v)
+              }}
             >
               <SelectTrigger aria-label="Floor" className="w-full">
                 <SelectValue />

@@ -11,14 +11,12 @@ import { cn } from "cn"
 function Progress({
   className,
   children,
-  value,
   ...props
 }: Omit<React.ComponentProps<typeof ProgressRoot>, "children"> & {
   children?: React.ReactNode
 }) {
   return (
     <ProgressRoot
-      value={value}
       data-slot="progress"
       className={cn("flex flex-wrap gap-3", className)}
       {...props}
