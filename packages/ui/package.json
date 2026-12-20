@@ -3,11 +3,6 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
-  "scripts": {
-    "lint": "eslint",
-    "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
-  },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@remixicon/react": "^4.9.0",
@@ -23,12 +18,9 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4",
-    "@tanstack/eslint-config": "latest",
-    "@turbo/gen": "^2.11.14",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
     "tailwindcss": "^4",
     "typescript": "^6.0.2"
   },

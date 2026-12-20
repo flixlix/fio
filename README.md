@@ -1,6 +1,6 @@
 # fio
 
-TanStack Start monorepo with shadcn/ui on UI SDK, managed with npm workspaces and Turborepo.
+TanStack Start monorepo with shadcn/ui on UI SDK, managed with pnpm workspaces and Vite+ (`vp`).
 
 ## Structure
 
@@ -10,21 +10,21 @@ TanStack Start monorepo with shadcn/ui on UI SDK, managed with npm workspaces an
 ## Development
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-Other tasks run across all workspaces: `npm run build`, `npm run lint`, `npm run typecheck`, `npm run format`.
+- `pnpm build`: builds every workspace with `vp run -r build`
+- `pnpm check`: formats, lints and type-checks with `vp check`
+- `pnpm lint`, `pnpm format`: `vp lint` and `vp fmt` on their own
+
+Lint and format settings live in the root `vite.config.ts`.
 
 ## Adding components
 
-Run from the repository root:
-
 ```bash
-npx shadcn@latest add button -c apps/web
+pnpm dlx shadcn@latest add button -c apps/web
 ```
-
-Components are placed in `packages/ui/src/components` and imported from the `ui` package:
 
 ```tsx
 import { Button } from "@workspace/ui/components/button"
