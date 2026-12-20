@@ -141,6 +141,12 @@ export default defineConfig({
         },
       },
       {
+        files: ["tooling/**/bin.ts"],
+        rules: {
+          "node/no-top-level-await": "off",
+        },
+      },
+      {
         files: ["**/*.test.ts", "**/*.test.tsx"],
         plugins: ["vitest"],
         rules: {
@@ -154,6 +160,7 @@ export default defineConfig({
           "max-statements": "off",
           "no-magic-numbers": "off",
           "vitest/require-hook": "off",
+          "vitest/prefer-to-be-truthy": "off",
         },
       },
       {
