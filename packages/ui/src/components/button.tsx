@@ -1,6 +1,7 @@
 import type * as React from "react"
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
+import type { VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
@@ -44,7 +45,7 @@ function Button({
   size = "default",
   ...props
 }: React.ComponentProps<typeof ButtonPrimitive> &
-  VariantProps<typeof buttonVariants>) {
+  VariantProps<typeof buttonVariants>): React.JSX.Element {
   return (
     <ButtonPrimitive
       className={cn(buttonVariants({ variant, size, className }))}
