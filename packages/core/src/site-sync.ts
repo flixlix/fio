@@ -16,11 +16,19 @@ export type SiteSyncerOptions = {
   view: SyncView
   base: Site
   newId?: () => string
+  settled?: () => boolean
+}
+
+export type RejectedChange = {
+  siteId: string
+  clientMutationId: string
+  server: Site
 }
 
 export type SiteSyncer = {
   sync: () => Promise<void>
   receive: (site: Site) => void
+  reject: (change: RejectedChange) => void
   base: () => Site
 }
 
@@ -42,7 +50,13 @@ function tryDiff(from: Site, to: Site): Op[] | null {
   }
 }
 
-type State = { base: Site; busy: boolean; tail: Promise<boolean> }
+type State = {
+  base: Site
+  busy: boolean
+  inFlight: string | null
+  rejected: boolean
+  tail: Promise<boolean>
+}
 
 async function pushOnce(state: State, options: SiteSyncerOptions) {
   const sent = options.view.current()
@@ -54,10 +68,12 @@ async function pushOnce(state: State, options: SiteSyncerOptions) {
   }
   if (ops.length === 0) return
   const newId = options.newId ?? (() => crypto.randomUUID())
+  const clientMutationId = newId()
+  state.inFlight = clientMutationId
   const result = await repository.applyOps(sent.id, {
     baseVersion: state.base.version,
     ops,
-    clientMutationId: newId(),
+    clientMutationId,
   })
   if ("conflict" in result) {
     state.base = result.conflict.site
@@ -72,6 +88,9 @@ async function pushOnce(state: State, options: SiteSyncerOptions) {
 
 function receiveSite(state: State, options: SiteSyncerOptions, site: Site) {
   if (state.busy || site.id !== state.base.id) return
+  if (options.settled?.() === false) return
+  const reason = state.rejected ? "conflict" : "remote"
+  state.rejected = false
   if (sameContent(site, state.base)) {
     state.base = site
     return
@@ -79,13 +98,21 @@ function receiveSite(state: State, options: SiteSyncerOptions, site: Site) {
   const current = options.view.current()
   const merged = rebase(site, state.base, current)
   state.base = site
-  if (!sameContent(merged, current)) options.view.overwrite(merged, "remote")
+  if (!sameContent(merged, current)) options.view.overwrite(merged, reason)
+}
+
+function rejectChange(state: State, change: RejectedChange) {
+  if (change.siteId !== state.base.id) return
+  if (change.clientMutationId === state.inFlight) return
+  state.rejected = true
 }
 
 export function createSiteSyncer(options: SiteSyncerOptions): SiteSyncer {
   const state: State = {
     base: options.base,
     busy: false,
+    inFlight: null,
+    rejected: false,
     tail: Promise.resolve(true),
   }
   const run = async () => {
@@ -94,6 +121,7 @@ export function createSiteSyncer(options: SiteSyncerOptions): SiteSyncer {
       await pushOnce(state, options)
     } finally {
       state.busy = false
+      state.inFlight = null
     }
   }
   return {
@@ -110,6 +138,9 @@ export function createSiteSyncer(options: SiteSyncerOptions): SiteSyncer {
     },
     receive: (site) => {
       receiveSite(state, options, site)
+    },
+    reject: (change) => {
+      rejectChange(state, change)
     },
     base: () => state.base,
   }
