@@ -167,7 +167,7 @@ private struct PickSwitchSheet: View {
                 }
             }
         }
-        .presentationDetents([.height(380), .large])
+        .presentationDetents([.height(300), .large])
         .presentationBackground(Color(.systemGroupedBackground))
     }
 }
