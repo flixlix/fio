@@ -112,8 +112,7 @@ function SaveIndicator({ state }: { state: "saved" | "saving" | "error" }) {
   const text =
     state === "saved" ? "Saved" : state === "saving" ? "Saving" : "Not saved"
   return (
-    <span
-      role="status"
+    <output
       className={cn(
         "flex items-center gap-1 text-xs text-muted-foreground",
         state === "error" && "text-destructive"
@@ -125,7 +124,7 @@ function SaveIndicator({ state }: { state: "saved" | "saving" | "error" }) {
       />
       <span className="hidden sm:inline">{text}</span>
       <span className="sr-only sm:hidden">{text}</span>
-    </span>
+    </output>
   )
 }
 

@@ -183,7 +183,8 @@ export function useModuleKeys(
         e.preventDefault()
         const op = duplicateModuleOp(panel, m.id)
         if (op && op.type === "module.add" && run(op)) {
-          const copy = op.modules[0]!
+          const copy = op.modules[0]
+          if (!copy) return
           onSelect(copy.id)
           focusModuleTile(copy.id)
         }
@@ -237,7 +238,7 @@ export function PanelEditor({
     if (!op) return skipped.length === 0 ? false : true
     run(op)
     toast(
-      `Added ${added.length === 1 ? added[0]!.code : `${added.length} modules`}`
+      `Added ${added.length === 1 && added[0] ? added[0].code : `${added.length} modules`}`
     )
     return true
   }
@@ -553,7 +554,7 @@ export function ModuleInspector({
           deselectable={false}
           value={[module.type]}
           onValueChange={(v) => {
-            const type = v[0] as ModuleType | undefined
+            const type = moduleTypes.find((t) => t === v[0])
             if (type && type !== module.type) update({ type })
           }}
           aria-label="Type"
@@ -706,7 +707,7 @@ export function ModuleInspector({
           onClick={() => {
             const op = duplicateModuleOp(panel, module.id)
             if (op && op.type === "module.add" && run(op))
-              onSelect(op.modules[0]!.id)
+              onSelect(op.modules[0]?.id ?? module.id)
           }}
         >
           <RiFileCopyLine data-icon="inline-start" />

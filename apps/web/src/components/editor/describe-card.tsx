@@ -48,10 +48,6 @@ export function DescribeBox({
   const abort = React.useRef<AbortController | null>(null)
 
   React.useEffect(() => () => abort.current?.abort(), [])
-  React.useEffect(() => {
-    setProposal(null)
-    setText("")
-  }, [scopeCode])
 
   const submit = async () => {
     const value = text.trim()
@@ -75,7 +71,7 @@ export function DescribeBox({
       })
       setProposal(result)
     } catch (e) {
-      if ((e as Error).name !== "AbortError")
+      if (!(e instanceof Error && e.name === "AbortError"))
         setProposal({
           ops: [],
           changes: [],

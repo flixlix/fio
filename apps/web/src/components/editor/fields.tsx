@@ -69,14 +69,12 @@ export function QuickAdd({
   onSubmit,
   buttonLabel = "Add",
   id,
-  autoFocus,
 }: {
   placeholder: string
   label: string
   onSubmit: (text: string) => boolean | void
   buttonLabel?: string
   id?: string
-  autoFocus?: boolean
 }) {
   const [text, setText] = React.useState("")
   const submit = () => {
@@ -88,7 +86,6 @@ export function QuickAdd({
       <InputGroupInput
         id={id}
         aria-label={label}
-        autoFocus={autoFocus}
         placeholder={placeholder}
         value={text}
         enterKeyHint="done"
@@ -131,7 +128,7 @@ export function Stepper({
   label: string
 }) {
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={label}>
+    <fieldset className="flex items-center gap-1" aria-label={label}>
       <Button
         variant="outline"
         size="icon"
@@ -160,7 +157,7 @@ export function Stepper({
       >
         <RiAddLine />
       </Button>
-    </div>
+    </fieldset>
   )
 }
 
@@ -179,42 +176,62 @@ export function RenameDialog({
   value: string
   onSubmit: (value: string) => void
 }) {
-  const [text, setText] = React.useState(value)
-  React.useEffect(() => {
-    if (open) setText(value)
-  }, [open, value])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!text.trim()) return
-            onSubmit(text.trim())
-            onOpenChange(false)
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor="rename-input">{label}</FieldLabel>
-            <Input
-              id="rename-input"
-              autoFocus
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-          </Field>
-          <DialogFooter>
-            <Button type="submit" disabled={!text.trim()}>
-              Save
-            </Button>
-          </DialogFooter>
-        </form>
+        {open && (
+          <RenameForm
+            title={title}
+            label={label}
+            value={value}
+            onSubmit={(next) => {
+              onSubmit(next)
+              onOpenChange(false)
+            }}
+          />
+        )}
       </DialogContent>
     </Dialog>
+  )
+}
+
+function RenameForm({
+  title,
+  label,
+  value,
+  onSubmit,
+}: {
+  title: string
+  label: string
+  value: string
+  onSubmit: (value: string) => void
+}) {
+  const [text, setText] = React.useState(value)
+  return (
+    <form
+      className="flex flex-col gap-6"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (text.trim()) onSubmit(text.trim())
+      }}
+    >
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+      </DialogHeader>
+      <Field>
+        <FieldLabel htmlFor="rename-input">{label}</FieldLabel>
+        <Input
+          id="rename-input"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </Field>
+      <DialogFooter>
+        <Button type="submit" disabled={!text.trim()}>
+          Save
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }
 

@@ -116,15 +116,28 @@ export function NewRoomDialog({
   onOpenChange: (open: boolean) => void
   onCreated: (roomId: string) => void
 }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        {open && (
+          <NewRoomForm
+            onDone={(roomId) => {
+              onCreated(roomId)
+              onOpenChange(false)
+            }}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function NewRoomForm({ onDone }: { onDone: (roomId: string) => void }) {
   const { site, run } = useEditor()
   const [name, setName] = React.useState("")
   const [floorId, setFloorId] = React.useState<string | null>(null)
   const floors = site.floors
   const effectiveFloor = floorId ?? floors[floors.length - 1]?.id ?? null
-
-  React.useEffect(() => {
-    if (open) setName("")
-  }, [open])
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -139,66 +152,56 @@ export function NewRoomDialog({
       target = floor.id
     }
     ops.push({ type: "room.add", floorId: target, room })
-    if (run(ops)) {
-      onCreated(room.id)
-      onOpenChange(false)
-    }
+    if (run(ops)) onDone(room.id)
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={submit} className="flex flex-col gap-6">
-          <DialogHeader>
-            <DialogTitle>New room</DialogTitle>
-            <DialogDescription>
-              It's added to your floors and rooms list too.
-            </DialogDescription>
-          </DialogHeader>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="new-room-name">Name</FieldLabel>
-              <Input
-                id="new-room-name"
-                autoFocus
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Garage"
-              />
-            </Field>
-            {floors.length > 1 && (
-              <Field>
-                <FieldLabel>Floor</FieldLabel>
-                <Select
-                  items={floors.map((f) => ({ value: f.id, label: f.name }))}
-                  value={effectiveFloor}
-                  onValueChange={(v) =>
-                    setFloorId(v === null ? null : String(v))
-                  }
-                >
-                  <SelectTrigger aria-label="Floor" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {floors.map((f) => (
-                        <SelectItem key={f.id} value={f.id}>
-                          {f.name}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Field>
-            )}
-          </FieldGroup>
-          <DialogFooter>
-            <Button type="submit" disabled={!name.trim()}>
-              Add room
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <form onSubmit={submit} className="flex flex-col gap-6">
+      <DialogHeader>
+        <DialogTitle>New room</DialogTitle>
+        <DialogDescription>
+          It's added to your floors and rooms list too.
+        </DialogDescription>
+      </DialogHeader>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="new-room-name">Name</FieldLabel>
+          <Input
+            id="new-room-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Garage"
+          />
+        </Field>
+        {floors.length > 1 && (
+          <Field>
+            <FieldLabel>Floor</FieldLabel>
+            <Select
+              items={floors.map((f) => ({ value: f.id, label: f.name }))}
+              value={effectiveFloor}
+              onValueChange={(v) => setFloorId(v === null ? null : String(v))}
+            >
+              <SelectTrigger aria-label="Floor" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {floors.map((f) => (
+                    <SelectItem key={f.id} value={f.id}>
+                      {f.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+        )}
+      </FieldGroup>
+      <DialogFooter>
+        <Button type="submit" disabled={!name.trim()}>
+          Add room
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }

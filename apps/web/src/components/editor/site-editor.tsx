@@ -62,7 +62,7 @@ export function SiteEditor() {
     const names = splitList(text)
     if (!names.length) return false
     return run(
-      names.map((name) => ({ type: "floor.add", floor: newFloor(name) }) as Op)
+      names.map((name): Op => ({ type: "floor.add", floor: newFloor(name) }))
     )
   }
 
@@ -165,10 +165,11 @@ function FloorCard({
     })
     if (!names.length) return false
     return run(
-      names.map(
-        (name) =>
-          ({ type: "room.add", floorId: floor.id, room: newRoom(name) }) as Op
-      )
+      names.map((name): Op => ({
+        type: "room.add",
+        floorId: floor.id,
+        room: newRoom(name),
+      }))
     )
   }
   return (

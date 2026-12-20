@@ -92,7 +92,10 @@ export function CircuitEditor({
   onModuleChange: (id: string) => void
 }) {
   const panel = usePanel(panelId)
-  const circuits = panel ? circuitsOf(panel) : []
+  const circuits = React.useMemo(
+    () => (panel ? circuitsOf(panel) : []),
+    [panel]
+  )
   const current =
     circuits.find((m) => m.id === moduleId) ??
     circuits.find((m) => m.type === "breaker" && m.points.length === 0) ??
@@ -364,7 +367,10 @@ function KindToggle({
       size={size}
       deselectable={false}
       value={[value]}
-      onValueChange={(v) => v[0] && onChange(v[0] as PointKind)}
+      onValueChange={(v) => {
+        const kind = pointKinds.find((k) => k === v[0])
+        if (kind) onChange(kind)
+      }}
       aria-label="Kind"
     >
       {pointKinds.map((k) => {

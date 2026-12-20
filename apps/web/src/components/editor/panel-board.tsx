@@ -15,7 +15,9 @@ export function rcdToneMap(panel: Panel) {
   const map = new Map<string, string>()
   panel.modules
     .filter((m) => m.type === "rcd")
-    .forEach((m, i) => map.set(m.id, rcdTones[i % rcdTones.length]!))
+    .forEach((m, i) =>
+      map.set(m.id, rcdTones[i % rcdTones.length] ?? rcdTones[0])
+    )
   return map
 }
 
@@ -66,7 +68,7 @@ export function moveTileFocusRow(from: HTMLElement, delta: number) {
     i += delta
   ) {
     const tiles = [
-      ...rows[i]!.querySelectorAll<HTMLElement>("[data-module-id]"),
+      ...(rows[i]?.querySelectorAll<HTMLElement>("[data-module-id]") ?? []),
     ]
     const index = [...row.querySelectorAll("[data-module-id]")].indexOf(from)
     const target = tiles[Math.min(index, tiles.length - 1)]
@@ -112,18 +114,14 @@ export function PanelBoard({
             />
             <ul
               className="relative grid min-h-20 grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1 sm:min-h-28"
-              style={{ "--cols": panel.unitsPerRow } as React.CSSProperties}
+              style={{ "--cols": panel.unitsPerRow }}
               aria-label={`Row ${row.row}`}
             >
               {row.modules.map(({ module }) => (
                 <li
                   key={module.id}
                   className="col-span-(--u) flex"
-                  style={
-                    {
-                      "--u": Math.min(module.units, panel.unitsPerRow),
-                    } as React.CSSProperties
-                  }
+                  style={{ "--u": Math.min(module.units, panel.unitsPerRow) }}
                 >
                   <ModuleTile
                     module={module}
