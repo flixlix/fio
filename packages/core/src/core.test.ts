@@ -249,6 +249,40 @@ describe("repositories", () => {
     expect(events).toEqual(["saved", "removed"])
   })
 
+  it("applies ops with versions, idempotency and conflicts", async () => {
+    const repo = createMemoryRepository([], { now: fixedNow })
+    const created = await repo.save(createSeedSite())
+    expect(created.version).toBe(1)
+    const rename = { type: "site.rename", name: "Renamed" } as const
+    const first = await repo.applyOps(created.id, {
+      baseVersion: 1,
+      ops: [rename],
+      clientMutationId: "m1",
+    })
+    expect(first).toMatchObject({ version: 2, site: { name: "Renamed" } })
+    const replay = await repo.applyOps(created.id, {
+      baseVersion: 1,
+      ops: [rename],
+      clientMutationId: "m1",
+    })
+    expect(replay).toMatchObject({ version: 2 })
+    const stale = await repo.applyOps(created.id, {
+      baseVersion: 1,
+      ops: [{ type: "room.rename", roomId: "room_kitchen", name: "Cuisine" }],
+      clientMutationId: "m2",
+    })
+    expect(stale).toMatchObject({ version: 3 })
+    const conflict = await repo.applyOps(created.id, {
+      baseVersion: 3,
+      ops: [{ type: "room.rename", roomId: "room_gone", name: "X" }],
+      clientMutationId: "m3",
+    })
+    expect(conflict).toMatchObject({
+      conflict: { version: 3, error: "Room room_gone not found" },
+    })
+    expect((await repo.get(created.id))!.version).toBe(3)
+  })
+
   it("stores in localStorage-like storage", async () => {
     const data = new Map<string, string>()
     const storage: StorageLike = {

@@ -25,7 +25,11 @@ Every change is a serializable `Op` applied with `applyOps(site, ops)`, which re
 
 ## Storage
 
-`SiteRepository` with `createMemoryRepository()` and `createLocalStorageRepository()`. `createSeedSite()` returns a realistic example: 3 floors, 14 rooms, a main switch, surge protection, 2 RCDs, 19 breakers and 14 of 24 patch ports in use.
+`SiteRepository` with `createMemoryRepository()` and `createLocalStorageRepository()`. A site carries a `version` that the repository bumps on every write. `save(site)` is for creating and importing; edits go through `applyOps(siteId, { baseVersion, ops, clientMutationId })`, which applies the ops to the latest version (so non-conflicting edits from an older base still land), ignores a `clientMutationId` it has already seen, and returns `{ conflict }` with the current site when an op no longer fits. Network implementations live outside this package. `createSeedSite()` returns a realistic example: 3 floors, 14 rooms, a main switch, surge protection, 2 RCDs, 19 breakers and 14 of 24 patch ports in use.
+
+## Fixtures for other platforms
+
+`fixtures/apply-ops.json` holds a base site and one case per op type, each with its ops and either the expected site or the expected error. Native ports of `applyOps` can test against it. Regenerate it with `FIO_UPDATE_FIXTURES=1 pnpm --filter @workspace/core test` after changing `applyOps`, and review the diff.
 
 ## Import and export
 
