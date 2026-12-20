@@ -1,8 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
 
+import abstractImage from "@/assets/sign-in-abstract.webp"
+
 import { BrandMark } from "@/components/brand-mark"
 import { SignInForm } from "@/components/sign-in-form"
-import { DemoPanelRow, SignInShowcase } from "@/components/sign-in-showcase"
+import { DemoPanelRow } from "@/components/demo-panel-row"
 
 export const Route = createFileRoute("/sign-in")({
   ssr: false,
@@ -28,8 +30,12 @@ function SignIn() {
           </div>
         </div>
       </main>
-      <div className="hidden items-center justify-center bg-muted p-10 md:flex">
-        <SignInShowcase />
+      <div className="relative hidden bg-muted md:block">
+        <img
+          src={abstractImage}
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+        />
       </div>
     </div>
   )
