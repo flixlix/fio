@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs"
 
+import type { Page } from "playwright-core"
+
 import { account } from "./account"
 import type { Flow, FlowContext } from "./types"
 import { inSequence } from "./util"
@@ -18,6 +20,20 @@ const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
 ]
 
 const crawlLimit = 60
+
+async function createShareLink(page: Page, name: string): Promise<string> {
+  const response = await page.request.post(
+    new URL(`/api/v1/sites/${site}/share-links`, page.url()).toString(),
+    { data: { name }, headers: { origin: new URL(page.url()).origin } }
+  )
+  const body: unknown = await response.json()
+  const url =
+    typeof body === "object" && body !== null && "url" in body ? body.url : null
+  if (!response.ok() || typeof url !== "string") {
+    throw new Error(`Creating share link answered ${String(response.status())}`)
+  }
+  return new URL(url).pathname.replace("/s/", "")
+}
 
 const pdfMagic = "%PDF-"
 
@@ -184,6 +200,40 @@ export const flows: readonly Flow[] = [
       }
       await page.getByRole("button", { name: "Download labels" }).waitFor()
       await capture("labels-downloaded")
+    },
+  },
+  {
+    name: "share-link",
+    summary:
+      "Open a share link without an account, then list and revoke links in the editor (needs --db)",
+    variants: "all",
+    needsDb: true,
+    signedIn: true,
+    run: async ({ page, visit, capture }) => {
+      await visit("/")
+      const token = await createShareLink(page, "Label on panel")
+      await createShareLink(page, "Electrician")
+      await visit(`/edit/${site}?tab=data`)
+      const links = page.getByRole("list", { name: "Share links" })
+      await links.waitFor()
+      await capture("share-links")
+      await page
+        .getByRole("button", { name: "Revoke Electrician" })
+        .first()
+        .click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Revoke" })
+        .click()
+      await page.getByText("Revoked Electrician").first().waitFor()
+      await links.getByText("Revoked").first().waitFor()
+      await capture("share-link-revoked")
+      await page.context().clearCookies()
+      await visit(`/s/${token}`)
+      await page.getByRole("searchbox").waitFor()
+      await capture("shared-site")
+      await visit(`/s/${token}/panel`)
+      await capture("shared-panel")
     },
   },
   {

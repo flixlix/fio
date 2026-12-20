@@ -21,6 +21,11 @@ const rules: readonly Rule[] = [
     flows: ["home", "crawl"],
   },
   { pattern: /^apps\/web\/src\/routes\/setup\//u, flows: ["setup"] },
+  {
+    pattern:
+      /^apps\/web\/src\/(?:lib\/share-links|components\/editor\/(?:share-links-card|labels-card|data-card))/u,
+    flows: ["labels", "share-link"],
+  },
   { pattern: /^packages\/print\//u, flows: ["labels"] },
   { pattern: /^apps\/web\/src\/lib\/labels\.ts$/u, flows: ["labels"] },
   {
@@ -47,6 +52,10 @@ const rules: readonly Rule[] = [
     pattern:
       /^apps\/web\/src\/(?:components\/(?:command-palette|result-card)|lib\/search-params)/u,
     flows: ["find-breaker"],
+  },
+  {
+    pattern: /^apps\/web\/src\/routes\/s\.\$siteId\.tsx$/u,
+    flows: [...viewerFlows, "share-link"],
   },
   { pattern: /^apps\/web\/src\/routes\/s\./u, flows: viewerFlows },
   { pattern: /^apps\/web\/src\//u, flows: "all" },

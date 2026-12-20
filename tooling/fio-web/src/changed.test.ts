@@ -27,6 +27,15 @@ describe("changed files to flows", () => {
     ])
   })
 
+  it("maps share link files to the share-link flow", () => {
+    expect(
+      mapChanges([
+        "apps/web/src/components/editor/share-links-card.tsx",
+        "apps/web/src/routes/s.$siteId.tsx",
+      ]).flows
+    ).toStrictEqual(["viewer", "find-breaker", "labels", "share-link", "crawl"])
+  })
+
   it("maps sign-in and account files to the signed-in flows", () => {
     expect(
       mapChanges(["apps/web/src/components/account-bar.tsx"]).flows

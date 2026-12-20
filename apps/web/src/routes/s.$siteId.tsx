@@ -8,10 +8,24 @@ import { DetailsDrawer, DetailsPane } from "@/components/details-surface"
 import { BottomTabs, DesktopHeader, MobileHeader } from "@/components/site-nav"
 import { readSite } from "@/data/reader"
 import { useMediaQuery } from "@/lib/hooks"
+import { isShareToken, readSharedSite } from "@/lib/share-links"
 import { SiteContext } from "@/lib/site-context"
 import { usePaletteShortcuts, useSiteRefresh } from "@/lib/site-hooks"
 
 type SiteSearch = { item?: string }
+
+type Loaded = { site: Site | null; shared: boolean; failed: boolean }
+
+async function loadSite(id: string): Promise<Loaded> {
+  if (!isShareToken(id)) {
+    return { site: await readSite(id), shared: false, failed: false }
+  }
+  try {
+    return { site: await readSharedSite(id), shared: true, failed: false }
+  } catch {
+    return { site: null, shared: true, failed: true }
+  }
+}
 
 export const Route = createFileRoute("/s/$siteId")({
   validateSearch: (search: Record<string, unknown>): SiteSearch => {
@@ -20,27 +34,52 @@ export const Route = createFileRoute("/s/$siteId")({
   },
   ssr: false,
   loader: async ({ params }) => {
-    const site = await readSite(params.siteId)
-    return site
+    const loaded = await loadSite(params.siteId)
+    return loaded
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: loaderData ? `${loaderData.name} · fio` : "fio" }],
+    meta: [
+      {
+        title: loaderData?.site ? `${loaderData.site.name} · fio` : "fio",
+      },
+    ],
   }),
   component: SiteLayout,
 })
 
-function SiteNotFound() {
+function notFoundText({ shared, failed }: Loaded) {
+  if (failed) {
+    return {
+      title: "Couldn't open this site",
+      body: "Check your connection and scan the code again.",
+      link: "Open fio",
+    }
+  }
+  if (shared) {
+    return {
+      title: "This link no longer works",
+      body: "The owner revoked it or it expired. Ask them for a new label or link.",
+      link: "Open fio",
+    }
+  }
+  return {
+    title: "Site not found",
+    body: "This link doesn't match a site saved on this device.",
+    link: "See your sites",
+  }
+}
+
+function SiteNotFound({ loaded }: { loaded: Loaded }) {
+  const { title, body, link } = notFoundText(loaded)
   return (
     <main className="mx-auto flex min-h-svh max-w-lg flex-col gap-3 px-4 pt-16">
-      <h1 className="text-2xl font-semibold tracking-tight">Site not found</h1>
-      <p className="text-muted-foreground">
-        This link doesn&apos;t match a site saved on this device.
-      </p>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <p className="text-muted-foreground">{body}</p>
       <Link
         to="/"
         className="font-medium text-foreground underline-offset-4 hover:underline"
       >
-        See your sites
+        {link}
       </Link>
     </main>
   )
@@ -80,8 +119,8 @@ function SiteShell({ site, siteId }: { site: Site; siteId: string }) {
 }
 
 function SiteLayout() {
-  const site = Route.useLoaderData()
+  const loaded = Route.useLoaderData()
   const { siteId } = Route.useParams()
-  if (!site) return <SiteNotFound />
-  return <SiteShell site={site} siteId={siteId} />
+  if (!loaded.site) return <SiteNotFound loaded={loaded} />
+  return <SiteShell site={loaded.site} siteId={siteId} />
 }
