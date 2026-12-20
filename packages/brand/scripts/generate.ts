@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { crc32, deflateSync } from "node:zlib"
 import { Resvg } from "@resvg/resvg-js"
 import {
   colors,
@@ -27,13 +28,52 @@ const write = (path: string, data: string | Buffer) => {
   writeFileSync(path, data)
 }
 
-const png = (svg: string, width: number) =>
-  new Resvg(svg, {
+const chunk = (type: string, data: Buffer) => {
+  const body = Buffer.concat([Buffer.from(type, "ascii"), data])
+  const length = Buffer.alloc(4)
+  length.writeUInt32BE(data.length)
+  const crc = Buffer.alloc(4)
+  crc.writeUInt32BE(crc32(body))
+  return Buffer.concat([length, body, crc])
+}
+
+const rgbPng = (width: number, height: number, rgba: Buffer) => {
+  const raw = Buffer.alloc(height * (width * 3 + 1))
+  for (let y = 0; y < height; y++) {
+    const row = y * (width * 3 + 1)
+    for (let x = 0; x < width; x++) {
+      rgba.copy(
+        raw,
+        row + 1 + x * 3,
+        (y * width + x) * 4,
+        (y * width + x) * 4 + 3
+      )
+    }
+  }
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(width, 0)
+  header.writeUInt32BE(height, 4)
+  header.writeUInt8(8, 8)
+  header.writeUInt8(2, 9)
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(raw, { level: 9 })),
+    chunk("IEND", Buffer.alloc(0)),
+  ])
+}
+
+const png = (svg: string, width: number) => {
+  const image = new Resvg(svg, {
     fitTo: { mode: "width", value: width },
     font: { fontFiles, loadSystemFonts: false, defaultFontFamily: "Geist" },
-  })
-    .render()
-    .asPng()
+  }).render()
+  const pixels = image.pixels
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] !== 255) return image.asPng()
+  }
+  return rgbPng(image.width, image.height, pixels)
+}
 
 type TileOptions = {
   tone: Tone
