@@ -33,13 +33,66 @@ type FlowRun = {
 }
 
 const settleMs = 150
+const animationTimeoutMs = 5000
+const steadyMs = 100
+const steadyTimeoutMs = 5000
 const concurrency = 3
+
+function finishPending() {
+  const pending = globalThis.document
+    .getAnimations()
+    .filter(
+      (a) =>
+        a.playState !== "finished" &&
+        a.effect?.getTiming().iterations !== Infinity
+    )
+  for (const animation of pending) animation.finish()
+  return pending.length
+}
+
+async function finishAnimations(page: Page, deadline: number): Promise<void> {
+  const finished = await page.evaluate(finishPending)
+  if (finished === 0 || Date.now() > deadline) return
+  await page.waitForTimeout(steadyMs)
+  await finishAnimations(page, deadline)
+}
+
+function floatingLayout() {
+  return [...globalThis.document.querySelectorAll("body *")]
+    .filter((el) => {
+      const style = globalThis.getComputedStyle(el)
+      return style.position === "fixed" || el.getAttribute("role") === "dialog"
+    })
+    .map((el) => {
+      const box = el.getBoundingClientRect()
+      const style = globalThis.getComputedStyle(el)
+      return `${String(box.x)},${String(box.y)},${String(box.width)},${String(box.height)},${style.opacity},${style.transform}`
+    })
+    .join("|")
+}
+
+async function steady(
+  page: Page,
+  previous: string,
+  deadline: number
+): Promise<void> {
+  await page.waitForTimeout(steadyMs)
+  const current = await page.evaluate(floatingLayout)
+  if (current === previous || Date.now() > deadline) return
+  await steady(page, current, deadline)
+}
 
 async function settle(page: Page) {
   await page.waitForLoadState("networkidle")
   await page.evaluate(async () => {
     await globalThis.document.fonts.ready
   })
+  await finishAnimations(page, Date.now() + animationTimeoutMs)
+  await steady(
+    page,
+    await page.evaluate(floatingLayout),
+    Date.now() + steadyTimeoutMs
+  )
   await page.waitForTimeout(settleMs)
 }
 
@@ -69,9 +122,13 @@ async function runFlow(
     await settle(page)
     const findings = await probe.collect(page)
     const file = shotFile(run, screen)
+    const modal = await page
+      .locator('[role="dialog"]')
+      .filter({ visible: true })
+      .count()
     await page.screenshot({
       path: file,
-      fullPage: true,
+      fullPage: modal === 0,
       animations: "disabled",
       caret: "hide",
     })
