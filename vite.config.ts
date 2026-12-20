@@ -130,6 +130,8 @@ export default defineConfig({
         files: [
           "vite.config.ts",
           "**/vite.config.ts",
+          "**/cloudflare.config.ts",
+          "apps/web/src/server.ts",
           "tooling/**",
           "**/scripts/**",
         ],

@@ -7,7 +7,8 @@
     "dev": "vp dev --port 3000",
     "generate-routes": "tsr generate",
     "build": "vp build",
-    "preview": "vp preview"
+    "preview": "vp preview",
+    "cf-typegen": "cf workers types"
   },
   "dependencies": {
     "@remixicon/react": "^4.9.0",
@@ -25,14 +26,18 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@tanstack/devtools-vite": "latest",
     "@tanstack/router-cli": "^1.168.2",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6",
+    "cf": "^1.2.0",
     "typescript": "^6.0.2",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "wrangler": "^4.176.0"
   }
 }
