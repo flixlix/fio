@@ -1,0 +1,24 @@
+{
+  "name": "@workspace/client",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vp test run"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@workspace/core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^22.20.8",
+    "@workspace/api": "workspace:*",
+    "@workspace/db": "workspace:*",
+    "typescript": "^6.0.3",
+    "vite-plus": "catalog:"
+  }
+}
