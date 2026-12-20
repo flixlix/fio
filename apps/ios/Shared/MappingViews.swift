@@ -562,12 +562,12 @@ struct FlipView: View {
                 switch outcome {
                 case .found(let found):
                     let code = editor.site.module(found)?.code ?? ""
-                    ResultCard(symbol: "checkmark.circle.fill", title: "Found it", text: "\(code) feeds “\(thing.name)”. Switch \(code) back on.")
+                    OutcomeCard(symbol: "checkmark.circle.fill", title: "Found it", text: "\(code) feeds “\(thing.name)”. Switch \(code) back on.")
                 case .bigSwitch(let found):
                     let code = editor.site.module(found)?.code ?? ""
-                    ResultCard(symbol: "exclamationmark.circle.fill", title: "\(code) switches off a lot at once", text: "It’s a bigger switch that protects others, so it isn’t the answer. Switch \(code) back on. “\(thing.name)” stays on your list.")
+                    OutcomeCard(symbol: "exclamationmark.circle.fill", title: "\(code) switches off a lot at once", text: "It’s a bigger switch that protects others, so it isn’t the answer. Switch \(code) back on. “\(thing.name)” stays on your list.")
                 case .notFound:
-                    ResultCard(symbol: "questionmark.circle.fill", title: "No switch turned it off", text: "“\(thing.name)” stays on your list, so you can try again later. It may be on another panel, or have no power.")
+                    OutcomeCard(symbol: "questionmark.circle.fill", title: "No switch turned it off", text: "“\(thing.name)” stays on your list, so you can try again later. It may be on another panel, or have no power.")
                 case nil:
                     if let module, let panel {
                         VStack(alignment: .leading, spacing: 6) {
@@ -647,7 +647,7 @@ struct FlipView: View {
     }
 }
 
-private struct ResultCard: View {
+private struct OutcomeCard: View {
     let symbol: String
     let title: String
     let text: String

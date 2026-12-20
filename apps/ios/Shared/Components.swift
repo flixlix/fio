@@ -2,6 +2,8 @@ import FioKit
 import SwiftUI
 import UIKit
 
+typealias Port = FioKit.Port
+
 extension Color {
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in

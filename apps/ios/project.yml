@@ -115,6 +115,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.fio.FioTests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/fio.app/fio
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
