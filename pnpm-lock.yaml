@@ -273,9 +273,6 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.8
-      geist:
-        specifier: ^1.10.0
-        version: 1.10.0
       typescript:
         specifier: ^6.0.2
         version: 6.0.3
@@ -1986,14 +1983,6 @@ packages:
 
   fuzzysort@3.1.0:
     resolution: {integrity: sha512-sR9BNCjBg6LNgwvxlBd0sBABvQitkLzoVY9MYYROQVX/FvfJ4Mai9LsGhDgd8qYdds0bY77VzYd5iuB+v5rwQQ==}
-
-  geist@1.10.0:
-    resolution: {integrity: sha512-se//HRh8eqvCv5jtWppNgmtAegg9tDHEfLJJcd7uJTDD0PLNwD3HcLQISGXzksmKGEEqSOK2mAxU3foHLI1fjQ==}
-    peerDependencies:
-      next: '>=13.2.0'
-    peerDependenciesMeta:
-      next:
-        optional: true
 
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
@@ -4351,8 +4340,6 @@ snapshots:
     optional: true
 
   fuzzysort@3.1.0: {}
-
-  geist@1.10.0: {}
 
   gensync@1.0.0-beta.2: {}
 

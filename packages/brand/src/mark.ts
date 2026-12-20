@@ -54,13 +54,13 @@ export const logomark = (tone: Tone, cut: Cut = cuts.regular) => {
 }
 
 export const wordmarkPaths = {
-  f: "M7.4 72.5V28H0V19.3H7.4V15.9Q7.4 9.3 11.1 5.4Q14.8 1.5 22.6 1.5H32.1V10.2H24.1Q18 10.2 18 16.5V19.3H31.3V28H18V72.5Z",
-  i: "M41.7 72.5V19.3H52.3V72.5Z",
-  o: "M87.7 73.7Q80.1 73.7 74.4 70.25Q68.7 66.8 65.6 60.6Q62.5 54.4 62.5 45.9Q62.5 37.4 65.6 31.2Q68.7 25 74.4 21.55Q80.1 18.1 87.7 18.1Q95.3 18.1 101 21.55Q106.7 25 109.8 31.2Q112.9 37.4 112.9 45.9Q112.9 54.4 109.8 60.6Q106.7 66.8 101 70.25Q95.3 73.7 87.7 73.7ZM87.7 64.5Q94.5 64.5 98.2 59.6Q101.9 54.7 101.9 45.9Q101.9 37.2 98.2 32.25Q94.5 27.3 87.7 27.3Q81 27.3 77.25 32.25Q73.5 37.2 73.5 45.9Q73.5 54.7 77.25 59.6Q81 64.5 87.7 64.5Z",
-  dot: { cx: 47.0, cy: 6.0, r: 6 },
-  width: 112.9,
-  height: 73.7,
-  baseline: 72.5,
+  f: "M0 24.7H7.2V16.9Q7.2 8.3 11.4 4.15Q15.6 0 22.7 0Q26 0 28.5 0.4V8.5H24.3Q20 8.5 18.3 10.55Q16.6 12.6 16.6 16.9V24.7H28.2V32.6H16.6V73.6H7.2V32.6H0Z",
+  i: "M35.9 73.6V24.7H45.3V73.6Z",
+  o: "M80.2 23.4Q91.2 23.4 98.4 30.6Q105.6 37.8 105.6 49.1Q105.6 60.4 98.4 67.6Q91.2 74.8 80.2 74.8Q69.1 74.8 61.9 67.6Q54.7 60.4 54.7 49.1Q54.7 37.8 61.9 30.6Q69.1 23.4 80.2 23.4ZM68.65 36.6Q64.2 41.4 64.2 49.1Q64.2 56.8 68.65 61.6Q73.1 66.4 80.2 66.4Q87.3 66.4 91.75 61.55Q96.2 56.7 96.2 49.1Q96.2 41.5 91.75 36.65Q87.3 31.8 80.2 31.8Q73.1 31.8 68.65 36.6Z",
+  dot: { cx: 40.5, cy: 6.9, r: 6.2 },
+  width: 105.6,
+  height: 74.8,
+  baseline: 73.6,
 }
 
 export const wordmarkBody = (tone: Tone) => {
@@ -74,7 +74,7 @@ export const wordmarkBody = (tone: Tone) => {
 export const wordmark = (tone: Tone) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wordmarkPaths.width} ${wordmarkPaths.height}">${wordmarkBody(tone)}</svg>`
 
-export const lockupLayout = { markScale: 1.6, gap: 20 }
+export const lockupLayout = { markScale: 1.4, gap: 18 }
 
 export const lockup = (tone: Tone) => {
   const { markScale, gap } = lockupLayout

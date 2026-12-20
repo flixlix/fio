@@ -4,7 +4,7 @@ The fio identity: logo sources, app icons and Open Graph templates.
 
 ## The mark
 
-“Fio” is Portuguese and Italian for wire. The mark is one cable that leaves a terminal (the copper dot), runs down the stem of an **i**, turns along the bottom and closes into the loop of an **o**. The wordmark is Geist Medium, outlined, with the dot of the i set in copper.
+“Fio” is Portuguese and Italian for wire. The mark is one cable that leaves a terminal (the copper dot), runs down the stem of an **i**, turns along the bottom and closes into the loop of an **o**. The wordmark is Satoshi Medium, outlined, with the dot of the i set in copper.
 
 | File                     | Use                                                                 |
 | ------------------------ | ------------------------------------------------------------------- |
@@ -31,7 +31,9 @@ The app keeps the shadcn neutral theme with indigo for actions, links and focus.
 
 ## Type
 
-Geist for everything: Medium (500) for the wordmark, SemiBold (600) for headlines, Regular (400) for body. Geist Mono for breaker and port codes such as `F12` or `P07`.
+Satoshi (Indian Type Foundry, via Fontshare) for everything: Medium (500) for the wordmark, Bold (700) for headlines, Regular (400) for body. Use tabular figures for breaker and port codes such as `F12` or `P07`.
+
+Satoshi is licensed under the ITF Free Font License. It may be used and self-hosted for fio's own website and apps, and in logos and images. It may not be modified (no subsetting or format conversion), shared through a public repository, or offered to third parties. Keep this repository private while it contains the font files, and get any new copy from fontshare.com.
 
 ## Printed labels
 
@@ -52,7 +54,7 @@ The `.svg` files next to them are the sources.
 `src/og.ts` builds 1200×630 SVGs:
 
 - `defaultOgImage()` renders `apps/web/public/og.png`.
-- `siteOgImage({ name, breakers, ports, rooms })` is the template for a shared site page. It shortens long names and changes the type size to fit. The text uses Geist, so the renderer must load the Geist font files; `@resvg/resvg-js` with `font.fontFiles` does this (see `scripts/generate.ts`). `og/og-site-example.png` shows the output.
+- `siteOgImage({ name, breakers, ports, rooms })` is the template for a shared site page. It shortens long names and changes the type size to fit. The text is set in Satoshi, so the renderer must load the Satoshi font files; `@resvg/resvg-js` with `font.fontFiles` does this (see `scripts/generate.ts`). `og/og-site-example.png` shows the output.
 
 ## Regenerating
 
@@ -60,4 +62,4 @@ The `.svg` files next to them are the sources.
 pnpm --filter @workspace/brand generate
 ```
 
-This writes `svg/`, `ios/`, `og/`, and the favicons, manifest icons, `site.webmanifest` and `og.png` in `apps/web/public`. Change the geometry or colours in `src/mark.ts`, never the generated files.
+This writes `svg/`, `ios/`, `og/`, and the favicons, manifest icons, `site.webmanifest` and `og.png` in `apps/web/public`. The script downloads Satoshi from Fontshare into `node_modules/.cache/satoshi` on first run, so it needs network access once. Change the geometry or colours in `src/mark.ts`, never the generated files.

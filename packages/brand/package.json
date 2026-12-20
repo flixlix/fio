@@ -9,7 +9,6 @@
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22",
-    "geist": "^1.10.0",
     "typescript": "^6.0.2"
   },
   "exports": {
