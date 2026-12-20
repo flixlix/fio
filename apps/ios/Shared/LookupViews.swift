@@ -461,26 +461,19 @@ struct AlsoCutsCard: View {
 
     var body: some View {
         if !others.isEmpty {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(Color.fioOffInk)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(module.code) also cuts \(others.count == 1 ? "one more thing" : "\(others.count) more things")")
-                        .font(.fio(.body, .semibold))
-                    Text(Lookup.join(others.map { point in
-                        guard let room = index.roomName(point.roomId) else { return point.name }
-                        return "\(point.name) (\(room))"
-                    }))
-                    .font(.fio(.subheadline))
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(module.code) also cuts \(others.count == 1 ? "one more thing" : "\(others.count) more things")")
+                    .font(.fio(.body, .semibold))
+                Text(Lookup.join(others.map { point in
+                    guard let room = index.roomName(point.roomId) else { return point.name }
+                    return "\(point.name) (\(room))"
+                }))
+                .font(.fio(.subheadline))
+                .foregroundStyle(.secondary)
             }
-            .foregroundStyle(Color.fioOffInk)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
-            .background(Color.fioOff.opacity(0.28), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.fioOff, lineWidth: 1)
-            }
+            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
     }
 }
@@ -686,9 +679,6 @@ struct RowBrowser: View {
                     panel: panel,
                     row: row,
                     onTap: onPick,
-                    onSwipe: { delta in
-                        withAnimation(.snappy) { row = min(max(1, row + delta), max(1, panel.rowCount)) }
-                    },
                     showsFreeSlots: false
                 )
                 let modules = panel.modules.filter { $0.row == row }

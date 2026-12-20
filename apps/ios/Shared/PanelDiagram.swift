@@ -40,21 +40,21 @@ struct PatchPanelGrid: View {
     var compact = false
     var onTap: ((Int) -> Void)?
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 8)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 0.5), count: 8)
+    private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("\(cabinet.name) · \(plural(slots, "port"))").font(.fio(.caption)).foregroundStyle(.secondary)
-            LazyVGrid(columns: columns, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("\(cabinet.name) · \(plural(slots, "port"))").font(.fio(.footnote)).foregroundStyle(.secondary)
+            LazyVGrid(columns: columns, spacing: 0.5) {
                 ForEach(1...max(1, slots), id: \.self) { n in
                     cell(n)
                 }
             }
-            .padding(8)
-            .background(Color.fioPatchPanel, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Color(.separator))
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(Color(.separator), lineWidth: 0.5) }
         }
-        .padding(10)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var slots: Int {
@@ -71,7 +71,7 @@ struct PatchPanelGrid: View {
         )
         if let onTap {
             Button { onTap(n) } label: { tile }
-                .buttonStyle(.borderless)
+                .buttonStyle(PressableStyle())
         } else {
             tile
         }
@@ -85,54 +85,17 @@ struct PortTile: View {
     var isDimmed = false
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text("\(n)")
-                .font(.fio(.caption2, .medium, mono: true))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .foregroundStyle(isHighlighted ? Color.fioOff : inUse ? Color.fioPortLabelActive : Color.fioPortLabel)
-            Jack(inUse: inUse, isHighlighted: isHighlighted)
-                .aspectRatio(1.1, contentMode: .fit)
-                .padding(.horizontal, 3)
-        }
-        .padding(.vertical, 5)
-        .frame(maxWidth: .infinity)
-        .background(Color.fioPortFace, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                .strokeBorder(isHighlighted ? Color.fioOff : Color.white.opacity(0.06), lineWidth: isHighlighted ? 2 : 0.5)
-        }
-        .opacity(isDimmed ? 0.4 : 1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n)")
-    }
-}
-
-private struct Jack: View {
-    let inUse: Bool
-    let isHighlighted: Bool
-
-    var body: some View {
-        GeometryReader { proxy in
-            let w = proxy.size.width
-            let h = proxy.size.height
-            ZStack(alignment: .bottom) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Color.fioPortHole)
-                    .frame(width: w, height: h * 0.78)
-                RoundedRectangle(cornerRadius: 1, style: .continuous)
-                    .fill(Color.fioPortHole)
-                    .frame(width: w * 0.45, height: h * 0.3)
-                    .offset(y: -h * 0.7)
-                if inUse {
-                    Capsule()
-                        .fill(isHighlighted ? Color.fioOff : Color.fioNetLED)
-                        .frame(width: w * 0.5, height: 2)
-                        .offset(y: -3)
-                }
-            }
-            .frame(width: w, height: h, alignment: .bottom)
-        }
+        Text("\(n)")
+            .font(.fio(.footnote, inUse || isHighlighted ? .semibold : .regular, mono: true))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(isHighlighted ? Color.fioOffInk : inUse ? Color.primary : Color(.tertiaryLabel))
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(isHighlighted ? Color.fioOff : Color(.systemBackground))
+            .opacity(isDimmed ? 0.4 : 1)
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n), free")
     }
 }

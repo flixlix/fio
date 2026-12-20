@@ -17,28 +17,8 @@ extension Color {
         })
     }
 
-    static let fioBreaker = Color(light: 0xD9480F, dark: 0xFF8A4C)
-    static let fioBreakerInk = Color(light: 0xFFFFFF, dark: 0x1A0D05)
-    static let fioBreakerSoft = Color(light: 0xFFF1E8, dark: 0x3A2216)
-    static let fioRCD = Color(light: 0x2F5EA8, dark: 0x7AA2E3)
-    static let fioNet = Color(light: 0x1F3B66, dark: 0x8FB3EA)
-    static let fioNetInk = Color(light: 0xFFFFFF, dark: 0x0C1626)
-    static let fioNetSoft = Color(light: 0xE9F0FB, dark: 0x18243A)
-    static let fioMain = Color(light: 0xC92A2A, dark: 0xE05555)
     static let fioAccent = Color(light: 0x432DD7, dark: 0x7C86FF)
-    static let fioPatchPanel = Color(light: 0x2A2A2A, dark: 0x0D0D0D)
-    static let fioPortFace = Color(light: 0x1C1C1C, dark: 0x1A1A1A)
-    static let fioPortHole = Color(light: 0x0A0A0A, dark: 0x050505)
-    static let fioPortEdge = Color(light: 0x555555, dark: 0x4A4A4A)
-    static let fioPortLabel = Color(light: 0x999999, dark: 0x8A8A8A)
-    static let fioPortLabelActive = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
     static let fioOff = Color(light: 0xF2A900, dark: 0xFFC23D)
-    static let fioNetLED = Color(light: 0x34C759, dark: 0x30D158)
-    static let fioEnclosure = Color(light: 0xE6E6EB, dark: 0x1F1F22)
-    static let fioRail = Color(light: 0xC9CACF, dark: 0x3A3A3F)
-    static let fioModuleFace = Color(light: 0xFFFFFF, dark: 0x3A3A3C)
-    static let fioLeverSlot = Color(light: 0x4A4A50, dark: 0x141416)
-    static let fioLever = Color(light: 0xFBFBFC, dark: 0xE5E5EA)
     static let fioOffInk = Color(light: 0x1A1300, dark: 0x1A1300)
 }
 
@@ -195,23 +175,9 @@ struct CodeBadge: View {
         }
     }
 
-    private var foreground: Color {
-        switch style {
-        case .breaker: .fioBreakerInk
-        case .rcd: .white
-        case .port: .fioNetInk
-        case .neutral: .primary
-        }
-    }
+    private var foreground: Color { .primary }
 
-    private var background: Color {
-        switch style {
-        case .breaker: .fioBreaker
-        case .rcd: .fioRCD
-        case .port: .fioNet
-        case .neutral: Color(.tertiarySystemFill)
-        }
-    }
+    private var background: Color { Color(.tertiarySystemFill) }
 
     private var accessibilityText: String {
         style == .port ? "Port \(text.dropFirst())" : text
@@ -231,7 +197,7 @@ struct Callout: View {
             .font(.fio(.callout))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
-            .background(tone == .power ? Color.fioBreakerSoft : Color.fioNetSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -264,7 +230,7 @@ struct PointLabel: View {
                 .font(emphasized ? Font.fio(.body, .medium) : nil)
         } icon: {
             Image(systemName: symbol)
-                .foregroundStyle(emphasized ? Color.fioBreaker : Color.secondary)
+                .foregroundStyle(emphasized ? Color.primary : Color.secondary)
         }
     }
 }

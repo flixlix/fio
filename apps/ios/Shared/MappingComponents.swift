@@ -11,56 +11,34 @@ enum SwitchState {
 struct SwitchTile: View {
     let module: Module
     let state: SwitchState
-    var compact = false
 
     var body: some View {
-        VStack(spacing: compact ? 3 : 5) {
-            Text(module.code)
-                .font(.fio(.caption2, .semibold, mono: true))
-                .foregroundStyle(state == .off ? Color.fioOffInk : Color.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            HStack(spacing: 4) {
-                Lever(isDown: state == .off, isMain: module.type == .main, compact: compact)
-                if module.type == .rcd, !compact {
-                    Text("T")
-                        .font(.system(size: 7, weight: .bold))
-                        .foregroundStyle(Color.fioModuleFace)
-                        .frame(width: 11, height: 11)
-                        .background(Color.fioLeverSlot, in: Circle())
-                        .accessibilityHidden(true)
+        Text(module.code)
+            .font(.fio(.footnote, .semibold, mono: true))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 2)
+            .foregroundStyle(ink)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                if state == .off {
+                    Rectangle().fill(Color.fioOff)
                 }
             }
-        }
-        .padding(.horizontal, 2)
-        .padding(.vertical, compact ? 4 : 6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(face)
-                .shadow(color: .black.opacity(state == .off ? 0.18 : 0.1), radius: state == .off ? 3 : 1, y: 1)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .strokeBorder(state == .off ? Color.fioOff : Color.primary.opacity(0.08), lineWidth: state == .off ? 2 : 0.5)
-        }
-        .overlay(alignment: .topTrailing) {
-            if state == .mapped {
-                Circle()
-                    .fill(Color.fioAccent)
-                    .frame(width: 5, height: 5)
-                    .padding(4)
-            }
-        }
-        .opacity(state == .dimmed ? 0.35 : 1)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: state)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText)
+            .opacity(state == .dimmed ? 0.3 : 1)
+            .contentShape(Rectangle())
+            .animation(.easeOut(duration: 0.2), value: state)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityText)
     }
 
-    private var face: AnyShapeStyle {
-        if state == .off { return AnyShapeStyle(Color.fioOff.opacity(0.22).gradient) }
-        return AnyShapeStyle(Color.fioModuleFace.gradient)
+    private var ink: Color {
+        switch state {
+        case .off: .fioOffInk
+        case .mapped: .secondary
+        case .todo, .dimmed: .primary
+        }
     }
 
     private var accessibilityText: String {
@@ -73,54 +51,17 @@ struct SwitchTile: View {
     }
 }
 
-private struct Lever: View {
-    let isDown: Bool
-    let isMain: Bool
-    let compact: Bool
-
-    var body: some View {
-        let width: CGFloat = compact ? 9 : 11
-        let height: CGFloat = compact ? 16 : 22
-        RoundedRectangle(cornerRadius: 3, style: .continuous)
-            .fill(Color.fioLeverSlot)
-            .frame(width: width + 4, height: height)
-            .overlay(alignment: isDown ? .bottom : .top) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(knob.gradient)
-                    .overlay(alignment: isDown ? .bottom : .top) {
-                        Rectangle().fill(Color.black.opacity(0.12)).frame(height: 1).padding(.horizontal, 2).padding(.vertical, 2)
-                    }
-                    .frame(width: width, height: height * 0.55)
-                    .shadow(color: .black.opacity(0.35), radius: 0.5, y: isDown ? -0.5 : 0.5)
-                    .padding(2)
-            }
-    }
-
-    private var knob: Color {
-        if isDown { return .fioOff }
-        return isMain ? .fioMain : .fioLever
-    }
-}
-
 private struct FreeSlots: View {
     let units: Int
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(Color.fioModuleFace.opacity(0.35))
-            .overlay {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                    .foregroundStyle(Color.primary.opacity(0.18))
-            }
-            .overlay {
-                Text(units == 1 ? "free" : "\(units) free")
-                    .font(.fio(.caption2, .medium))
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .padding(.horizontal, 6)
-            }
+        Text(units == 1 ? "free" : "\(units) free")
+            .font(.fio(.caption))
+            .foregroundStyle(.tertiary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityLabel(plural(units, "free slot"))
     }
 }
@@ -128,9 +69,7 @@ private struct FreeSlots: View {
 struct PressableStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .brightness(configuration.isPressed ? -0.03 : 0)
-            .animation(.spring(response: 0.25, dampingFraction: 1), value: configuration.isPressed)
+            .background(Color.primary.opacity(configuration.isPressed ? 0.08 : 0))
     }
 }
 
@@ -140,16 +79,13 @@ struct RowStrip: View {
     var state: (Module) -> SwitchState = { _ in .todo }
     var focus: String?
     var onTap: ((Module) -> Void)?
-    var onSwipe: ((Int) -> Void)?
     var showsFreeSlots = true
-    var height: CGFloat = 58
+    var height: CGFloat = 52
 
     @State private var width: CGFloat = 0
-    @State private var movingDown = true
     @State private var taps = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let spacing: CGFloat = 3
-    private let minimumSlot: CGFloat = 22
+    private let minimumSlot: CGFloat = 26
+    private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     private var modules: [Module] { panel.modules.filter { $0.row == row } }
     private var used: Int { modules.reduce(0) { $0 + max(1, $1.units) } }
@@ -157,17 +93,21 @@ struct RowStrip: View {
     private var free: Int { max(0, panel.unitsPerRow - used) }
 
     private var contentWidth: CGFloat {
-        let needed = CGFloat(columns) * minimumSlot + spacing * CGFloat(columns - 1)
-        return max(width, needed)
+        max(width, CGFloat(columns) * minimumSlot)
     }
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: contentWidth > width + 1) {
-                DINRailLayout(columns: columns, spacing: spacing) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                DINRailLayout(columns: columns, spacing: 0) {
                     ForEach(modules) { module in
                         tile(module)
                             .frame(height: height)
+                            .overlay(alignment: .trailing) {
+                                if module.id != modules.last?.id || free > 0 {
+                                    Rectangle().fill(Color(.separator)).frame(width: 0.5)
+                                }
+                            }
                             .id(module.id)
                             .layoutValue(key: ModuleUnits.self, value: max(1, module.units))
                     }
@@ -178,59 +118,25 @@ struct RowStrip: View {
                     }
                 }
                 .frame(width: contentWidth, height: height)
-                .id(row)
-                .transition(rowTransition)
             }
-            .clipped()
             .scrollDisabled(contentWidth <= width + 1)
             .onAppear { reveal(proxy) }
             .onChange(of: focus) { reveal(proxy) }
-            .onChange(of: row) { old, new in
-                movingDown = new > old
-                reveal(proxy)
-            }
+            .onChange(of: row) { reveal(proxy) }
         }
         .frame(height: height)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 12)
-        .background {
-            ZStack {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.fioEnclosure)
-                Rectangle()
-                    .fill(Color.fioRail)
-                    .frame(height: 10)
-                    .overlay {
-                        VStack {
-                            Rectangle().fill(Color.white.opacity(0.25)).frame(height: 0.5)
-                            Spacer()
-                            Rectangle().fill(Color.black.opacity(0.12)).frame(height: 0.5)
-                        }
-                    }
-            }
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
-        }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 24).onEnded { value in
-                guard let onSwipe else { return }
-                let dy = value.predictedEndTranslation.height
-                guard abs(dy) > 40, abs(dy) > abs(value.predictedEndTranslation.width) * 1.5 else { return }
-                onSwipe(dy < 0 ? 1 : -1)
-            }
-        )
-        .sensoryFeedback(.selection, trigger: row)
-        .sensoryFeedback(.impact(weight: .light), trigger: taps)
+        .background(Color(.systemBackground))
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(Color(.separator), lineWidth: 0.5) }
+        .sensoryFeedback(.selection, trigger: taps)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Row \(row)")
     }
 
     @ViewBuilder
     private func tile(_ module: Module) -> some View {
-        let tile = SwitchTile(module: module, state: state(module), compact: height < 50)
+        let tile = SwitchTile(module: module, state: state(module))
         if let onTap {
             Button {
                 taps += 1
@@ -242,17 +148,9 @@ struct RowStrip: View {
         }
     }
 
-    private var rowTransition: AnyTransition {
-        if reduceMotion { return .opacity }
-        return .asymmetric(
-            insertion: .move(edge: movingDown ? .bottom : .top).combined(with: .opacity),
-            removal: .move(edge: movingDown ? .top : .bottom).combined(with: .opacity)
-        )
-    }
-
     private func reveal(_ proxy: ScrollViewProxy) {
         guard let focus, contentWidth > width + 1 else { return }
-        withAnimation(.snappy) { proxy.scrollTo(focus, anchor: .trailing) }
+        withAnimation(.snappy) { proxy.scrollTo(focus, anchor: .center) }
     }
 }
 
@@ -314,7 +212,7 @@ struct SwitchPicker: View {
             }
             if let panel {
                 RowStepper(row: $row, count: max(1, panel.rowCount))
-                Text("Tap the switch, or swipe for other rows.")
+                Text("Tap the switch.")
                     .font(.fio(.footnote))
                     .foregroundStyle(.secondary)
                 RowStrip(
@@ -325,9 +223,6 @@ struct SwitchPicker: View {
                     onTap: { module in
                         guard canPick(module) else { return }
                         selection = ModuleRef(panelId: panel.id, moduleId: module.id)
-                    },
-                    onSwipe: { delta in
-                        withAnimation(.snappy) { row = min(max(1, row + delta), max(1, panel.rowCount)) }
                     },
                     showsFreeSlots: false
                 )
