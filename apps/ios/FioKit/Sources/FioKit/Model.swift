@@ -190,6 +190,7 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
     public var schemaVersion: Int
     public var id: SiteID
     public var name: String
+    public var version: Int
     public var updatedAt: String
     public var floors: [Floor]
     public var panels: [Panel]
@@ -199,6 +200,7 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
         schemaVersion: Int = Site.schemaVersion,
         id: SiteID,
         name: String,
+        version: Int = 0,
         updatedAt: String,
         floors: [Floor],
         panels: [Panel],
@@ -207,26 +209,41 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
         self.schemaVersion = schemaVersion
         self.id = id
         self.name = name
+        self.version = version
         self.updatedAt = updatedAt
         self.floors = floors
         self.panels = panels
         self.cabinets = cabinets
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try c.decode(Int.self, forKey: .schemaVersion)
+        id = try c.decode(SiteID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 0
+        updatedAt = try c.decode(String.self, forKey: .updatedAt)
+        floors = try c.decode([Floor].self, forKey: .floors)
+        panels = try c.decode([Panel].self, forKey: .panels)
+        cabinets = try c.decode([Cabinet].self, forKey: .cabinets)
     }
 }
 
 public struct SiteSummary: Codable, Hashable, Identifiable, Sendable {
     public var id: SiteID
     public var name: String
+    public var version: Int
     public var updatedAt: String
 
-    public init(id: SiteID, name: String, updatedAt: String) {
+    public init(id: SiteID, name: String, version: Int, updatedAt: String) {
         self.id = id
         self.name = name
+        self.version = version
         self.updatedAt = updatedAt
     }
 
     public init(_ site: Site) {
-        self.init(id: site.id, name: site.name, updatedAt: site.updatedAt)
+        self.init(id: site.id, name: site.name, version: site.version, updatedAt: site.updatedAt)
     }
 }
 

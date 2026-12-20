@@ -30,6 +30,7 @@ public actor InMemorySiteRepository: SiteRepository {
 
     public func save(_ site: Site) async throws -> Site {
         var saved = site
+        saved.version = max(sites[site.id]?.version ?? 0, site.version) + 1
         saved.updatedAt = Self.timestamp(now())
         sites[saved.id] = saved
         return saved

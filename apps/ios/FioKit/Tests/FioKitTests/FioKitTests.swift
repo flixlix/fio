@@ -68,6 +68,16 @@ struct SiteFileTests {
         #expect(index.contents(ofRoom: "room_k")?.circuits.map(\.module.code) == ["F1"])
     }
 
+    @Test func versionDefaultsToZeroAndRoundTrips() throws {
+        let json = #"{"schemaVersion":1,"id":"s","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z","floors":[],"panels":[],"cabinets":[]}"#
+        #expect(try SiteFile.import(Data(json.utf8)).version == 0)
+        var site = SeedData.gardenHouse
+        site.version = 7
+        let text = String(decoding: try SiteFile.export(site), as: UTF8.self)
+        #expect(text.contains("\"version\" : 7"))
+        #expect(try SiteFile.import(Data(text.utf8)).version == 7)
+    }
+
     @Test func rejectsOtherFiles() {
         #expect(throws: SiteFile.ImportError.notJSON) { try SiteFile.import(Data("nope".utf8)) }
         #expect(throws: SiteFile.ImportError.notAFioSite) { try SiteFile.import(Data("{\"hello\":1}".utf8)) }
@@ -334,6 +344,8 @@ struct RepositoryTests {
         site.name = "Shed"
         let saved = try await repository.save(site)
         #expect(saved.updatedAt == "2027-01-15T08:00:00.000Z")
+        #expect(saved.version == 1)
+        #expect(try await repository.save(site).version == 2)
         #expect(try await repository.list().first?.name == "Shed")
         try await repository.remove(SeedData.gardenHouseID)
         #expect(try await repository.list().map(\.id) == [SeedData.homeID])
