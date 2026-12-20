@@ -15,6 +15,10 @@ function apply<K extends OpType>(site: Site, op: OpOf<K>) {
   handler(site, op)
 }
 
+export function applyOpInPlace(site: Site, op: Op): void {
+  apply(site, op)
+}
+
 export function applyOps(site: Site, ops: readonly Op[]): Site {
   const draft = structuredClone(site)
   for (const op of ops) apply(draft, op)
