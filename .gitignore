@@ -22,3 +22,5 @@ todos.json
 .claude/skills/*
 !.claude/skills/pr/
 skills-lock.json
+
+.fio/
