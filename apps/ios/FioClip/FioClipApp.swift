@@ -6,10 +6,15 @@ import SwiftUI
 struct FioClipApp: App {
     @State private var model = AppModel(repository: AppDependencies.repository, usesSingleStack: true)
 
+    init() {
+        FioAppearance.apply()
+    }
+
     var body: some Scene {
         WindowGroup {
             ClipRootView()
                 .environment(model)
+                .font(.fio(.body))
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     guard let url = activity.webpageURL else { return }
                     Task { await model.open(url) }

@@ -147,9 +147,9 @@ struct CodeBadge: View {
 
     private var font: Font {
         switch size {
-        case .small: .subheadline.bold()
-        case .regular: .body.bold()
-        case .large: .title2.bold()
+        case .small: .fio(.subheadline, .bold)
+        case .regular: .fio(.body, .bold)
+        case .large: .fio(.title2, .bold)
         }
     }
 
@@ -202,7 +202,7 @@ struct Callout: View {
 
     var body: some View {
         Text(text)
-            .font(.callout)
+            .font(.fio(.callout))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(tone == .power ? Color.fioBreakerSoft : Color.fioNetSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -218,8 +218,8 @@ struct DetailHeader: View {
         HStack(spacing: 14) {
             badge
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.title2.bold())
-                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                Text(title).font(.fio(.title2, .bold))
+                Text(subtitle).font(.fio(.subheadline)).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -235,7 +235,7 @@ struct PointLabel: View {
     var body: some View {
         Label {
             Text([room, name].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · "))
-                .fontWeight(emphasized ? .semibold : .regular)
+                .font(emphasized ? Font.fio(.body, .medium) : nil)
         } icon: {
             Image(systemName: symbol)
                 .foregroundStyle(emphasized ? Color.fioBreaker : Color.secondary)
@@ -252,11 +252,11 @@ struct ModuleRow: View {
             CodeBadge(module: module, size: .small)
             VStack(alignment: .leading, spacing: 1) {
                 Text(index.title(of: module))
-                Text(subtitle).font(.footnote).foregroundStyle(.secondary)
+                Text(subtitle).font(.fio(.footnote)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             if module.type == .breaker {
-                Text("\(module.points.count)").font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                Text("\(module.points.count)").font(.fio(.subheadline)).monospacedDigit().foregroundStyle(.secondary)
             }
         }
     }
@@ -279,7 +279,7 @@ struct PortRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(index.title(ofPort: port.n, cabinetID: item.cabinetID))
                 Text(port.poe ? "\(port.deviceText) · PoE" : port.deviceText)
-                    .font(.footnote)
+                    .font(.fio(.footnote))
                     .foregroundStyle(.secondary)
             }
         }
@@ -289,7 +289,7 @@ struct PortRow: View {
 struct SafetyNote: View {
     var body: some View {
         Label("Always check a circuit is dead with a voltage tester before touching wires.", systemImage: "exclamationmark.triangle")
-            .font(.footnote)
+            .font(.fio(.footnote))
             .foregroundStyle(.secondary)
     }
 }

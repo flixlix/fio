@@ -188,7 +188,7 @@ struct RoomDetailView: View {
                             NavigationLink(value: Route.module(circuit.module.id)) {
                                 HStack(spacing: 12) {
                                     CodeBadge(module: circuit.module, size: .small)
-                                    Text(index.title(of: circuit.module)).font(.subheadline).foregroundStyle(.secondary)
+                                    Text(index.title(of: circuit.module)).font(.fio(.subheadline)).foregroundStyle(.secondary)
                                 }
                             }
                             ForEach(circuit.points) { point in

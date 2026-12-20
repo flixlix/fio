@@ -90,7 +90,7 @@ struct RoomRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(contents.room.name)
-            Text(summary).font(.footnote).foregroundStyle(.secondary)
+            Text(summary).font(.fio(.footnote)).foregroundStyle(.secondary)
         }
     }
 

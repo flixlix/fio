@@ -97,9 +97,9 @@ struct ResultCard: View {
                 CodeBadge(module: module, size: .large)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(module.type == .breaker ? "Switch off \(module.code)" : "Open \(module.code)")
-                        .font(.title3.bold())
+                        .font(.fio(.title3, .bold))
                     Text([module.label, index.meta(of: module)].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.subheadline)
+                        .font(.fio(.subheadline))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -115,16 +115,16 @@ struct ResultCard: View {
                     ForEach(Array(others.prefix(4).enumerated()), id: \.offset) { _, point in
                         let room = index.roomName(point.roomId) ?? ""
                         PointLabel(room: matched.isEmpty ? room : "Also off: \(room)", name: point.name, symbol: point.kind.symbol)
-                            .font(.subheadline)
+                            .font(.fio(.subheadline))
                             .foregroundStyle(.secondary)
                     }
                     if others.count > 4 {
-                        Text("+\(others.count - 4) more").font(.subheadline).foregroundStyle(.secondary)
+                        Text("+\(others.count - 4) more").font(.fio(.subheadline)).foregroundStyle(.secondary)
                     }
                 }
                 if let rcd = index.rcd(protecting: module) {
                     Text("Can't find it? \(rcd.code) cuts \(index.range(of: rcd)) together.")
-                        .font(.footnote)
+                        .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -139,9 +139,9 @@ struct ResultCard: View {
             HStack(spacing: 14) {
                 CodeBadge(port: n, size: .large)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(index.portLabel(n, cabinetID: cabinetID)).font(.title3.bold())
+                    Text(index.portLabel(n, cabinetID: cabinetID)).font(.fio(.title3, .bold))
                     Text(["Switch port \(n)", port?.deviceText, port?.poe == true ? "PoE" : nil].compactMap { $0 }.joined(separator: " · "))
-                        .font(.subheadline)
+                        .font(.fio(.subheadline))
                         .foregroundStyle(.secondary)
                 }
             }

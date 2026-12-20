@@ -43,10 +43,10 @@ struct PanelDiagram: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if layout.panel.modules.isEmpty {
-                Text("No modules yet.").font(.footnote).foregroundStyle(.secondary)
+                Text("No modules yet.").font(.fio(.footnote)).foregroundStyle(.secondary)
             }
             ForEach(layout.rows) { row in
-                Text("Row \(row.number)").font(.caption).foregroundStyle(.secondary)
+                Text("Row \(row.number)").font(.fio(.caption)).foregroundStyle(.secondary)
                 ZStack {
                     Capsule()
                         .fill(Color(.systemGray4))
@@ -90,7 +90,7 @@ struct ModuleTile: View {
     var body: some View {
         VStack(spacing: compact ? 4 : 6) {
             Text(module.code)
-                .font(compact ? .caption2.bold() : .caption.bold())
+                .font(compact ? .fio(.caption2, .bold) : .fio(.caption, .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             RoundedRectangle(cornerRadius: 3, style: .continuous)
@@ -131,7 +131,7 @@ struct PatchPanelGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("\(cabinet.name) · \(plural(slots, "port"))").font(.caption).foregroundStyle(.secondary)
+            Text("\(cabinet.name) · \(plural(slots, "port"))").font(.fio(.caption)).foregroundStyle(.secondary)
             LazyVGrid(columns: columns, spacing: 4) {
                 ForEach(1...max(1, slots), id: \.self) { n in
                     cell(n)
@@ -174,7 +174,7 @@ struct PortTile: View {
     var body: some View {
         VStack(spacing: 3) {
             Text("\(n)")
-                .font(.caption2)
+                .font(.fio(.caption2))
                 .monospacedDigit()
                 .foregroundStyle(inUse ? .white : Color(white: 0.6))
             RoundedRectangle(cornerRadius: 2)

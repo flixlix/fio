@@ -5,6 +5,7 @@ options:
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
+  preGenCommand: scripts/fetch-fonts.sh
   generateEmptyDirectories: true
 
 settings:
@@ -47,6 +48,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        UIAppFonts: [Satoshi-Regular.otf, Satoshi-Medium.otf, Satoshi-Bold.otf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: fio uses the camera to scan the QR code on your cabinet and the labels on your breakers.
         CFBundleURLTypes:
@@ -80,6 +82,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        UIAppFonts: [Satoshi-Regular.otf, Satoshi-Medium.otf, Satoshi-Bold.otf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSAppClip:
           NSAppClipRequestEphemeralUserNotification: false

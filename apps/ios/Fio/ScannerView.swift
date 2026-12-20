@@ -41,13 +41,13 @@ struct ScannerSheet: View {
     private var tray: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let message {
-                Text(message).font(.subheadline)
+                Text(message).font(.fio(.subheadline))
             } else if labels.isEmpty {
                 Text("Point at the QR code on the cabinet, or at a printed label or table.")
-                    .font(.subheadline)
+                    .font(.fio(.subheadline))
                     .foregroundStyle(.secondary)
             } else {
-                Text("Read from the label").font(.headline)
+                Text("Read from the label").font(.fio(.headline, .bold))
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(labels.enumerated()), id: \.offset) { _, label in
@@ -58,7 +58,7 @@ struct ScannerSheet: View {
                 }
                 .frame(maxHeight: 180)
                 Text("Importing these into the panel comes with editing.")
-                    .font(.footnote)
+                    .font(.fio(.footnote))
                     .foregroundStyle(.secondary)
             }
         }
