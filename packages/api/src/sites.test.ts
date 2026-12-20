@@ -2,6 +2,8 @@ import { newSite } from "@workspace/core"
 import { describe, expect, it } from "vite-plus/test"
 import { alice, bob, createHarness } from "./testing"
 
+const pgliteTestTimeout = 30_000
+
 async function withSite() {
   const harness = await createHarness()
   const site = newSite("Home")
@@ -13,7 +15,7 @@ async function withSite() {
   return { ...harness, site, created }
 }
 
-describe("sites API", () => {
+describe("sites API", { timeout: pgliteTestTimeout }, () => {
   it("requires a session", async () => {
     const { call } = await createHarness()
     const response = await call(null, { method: "GET", path: "/sites" })
