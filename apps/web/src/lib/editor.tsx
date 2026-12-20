@@ -152,20 +152,27 @@ export type LoadState =
   | { status: "ready"; site: Site }
 
 export function useLoadSite(siteId: string): LoadState {
-  const [state, setState] = React.useState<LoadState>({ status: "loading" })
+  const [loaded, setLoaded] = React.useState<{
+    siteId: string
+    state: LoadState
+  } | null>(null)
   React.useEffect(() => {
     let alive = true
-    setState({ status: "loading" })
     getRepository()
       .get(siteId)
       .then((site) => {
         if (alive)
-          setState(site ? { status: "ready", site } : { status: "missing" })
+          setLoaded({
+            siteId,
+            state: site ? { status: "ready", site } : { status: "missing" },
+          })
       })
-      .catch(() => alive && setState({ status: "missing" }))
+      .catch(() => {
+        if (alive) setLoaded({ siteId, state: { status: "missing" } })
+      })
     return () => {
       alive = false
     }
   }, [siteId])
-  return state
+  return loaded?.siteId === siteId ? loaded.state : { status: "loading" }
 }

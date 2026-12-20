@@ -108,9 +108,10 @@ function Editor({ siteId }: { siteId: string }) {
     >
       <Tabs
         value={tab}
-        onValueChange={(v) =>
-          v && setSearch({ tab: v as Tab, module: undefined }, false)
-        }
+        onValueChange={(v) => {
+          const next = tabs.find((t) => t === v)
+          if (next) setSearch({ tab: next, module: undefined }, false)
+        }}
         className="gap-5"
       >
         <div className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4">

@@ -115,7 +115,8 @@ function insert<T>(list: T[], item: T, index?: number) {
 function findRoom(site: Site, roomId: string) {
   for (const floor of site.floors) {
     const index = floor.rooms.findIndex((r) => r.id === roomId)
-    if (index >= 0) return { floor, index, room: floor.rooms[index]! }
+    const room = floor.rooms[index]
+    if (room) return { floor, index, room }
   }
   return null
 }
@@ -144,7 +145,7 @@ function moduleOf(panel: Panel, moduleId: string) {
 export function sortModules(panel: Panel) {
   const order = new Map(panel.modules.map((m, i) => [m.id, i]))
   panel.modules.sort(
-    (a, b) => a.row - b.row || order.get(a.id)! - order.get(b.id)!
+    (a, b) => a.row - b.row || (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)
   )
 }
 
@@ -179,7 +180,7 @@ function apply(site: Site, op: Op) {
       const i = site.floors.findIndex((f) => f.id === op.floorId)
       if (i < 0) throw new OpError(`Floor ${op.floorId} not found`)
       const [floor] = site.floors.splice(i, 1)
-      insert(site.floors, floor!, op.index)
+      if (floor) insert(site.floors, floor, op.index)
       return
     }
     case "room.add":
@@ -334,7 +335,7 @@ function apply(site: Site, op: Op) {
       const to = moduleOf(panel, op.toModuleId)
       const i = from.points.findIndex((p) => p.id === op.pointId)
       const [point] = from.points.splice(i, 1)
-      insert(to.points, point!, op.index)
+      if (point) insert(to.points, point, op.index)
       return
     }
     case "cabinet.add":
