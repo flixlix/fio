@@ -1,0 +1,8 @@
+*.xcodeproj
+*.xcworkspace
+Generated/
+DerivedData/
+xcuserdata/
+FioKit/.build/
+FioKit/.swiftpm/
+FioKit/Package.resolved

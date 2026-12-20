@@ -1,86 +1,67 @@
-import { readFileSync, writeFileSync } from "node:fs"
-import { z } from "zod"
 import { describe, expect, it } from "vite-plus/test"
-import { applyOpsCases, fixtureSite } from "./fixtures"
-import { applyOps, OpError, type Op } from "./ops"
-import { siteSchema, type Site } from "./schema"
+import { z } from "zod"
+import cases from "./apply-ops-cases.json" with { type: "json" }
+import { opsSchema } from "./op-schema"
+import { OpError } from "./op-types"
+import type { Op } from "./op-types"
+import { applyOps } from "./ops"
+import { siteSchema } from "./schema"
+import type { Site } from "./schema"
 
-interface FixtureFile {
-  base: Site
-  cases: {
-    name: string
-    ops: Op[]
-    expected: { site: Site } | { error: string }
-  }[]
-}
-
-const fixtureFileSchema = z.object({
+const casesSchema = z.object({
   base: siteSchema,
-  cases: z.array(
-    z.object({
-      name: z.string(),
-      ops: z.array(z.object({ type: z.string() }).loose()),
-      expected: z.union([
-        z.object({ site: siteSchema }),
-        z.object({ error: z.string() }),
-      ]),
-    })
-  ),
+  cases: z.array(z.object({ name: z.string(), ops: opsSchema })),
 })
 
-const fixturePath = new URL("../fixtures/apply-ops.json", import.meta.url)
+const input = casesSchema.parse(cases)
 
-function generate(): FixtureFile {
-  const base = fixtureSite()
-  return {
-    base,
-    cases: applyOpsCases.map(({ name, ops }) => {
-      try {
-        return { name, ops, expected: { site: applyOps(base, ops) } }
-      } catch (error) {
-        if (!(error instanceof OpError)) throw error
-        return { name, ops, expected: { error: error.message } }
-      }
-    }),
+type Expected = { site: Site } | { error: string }
+
+function expectedFor(ops: Op[]): Expected {
+  try {
+    return { site: applyOps(input.base, ops) }
+  } catch (error) {
+    if (error instanceof OpError) return { error: error.message }
+    throw error
   }
 }
 
-describe("applyOps fixtures", () => {
-  const generated = generate()
-  if (process.env.FIO_UPDATE_FIXTURES === "1")
-    writeFileSync(fixturePath, `${JSON.stringify(generated, null, 2)}\n`)
-  const stored = fixtureFileSchema.parse(
-    JSON.parse(readFileSync(fixturePath, "utf8"))
-  )
+const generated = {
+  base: input.base,
+  cases: input.cases.map(({ name, ops }) => ({
+    name,
+    ops,
+    expected: expectedFor(ops),
+  })),
+}
 
-  it("matches the committed JSON", () => {
-    expect(stored).toEqual(generated)
+const resultSites = generated.cases.flatMap((c) =>
+  "site" in c.expected ? [c.expected.site] : []
+)
+const opTypes = new Set(input.cases.flatMap((c) => c.ops.map((o) => o.type)))
+const errorCases = generated.cases.filter((c) => "error" in c.expected)
+
+describe("applyOps fixtures", () => {
+  it("matches the committed expectations", async () => {
+    await expect(`${JSON.stringify(generated, null, 2)}\n`).toMatchFileSnapshot(
+      "../fixtures/apply-ops.json"
+    )
   })
 
-  it("has a valid base and valid results", () => {
-    expect(siteSchema.parse(stored.base)).toEqual(stored.base)
-    for (const c of stored.cases)
-      if ("site" in c.expected)
-        expect(siteSchema.parse(c.expected.site)).toEqual(c.expected.site)
+  it("produces valid sites", () => {
+    for (const site of resultSites) {
+      expect(siteSchema.parse(site)).toStrictEqual(site)
+    }
   })
 
   it("covers every op type and some errors", () => {
-    const types = new Set(stored.cases.flatMap((c) => c.ops.map((o) => o.type)))
-    expect(types.size).toBe(26)
-    expect(
-      stored.cases.filter((c) => "error" in c.expected).length
-    ).toBeGreaterThan(4)
+    expect(opTypes.size).toBe(26)
+    expect(errorCases.length).toBeGreaterThan(4)
   })
 
   it("does not mutate the input", () => {
-    const base = fixtureSite()
-    for (const c of applyOpsCases) {
-      try {
-        applyOps(base, c.ops)
-      } catch {
-        continue
-      }
-    }
-    expect(base).toEqual(fixtureSite())
+    const before = structuredClone(input.base)
+    for (const c of generated.cases) expectedFor(c.ops)
+    expect(input.base).toStrictEqual(before)
   })
 })
