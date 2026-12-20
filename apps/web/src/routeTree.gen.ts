@@ -12,8 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EditIndexRouteImport } from './routes/edit/index'
 import { Route as EditSiteIdRouteImport } from './routes/edit/$siteId'
+import { Route as SSiteIdRouteImport } from './routes/s.$siteId'
 import { Route as SetupIndexRouteImport } from './routes/setup/index'
 import { Route as SetupSiteIdRouteImport } from './routes/setup/$siteId'
+import { Route as SSiteIdIndexRouteImport } from './routes/s.$siteId.index'
+import { Route as SSiteIdAskRouteImport } from './routes/s.$siteId.ask'
+import { Route as SSiteIdPanelRouteImport } from './routes/s.$siteId.panel'
+import { Route as SSiteIdPortsRouteImport } from './routes/s.$siteId.ports'
+import { Route as SSiteIdRoomsRouteImport } from './routes/s.$siteId.rooms'
+import { Route as SSiteIdBCodeRouteImport } from './routes/s.$siteId.b.$code'
+import { Route as SSiteIdPNRouteImport } from './routes/s.$siteId.p.$n'
+import { Route as SSiteIdRRoomRouteImport } from './routes/s.$siteId.r.$room'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +39,11 @@ const EditSiteIdRoute = EditSiteIdRouteImport.update({
   path: '/edit/$siteId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SSiteIdRoute = SSiteIdRouteImport.update({
+  id: '/s/$siteId',
+  path: '/s/$siteId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SetupIndexRoute = SetupIndexRouteImport.update({
   id: '/setup/',
   path: '/setup/',
@@ -40,13 +54,62 @@ const SetupSiteIdRoute = SetupSiteIdRouteImport.update({
   path: '/setup/$siteId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SSiteIdIndexRoute = SSiteIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SSiteIdRoute,
+} as any)
+const SSiteIdAskRoute = SSiteIdAskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => SSiteIdRoute,
+} as any)
+const SSiteIdPanelRoute = SSiteIdPanelRouteImport.update({
+  id: '/panel',
+  path: '/panel',
+  getParentRoute: () => SSiteIdRoute,
+} as any)
+const SSiteIdPortsRoute = SSiteIdPortsRouteImport.update({
+  id: '/ports',
+  path: '/ports',
+  getParentRoute: () => SSiteIdRoute,
+} as any)
+const SSiteIdRoomsRoute = SSiteIdRoomsRouteImport.update({
+  id: '/rooms',
+  path: '/rooms',
+  getParentRoute: () => SSiteIdRoute,
+} as any)
+const SSiteIdBCodeRoute = SSiteIdBCodeRouteImport.update({
+  id: '/b/$code',
+  path: '/b/$code',
+  getParentRoute: () => SSiteIdRoute,
+} as any)
+const SSiteIdPNRoute = SSiteIdPNRouteImport.update({
+  id: '/p/$n',
+  path: '/p/$n',
+  getParentRoute: () => SSiteIdRoute,
+} as any)
+const SSiteIdRRoomRoute = SSiteIdRRoomRouteImport.update({
+  id: '/r/$room',
+  path: '/r/$room',
+  getParentRoute: () => SSiteIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/edit/$siteId': typeof EditSiteIdRoute
+  '/s/$siteId': typeof SSiteIdRouteWithChildren
   '/setup/$siteId': typeof SetupSiteIdRoute
   '/edit/': typeof EditIndexRoute
   '/setup/': typeof SetupIndexRoute
+  '/s/$siteId/ask': typeof SSiteIdAskRoute
+  '/s/$siteId/panel': typeof SSiteIdPanelRoute
+  '/s/$siteId/ports': typeof SSiteIdPortsRoute
+  '/s/$siteId/rooms': typeof SSiteIdRoomsRoute
+  '/s/$siteId/': typeof SSiteIdIndexRoute
+  '/s/$siteId/b/$code': typeof SSiteIdBCodeRoute
+  '/s/$siteId/p/$n': typeof SSiteIdPNRoute
+  '/s/$siteId/r/$room': typeof SSiteIdRRoomRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,27 +117,86 @@ export interface FileRoutesByTo {
   '/setup/$siteId': typeof SetupSiteIdRoute
   '/edit': typeof EditIndexRoute
   '/setup': typeof SetupIndexRoute
+  '/s/$siteId/ask': typeof SSiteIdAskRoute
+  '/s/$siteId/panel': typeof SSiteIdPanelRoute
+  '/s/$siteId/ports': typeof SSiteIdPortsRoute
+  '/s/$siteId/rooms': typeof SSiteIdRoomsRoute
+  '/s/$siteId': typeof SSiteIdIndexRoute
+  '/s/$siteId/b/$code': typeof SSiteIdBCodeRoute
+  '/s/$siteId/p/$n': typeof SSiteIdPNRoute
+  '/s/$siteId/r/$room': typeof SSiteIdRRoomRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/edit/$siteId': typeof EditSiteIdRoute
+  '/s/$siteId': typeof SSiteIdRouteWithChildren
   '/setup/$siteId': typeof SetupSiteIdRoute
   '/edit/': typeof EditIndexRoute
   '/setup/': typeof SetupIndexRoute
+  '/s/$siteId/ask': typeof SSiteIdAskRoute
+  '/s/$siteId/panel': typeof SSiteIdPanelRoute
+  '/s/$siteId/ports': typeof SSiteIdPortsRoute
+  '/s/$siteId/rooms': typeof SSiteIdRoomsRoute
+  '/s/$siteId/': typeof SSiteIdIndexRoute
+  '/s/$siteId/b/$code': typeof SSiteIdBCodeRoute
+  '/s/$siteId/p/$n': typeof SSiteIdPNRoute
+  '/s/$siteId/r/$room': typeof SSiteIdRRoomRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/edit/$siteId' | '/setup/$siteId' | '/edit/' | '/setup/'
+  fullPaths:
+    | '/'
+    | '/edit/$siteId'
+    | '/s/$siteId'
+    | '/setup/$siteId'
+    | '/edit/'
+    | '/setup/'
+    | '/s/$siteId/ask'
+    | '/s/$siteId/panel'
+    | '/s/$siteId/ports'
+    | '/s/$siteId/rooms'
+    | '/s/$siteId/'
+    | '/s/$siteId/b/$code'
+    | '/s/$siteId/p/$n'
+    | '/s/$siteId/r/$room'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/edit/$siteId' | '/setup/$siteId' | '/edit' | '/setup'
+  to:
+    | '/'
+    | '/edit/$siteId'
+    | '/setup/$siteId'
+    | '/edit'
+    | '/setup'
+    | '/s/$siteId/ask'
+    | '/s/$siteId/panel'
+    | '/s/$siteId/ports'
+    | '/s/$siteId/rooms'
+    | '/s/$siteId'
+    | '/s/$siteId/b/$code'
+    | '/s/$siteId/p/$n'
+    | '/s/$siteId/r/$room'
   id:
-    '__root__' | '/' | '/edit/$siteId' | '/setup/$siteId' | '/edit/' | '/setup/'
+    | '__root__'
+    | '/'
+    | '/edit/$siteId'
+    | '/s/$siteId'
+    | '/setup/$siteId'
+    | '/edit/'
+    | '/setup/'
+    | '/s/$siteId/ask'
+    | '/s/$siteId/panel'
+    | '/s/$siteId/ports'
+    | '/s/$siteId/rooms'
+    | '/s/$siteId/'
+    | '/s/$siteId/b/$code'
+    | '/s/$siteId/p/$n'
+    | '/s/$siteId/r/$room'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EditSiteIdRoute: typeof EditSiteIdRoute
+  SSiteIdRoute: typeof SSiteIdRouteWithChildren
   SetupSiteIdRoute: typeof SetupSiteIdRoute
   EditIndexRoute: typeof EditIndexRoute
   SetupIndexRoute: typeof SetupIndexRoute
@@ -103,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EditSiteIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$siteId': {
+      id: '/s/$siteId'
+      path: '/s/$siteId'
+      fullPath: '/s/$siteId'
+      preLoaderRoute: typeof SSiteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/setup/': {
       id: '/setup/'
       path: '/setup'
@@ -117,12 +246,94 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupSiteIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$siteId/': {
+      id: '/s/$siteId/'
+      path: '/'
+      fullPath: '/s/$siteId/'
+      preLoaderRoute: typeof SSiteIdIndexRouteImport
+      parentRoute: typeof SSiteIdRoute
+    }
+    '/s/$siteId/ask': {
+      id: '/s/$siteId/ask'
+      path: '/ask'
+      fullPath: '/s/$siteId/ask'
+      preLoaderRoute: typeof SSiteIdAskRouteImport
+      parentRoute: typeof SSiteIdRoute
+    }
+    '/s/$siteId/panel': {
+      id: '/s/$siteId/panel'
+      path: '/panel'
+      fullPath: '/s/$siteId/panel'
+      preLoaderRoute: typeof SSiteIdPanelRouteImport
+      parentRoute: typeof SSiteIdRoute
+    }
+    '/s/$siteId/ports': {
+      id: '/s/$siteId/ports'
+      path: '/ports'
+      fullPath: '/s/$siteId/ports'
+      preLoaderRoute: typeof SSiteIdPortsRouteImport
+      parentRoute: typeof SSiteIdRoute
+    }
+    '/s/$siteId/rooms': {
+      id: '/s/$siteId/rooms'
+      path: '/rooms'
+      fullPath: '/s/$siteId/rooms'
+      preLoaderRoute: typeof SSiteIdRoomsRouteImport
+      parentRoute: typeof SSiteIdRoute
+    }
+    '/s/$siteId/b/$code': {
+      id: '/s/$siteId/b/$code'
+      path: '/b/$code'
+      fullPath: '/s/$siteId/b/$code'
+      preLoaderRoute: typeof SSiteIdBCodeRouteImport
+      parentRoute: typeof SSiteIdRoute
+    }
+    '/s/$siteId/p/$n': {
+      id: '/s/$siteId/p/$n'
+      path: '/p/$n'
+      fullPath: '/s/$siteId/p/$n'
+      preLoaderRoute: typeof SSiteIdPNRouteImport
+      parentRoute: typeof SSiteIdRoute
+    }
+    '/s/$siteId/r/$room': {
+      id: '/s/$siteId/r/$room'
+      path: '/r/$room'
+      fullPath: '/s/$siteId/r/$room'
+      preLoaderRoute: typeof SSiteIdRRoomRouteImport
+      parentRoute: typeof SSiteIdRoute
+    }
   }
 }
+
+interface SSiteIdRouteChildren {
+  SSiteIdAskRoute: typeof SSiteIdAskRoute
+  SSiteIdPanelRoute: typeof SSiteIdPanelRoute
+  SSiteIdPortsRoute: typeof SSiteIdPortsRoute
+  SSiteIdRoomsRoute: typeof SSiteIdRoomsRoute
+  SSiteIdIndexRoute: typeof SSiteIdIndexRoute
+  SSiteIdBCodeRoute: typeof SSiteIdBCodeRoute
+  SSiteIdPNRoute: typeof SSiteIdPNRoute
+  SSiteIdRRoomRoute: typeof SSiteIdRRoomRoute
+}
+
+const SSiteIdRouteChildren: SSiteIdRouteChildren = {
+  SSiteIdAskRoute: SSiteIdAskRoute,
+  SSiteIdPanelRoute: SSiteIdPanelRoute,
+  SSiteIdPortsRoute: SSiteIdPortsRoute,
+  SSiteIdRoomsRoute: SSiteIdRoomsRoute,
+  SSiteIdIndexRoute: SSiteIdIndexRoute,
+  SSiteIdBCodeRoute: SSiteIdBCodeRoute,
+  SSiteIdPNRoute: SSiteIdPNRoute,
+  SSiteIdRRoomRoute: SSiteIdRRoomRoute,
+}
+
+const SSiteIdRouteWithChildren =
+  SSiteIdRoute._addFileChildren(SSiteIdRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EditSiteIdRoute: EditSiteIdRoute,
+  SSiteIdRoute: SSiteIdRouteWithChildren,
   SetupSiteIdRoute: SetupSiteIdRoute,
   EditIndexRoute: EditIndexRoute,
   SetupIndexRoute: SetupIndexRoute,

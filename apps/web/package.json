@@ -18,6 +18,7 @@
     "@tanstack/react-start": "latest",
     "@workspace/core": "workspace:*",
     "@workspace/ui": "workspace:*",
+    "class-variance-authority": "^0.7.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4",
