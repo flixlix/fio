@@ -1,9 +1,11 @@
 import { parseSite } from "./io"
+import { applyOps, OpError, type Op } from "./ops"
 import type { Site } from "./schema"
 
 export interface SiteSummary {
   id: string
   name: string
+  version: number
   updatedAt: string
 }
 
@@ -11,60 +13,148 @@ export type RepositoryEvent =
   | { type: "saved"; site: Site }
   | { type: "removed"; siteId: string }
 
+export interface ApplyOpsInput {
+  baseVersion: number
+  ops: Op[]
+  clientMutationId: string
+}
+
+export type ApplyOpsResult =
+  | { site: Site; version: number }
+  | { conflict: { version: number; site: Site; error: string } }
+
 export interface SiteRepository {
   list(): Promise<SiteSummary[]>
   get(id: string): Promise<Site | null>
   save(site: Site): Promise<Site>
+  applyOps(siteId: string, input: ApplyOpsInput): Promise<ApplyOpsResult>
   remove(id: string): Promise<void>
   subscribe(listener: (event: RepositoryEvent) => void): () => void
 }
 
-function summary(site: Site): SiteSummary {
-  return { id: site.id, name: site.name, updatedAt: site.updatedAt }
-}
-
-function byRecent(a: SiteSummary, b: SiteSummary) {
-  return b.updatedAt.localeCompare(a.updatedAt)
-}
-
-function stamp(site: Site, now: () => Date): Site {
-  return parseSite({ ...structuredClone(site), updatedAt: now().toISOString() })
+export class SiteNotFoundError extends Error {
+  constructor(readonly siteId: string) {
+    super(`Site ${siteId} not found`)
+    this.name = "SiteNotFoundError"
+  }
 }
 
 export interface RepositoryOptions {
   now?: () => Date
 }
 
-export function createMemoryRepository(
-  initial: Site[] = [],
-  options: RepositoryOptions = {}
+interface Store {
+  read(id: string): Site | null
+  write(site: Site): void
+  delete(id: string): void
+  summaries(): SiteSummary[]
+  seen(siteId: string, clientMutationId: string): boolean
+  remember(siteId: string, clientMutationId: string): void
+}
+
+const MUTATION_MEMORY = 200
+
+function summary(site: Site): SiteSummary {
+  return {
+    id: site.id,
+    name: site.name,
+    version: site.version,
+    updatedAt: site.updatedAt,
+  }
+}
+
+function byRecent(a: SiteSummary, b: SiteSummary) {
+  return b.updatedAt.localeCompare(a.updatedAt)
+}
+
+function createRepository(
+  store: Store,
+  options: RepositoryOptions
 ): SiteRepository {
   const now = options.now ?? (() => new Date())
-  const sites = new Map(initial.map((s) => [s.id, structuredClone(s)]))
   const listeners = new Set<(event: RepositoryEvent) => void>()
   const emit = (event: RepositoryEvent) => listeners.forEach((l) => l(event))
+  const commit = (site: Site, version: number) => {
+    const saved = parseSite({
+      ...structuredClone(site),
+      version,
+      updatedAt: now().toISOString(),
+    })
+    store.write(saved)
+    emit({ type: "saved", site: structuredClone(saved) })
+    return structuredClone(saved)
+  }
   return {
     async list() {
-      return [...sites.values()].map(summary).sort(byRecent)
+      return store.summaries().sort(byRecent)
     },
     async get(id) {
-      const site = sites.get(id)
-      return site ? structuredClone(site) : null
+      return store.read(id)
     },
     async save(site) {
-      const saved = stamp(site, now)
-      sites.set(saved.id, saved)
-      emit({ type: "saved", site: structuredClone(saved) })
-      return structuredClone(saved)
+      const current = store.read(site.id)
+      return commit(site, Math.max(current?.version ?? 0, site.version) + 1)
+    },
+    async applyOps(siteId, input) {
+      const current = store.read(siteId)
+      if (!current) throw new SiteNotFoundError(siteId)
+      if (store.seen(siteId, input.clientMutationId))
+        return { site: current, version: current.version }
+      let next: Site
+      try {
+        next = applyOps(current, input.ops)
+      } catch (error) {
+        if (!(error instanceof OpError)) throw error
+        return {
+          conflict: {
+            version: current.version,
+            site: current,
+            error: error.message,
+          },
+        }
+      }
+      const saved = commit(next, current.version + 1)
+      store.remember(siteId, input.clientMutationId)
+      return { site: saved, version: saved.version }
     },
     async remove(id) {
-      if (sites.delete(id)) emit({ type: "removed", siteId: id })
+      store.delete(id)
+      emit({ type: "removed", siteId: id })
     },
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
   }
+}
+
+export function createMemoryRepository(
+  initial: Site[] = [],
+  options: RepositoryOptions = {}
+): SiteRepository {
+  const sites = new Map(initial.map((s) => [s.id, structuredClone(s)]))
+  const mutations = new Map<string, string[]>()
+  return createRepository(
+    {
+      read: (id) => {
+        const site = sites.get(id)
+        return site ? structuredClone(site) : null
+      },
+      write: (site) => void sites.set(site.id, structuredClone(site)),
+      delete: (id) => {
+        sites.delete(id)
+        mutations.delete(id)
+      },
+      summaries: () => [...sites.values()].map(summary),
+      seen: (siteId, id) => mutations.get(siteId)?.includes(id) ?? false,
+      remember: (siteId, id) =>
+        void mutations.set(
+          siteId,
+          [...(mutations.get(siteId) ?? []), id].slice(-MUTATION_MEMORY)
+        ),
+    },
+    options
+  )
 }
 
 export interface StorageLike {
@@ -81,57 +171,65 @@ export interface LocalStorageRepositoryOptions extends RepositoryOptions {
 export function createLocalStorageRepository(
   options: LocalStorageRepositoryOptions = {}
 ): SiteRepository {
-  const now = options.now ?? (() => new Date())
   const storage = options.storage ?? globalThis.localStorage
   const prefix = options.prefix ?? "fio"
   const indexKey = `${prefix}:sites`
   const siteKey = (id: string) => `${prefix}:site:${id}`
-  const listeners = new Set<(event: RepositoryEvent) => void>()
-  const emit = (event: RepositoryEvent) => listeners.forEach((l) => l(event))
-
-  const readIndex = (): SiteSummary[] => {
+  const mutationKey = (id: string) => `${prefix}:mutations:${id}`
+  const readJson = (key: string): unknown => {
     try {
-      const raw = storage.getItem(indexKey)
-      const parsed: unknown = raw ? JSON.parse(raw) : []
-      return Array.isArray(parsed) ? (parsed as SiteSummary[]) : []
+      const raw = storage.getItem(key)
+      return raw ? JSON.parse(raw) : null
     } catch {
-      return []
+      return null
     }
   }
-  const writeIndex = (list: SiteSummary[]) =>
-    storage.setItem(indexKey, JSON.stringify(list))
-
-  return {
-    async list() {
-      return readIndex().sort(byRecent)
-    },
-    async get(id) {
-      const raw = storage.getItem(siteKey(id))
-      if (!raw) return null
-      try {
-        return parseSite(JSON.parse(raw))
-      } catch {
-        return null
-      }
-    },
-    async save(site) {
-      const saved = stamp(site, now)
-      storage.setItem(siteKey(saved.id), JSON.stringify(saved))
-      writeIndex([
-        ...readIndex().filter((s) => s.id !== saved.id),
-        summary(saved),
-      ])
-      emit({ type: "saved", site: structuredClone(saved) })
-      return saved
-    },
-    async remove(id) {
-      storage.removeItem(siteKey(id))
-      writeIndex(readIndex().filter((s) => s.id !== id))
-      emit({ type: "removed", siteId: id })
-    },
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+  const readIndex = (): SiteSummary[] => {
+    const value = readJson(indexKey)
+    return Array.isArray(value) ? (value as SiteSummary[]) : []
   }
+  const readMutations = (id: string): string[] => {
+    const value = readJson(mutationKey(id))
+    return Array.isArray(value) ? (value as string[]) : []
+  }
+  return createRepository(
+    {
+      read: (id) => {
+        const value = readJson(siteKey(id))
+        if (!value) return null
+        try {
+          return parseSite(value)
+        } catch {
+          return null
+        }
+      },
+      write: (site) => {
+        storage.setItem(siteKey(site.id), JSON.stringify(site))
+        storage.setItem(
+          indexKey,
+          JSON.stringify([
+            ...readIndex().filter((s) => s.id !== site.id),
+            summary(site),
+          ])
+        )
+      },
+      delete: (id) => {
+        storage.removeItem(siteKey(id))
+        storage.removeItem(mutationKey(id))
+        storage.setItem(
+          indexKey,
+          JSON.stringify(readIndex().filter((s) => s.id !== id))
+        )
+      },
+      summaries: () =>
+        readIndex().map((s) => ({ ...s, version: s.version ?? 0 })),
+      seen: (siteId, id) => readMutations(siteId).includes(id),
+      remember: (siteId, id) =>
+        storage.setItem(
+          mutationKey(siteId),
+          JSON.stringify([...readMutations(siteId), id].slice(-MUTATION_MEMORY))
+        ),
+    },
+    options
+  )
 }

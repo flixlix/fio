@@ -55,6 +55,7 @@ export function newSite(
     schemaVersion: SCHEMA_VERSION,
     id: createId("site"),
     name: name.trim() || "My home",
+    version: 0,
     updatedAt: new Date().toISOString(),
     floors: [],
     panels: options.panel === false ? [] : [newPanel()],
