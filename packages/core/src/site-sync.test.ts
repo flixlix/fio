@@ -131,6 +131,20 @@ describe("site sync", () => {
     expect(h.view.overwrites).toStrictEqual(["remote"])
   })
 
+  it("shows a rejected background change as a conflict once", async () => {
+    const h = harness()
+    await otherClientLabels(h, 4, "Garage")
+    h.view.site = withLabel(h.view.site, 3, "Shed")
+    const server = must(await h.repo.get(h.view.site.id))
+    h.sync.reject(server)
+    h.sync.receive(server)
+    expect([labelOf(h.view.site, 3), labelOf(h.view.site, 4)]).toStrictEqual([
+      "Shed",
+      "Garage",
+    ])
+    expect(h.view.overwrites).toStrictEqual(["conflict"])
+  })
+
   it("keeps edits made while a sync is in flight", async () => {
     const h = harness()
     h.view.site = withLabel(h.view.site, 3, "Shed")

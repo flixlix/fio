@@ -21,6 +21,7 @@ export type SiteSyncerOptions = {
 export type SiteSyncer = {
   sync: () => Promise<void>
   receive: (site: Site) => void
+  reject: (site: Site) => void
   base: () => Site
 }
 
@@ -70,7 +71,13 @@ async function pushOnce(state: State, options: SiteSyncerOptions) {
   if (!sameContent(merged, current)) options.view.adopt(merged)
 }
 
-function receiveSite(state: State, options: SiteSyncerOptions, site: Site) {
+type Incoming = { site: Site; reason: "conflict" | "remote" }
+
+function receiveSite(
+  state: State,
+  options: SiteSyncerOptions,
+  { site, reason }: Incoming
+) {
   if (state.busy || site.id !== state.base.id) return
   if (sameContent(site, state.base)) {
     state.base = site
@@ -79,7 +86,7 @@ function receiveSite(state: State, options: SiteSyncerOptions, site: Site) {
   const current = options.view.current()
   const merged = rebase(site, state.base, current)
   state.base = site
-  if (!sameContent(merged, current)) options.view.overwrite(merged, "remote")
+  if (!sameContent(merged, current)) options.view.overwrite(merged, reason)
 }
 
 export function createSiteSyncer(options: SiteSyncerOptions): SiteSyncer {
@@ -109,7 +116,10 @@ export function createSiteSyncer(options: SiteSyncerOptions): SiteSyncer {
       }
     },
     receive: (site) => {
-      receiveSite(state, options, site)
+      receiveSite(state, options, { site, reason: "remote" })
+    },
+    reject: (site) => {
+      receiveSite(state, options, { site, reason: "conflict" })
     },
     base: () => state.base,
   }

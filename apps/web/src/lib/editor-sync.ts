@@ -5,7 +5,11 @@ import { toast } from "@workspace/ui/components/toast"
 
 import type { SaveState } from "@/lib/editor-context"
 import type { EditorStore } from "@/lib/editor-store"
-import { getRepository } from "@/lib/repository"
+import {
+  getRepository,
+  remoteRepository,
+  repositoryMode,
+} from "@/lib/repository"
 
 const SAVE_DELAY_MS = 350
 
@@ -50,6 +54,22 @@ function useRemoteUpdates(syncer: SiteSyncer) {
       }),
     [syncer]
   )
+}
+
+function useBackgroundConflicts(syncer: SiteSyncer) {
+  React.useEffect(() => {
+    const unsubscribe =
+      repositoryMode() === "remote"
+        ? remoteRepository().onConflict((conflict) => {
+            if (conflict.siteId === syncer.base().id) {
+              syncer.reject(conflict.server)
+            }
+          })
+        : null
+    return () => {
+      unsubscribe?.()
+    }
+  }, [syncer])
 }
 
 function useFlushOnLeave(
@@ -105,6 +125,7 @@ export function useEditorAutosave(
   }, [state, syncer, discarded])
 
   useRemoteUpdates(syncer)
+  useBackgroundConflicts(syncer)
   useFlushOnLeave(store, syncer, discarded)
 
   return state.version > saved.version ? "saving" : saved.result
