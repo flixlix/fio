@@ -137,13 +137,8 @@ export default defineConfig({
           "import/no-default-export": "off",
           "import/no-nodejs-modules": "off",
           "node/no-sync": "off",
-          "no-magic-numbers": "off",
-        },
-      },
-      {
-        files: ["tooling/**/bin.ts"],
-        rules: {
           "node/no-top-level-await": "off",
+          "no-magic-numbers": "off",
         },
       },
       {
