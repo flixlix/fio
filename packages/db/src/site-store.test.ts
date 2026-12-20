@@ -5,6 +5,8 @@ import { users } from "./auth-schema"
 import { createSiteStore } from "./site-store"
 import { createTestDatabase } from "./testing"
 
+const pgliteTestTimeout = 30_000
+
 const owner = { userId: "u1", source: "editor" } as const
 
 function rename(name: string): Op[] {
@@ -22,7 +24,7 @@ async function setup() {
   return { store, site }
 }
 
-describe("site store", () => {
+describe("site store", { timeout: pgliteTestTimeout }, () => {
   it("creates a site owned by the creator at version 1", async () => {
     const { store, site } = await setup()
     expect(site.version).toBe(1)

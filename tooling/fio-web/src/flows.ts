@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+
 import { account } from "./account"
 import type { Flow, FlowContext } from "./types"
 import { inSequence } from "./util"
@@ -16,6 +18,8 @@ const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
 ]
 
 const crawlLimit = 60
+
+const pdfMagic = "%PDF-"
 
 function localPaths() {
   return [...globalThis.document.querySelectorAll("a[href]")]
@@ -157,6 +161,29 @@ export const flows: readonly Flow[] = [
       await visit(`/edit/${site}`)
       await page.getByRole("tab", { name: "Circuits" }).waitFor()
       await capture("synced-edit")
+    },
+  },
+  {
+    name: "labels",
+    summary: "Open the editor's Data tab and download the labels PDF",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`/edit/${site}?tab=data`)
+      await capture("data")
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Download labels" }).click(),
+      ])
+      const file = await download.path()
+      const header = readFileSync(file).subarray(0, pdfMagic.length)
+      if (download.suggestedFilename() !== "Lindenweg 12 labels.pdf") {
+        throw new Error(`Unexpected file ${download.suggestedFilename()}`)
+      }
+      if (header.toString("latin1") !== pdfMagic) {
+        throw new Error("The download is not a PDF")
+      }
+      await page.getByRole("button", { name: "Download labels" }).waitFor()
+      await capture("labels-downloaded")
     },
   },
   {

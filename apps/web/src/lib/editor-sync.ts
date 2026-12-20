@@ -5,9 +5,17 @@ import { toast } from "@workspace/ui/components/toast"
 
 import type { SaveState } from "@/lib/editor-context"
 import type { EditorStore } from "@/lib/editor-store"
-import { getRepository } from "@/lib/repository"
+import {
+  getRepository,
+  remoteRepository,
+  repositoryMode,
+} from "@/lib/repository"
 
 const SAVE_DELAY_MS = 350
+
+function noop() {
+  return false
+}
 
 const overwriteMessages = {
   conflict: "This site changed on another device. Showing the latest version.",
@@ -18,6 +26,8 @@ function createEditorSyncer(store: EditorStore, base: Site): SiteSyncer {
   return createSiteSyncer({
     repository: getRepository,
     base,
+    settled: () =>
+      repositoryMode() !== "remote" || remoteRepository().pending() === 0,
     view: {
       current: () => store.getState().site,
       adopt: (site) => {
@@ -50,6 +60,12 @@ function useRemoteUpdates(syncer: SiteSyncer) {
       }),
     [syncer]
   )
+  React.useEffect(() => {
+    if (repositoryMode() !== "remote") return noop
+    return remoteRepository().onConflict((conflict) => {
+      syncer.reject(conflict)
+    })
+  }, [syncer])
 }
 
 function useFlushOnLeave(

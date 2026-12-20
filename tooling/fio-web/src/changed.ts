@@ -21,6 +21,8 @@ const rules: readonly Rule[] = [
     flows: ["home", "crawl"],
   },
   { pattern: /^apps\/web\/src\/routes\/setup\//u, flows: ["setup"] },
+  { pattern: /^packages\/print\//u, flows: ["labels"] },
+  { pattern: /^apps\/web\/src\/lib\/labels\.ts$/u, flows: ["labels"] },
   {
     pattern:
       /^apps\/web\/src\/(?:routes\/sign-in|components\/(?:sign-in-form|account-bar)|lib\/(?:use-sign-in|auth-client))/u,
@@ -34,7 +36,7 @@ const rules: readonly Rule[] = [
   {
     pattern:
       /^apps\/web\/src\/(?:routes\/edit\/|components\/editor\/|lib\/editor)/u,
-    flows: ["edit-breaker"],
+    flows: ["edit-breaker", "labels"],
   },
   {
     pattern:

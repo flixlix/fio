@@ -36,9 +36,15 @@ struct SeedDataTests {
 
     @Test func idsAreUniqueAcrossTheSite() {
         let site = SeedData.home
-        let ids = site.floors.map(\.id) + site.floors.flatMap { $0.rooms.map(\.id) }
-            + site.panels.map(\.id) + index.modules.map(\.id) + index.modules.flatMap { $0.points.map(\.id) }
-            + site.cabinets.map(\.id)
+        let groups: [[String]] = [
+            site.floors.map(\.id),
+            site.floors.flatMap { $0.rooms.map(\.id) },
+            site.panels.map(\.id),
+            index.modules.map(\.id),
+            index.modules.flatMap { $0.points.map(\.id) },
+            site.cabinets.map(\.id),
+        ]
+        let ids = groups.flatMap { $0 }
         #expect(Set(ids).count == ids.count)
     }
 }

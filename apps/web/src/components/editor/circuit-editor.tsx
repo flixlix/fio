@@ -97,7 +97,7 @@ function BreakerNav({ circuits, current, done, onModuleChange }: NavProps) {
               <span className="w-9 shrink-0 text-left font-semibold tabular-nums">
                 {m.code}
               </span>
-              <span className="truncate text-muted-foreground">
+              <span className="truncate text-foreground/70">
                 {m.label === "" ? "—" : m.label}
               </span>
               {m.points.length > 0 && (

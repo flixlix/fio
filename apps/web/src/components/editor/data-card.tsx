@@ -42,6 +42,7 @@ import { downloadText } from "@/lib/hooks"
 import { getRepository } from "@/lib/repository"
 
 import { exportFilename } from "./data-card-filename"
+import { LabelsCard } from "./labels-card"
 
 const ERROR_DETAILS_SHOWN = 3
 
@@ -266,6 +267,7 @@ export function DataCard() {
   const { site } = useEditor()
   return (
     <div className="flex flex-col gap-4">
+      <LabelsCard site={site} />
       <ExportCard site={site} />
       <ImportCard />
       <DeleteCard site={site} />

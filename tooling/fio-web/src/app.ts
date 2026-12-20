@@ -137,6 +137,8 @@ export async function serveApp(options: ServeOptions): Promise<RunningApp> {
     "preview",
     "--port",
     String(port),
+    "--host",
+    "127.0.0.1",
     "--strictPort",
     "--bypass-lock",
   ]
