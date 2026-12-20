@@ -86,9 +86,9 @@ struct SiteIndexTests {
         let layout = index.layouts[0]
         #expect(layout.rows.map(\.number) == [1, 2, 3])
         #expect(layout.rows[0].modules.map(\.module.code) == ["Q1", "SPD", "FI1", "F1", "F2", "F3", "F4"])
-        #expect(layout.rows[0].modules.map(\.slot) == [1, 4, 6, 8, 9, 10, 13])
-        #expect(layout.rows[0].overflow)
-        #expect(layout.columns == 13)
+        #expect(layout.rows[0].modules.map(\.slot) == [1, 4, 5, 7, 8, 9, 12])
+        #expect(layout.rows.allSatisfy { !$0.overflow })
+        #expect(layout.columns == 12)
         #expect(!layout.rows[1].overflow)
     }
 
@@ -99,7 +99,7 @@ struct SiteIndexTests {
     }
 
     @Test func locationNamesRowAndSlot() {
-        #expect(index.location(of: index.module(key: "f1")!) == "Row 1, slot 8")
+        #expect(index.location(of: index.module(key: "f1")!) == "Row 1, slot 7")
     }
 
     @Test func rcdProtectsItsBreakers() {
@@ -306,7 +306,7 @@ struct SpokenAnswerTests {
 
     @Test func singleBreaker() {
         let text = index.spokenAnswer(index.answer(question: "which breaker is the dishwasher"))
-        #expect(text == "Switch off F2 (Dishwasher), row 1, slot 9. If you can't find it, FI1 cuts it too.")
+        #expect(text == "Switch off F2 (Dishwasher), row 1, slot 8. If you can't find it, FI1 cuts it too.")
     }
 
     @Test func ambiguousQuestionListsOptions() {

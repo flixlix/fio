@@ -42,7 +42,7 @@ public enum SeedData {
 
         let modules = [
             module("Q1", 1, .main, "63 A", "Main switch", nil),
-            module("SPD", 1, .other, "Type 2", "Surge protection", nil, units: 2),
+            module("SPD", 1, .other, "Type 2", "Surge protection", nil, units: 1),
             module("FI1", 1, .rcd, "40 A 30 mA", "RCD ground floor", nil),
             module("F1", 1, .breaker, "B16", "Kitchen sockets", "FI1", [
                 ("kitchen", "Counter sockets left", .socket),
