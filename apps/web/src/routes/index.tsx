@@ -5,6 +5,7 @@ import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 
+import { AccountBar } from "@/components/account-bar"
 import { listSites } from "@/data/reader"
 
 export const Route = createFileRoute("/")({
@@ -60,6 +61,7 @@ function Home() {
         <RiPencilLine data-icon="inline-start" />
         Set up a new site
       </Link>
+      <AccountBar />
     </main>
   )
 }

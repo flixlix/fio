@@ -68,3 +68,13 @@ Nothing is deployed yet.
 | `GET /shared/{token}`                                   | Anyone         | Read through a share link; `public` links hide device names; cached at the edge for 60 s |
 | `GET /sites/{id}/members`, `DELETE …/{userId}`          | Member, owner  | List members; remove one (or yourself)                                                   |
 | `POST /sites/{id}/invites`, `POST /invites/accept`      | Owner, invitee | Email an invite link; accept it as the signed-in user                                    |
+
+## Web client and offline sync
+
+`packages/client` connects the web app to the API (ADR 0007):
+
+- `createApiClient` is a typed client for `/api/v1`. A failed `fetch` or a 5xx response becomes `OfflineError`.
+- `createSyncedRepository` implements core's `SiteRepository` over the API. It keeps the last snapshot of each site and an outbox of pending writes in `localStorage`. Reads fall back to the snapshot when offline, with queued ops applied on top. Writes are queued first and sent in order. An op that no longer applies is reported as a conflict and dropped.
+- `push(siteId, ops)` sends `Op[]` with the site's version and a new `clientMutationId`. The editor will call it once it turns its changes into ops.
+
+In `apps/web`, signed-out users keep the local `localStorage` repository. After signing in at `/sign-in`, `getRepository()` returns the synced repository, and the outbox is flushed on start and whenever the browser comes back online.
