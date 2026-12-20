@@ -253,7 +253,7 @@ struct DetailHeader: View {
         HStack(spacing: 14) {
             badge
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.fio(.title2, .semibold))
+                Text(title).fioHeading(.title2)
                 Text(subtitle).font(.fio(.subheadline)).foregroundStyle(.secondary)
             }
         }

@@ -310,7 +310,7 @@ private struct SeveralSwitchesView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(need == .off ? "Check these \(breakers.count) switches" : "Switch off \(Lookup.join(breakers.map(\.code)))")
-                        .font(.fio(.title, .semibold))
+                        .fioHeading(.title)
                     Text(need == .off ? "\(room.name) is fed by \(breakers.count) switches. One of them is probably down." : "\(room.name) is fed by \(breakers.count) switches. Switch off all of them.")
                         .font(.fio(.body))
                         .foregroundStyle(.secondary)
@@ -393,7 +393,7 @@ struct AnswerCard: View {
             HStack(spacing: 14) {
                 CodeBadge(module: module, size: .large)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(need.heading(for: module)).font(.fio(.title2, .semibold))
+                    Text(need.heading(for: module)).fioHeading(.title2)
                     if let summary = summary {
                         Text(summary).font(.fio(.body))
                     }

@@ -461,7 +461,7 @@ struct ChooseWayView: View {
                     Text("\(panel.name) is ready").font(.fio(.subheadline, .medium)).foregroundStyle(.secondary)
                 }
                 Text("How do you want to find out what each switch does?")
-                    .font(.fio(.title2, .semibold))
+                    .fioHeading(.title2)
 
                 if total == 0 {
                     Text("This panel has no switches yet. Add them on the Panel tab first.")

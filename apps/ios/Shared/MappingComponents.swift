@@ -50,7 +50,7 @@ struct SwitchTile: View {
             }
         }
         .opacity(state == .dimmed ? 0.35 : 1)
-        .animation(.snappy(duration: 0.22), value: state)
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: state)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }
@@ -122,8 +122,9 @@ private struct FreeSlots: View {
 struct PressableStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .brightness(configuration.isPressed ? -0.03 : 0)
+            .animation(.spring(response: 0.25, dampingFraction: 1), value: configuration.isPressed)
     }
 }
 
@@ -138,6 +139,9 @@ struct RowStrip: View {
     var height: CGFloat = 58
 
     @State private var width: CGFloat = 0
+    @State private var movingDown = true
+    @State private var taps = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let spacing: CGFloat = 3
     private let minimumSlot: CGFloat = 22
 
@@ -168,11 +172,17 @@ struct RowStrip: View {
                     }
                 }
                 .frame(width: contentWidth, height: height)
+                .id(row)
+                .transition(rowTransition)
             }
+            .clipped()
             .scrollDisabled(contentWidth <= width + 1)
             .onAppear { reveal(proxy) }
             .onChange(of: focus) { reveal(proxy) }
-            .onChange(of: row) { reveal(proxy) }
+            .onChange(of: row) { old, new in
+                movingDown = new > old
+                reveal(proxy)
+            }
         }
         .frame(height: height)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -201,11 +211,13 @@ struct RowStrip: View {
         .simultaneousGesture(
             DragGesture(minimumDistance: 24).onEnded { value in
                 guard let onSwipe else { return }
-                let dy = value.translation.height
-                guard abs(dy) > 30, abs(dy) > abs(value.translation.width) * 1.5 else { return }
+                let dy = value.predictedEndTranslation.height
+                guard abs(dy) > 40, abs(dy) > abs(value.predictedEndTranslation.width) * 1.5 else { return }
                 onSwipe(dy < 0 ? 1 : -1)
             }
         )
+        .sensoryFeedback(.selection, trigger: row)
+        .sensoryFeedback(.impact(weight: .light), trigger: taps)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Row \(row)")
     }
@@ -214,11 +226,22 @@ struct RowStrip: View {
     private func tile(_ module: Module) -> some View {
         let tile = SwitchTile(module: module, state: state(module), compact: height < 50)
         if let onTap {
-            Button { onTap(module) } label: { tile }
+            Button {
+                taps += 1
+                onTap(module)
+            } label: { tile }
                 .buttonStyle(PressableStyle())
         } else {
             tile
         }
+    }
+
+    private var rowTransition: AnyTransition {
+        if reduceMotion { return .opacity }
+        return .asymmetric(
+            insertion: .move(edge: movingDown ? .bottom : .top).combined(with: .opacity),
+            removal: .move(edge: movingDown ? .top : .bottom).combined(with: .opacity)
+        )
     }
 
     private func reveal(_ proxy: ScrollViewProxy) {

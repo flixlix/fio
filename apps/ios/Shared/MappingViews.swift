@@ -57,7 +57,7 @@ struct NextSwitchView: View {
                 } else if let panel, let module {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Next up").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
-                        Text("Switch off \(module.code)").font(.fio(.largeTitle, .semibold))
+                        Text("Switch off \(module.code)").fioHeading(.largeTitle)
                         Text(Position.describe(module, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                     }
                     RowStrip(
@@ -116,7 +116,7 @@ private struct DoneCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: "checkmark.seal.fill").font(.largeTitle).foregroundStyle(Color.fioAccent)
-            Text(title).font(.fio(.title2, .semibold))
+            Text(title).fioHeading(.title2)
             Text(text).font(.fio(.body)).foregroundStyle(.secondary)
         }
         .padding(18)
@@ -367,7 +367,7 @@ struct MappingReviewView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(mapped) of \(total) switches mapped").font(.fio(.title2, .semibold))
+                    Text("\(mapped) of \(total) switches mapped").fioHeading(.title2)
                     Text(summary(left: left)).font(.fio(.callout)).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.clear)
@@ -571,7 +571,7 @@ struct FlipView: View {
                 case nil:
                     if let module, let panel {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Switch off \(module.code)").font(.fio(.largeTitle, .semibold))
+                            Text("Switch off \(module.code)").fioHeading(.largeTitle)
                             Text(Position.describe(module, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                         }
                         RowStrip(
@@ -582,7 +582,7 @@ struct FlipView: View {
                             showsFreeSlots: false
                         )
                         StepCard(steps: ["Flip \(module.code) down", "Check “\(thing.name)”"])
-                        Text("Is “\(thing.name)” off now?").font(.fio(.title2, .semibold))
+                        Text("Is “\(thing.name)” off now?").fioHeading(.title2)
                     }
                 }
             }
@@ -655,7 +655,7 @@ private struct OutcomeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: symbol).font(.largeTitle).foregroundStyle(Color.fioAccent)
-            Text(title).font(.fio(.title2, .semibold))
+            Text(title).fioHeading(.title2)
             Text(text).font(.fio(.body)).foregroundStyle(.secondary)
         }
         .padding(18)
