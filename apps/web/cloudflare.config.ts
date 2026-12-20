@@ -35,6 +35,9 @@ export default defineConfig({
       APPLE_CLIENT_ID: bindings.secret(),
       APPLE_CLIENT_SECRET: bindings.secret(),
       APPLE_APP_BUNDLE_ID: bindings.secret(),
+      RESEND_API_KEY: bindings.secret(),
+      EMAIL_FROM: bindings.secret(),
+      SENTRY_DSN: bindings.secret(),
     },
   },
 })

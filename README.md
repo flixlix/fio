@@ -33,6 +33,9 @@ pnpm dev
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Secrets | Turn on Google sign-in when both are set |
 | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_ID` | Secrets | Turn on Sign in with Apple when the ID and secret are set |
 
+| `RESEND_API_KEY`, `EMAIL_FROM` | Secrets | Send queued email through Resend; without a key, queued email is dropped (use `AUTH_EMAIL_PASSWORD=true` locally) |
+| `SENTRY_DSN` | Secret | Report Worker errors to Sentry; off when unset |
+
 Nothing is deployed yet.
 
 ## Database
@@ -79,3 +82,17 @@ Nothing is deployed yet.
 - `onConflict(listener)` reports every op the server rejects, including ones sent later from the outbox. Each report is `{ siteId, clientMutationId, error, server }`, where `server` is the current site on the server.
 
 In `apps/web`, signed-out users keep the local `localStorage` repository. After signing in at `/sign-in`, `getRepository()` returns the synced repository, and the outbox is flushed on start and whenever the browser comes back online.
+
+## Labels, backups, email and errors
+
+- **Printable labels** (ADR 0008): `packages/print` renders a PDF with `@react-pdf/renderer`:
+  - one landscape page of label strips, each cell exactly 17.5 mm per DIN module (checked in the PDF: F1 to F2 is 49.606 pt);
+  - one page with a QR code for a share link, and the breaker and port tables.
+
+  It uses Geist (OFL). `downloadLabels(site, shareUrl)` in `apps/web/src/lib/labels.ts` renders it in the browser.
+
+  The ADR 0008 test showed that react-pdf does not run inside Workers. Its yoga-layout compiles WebAssembly from bytes at runtime, which Workers forbid, and pdfkit's browser build has no standard font metrics there. So the PDF is generated in the browser, which also works offline.
+
+- **Nightly backups** (ADR 0009): the `17 3 * * *` cron writes every site in `fio.site` format to `BACKUPS` as `backups/YYYY-MM-DD/sites/<id>.json`, plus a `manifest.json`. Restoring one is an import (`PUT /api/v1/sites/{id}`).
+- **Email**: auth and invite emails go through `EMAIL_QUEUE`. The consumer sends each one through Resend and retries failures.
+- **Errors**: the Worker is wrapped with `withSentry` from `@sentry/cloudflare`. It's on only when `SENTRY_DSN` is set, with 10 % of traces sampled.

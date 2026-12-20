@@ -13,6 +13,7 @@
   "dependencies": {
     "@better-auth/passkey": "^1.7.31",
     "@remixicon/react": "^4.9.0",
+    "@sentry/cloudflare": "^11.28.0",
     "@tailwindcss/vite": "^4",
     "@tanstack/react-devtools": "latest",
     "@tanstack/react-router": "latest",
@@ -23,6 +24,7 @@
     "@workspace/client": "workspace:*",
     "@workspace/core": "workspace:*",
     "@workspace/db": "workspace:*",
+    "@workspace/print": "workspace:*",
     "@workspace/ui": "workspace:*",
     "better-auth": "^1.7.31",
     "class-variance-authority": "^0.7.1",
