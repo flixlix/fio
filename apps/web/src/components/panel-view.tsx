@@ -1,23 +1,19 @@
-import type { ModuleType, PanelIndex, PanelModule } from "@workspace/core"
+import type { PanelIndex, PanelModule } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 import type { KeyboardEvent } from "react"
 
+import { TYPE_BAR } from "@/components/code-tone"
 import { ItemLink } from "@/components/item-link"
 
-const LEVER: Record<ModuleType, string> = {
-  breaker: "bg-foreground/80",
-  rcd: "bg-primary",
-  main: "bg-destructive",
-  other: "bg-muted-foreground/40",
-}
-
 const CELL = cn(
-  "relative flex flex-col items-center rounded-xl border bg-card text-card-foreground outline-none",
-  "data-[selected=true]:z-10 data-[selected=true]:border-primary data-[selected=true]:ring-3 data-[selected=true]:ring-primary/40",
-  "data-[related=true]:border-dashed data-[related=true]:border-primary",
-  "data-[dimmed=true]:text-muted-foreground data-[dimmed=true]:*:nth-2:opacity-40"
+  "relative flex min-w-0 flex-col border-r bg-card text-card-foreground transition-colors duration-150 outline-none",
+  "data-[related=true]:bg-primary/5 data-[related=true]:outline-1 data-[related=true]:-outline-offset-4 data-[related=true]:outline-primary/60 data-[related=true]:outline-dashed",
+  "data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary",
+  "data-[dimmed=true]:text-muted-foreground"
 )
+
+const UNIT_MIN = "2.75rem"
 
 const NAV_KEYS = new Set([
   "ArrowLeft",
@@ -92,24 +88,32 @@ export function PanelView({
     () => ({ gridTemplateColumns: `repeat(${panel.cols}, minmax(0, 1fr))` }),
     [panel.cols]
   )
+  const widthStyle = useMemo(
+    () => (mini ? {} : { minWidth: `calc(${panel.cols} * ${UNIT_MIN})` }),
+    [panel.cols, mini]
+  )
 
   return (
     <div
       aria-hidden={mini}
       className={cn(
-        "rounded-3xl bg-muted p-3",
-        mini && "pointer-events-none p-2",
+        "[scrollbar-width:none] overflow-x-auto overscroll-x-contain",
+        mini && "pointer-events-none",
         className
       )}
     >
-      <div data-panel="" className="flex flex-col gap-3">
+      <div data-panel="" className="flex flex-col gap-3" style={widthStyle}>
         {panel.rows.map(({ row, modules }) => (
-          <div key={row} className="flex flex-col gap-1">
+          <div key={row} className="flex flex-col gap-1.5">
             {!mini && (
-              <span className="px-1 text-xs text-foreground/70">Row {row}</span>
+              <span className="px-1 text-xs font-medium text-muted-foreground">
+                Row {row}
+              </span>
             )}
-            <div className="relative grid gap-0.5 sm:gap-1" style={gridStyle}>
-              <div className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded-sm bg-border" />
+            <div
+              className="grid overflow-hidden rounded-2xl border bg-card shadow-xs"
+              style={gridStyle}
+            >
               {modules.map((m) => (
                 <ModuleCell
                   key={m.id}
@@ -125,10 +129,34 @@ export function PanelView({
                   }
                 />
               ))}
+              <FreeSpace cols={panel.cols} modules={modules} mini={mini} />
             </div>
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+function FreeSpace({
+  cols,
+  modules,
+  mini,
+}: {
+  cols: number
+  modules: PanelModule[]
+  mini: boolean
+}) {
+  const used = modules.reduce((n, m) => n + m.units, 0)
+  const free = cols - used
+  const style = useMemo(() => ({ gridColumn: `span ${free} / -1` }), [free])
+  if (free <= 0) return null
+  return (
+    <div
+      className="flex items-end justify-center bg-muted/50 pb-2 text-xs text-muted-foreground"
+      style={style}
+    >
+      {!mini && `${free} free`}
     </div>
   )
 }
@@ -143,22 +171,19 @@ function ModuleFace({
   return (
     <>
       <span
+        aria-hidden
+        className={cn("absolute inset-x-0 top-0 h-[3px]", TYPE_BAR[m.type])}
+      />
+      <span
         className={cn(
-          "font-semibold tabular-nums",
-          mini ? "text-[10px] sm:text-[11px]" : "text-[11px] sm:text-xs"
+          "font-semibold tracking-tight tabular-nums",
+          mini ? "text-[11px]" : "text-sm"
         )}
       >
         {m.code}
       </span>
-      <span
-        className={cn(
-          "rounded-sm",
-          mini ? "h-4 w-2.5" : "h-6 w-3.5",
-          LEVER[m.type]
-        )}
-      />
       {!mini && (
-        <span className="line-clamp-3 hidden text-center text-[11px] leading-tight text-muted-foreground lg:block">
+        <span className="line-clamp-3 hidden text-xs leading-snug break-words hyphens-auto text-muted-foreground in-data-[selected=true]:text-primary/80 sm:block">
           {m.label}
         </span>
       )}
@@ -189,7 +214,7 @@ function ModuleCell({
   if (mini) {
     return (
       <div
-        className={cn(CELL, "h-12 gap-1 pt-1.5")}
+        className={cn(CELL, "h-12 items-center justify-center")}
         style={style}
         {...dataState}
       >
@@ -209,7 +234,7 @@ function ModuleCell({
       data-col={m.slot}
       className={cn(
         CELL,
-        "h-24 gap-2 pt-2 pb-1.5 transition-transform hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] sm:px-1 lg:h-32"
+        "h-24 gap-1 px-2 pt-3 hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-muted lg:h-28"
       )}
       style={style}
       {...dataState}

@@ -135,21 +135,17 @@ function PanelSection({
 
 function Legend() {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
       <li className="flex items-center gap-2">
-        <span className="h-4 w-2.5 rounded-sm bg-destructive" />
+        <span className="h-[3px] w-4 rounded-full bg-destructive" />
         Main switch
       </li>
       <li className="flex items-center gap-2">
-        <span className="h-4 w-2.5 rounded-sm bg-primary" />
+        <span className="h-[3px] w-4 rounded-full bg-primary" />
         RCD
       </li>
       <li className="flex items-center gap-2">
-        <span className="h-4 w-2.5 rounded-sm bg-foreground/80" />
-        Breaker
-      </li>
-      <li className="flex items-center gap-2">
-        <span className="size-4 rounded-sm border border-dashed border-primary" />
+        <span className="size-4 rounded-sm border border-dashed border-primary bg-primary/5" />
         Upstream or downstream of the selection
       </li>
     </ul>

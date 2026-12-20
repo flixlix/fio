@@ -85,4 +85,23 @@ describe("auth", { timeout: pgliteAndScryptTimeout }, () => {
     expect(outbox).toHaveLength(1)
     expect(outbox[0]?.text).toContain("/api/auth/magic-link/verify")
   })
+
+  it("tells whether an email has an account and a password", async () => {
+    const { auth } = await setup()
+    const before = await auth.handler(
+      post("/email-status", { email: credentials.email })
+    )
+    await expect(before.json()).resolves.toStrictEqual({
+      known: false,
+      password: false,
+    })
+    await auth.handler(post("/sign-up/email", credentials))
+    const after = await auth.handler(
+      post("/email-status", { email: "Luca@Example.com" })
+    )
+    await expect(after.json()).resolves.toStrictEqual({
+      known: true,
+      password: true,
+    })
+  })
 })

@@ -10,6 +10,7 @@ import type { Database } from "@workspace/db"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { bearer, magicLink } from "better-auth/plugins"
+import { emailStatus } from "./email-status"
 import type { AuthSettings } from "./settings"
 
 export type AuthEmail = {
@@ -57,6 +58,7 @@ export function createAuth(options: AuthOptions) {
     socialProviders: socialProviders(settings),
     plugins: [
       bearer(),
+      emailStatus(),
       passkey({ rpName: appName }),
       magicLink({
         sendMagicLink: async ({ email, url }) => {
