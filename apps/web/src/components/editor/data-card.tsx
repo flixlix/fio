@@ -273,12 +273,12 @@ export function DataCard() {
   return (
     <div className="flex flex-col gap-4">
       <LabelsCard site={site} onLinkCreated={onLinkCreated} />
-      {repositoryMode() === "remote" && (
-        <ShareLinksCard key={linksVersion} siteId={site.id} />
-      )}
       <ExportCard site={site} />
       <ImportCard />
       <DeleteCard site={site} />
+      {repositoryMode() === "remote" && (
+        <ShareLinksCard key={linksVersion} siteId={site.id} />
+      )}
     </div>
   )
 }
