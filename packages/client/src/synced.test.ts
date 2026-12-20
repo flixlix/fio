@@ -76,3 +76,22 @@ describe("synced repository", () => {
     await expect(repository.get(site.id)).resolves.toBeNull()
   })
 })
+
+describe("background conflicts", () => {
+  it("tells listeners when a queued op is rejected after reconnecting", async () => {
+    const { repository, network, site } = await withSite()
+    const conflicts: string[] = []
+    repository.onConflict((conflict) => {
+      conflicts.push(`${conflict.siteId}:${conflict.clientMutationId}`)
+    })
+    await repository.get(site.id)
+    network.online = false
+    await repository.push(site.id, [
+      { type: "room.rename", roomId: "gone", name: "X" },
+    ])
+    network.online = true
+    await repository.flush()
+    expect(conflicts).toStrictEqual([`${site.id}:m1`])
+    expect(repository.pending()).toBe(0)
+  })
+})
