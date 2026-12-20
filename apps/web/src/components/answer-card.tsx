@@ -1,4 +1,4 @@
-import { RiAlertLine, RiArrowRightSLine } from "@remixicon/react"
+import { RiArrowRightSLine } from "@remixicon/react"
 import {
   capitalize,
   feedsInWords,
@@ -43,23 +43,23 @@ function alsoOff(m: PanelModule, result: SearchResult) {
 
 function AlsoOff({ m, result }: { m: PanelModule; result: SearchResult }) {
   const others = useMemo(() => alsoOff(m, result), [m, result])
-  if (result.hits.length === 0 || others.length === 0) return null
+  if (result.hits.length === 0) return null
+  if (others.length === 0) {
+    return <p className="text-muted-foreground">Nothing else is on {m.code}.</p>
+  }
   return (
-    <div className="flex gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
-      <RiAlertLine className="mt-0.5 size-5 shrink-0 text-destructive" />
-      <div className="flex flex-col gap-1">
-        <p className="font-medium">
-          {m.code} also cuts{" "}
-          {others.length === 1
-            ? "one more thing"
-            : `${others.length} more things`}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {others
-            .map((p) => (p.room === "" ? p.name : `${p.name} (${p.room})`))
-            .join(", ")}
-        </p>
-      </div>
+    <div className="flex flex-col gap-1 rounded-2xl bg-muted p-4">
+      <p className="font-medium">
+        {m.code} also cuts{" "}
+        {others.length === 1
+          ? "one more thing"
+          : `${others.length} more things`}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {others
+          .map((p) => (p.room === "" ? p.name : `${p.name} (${p.room})`))
+          .join(", ")}
+      </p>
     </div>
   )
 }

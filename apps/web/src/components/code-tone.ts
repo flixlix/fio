@@ -1,18 +1,18 @@
 import { cva } from "class-variance-authority"
 import type { VariantProps } from "class-variance-authority"
 
-import type { ModuleType, SiteItem } from "@workspace/core"
+import type { SiteItem } from "@workspace/core"
 
 export const codeBadgeVariants = cva(
   "inline-grid shrink-0 place-items-center rounded-xl font-semibold tracking-tight whitespace-nowrap tabular-nums",
   {
     variants: {
       tone: {
-        breaker: "bg-primary text-primary-foreground",
-        rcd: "bg-background text-foreground ring-2 ring-primary ring-inset",
-        main: "bg-destructive text-background",
-        other: "bg-secondary text-secondary-foreground",
-        port: "bg-foreground text-background",
+        breaker: "bg-muted text-foreground",
+        rcd: "bg-muted text-foreground",
+        main: "bg-muted text-foreground",
+        other: "bg-muted text-foreground",
+        port: "bg-muted text-foreground",
       },
       size: {
         sm: "h-7 min-w-9 rounded-lg px-1.5 text-xs",
@@ -34,11 +34,4 @@ export type CodeSize = NonNullable<
 
 export function itemTone(item: SiteItem): CodeTone {
   return item.type === "port" ? "port" : item.module.type
-}
-
-export const TYPE_BAR: Record<ModuleType, string> = {
-  breaker: "bg-transparent",
-  rcd: "bg-primary",
-  main: "bg-destructive",
-  other: "bg-transparent",
 }

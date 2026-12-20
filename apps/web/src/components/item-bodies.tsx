@@ -1,8 +1,4 @@
-import {
-  RiErrorWarningLine,
-  RiFlashlightFill,
-  RiRouterLine,
-} from "@remixicon/react"
+import { RiFlashlightFill, RiRouterLine } from "@remixicon/react"
 import {
   Alert,
   AlertDescription,
@@ -10,10 +6,8 @@ import {
 } from "@workspace/ui/components/alert"
 import type { ReactNode } from "react"
 
-import { CodeBadge } from "@/components/code-badge"
 import { ItemLink } from "@/components/item-link"
 import { KindIcon } from "@/components/kind-icon"
-import { protectsRange } from "@workspace/core"
 import type {
   PanelModule,
   PointView,
@@ -21,7 +15,6 @@ import type {
   SiteItem,
 } from "@workspace/core"
 import { lowerFirst } from "@/data/text"
-import { useSite } from "@/lib/site-context"
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -32,60 +25,65 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function PointsByRoom({ points }: { points: PointView[] }) {
+function Effect({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-xl bg-muted px-4 py-3 text-sm leading-relaxed">
+      {children}
+    </p>
+  )
+}
+
+function UpstreamLink({ module: m }: { module: PanelModule }) {
+  const up = m.upstream
+  if (!up) return null
+  return (
+    <>
+      {" "}
+      It also goes off with{" "}
+      <ItemLink
+        itemKey={up.key}
+        className="font-medium underline underline-offset-4 hover:decoration-2"
+      >
+        {up.label === "" ? up.code : `${up.code} (${up.label})`}
+      </ItemLink>
+      .
+    </>
+  )
+}
+
+function PointList({ points }: { points: PointView[] }) {
   if (points.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">Nothing recorded yet.</p>
+      <p className="text-sm text-muted-foreground">Nothing linked to it yet.</p>
     )
   }
-  const rooms = [...new Set(points.map((p) => p.room))]
   return (
-    <div className="flex flex-col gap-3">
-      {rooms.map((room) => (
-        <div key={room} className="flex flex-col gap-1">
-          <p className="text-sm font-medium">
-            {room === "" ? "No room" : room}
-          </p>
-          <ul className="flex flex-col">
-            {points
-              .filter((p) => p.room === room)
-              .map((p) => (
-                <li
-                  key={p.id}
-                  className="flex min-h-9 items-center gap-2.5 text-sm"
-                >
-                  <KindIcon
-                    kind={p.kind}
-                    className="size-4 text-muted-foreground"
-                  />
-                  {p.name}
-                </li>
-              ))}
-          </ul>
-        </div>
+    <ul className="flex flex-col">
+      {points.map((p) => (
+        <li key={p.id} className="flex min-h-10 items-center gap-3 text-sm">
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted">
+            <KindIcon kind={p.kind} className="size-4 text-muted-foreground" />
+          </span>
+          <span className="min-w-0 flex-1 truncate">{p.name}</span>
+          {p.room !== "" && (
+            <span className="text-muted-foreground">{p.room}</span>
+          )}
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
 function BreakerBody({ module: m }: { module: PanelModule }) {
-  const { index } = useSite()
-  const fallback = m.upstream
-    ? `Can't find it? ${m.upstream.code} cuts ${protectsRange(m.upstream, index)} together. `
-    : ""
   return (
     <>
-      <Alert>
-        <RiErrorWarningLine />
-        <AlertTitle>Switch off {m.code} to work on anything below</AlertTitle>
-        <AlertDescription>
-          {fallback}Check with a voltage tester before you touch any wires.
-        </AlertDescription>
-      </Alert>
-      <Section
-        title={`Feeds ${m.points.length} point${m.points.length === 1 ? "" : "s"}`}
-      >
-        <PointsByRoom points={m.points} />
+      <Effect>
+        Switching {m.code} off cuts power to everything below.
+        <UpstreamLink module={m} /> Check with a voltage tester before you touch
+        any wires.
+      </Effect>
+      <Section title="Powers">
+        <PointList points={m.points} />
       </Section>
     </>
   )
@@ -94,19 +92,21 @@ function BreakerBody({ module: m }: { module: PanelModule }) {
 function ProtectedList({ breakers }: { breakers: PanelModule[] }) {
   if (breakers.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">No breakers assigned yet.</p>
+      <p className="text-sm text-muted-foreground">No switches linked yet.</p>
     )
   }
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="flex flex-col">
       {breakers.map((b) => (
         <li key={b.id}>
           <ItemLink
             itemKey={b.key}
-            className="flex min-h-11 items-center gap-2 rounded-2xl border px-2 py-1.5 pr-3 text-sm hover:bg-muted"
+            className="-mx-2 flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm hover:bg-muted"
           >
-            <CodeBadge code={b.code} tone="breaker" size="sm" />
-            <span className="max-w-40 truncate">{b.label}</span>
+            <span className="w-9 font-semibold tabular-nums">{b.code}</span>
+            <span className="min-w-0 truncate text-muted-foreground">
+              {b.label}
+            </span>
           </ItemLink>
         </li>
       ))}
@@ -115,19 +115,16 @@ function ProtectedList({ breakers }: { breakers: PanelModule[] }) {
 }
 
 function RcdBody({ module: m }: { module: PanelModule }) {
+  const n = m.protects.length
   return (
     <>
-      <Alert>
-        <RiErrorWarningLine />
-        <AlertTitle>
-          Tripping it cuts {m.protects.length} circuits at once
-        </AlertTitle>
-        <AlertDescription>
-          If it trips again right after you reset it, switch off the breakers
-          below, reset it, and switch them back on one at a time.
-        </AlertDescription>
-      </Alert>
-      <Section title="Protects">
+      <Effect>
+        Switching {m.code} off cuts power to all {n} switch
+        {n === 1 ? "" : "es"} it protects. If it trips again right after you
+        reset it, switch those off, reset it, and switch them back on one at a
+        time.
+      </Effect>
+      <Section title="Switches it protects">
         <ProtectedList breakers={m.protects} />
       </Section>
     </>
@@ -139,13 +136,10 @@ export function ModuleBody({ module: m }: { module: PanelModule }) {
   if (m.type === "rcd") return <RcdBody module={m} />
   if (m.type !== "main") return null
   return (
-    <Alert>
-      <RiErrorWarningLine />
-      <AlertTitle>Cuts power to the whole house</AlertTitle>
-      <AlertDescription>
-        That includes the network cabinet, so Wi-Fi and cameras go off too.
-      </AlertDescription>
-    </Alert>
+    <Effect>
+      Switching {m.code} off cuts power to the whole house. That includes the
+      network cabinet, so Wi-Fi and cameras go off too.
+    </Effect>
   )
 }
 

@@ -34,7 +34,7 @@ function PanelPage() {
   return (
     <div
       ref={ref}
-      className="mx-auto flex max-w-4xl flex-col gap-4 px-4 pt-4 lg:px-8 lg:pt-10"
+      className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pt-4 lg:px-8 lg:pt-10"
     >
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-semibold tracking-tight lg:text-4xl">
@@ -43,7 +43,7 @@ function PanelPage() {
             : (index.panels[0]?.panel.name ?? "Electrical panel")}
         </h1>
         <p className="text-muted-foreground">
-          Tap a breaker to see what it feeds.
+          Pick a switch to see what it powers.
         </p>
       </div>
 
@@ -69,7 +69,6 @@ function PanelPage() {
           showName={several}
         />
       ))}
-      {index.panels.length > 0 && <Legend />}
     </div>
   )
 }
@@ -92,24 +91,5 @@ function PanelSection({
       )}
       <PanelView panel={panel} selectedKey={selectedKey} />
     </section>
-  )
-}
-
-function Legend() {
-  return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-      <li className="flex items-center gap-2">
-        <span className="h-[3px] w-4 rounded-full bg-destructive" />
-        Main switch
-      </li>
-      <li className="flex items-center gap-2">
-        <span className="h-[3px] w-4 rounded-full bg-primary" />
-        RCD
-      </li>
-      <li className="flex items-center gap-2">
-        <span className="size-4 rounded-sm border border-dashed border-primary bg-primary/5" />
-        Upstream or downstream of the selection
-      </li>
-    </ul>
   )
 }

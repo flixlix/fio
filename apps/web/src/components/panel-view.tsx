@@ -3,17 +3,15 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 import type { KeyboardEvent } from "react"
 
-import { TYPE_BAR } from "@/components/code-tone"
 import { ItemLink } from "@/components/item-link"
 
 const CELL = cn(
-  "relative flex min-w-0 flex-col border-r bg-card text-card-foreground transition-colors duration-150 outline-none",
-  "data-[related=true]:bg-primary/5 data-[related=true]:outline-1 data-[related=true]:-outline-offset-4 data-[related=true]:outline-primary/60 data-[related=true]:outline-dashed",
-  "data-[selected=true]:bg-primary/10 data-[selected=true]:shadow-[inset_0_0_0_2px_var(--color-primary)]",
-  "data-[dimmed=true]:text-muted-foreground"
+  "flex min-w-0 flex-col rounded-lg border bg-card text-card-foreground transition-[background-color,border-color,transform] duration-150 ease-out outline-none",
+  "data-[related=true]:bg-muted",
+  "data-[selected=true]:border-primary data-[selected=true]:bg-card data-[selected=true]:shadow-[inset_0_0_0_1px_var(--color-primary)] data-[selected=true]:hover:bg-card"
 )
 
-const UNIT_MIN = "2.75rem"
+const UNIT_MIN = "4.25rem"
 
 const NAV_KEYS = new Set([
   "ArrowLeft",
@@ -28,7 +26,6 @@ function highlightSets(panel: PanelIndex, selectedKey: string) {
   const key = selectedKey.toUpperCase()
   const selected = panel.modules.find((m) => m.key === key)
   const related = new Set<string>()
-  if (selected?.upstream) related.add(selected.upstream.key)
   for (const m of selected?.protects ?? []) related.add(m.key)
   return { selected: selected?.key ?? "", related }
 }
@@ -102,32 +99,35 @@ export function PanelView({
         className
       )}
     >
-      <div data-panel="" className="flex flex-col gap-3" style={widthStyle}>
+      <div
+        data-panel=""
+        className={cn(
+          "flex flex-col",
+          mini ? "gap-1" : "gap-2 rounded-2xl border bg-muted/40 p-3"
+        )}
+        style={widthStyle}
+      >
         {panel.rows.map(({ row, modules }) => (
-          <div key={row} className="flex flex-col gap-1.5">
+          <div key={row} className="flex items-stretch gap-2">
             {!mini && (
-              <span className="px-1 text-xs font-medium text-muted-foreground">
-                Row {row}
+              <span
+                aria-hidden
+                className="flex w-4 shrink-0 items-center justify-center text-xs text-muted-foreground tabular-nums"
+              >
+                {row}
               </span>
             )}
             <div
-              className="grid overflow-hidden rounded-2xl border bg-card shadow-xs"
+              className={cn("grid min-w-0 flex-1", mini ? "gap-1" : "gap-1.5")}
               style={gridStyle}
             >
               {modules.map((m) => (
                 <ModuleCell
                   key={m.id}
                   module={m}
-                  edge={edgeOf(m, panel.cols)}
                   mini={mini}
                   selected={selected === m.key}
                   related={related.has(m.key)}
-                  dimmed={
-                    mini &&
-                    selected !== "" &&
-                    selected !== m.key &&
-                    !related.has(m.key)
-                  }
                 />
               ))}
               <FreeSpace cols={panel.cols} modules={modules} mini={mini} />
@@ -154,7 +154,7 @@ function FreeSpace({
   if (free <= 0) return null
   return (
     <div
-      className="flex items-end justify-center bg-muted/50 pb-2 text-xs text-muted-foreground"
+      className="flex items-center justify-center text-xs text-muted-foreground"
       style={style}
     >
       {!mini && `${free} free`}
@@ -172,10 +172,6 @@ function ModuleFace({
   return (
     <>
       <span
-        aria-hidden
-        className={cn("absolute inset-x-0 top-0 h-[3px]", TYPE_BAR[m.type])}
-      />
-      <span
         className={cn(
           "font-semibold tracking-tight tabular-nums",
           mini ? "text-[11px]" : "text-sm"
@@ -184,7 +180,7 @@ function ModuleFace({
         {m.code}
       </span>
       {!mini && (
-        <span className="line-clamp-3 hidden text-xs leading-snug hyphens-auto text-muted-foreground in-data-[related=true]:text-foreground/80 in-data-[selected=true]:text-foreground/80 sm:block">
+        <span className="line-clamp-3 hidden text-[11px] leading-snug hyphens-auto text-muted-foreground in-data-[related=true]:text-foreground/80 sm:block">
           {m.label}
         </span>
       )}
@@ -192,49 +188,27 @@ function ModuleFace({
   )
 }
 
-type Edge = "start" | "end" | "both" | "none"
-
-const EDGE: Record<Edge, string> = {
-  start: "rounded-l-[calc(var(--radius-2xl)-1px)]",
-  end: "rounded-r-[calc(var(--radius-2xl)-1px)]",
-  both: "rounded-[calc(var(--radius-2xl)-1px)]",
-  none: "",
-}
-
-function edgeOf(m: PanelModule, cols: number): Edge {
-  const start = m.slot === 1
-  const end = m.slot - 1 + m.units >= cols
-  if (start && end) return "both"
-  if (start) return "start"
-  return end ? "end" : "none"
-}
-
 function ModuleCell({
   module: m,
-  edge,
   mini,
   selected,
   related,
-  dimmed,
 }: {
   module: PanelModule
-  edge: Edge
   mini: boolean
   selected: boolean
   related: boolean
-  dimmed: boolean
 }) {
   const style = useMemo(() => ({ gridColumn: `span ${m.units}` }), [m.units])
   const dataState = {
     "data-selected": selected,
     "data-related": related,
-    "data-dimmed": dimmed,
   }
 
   if (mini) {
     return (
       <div
-        className={cn(CELL, EDGE[edge], "h-12 items-center justify-center")}
+        className={cn(CELL, "h-9 items-center justify-center rounded-md")}
         style={style}
         {...dataState}
       >
@@ -246,6 +220,7 @@ function ModuleCell({
   return (
     <ItemLink
       itemKey={m.key}
+      title={m.label}
       aria-label={m.label === "" ? m.code : `${m.code}, ${m.label}`}
       aria-current={selected}
       data-module=""
@@ -254,8 +229,7 @@ function ModuleCell({
       data-col={m.slot}
       className={cn(
         CELL,
-        EDGE[edge],
-        "h-24 gap-1 px-2 pt-3 hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-muted lg:h-28"
+        "min-h-14 gap-1 px-2 py-2.5 hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] sm:min-h-24"
       )}
       style={style}
       {...dataState}
