@@ -12,10 +12,14 @@ import type { ApiClient } from "./api"
 import type { LocalCache, OutboxEntry } from "./cache"
 import { OfflineError } from "./errors"
 import { flushOutbox } from "./flush"
+import type { SyncConflict } from "./flush"
 import { entrySiteId, optimistic } from "./optimistic"
+
+export type { SyncConflict } from "./flush"
 
 export type SyncedRepository = SiteRepository & {
   push: (siteId: string, ops: Op[]) => Promise<ApplyOpsResult>
+  onConflict: (listener: (conflict: SyncConflict) => void) => () => void
   flush: () => Promise<void>
   pending: () => number
 }
@@ -30,6 +34,8 @@ type Sync = {
   api: ApiClient
   cache: LocalCache
   emit: (event: RepositoryEvent) => void
+  conflict: (conflict: SyncConflict) => void
+  waiting: Set<string>
   outcomes: Map<string, ApplyOpsResult>
   flush: () => Promise<void>
 }
@@ -51,7 +57,12 @@ async function applyInput(
   siteId: string,
   input: ApplyOpsInput
 ): Promise<ApplyOpsResult> {
-  await enqueue(sync, { kind: "ops", siteId, request: input })
+  sync.waiting.add(input.clientMutationId)
+  try {
+    await enqueue(sync, { kind: "ops", siteId, request: input })
+  } finally {
+    sync.waiting.delete(input.clientMutationId)
+  }
   const outcome = sync.outcomes.get(input.clientMutationId)
   sync.outcomes.delete(input.clientMutationId)
   if (outcome) return outcome
@@ -119,11 +130,16 @@ async function removeSite(sync: Sync, id: string): Promise<void> {
 
 function createState(options: SyncedOptions) {
   const listeners = new Set<(event: RepositoryEvent) => void>()
+  const conflictListeners = new Set<(conflict: SyncConflict) => void>()
   let running: Promise<void> | null = null
   const sync: Sync = {
     api: options.api,
     cache: options.cache,
     outcomes: new Map(),
+    waiting: new Set(),
+    conflict: (conflict) => {
+      for (const listener of conflictListeners) listener(conflict)
+    },
     emit: (event) => {
       for (const listener of listeners) listener(event)
     },
@@ -136,14 +152,14 @@ function createState(options: SyncedOptions) {
       }
     },
   }
-  return { sync, listeners }
+  return { sync, listeners, conflictListeners }
 }
 
 export function createSyncedRepository(
   options: SyncedOptions
 ): SyncedRepository {
   const newId = options.newId ?? (() => crypto.randomUUID())
-  const { sync, listeners } = createState(options)
+  const { sync, listeners, conflictListeners } = createState(options)
   return {
     list: async () => {
       const sites = await listSites(sync)
@@ -175,6 +191,12 @@ export function createSyncedRepository(
     pending: () => sync.cache.readOutbox().length,
     remove: async (id) => {
       await removeSite(sync, id)
+    },
+    onConflict: (listener) => {
+      conflictListeners.add(listener)
+      return () => {
+        conflictListeners.delete(listener)
+      }
     },
     subscribe: (listener) => {
       listeners.add(listener)
