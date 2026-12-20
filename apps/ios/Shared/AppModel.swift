@@ -126,6 +126,7 @@ final class AppModel {
     }
 
     func open(_ link: DeepLink) async {
+        showsLabels = false
         if sites.isEmpty { await start() }
         await select(site: link.site)
         guard siteID == link.site else {

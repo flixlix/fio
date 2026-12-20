@@ -41,7 +41,6 @@ private struct LabelsContent: View {
         List {
             Section {
                 LeadText("One A4 sheet of strips: cut along the lines and stick each strip under its row. A second page holds the QR code and the full table for the panel door.")
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
             if let record = model.printRecord(for: site.id), site.version > record.version {
                 Section {
@@ -170,22 +169,29 @@ private struct LabelsContent: View {
 
 struct StripPreview: View {
     let strip: LabelStrip
-    private let scale: CGFloat = 3.2
+    @State private var width: CGFloat = 0
+
+    private var scale: CGFloat {
+        guard width > 0 else { return 2 }
+        return max(1.9, min(3.2, width / CGFloat(strip.widthMillimetres)))
+    }
+
+    private var scrolls: Bool { CGFloat(strip.widthMillimetres) * scale > width + 1 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if strip.part > 1 {
                 Text("Part \(strip.part)").font(.fio(.footnote)).foregroundStyle(.secondary)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: scrolls) {
                 HStack(spacing: 0) {
                     ForEach(strip.cells, id: \.moduleId) { cell in
                         VStack(alignment: .leading, spacing: 1) {
                             Text(cell.code).font(.fio(.caption, .semibold, mono: true))
                             Text(cell.text)
                                 .font(.fio(.caption2))
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.6)
+                                .lineLimit(3)
+                                .minimumScaleFactor(0.5)
                         }
                         .padding(4)
                         .frame(width: CGFloat(cell.widthMillimetres) * scale, height: CGFloat(LabelSheet.stripHeightMillimetres) * scale, alignment: .topLeading)
@@ -199,6 +205,13 @@ struct StripPreview: View {
                     }
                 }
                 .foregroundStyle(Color.black)
+            }
+            .scrollDisabled(!scrolls)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            if scrolls {
+                Label("Swipe the strip for the rest of the row", systemImage: "arrow.left.and.right")
+                    .font(.fio(.footnote))
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)

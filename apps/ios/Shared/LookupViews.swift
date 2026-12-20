@@ -109,25 +109,32 @@ private struct PickRoomView: View {
 
     @ViewBuilder
     private func rooms(_ index: SiteIndex) -> some View {
-        Section {
-            LeadText(need == .off ? "Which room went dark? Tap it." : "Which room is it in? Tap it.")
-                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+        let floors = index.site.floors.filter { floor in
+            floor.rooms.contains { index.contents(ofRoom: $0.id)?.circuits.isEmpty == false }
         }
-        ForEach(index.site.floors) { floor in
+        ForEach(floors) { floor in
             let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter { !$0.circuits.isEmpty }
-            if !rooms.isEmpty {
-                Section(index.site.floors.count > 1 ? floor.name : "Rooms") {
-                    ForEach(rooms, id: \.room.id) { contents in
-                        NavigationLink(value: Route.things(need, roomID: contents.room.id)) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(contents.room.name).font(.fio(.body, .medium))
-                                Text(Lookup.join(contents.circuits.flatMap(\.points).prefix(3).map(\.name)) + (contents.circuits.flatMap(\.points).count > 3 ? "…" : ""))
-                                    .font(.fio(.footnote))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                            }
+            Section {
+                ForEach(rooms, id: \.room.id) { contents in
+                    NavigationLink(value: Route.things(need, roomID: contents.room.id)) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(contents.room.name).font(.fio(.body, .medium))
+                            Text(Lookup.join(contents.circuits.flatMap(\.points).prefix(3).map(\.name)) + (contents.circuits.flatMap(\.points).count > 3 ? "…" : ""))
+                                .font(.fio(.footnote))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                     }
+                }
+            } header: {
+                VStack(alignment: .leading, spacing: 10) {
+                    if floor.id == floors.first?.id {
+                        Text(need == .off ? "Which room went dark? Tap it." : "Which room is it in? Tap it.")
+                            .font(.fio(.callout))
+                            .foregroundStyle(.secondary)
+                            .textCase(nil)
+                    }
+                    Text(index.site.floors.count > 1 ? floor.name : "Rooms")
                 }
             }
         }
@@ -232,10 +239,6 @@ struct ThingsView: View {
                 let things = contents.circuits.flatMap { circuit in circuit.points.map { (circuit.module, $0) } }
                 List {
                     Section {
-                        LeadText(need.thingsLead)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
-                    }
-                    Section {
                         ForEach(things, id: \.1.id) { module, point in
                             NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: [point.id])) {
                                 HStack {
@@ -247,6 +250,11 @@ struct ThingsView: View {
                                 }
                             }
                         }
+                    } header: {
+                        Text(need.thingsLead)
+                            .font(.fio(.callout))
+                            .foregroundStyle(.secondary)
+                            .textCase(nil)
                     }
                     if contents.circuits.count > 1 {
                         Section {

@@ -82,7 +82,7 @@ enum LabelsPDF {
                 path.stroke()
                 let inner = rect.insetBy(dx: mm(1.2), dy: mm(1))
                 text(cell.code, font(8, .semibold, mono: true)).draw(in: CGRect(x: inner.minX, y: inner.minY, width: inner.width, height: 11))
-                text(cell.text, font(cell.isLong ? 5 : 6.5), lineBreak: .byTruncatingTail)
+                text(cell.text, font(cell.isLong ? 5 : 6.5))
                     .draw(with: CGRect(x: inner.minX, y: inner.minY + 11, width: inner.width, height: inner.height - 11), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], context: nil)
                 x += rect.width
             }
