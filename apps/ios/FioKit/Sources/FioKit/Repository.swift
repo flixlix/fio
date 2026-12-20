@@ -1,33 +1,45 @@
 import Foundation
 
-public enum FioRepositoryError: Error, Equatable, Sendable {
-    case siteNotFound(SiteID)
+public protocol SiteRepository: Sendable {
+    func list() async throws -> [SiteSummary]
+    func get(_ id: SiteID) async throws -> Site?
+    func save(_ site: Site) async throws -> Site
+    func remove(_ id: SiteID) async throws
 }
 
-public protocol FioRepository: Sendable {
-    func sites() async throws -> [SiteSummary]
-    func snapshot(of site: SiteID) async throws -> SiteSnapshot
-}
+public actor InMemorySiteRepository: SiteRepository {
+    private var sites: [SiteID: Site]
+    private let now: @Sendable () -> Date
 
-public actor InMemoryFioRepository: FioRepository {
-    private var order: [SiteID]
-    private var store: [SiteID: SiteSnapshot]
-
-    public init(sites: [(id: SiteID, snapshot: SiteSnapshot)]) {
-        order = sites.map(\.id)
-        store = Dictionary(sites.map { ($0.id, $0.snapshot) }, uniquingKeysWith: { _, last in last })
+    public init(_ sites: [Site] = [], now: @escaping @Sendable () -> Date = Date.init) {
+        self.sites = Dictionary(sites.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+        self.now = now
     }
 
-    public static var sample: InMemoryFioRepository {
-        InMemoryFioRepository(sites: SeedData.sites)
+    public static var sample: InMemorySiteRepository {
+        InMemorySiteRepository(SeedData.sites)
     }
 
-    public func sites() async throws -> [SiteSummary] {
-        order.compactMap { id in store[id].map { SiteSummary(id: id, name: $0.site.name) } }
+    public func list() async throws -> [SiteSummary] {
+        sites.values.map(SiteSummary.init).sorted { $0.updatedAt > $1.updatedAt }
     }
 
-    public func snapshot(of site: SiteID) async throws -> SiteSnapshot {
-        guard let snapshot = store[site] else { throw FioRepositoryError.siteNotFound(site) }
-        return snapshot
+    public func get(_ id: SiteID) async throws -> Site? {
+        sites[id]
+    }
+
+    public func save(_ site: Site) async throws -> Site {
+        var saved = site
+        saved.updatedAt = Self.timestamp(now())
+        sites[saved.id] = saved
+        return saved
+    }
+
+    public func remove(_ id: SiteID) async throws {
+        sites[id] = nil
+    }
+
+    static func timestamp(_ date: Date) -> String {
+        date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
     }
 }

@@ -12,6 +12,12 @@ public struct BreakerAnswer: Hashable, Sendable {
     public var breaker: Module
     public var rcd: Module?
     public var matches: [Point]
+
+    public init(breaker: Module, rcd: Module?, matches: [Point]) {
+        self.breaker = breaker
+        self.rcd = rcd
+        self.matches = matches
+    }
 }
 
 extension SiteIndex {
@@ -33,7 +39,7 @@ extension SiteIndex {
         if let target = target(forKey: FioText.slug(query)) {
             switch target {
             case .module(let module): direct = .module(module.id)
-            case .port(let n, _): direct = .port(n)
+            case .port(let cabinetID, let n, _): direct = .port(cabinetID: cabinetID, n: n)
             }
             if let direct {
                 order.append(direct)
@@ -65,8 +71,8 @@ extension SiteIndex {
         var points: [String: [Point]] = [:]
         for (entry, score) in scored where score == best {
             guard case .module(let id) = entry.feed else { continue }
+            guard let point = module(id: id)?.points.first(where: { $0.id == entry.pointID }) else { continue }
             if points[id] == nil { order.append(id) }
-            let point = Point(room: entry.room, name: entry.name, kind: PointKind(rawValue: entry.kind.rawValue) ?? .socket)
             points[id, default: []].append(point)
         }
 
@@ -99,7 +105,8 @@ extension SiteIndex {
         }
         let options = answers.prefix(3).map { answer in
             guard let point = answer.matches.first else { return answer.breaker.code }
-            return "\(answer.breaker.code) for the \(point.room) \(point.name.lowercased())"
+            let room = roomName(point.roomId).map { "\($0) " } ?? ""
+            return "\(answer.breaker.code) for the \(room)\(point.name.lowercased())"
         }
         let list = options.count == 2
             ? options.joined(separator: " or ")

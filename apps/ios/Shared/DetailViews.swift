@@ -7,8 +7,8 @@ struct RouteDestination: View {
     var body: some View {
         switch route {
         case .module(let id): ModuleDetailView(moduleID: id)
-        case .port(let n): PortDetailView(n: n)
-        case .room(let room): RoomDetailView(room: room)
+        case .port(let cabinetID, let n): PortDetailView(cabinetID: cabinetID, n: n)
+        case .room(let id): RoomDetailView(roomID: id)
         }
     }
 }
@@ -27,7 +27,6 @@ struct ShareSiteLinkButton: View {
 }
 
 struct ModuleDetailView: View {
-    @Environment(AppModel.self) private var model
     let moduleID: String
 
     var body: some View {
@@ -48,14 +47,16 @@ struct ModuleDetailView: View {
             Section {
                 DetailHeader(badge: CodeBadge(module: module, size: .large), title: index.title(of: module), subtitle: index.meta(of: module))
                 Callout(text: callout(module, rcd: rcd, index: index))
-                PanelDiagram(index: index, highlighted: Set([module.id] + (rcd.map { [$0.id] } ?? [])), compact: true, interactive: false)
-                    .accessibilityHidden(true)
+                if let layout = index.layout(of: module) {
+                    PanelDiagram(layout: layout, highlighted: Set([module.id] + (rcd.map { [$0.id] } ?? [])), compact: true, interactive: false)
+                        .accessibilityHidden(true)
+                }
             }
             .listRowSeparator(.hidden)
 
             switch module.type {
             case .breaker:
-                feeds(module)
+                feeds(module, index)
                 if let rcd {
                     Section("Upstream RCD") {
                         NavigationLink(value: Route.module(rcd.id)) { ModuleRow(module: rcd, index: index) }
@@ -82,18 +83,21 @@ struct ModuleDetailView: View {
     }
 
     @ViewBuilder
-    private func feeds(_ module: Module) -> some View {
-        let rooms = module.points.map(\.room).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+    private func feeds(_ module: Module, _ index: SiteIndex) -> some View {
+        let roomIDs = module.points.map(\.roomId).reduce(into: [String?]()) { if !$0.contains($1) { $0.append($1) } }
         if module.points.isEmpty {
             Section("Feeds") { Text("Nothing recorded yet.").foregroundStyle(.secondary) }
         }
-        ForEach(rooms, id: \.self) { room in
-            Section(room.isEmpty ? "No room" : room) {
-                ForEach(Array(module.points.filter { $0.room == room }.enumerated()), id: \.offset) { _, point in
-                    NavigationLink(value: Route.room(point.room)) {
+        ForEach(roomIDs, id: \.self) { roomID in
+            Section(index.roomName(roomID) ?? "No room") {
+                ForEach(module.points.filter { $0.roomId == roomID }) { point in
+                    if let roomID, index.room(id: roomID) != nil {
+                        NavigationLink(value: Route.room(roomID)) {
+                            PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                        }
+                    } else {
                         PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
                     }
-                    .disabled(point.room.isEmpty)
                 }
             }
         }
@@ -109,7 +113,7 @@ struct ModuleDetailView: View {
             let count = index.breakers(protectedBy: module).count
             return "Residual current device. Tripping it cuts \(plural(count, "circuit")) at once. If it trips again right after you reset it, unplug things on those circuits one by one to find the fault."
         case .main:
-            return "Cuts power to the whole house, including the network cabinet."
+            return "Cuts power to everything on this panel, including the network cabinet if it's fed from here."
         case .other:
             return "\(module.label.isEmpty ? module.code : module.label). Doesn't feed any rooms directly."
         }
@@ -117,34 +121,37 @@ struct ModuleDetailView: View {
 }
 
 struct PortDetailView: View {
+    let cabinetID: String
     let n: Int
 
     var body: some View {
         SiteContent { index in
-            let port = index.port(n)
+            let port = index.port(cabinetID: cabinetID, n: n)
             List {
                 Section {
                     DetailHeader(
                         badge: CodeBadge(port: n, size: .large),
-                        title: index.title(ofPort: n),
-                        subtitle: "Patch port \(n) → switch port \(n)"
+                        title: index.title(ofPort: n, cabinetID: cabinetID),
+                        subtitle: "\(index.portLabel(n, cabinetID: cabinetID)) → switch port \(n)"
                     )
                     Callout(text: callout(port), tone: .network)
-                    PatchPanelGrid(index: index, highlighted: n, compact: true, interactive: false)
-                        .accessibilityHidden(true)
+                    if let cabinet = index.cabinet(id: cabinetID) {
+                        PatchPanelGrid(cabinet: cabinet, highlighted: n, compact: true, interactive: false)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .listRowSeparator(.hidden)
 
                 if let port {
                     Section("Details") {
-                        LabeledContent("Leads to", value: [port.room, port.jack].filter { !$0.isEmpty }.joined(separator: ", "))
+                        LabeledContent("Leads to", value: index.title(ofPort: n, cabinetID: cabinetID))
                         LabeledContent("Device", value: port.deviceText)
                         LabeledContent("Switch", value: port.poe ? "Port \(n) · PoE" : "Port \(n)")
                     }
-                    if !port.room.isEmpty {
+                    if let ref = index.room(id: port.roomId) {
                         Section {
-                            NavigationLink(value: Route.room(port.room)) {
-                                Label("Everything in \(port.room)", systemImage: "square.split.2x2")
+                            NavigationLink(value: Route.room(ref.room.id)) {
+                                Label("Everything in \(ref.room.name)", systemImage: "square.split.2x2")
                             }
                         }
                     }
@@ -154,7 +161,7 @@ struct PortDetailView: View {
             .navigationTitle("P\(n)")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .toolbar { ShareSiteLinkButton(route: .port(n)) }
+        .toolbar { ShareSiteLinkButton(route: .port(cabinetID: cabinetID, n: n)) }
     }
 
     private func callout(_ port: Port?) -> String {
@@ -166,40 +173,45 @@ struct PortDetailView: View {
 }
 
 struct RoomDetailView: View {
-    let room: String
+    let roomID: String
 
     var body: some View {
         SiteContent { index in
-            let contents = index.contents(of: room)
-            List {
-                if contents.isEmpty {
-                    ContentUnavailableView("Nothing recorded in \(room)", systemImage: "square.dashed")
-                        .listRowBackground(Color.clear)
-                }
-                ForEach(contents.circuits) { circuit in
-                    Section {
-                        NavigationLink(value: Route.module(circuit.module.id)) {
-                            HStack(spacing: 12) {
-                                CodeBadge(module: circuit.module, size: .small)
-                                Text(index.title(of: circuit.module)).font(.subheadline).foregroundStyle(.secondary)
+            if let contents = index.contents(ofRoom: roomID) {
+                List {
+                    if contents.isEmpty {
+                        ContentUnavailableView("Nothing recorded in \(contents.room.name)", systemImage: "square.dashed")
+                            .listRowBackground(Color.clear)
+                    }
+                    ForEach(contents.circuits) { circuit in
+                        Section {
+                            NavigationLink(value: Route.module(circuit.module.id)) {
+                                HStack(spacing: 12) {
+                                    CodeBadge(module: circuit.module, size: .small)
+                                    Text(index.title(of: circuit.module)).font(.subheadline).foregroundStyle(.secondary)
+                                }
+                            }
+                            ForEach(circuit.points) { point in
+                                PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
                             }
                         }
-                        ForEach(Array(circuit.points.enumerated()), id: \.offset) { _, point in
-                            PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                    }
+                    if !contents.ports.isEmpty {
+                        Section("Network") {
+                            ForEach(contents.ports) { item in
+                                NavigationLink(value: Route.port(cabinetID: item.cabinetID, n: item.port.n)) {
+                                    PortRow(item: item, index: index)
+                                }
+                            }
                         }
                     }
                 }
-                if !contents.ports.isEmpty {
-                    Section("Network") {
-                        ForEach(contents.ports) { port in
-                            NavigationLink(value: Route.port(port.n)) { PortRow(port: port) }
-                        }
-                    }
-                }
+                .listStyle(.insetGrouped)
+                .navigationTitle(contents.room.name)
+                .toolbarTitleDisplayMode(.inline)
+            } else {
+                ContentUnavailableView("This room no longer exists", systemImage: "square.dashed")
             }
-            .listStyle(.insetGrouped)
-            .navigationTitle(room)
-            .toolbarTitleDisplayMode(.inline)
         }
     }
 }

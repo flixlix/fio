@@ -5,18 +5,26 @@ struct PanelView: View {
     var body: some View {
         SiteContent { index in
             List {
-                Section {
-                    PanelDiagram(index: index)
-                } footer: {
-                    Text("Tap a module to see what it feeds. Red is the main switch, blue are RCDs.")
+                if index.layouts.isEmpty {
+                    ContentUnavailableView("No panel yet", systemImage: "square.grid.3x2")
+                        .listRowBackground(Color.clear)
                 }
-                .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+                ForEach(index.layouts) { layout in
+                    Section {
+                        PanelDiagram(layout: layout)
+                    } header: {
+                        if index.layouts.count > 1 { Text(layout.panel.name) }
+                    } footer: {
+                        Text("Tap a module to see what it feeds. Red is the main switch, blue are RCDs.")
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
 
-                ForEach(index.rows) { row in
-                    Section("Row \(row.number)") {
-                        ForEach(row.modules) { placed in
-                            NavigationLink(value: Route.module(placed.module.id)) {
-                                ModuleRow(module: placed.module, index: index)
+                    ForEach(layout.rows.filter { !$0.modules.isEmpty }) { row in
+                        Section(index.layouts.count > 1 ? "\(layout.panel.name) · Row \(row.number)" : "Row \(row.number)") {
+                            ForEach(row.modules) { placed in
+                                NavigationLink(value: Route.module(placed.module.id)) {
+                                    ModuleRow(module: placed.module, index: index)
+                                }
                             }
                         }
                     }
@@ -49,13 +57,13 @@ struct RoomsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
-                ForEach(index.floors, id: \.name) { floor in
-                    let rooms = floor.rooms.filter { include(index.contents(of: $0)) }
+                ForEach(index.site.floors) { floor in
+                    let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter(include)
                     if !rooms.isEmpty {
                         Section(floor.name) {
-                            ForEach(rooms, id: \.self) { room in
-                                NavigationLink(value: Route.room(room)) {
-                                    RoomRow(contents: index.contents(of: room))
+                            ForEach(rooms, id: \.room.id) { contents in
+                                NavigationLink(value: Route.room(contents.room.id)) {
+                                    RoomRow(contents: contents)
                                 }
                             }
                         }
@@ -81,7 +89,7 @@ struct RoomRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(contents.room)
+            Text(contents.room.name)
             Text(summary).font(.footnote).foregroundStyle(.secondary)
         }
     }
@@ -104,23 +112,31 @@ struct NetworkView: View {
     var body: some View {
         SiteContent { index in
             List {
-                Section {
-                    PatchPanelGrid(index: index)
-                } footer: {
-                    Text("Each patch port is connected 1:1 to the same port on the switch.")
+                if index.site.cabinets.isEmpty {
+                    ContentUnavailableView("No network cabinet yet", systemImage: "network")
+                        .listRowBackground(Color.clear)
                 }
-                .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-
-                Section("Ports in use") {
-                    ForEach(index.ports) { port in
-                        NavigationLink(value: Route.port(port.n)) { PortRow(port: port) }
-                    }
-                }
-
-                let spare = index.portSlots - index.ports.count
-                if spare > 0 {
+                ForEach(index.site.cabinets) { cabinet in
                     Section {
-                        Text("\(plural(spare, "spare port")) with nothing recorded.").foregroundStyle(.secondary)
+                        PatchPanelGrid(cabinet: cabinet)
+                    } header: {
+                        if index.site.cabinets.count > 1 { Text(cabinet.name) }
+                    } footer: {
+                        Text("Each patch port is connected 1:1 to the same port on the switch.")
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+
+                    let items = index.allPorts.filter { $0.cabinetID == cabinet.id }
+                    Section(index.site.cabinets.count > 1 ? "\(cabinet.name) · ports in use" : "Ports in use") {
+                        ForEach(items) { item in
+                            NavigationLink(value: Route.port(cabinetID: cabinet.id, n: item.port.n)) {
+                                PortRow(item: item, index: index)
+                            }
+                        }
+                        let spare = index.portSlots(of: cabinet) - items.count
+                        if spare > 0 {
+                            Text("\(plural(spare, "spare port")) with nothing recorded.").foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

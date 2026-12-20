@@ -35,20 +35,23 @@ struct DINRailLayout: Layout {
 }
 
 struct PanelDiagram: View {
-    let index: SiteIndex
+    let layout: PanelLayout
     var highlighted: Set<String> = []
     var compact = false
     var interactive = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(index.rows) { row in
+            if layout.panel.modules.isEmpty {
+                Text("No modules yet.").font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(layout.rows) { row in
                 Text("Row \(row.number)").font(.caption).foregroundStyle(.secondary)
                 ZStack {
                     Capsule()
                         .fill(Color(.systemGray4))
                         .frame(height: 10)
-                    DINRailLayout(columns: index.columns) {
+                    DINRailLayout(columns: layout.columns) {
                         ForEach(row.modules) { placed in
                             tile(for: placed.module)
                                 .layoutValue(key: ModuleUnits.self, value: placed.module.units)
@@ -119,7 +122,7 @@ struct ModuleTile: View {
 }
 
 struct PatchPanelGrid: View {
-    let index: SiteIndex
+    let cabinet: Cabinet
     var highlighted: Int?
     var compact = false
     var interactive = true
@@ -128,9 +131,9 @@ struct PatchPanelGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Patch panel · \(plural(index.portSlots, "port"))").font(.caption).foregroundStyle(.secondary)
+            Text("\(cabinet.name) · \(plural(slots, "port"))").font(.caption).foregroundStyle(.secondary)
             LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(1...max(1, index.portSlots), id: \.self) { n in
+                ForEach(1...max(1, slots), id: \.self) { n in
                     cell(n)
                 }
             }
@@ -141,16 +144,20 @@ struct PatchPanelGrid: View {
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
+    private var slots: Int {
+        max(cabinet.portCount, cabinet.ports.map(\.n).max() ?? 0)
+    }
+
     @ViewBuilder
     private func cell(_ n: Int) -> some View {
         let tile = PortTile(
             n: n,
-            inUse: !(index.port(n)?.device.isEmpty ?? true),
+            inUse: !(cabinet.ports.first { $0.n == n }?.device.isEmpty ?? true),
             isHighlighted: highlighted == n,
             isDimmed: compact && highlighted != nil && highlighted != n
         )
         if interactive {
-            NavigationLink(value: Route.port(n)) { tile }
+            NavigationLink(value: Route.port(cabinetID: cabinet.id, n: n)) { tile }
                 .buttonStyle(.plain)
         } else {
             tile

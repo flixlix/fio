@@ -22,7 +22,7 @@ xcodegen generate
 open Fio.xcodeproj
 ```
 
-Set your team in the Fio and FioClip targets before running on a device. The Fio scheme runs the app model tests (`FioTests`) and the FioKit tests; the FioClip scheme launches the clip with `https://fio.app/s/sonnenweg-12/f2` as its invocation URL.
+Set your team in the Fio and FioClip targets before running on a device. The Fio scheme runs the app model tests (`FioTests`) and the FioKit tests; the FioClip scheme launches the clip with `https://fio.app/s/site_seed/f2` as its invocation URL.
 
 FioKit on its own, on macOS or Linux:
 
@@ -49,7 +49,9 @@ The same URL works everywhere: in the QR code printed on the cabinet, as a unive
 
 `fio.app` is a placeholder until the domain is decided. It lives in `DeepLink.universalHost` and in the associated domains in `project.yml`. Universal links and the App Clip also need an `apple-app-site-association` file on that domain and an App Clip experience in App Store Connect.
 
-Until there is a backend, only the seeded sites (`sonnenweg-12`, `garden-house`) open; other links show a notice.
+Until there is a backend, only the seeded sites (`site_seed`, `site_garden`) open; other links show a notice.
+
+Module keys are the code (`f7`) when it is unique across the site's panels, otherwise `m-<module id>`. Port keys are `p<n>` for the first cabinet and `<cabinet id>-p<n>` for the others.
 
 ## Siri and Shortcuts
 
@@ -62,10 +64,11 @@ The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens it
 
 ## Data
 
-`FioKit/Sources/FioKit/Model.swift` mirrors the prototype's model exactly (`site`, `module`, `port`, with the same JSON keys), so the prototype's JSON export decodes as a `SiteSnapshot`. Data access goes through `FioRepository`; `InMemoryFioRepository.sample` serves the seed data until a backend is chosen.
+`FioKit/Sources/FioKit/Model.swift` mirrors `@workspace/core`'s schema (`packages/core/src/schema.ts`) field for field: a `Site` with `floors` → `rooms` (stable ids), `panels` → `modules` → `points` (with `roomId`), and `cabinets` → `ports`. Module order within a row is array order and `PanelLayout` derives the DIN slots, like `layoutPanel()`. Nullable fields are written as `null`, so JSON round-trips with the web app; `SiteFile` reads and writes the `{ "format": "fio.site", "site": … }` export. Data access goes through `SiteRepository` (`list`, `get`, `save`, `remove`); `InMemorySiteRepository.sample` serves the same seed site as `createSeedSite()` plus a small garden house, until a backend is chosen.
 
 ## Not done yet
 
-- Editing, sync and sign-in (need a backend).
+- Editing, sync and sign-in (need a backend). The repository has no change subscription yet.
+- Importing the old prototype export; the web app's `importSite` handles that.
 - The real logo and app icon; the icon is a plain placeholder.
 - The domain, AASA file and App Store Connect setup for universal links and the App Clip.

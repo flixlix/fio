@@ -124,4 +124,4 @@ schemes:
     run:
       config: Debug
       environmentVariables:
-        _XCAppClipURL: https://fio.app/s/sonnenweg-12/f2
+        _XCAppClipURL: https://fio.app/s/site_seed/f2

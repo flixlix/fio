@@ -84,9 +84,15 @@ extension SiteIndex {
         }
     }
 
-    func title(ofPort n: Int) -> String {
-        guard let port = port(n), !port.room.isEmpty else { return "Port \(n)" }
-        return port.jack.isEmpty ? port.room : "\(port.room) · \(port.jack)"
+    func title(ofPort n: Int, cabinetID: String) -> String {
+        let port = port(cabinetID: cabinetID, n: n)
+        let parts = [roomName(port?.roomId), port?.jack].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? "Port \(n)" : parts.joined(separator: " · ")
+    }
+
+    func portLabel(_ n: Int, cabinetID: String) -> String {
+        guard site.cabinets.count > 1, let cabinet = cabinet(id: cabinetID) else { return "Port \(n)" }
+        return "\(cabinet.name), port \(n)"
     }
 }
 
@@ -261,13 +267,16 @@ struct ModuleRow: View {
 }
 
 struct PortRow: View {
-    let port: Port
+    let item: CabinetPort
+    let index: SiteIndex
+
+    private var port: Port { item.port }
 
     var body: some View {
         HStack(spacing: 12) {
             CodeBadge(port: port.n, size: .small)
             VStack(alignment: .leading, spacing: 1) {
-                Text(port.jack.isEmpty ? port.room : "\(port.room) · \(port.jack)")
+                Text(index.title(ofPort: port.n, cabinetID: item.cabinetID))
                 Text(port.poe ? "\(port.deviceText) · PoE" : port.deviceText)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

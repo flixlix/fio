@@ -5,12 +5,13 @@ import Foundation
 enum CurrentSite {
     static func index() async throws -> SiteIndex {
         let repository = AppDependencies.repository
-        let sites = try await repository.sites()
+        let sites = try await repository.list()
         let preferred = UserDefaults.standard.string(forKey: StorageKeys.lastSiteID)
-        guard let id = sites.first(where: { $0.id == preferred })?.id ?? sites.first?.id else {
+        guard let id = sites.first(where: { $0.id == preferred })?.id ?? sites.first?.id,
+              let site = try await repository.get(id) else {
             throw FioIntentError.noSite
         }
-        return SiteIndex(try await repository.snapshot(of: id))
+        return SiteIndex(site)
     }
 }
 
@@ -42,12 +43,12 @@ struct CircuitPointEntity: AppEntity {
 
     static func all(in index: SiteIndex) -> [CircuitPointEntity] {
         index.breakers.flatMap { module in
-            module.points.enumerated().map { offset, point in
+            module.points.map { point in
                 CircuitPointEntity(
-                    id: "\(module.id)#\(offset)",
+                    id: point.id,
                     moduleID: module.id,
                     moduleCode: module.code,
-                    room: point.room,
+                    room: index.roomName(point.roomId) ?? "",
                     name: point.name
                 )
             }
@@ -65,17 +66,11 @@ struct CircuitPointQuery: EntityStringQuery {
         let index = try await CurrentSite.index()
         let all = CircuitPointEntity.all(in: index)
         let hits = index.search(string).flatMap { result in
-            result.matches.compactMap { entry -> CircuitPointEntity? in
-                guard case .module(let id) = entry.feed else { return nil }
-                return all.first { $0.moduleID == id && $0.room == entry.room && $0.name == entry.name }
-            }
+            result.matches.compactMap { entry in all.first { $0.id == entry.pointID } }
         }
         if !hits.isEmpty { return hits }
-        let answers = index.answer(question: string)
-        return answers.flatMap { answer in
-            answer.matches.compactMap { point in
-                all.first { $0.moduleID == answer.breaker.id && $0.room == point.room && $0.name == point.name }
-            }
+        return index.answer(question: string).flatMap { answer in
+            answer.matches.compactMap { point in all.first { $0.id == point.id } }
         }
     }
 
@@ -95,12 +90,9 @@ struct FindBreakerIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let index = try await CurrentSite.index()
-        guard let breaker = index.module(id: point.moduleID) else { throw FioIntentError.notFound }
-        let answer = BreakerAnswer(
-            breaker: breaker,
-            rcd: index.rcd(protecting: breaker),
-            matches: [Point(room: point.room, name: point.name, kind: .light)]
-        )
+        guard let breaker = index.module(id: point.moduleID),
+              let match = breaker.points.first(where: { $0.id == point.id }) else { throw FioIntentError.notFound }
+        let answer = BreakerAnswer(breaker: breaker, rcd: index.rcd(protecting: breaker), matches: [match])
         return .result(dialog: "\(index.spokenAnswer([answer]))")
     }
 }

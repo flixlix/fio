@@ -56,13 +56,15 @@ public enum LabelParser {
         return nil
     }
 
-    static func moduleType(forCode code: String) -> ModuleType {
-        let letters = code.uppercased().prefix { $0.isLetter }
-        switch letters {
-        case "FI", "RCD": return .rcd
-        case "Q": return .main
-        default: return .breaker
-        }
+    public static func moduleType(forCode code: String) -> ModuleType {
+        let upper = code.trimmingCharacters(in: .whitespaces).uppercased()
+        let letters = String(upper.prefix { $0.isLetter })
+        let rest = upper.dropFirst(letters.count)
+        if ["FI", "RCD", "RCCB", "FID", "RCBO"].contains(where: { upper.hasPrefix($0) }) { return .rcd }
+        guard rest.allSatisfy(\.isNumber) else { return .breaker }
+        if ["Q", "HS", "MAIN", "SLS", "HAS"].contains(letters) { return .main }
+        if ["SPD", "ÜSS", "USS", "SPS", "ZS", "TS", "K", "KL"].contains(letters) { return .other }
+        return .breaker
     }
 
     static func isRating(_ token: String) -> Bool {

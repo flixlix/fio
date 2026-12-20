@@ -11,7 +11,7 @@ enum AppTab: Hashable {
 
 enum Route: Hashable {
     case module(String)
-    case port(Int)
+    case port(cabinetID: String, n: Int)
     case room(String)
 }
 
@@ -20,13 +20,13 @@ enum StorageKeys {
 }
 
 enum AppDependencies {
-    static let repository: any FioRepository = InMemoryFioRepository.sample
+    static let repository: any SiteRepository = InMemorySiteRepository.sample
 }
 
 @MainActor
 @Observable
 final class AppModel {
-    let repository: any FioRepository
+    let repository: any SiteRepository
     let usesSingleStack: Bool
     private let defaults: UserDefaults
 
@@ -44,7 +44,7 @@ final class AppModel {
     var query = ""
     var notice: String?
 
-    init(repository: any FioRepository, usesSingleStack: Bool = false, defaults: UserDefaults = .standard) {
+    init(repository: any SiteRepository, usesSingleStack: Bool = false, defaults: UserDefaults = .standard) {
         self.repository = repository
         self.usesSingleStack = usesSingleStack
         self.defaults = defaults
@@ -53,7 +53,7 @@ final class AppModel {
     func start() async {
         guard sites.isEmpty else { return }
         do {
-            sites = try await repository.sites()
+            sites = try await repository.list()
             let preferred = defaults.string(forKey: StorageKeys.lastSiteID)
             let initial = sites.first { $0.id == preferred }?.id ?? sites.first?.id
             if let initial, siteID == nil { await select(site: initial) }
@@ -67,9 +67,9 @@ final class AppModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            let snapshot = try await repository.snapshot(of: site)
+            guard let loaded = try await repository.get(site) else { return }
             siteID = site
-            index = SiteIndex(snapshot)
+            index = SiteIndex(loaded)
             loadError = nil
             defaults.set(site, forKey: StorageKeys.lastSiteID)
             resetNavigation()
@@ -94,14 +94,14 @@ final class AppModel {
         switch target {
         case .module(let module) where usesSingleStack:
             findPath = [.module(module.id)]
-        case .port(let n, _) where usesSingleStack:
-            findPath = [.port(n)]
+        case .port(let cabinetID, let n, _) where usesSingleStack:
+            findPath = [.port(cabinetID: cabinetID, n: n)]
         case .module(let module):
             tab = .panel
             panelPath = [.module(module.id)]
-        case .port(let n, _):
+        case .port(let cabinetID, let n, _):
             tab = .network
-            networkPath = [.port(n)]
+            networkPath = [.port(cabinetID: cabinetID, n: n)]
         }
     }
 
@@ -111,8 +111,8 @@ final class AppModel {
         case .module(let id):
             guard let module = index?.module(id: id) else { return DeepLink(site: siteID) }
             return DeepLink(site: siteID, key: index?.key(for: module))
-        case .port(let n):
-            return DeepLink(site: siteID, key: SiteIndex.key(forPort: n))
+        case .port(let cabinetID, let n):
+            return DeepLink(site: siteID, key: index?.key(forPort: n, cabinetID: cabinetID))
         case .room, nil:
             return DeepLink(site: siteID)
         }

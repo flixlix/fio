@@ -27,8 +27,8 @@ struct FindView: View {
         Section {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(index.roomsInUse, id: \.self) { room in
-                        Button(room) { model.query = room }
+                    ForEach(index.roomsInUse) { room in
+                        Button(room.name) { model.query = room.name }
                             .buttonStyle(.bordered)
                             .buttonBorderShape(.capsule)
                     }
@@ -72,7 +72,7 @@ struct FindView: View {
     private func route(for feed: Feed) -> Route {
         switch feed {
         case .module(let id): .module(id)
-        case .port(let n): .port(n)
+        case .port(let cabinetID, let n): .port(cabinetID: cabinetID, n: n)
         }
     }
 }
@@ -85,8 +85,8 @@ struct ResultCard: View {
         switch result.feed {
         case .module(let id):
             if let module = index.module(id: id) { moduleCard(module) }
-        case .port(let n):
-            portCard(n)
+        case .port(let cabinetID, let n):
+            portCard(n, cabinetID: cabinetID)
         }
     }
 
@@ -106,14 +106,15 @@ struct ResultCard: View {
             if module.type == .breaker {
                 let matched = result.matches
                 let others = module.points.filter { point in
-                    !matched.contains { $0.room == point.room && $0.name == point.name }
+                    !matched.contains { $0.pointID == point.id }
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(matched.enumerated()), id: \.offset) { _, entry in
                         PointLabel(room: entry.room, name: entry.name, symbol: entry.kind.symbol, emphasized: true)
                     }
                     ForEach(Array(others.prefix(4).enumerated()), id: \.offset) { _, point in
-                        PointLabel(room: matched.isEmpty ? point.room : "Also off: \(point.room)", name: point.name, symbol: point.kind.symbol)
+                        let room = index.roomName(point.roomId) ?? ""
+                        PointLabel(room: matched.isEmpty ? room : "Also off: \(room)", name: point.name, symbol: point.kind.symbol)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -132,13 +133,13 @@ struct ResultCard: View {
     }
 
     @ViewBuilder
-    private func portCard(_ n: Int) -> some View {
-        let port = index.port(n)
+    private func portCard(_ n: Int, cabinetID: String) -> some View {
+        let port = index.port(cabinetID: cabinetID, n: n)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 14) {
                 CodeBadge(port: n, size: .large)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Patch port \(n)").font(.title3.bold())
+                    Text(index.portLabel(n, cabinetID: cabinetID)).font(.title3.bold())
                     Text(["Switch port \(n)", port?.deviceText, port?.poe == true ? "PoE" : nil].compactMap { $0 }.joined(separator: " · "))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
