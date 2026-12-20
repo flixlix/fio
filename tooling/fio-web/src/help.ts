@@ -16,7 +16,7 @@ Options:
   --url <url>          Use a running app for the working tree instead of building one
   --no-build           Serve the existing apps/web/dist without rebuilding
   --tolerance <ratio>  Share of pixels that may differ before a screen counts as changed (default 0)
-  --publish            Push changed screens to the orphan evidence branch and print image links
+  --publish            Push changed screens to the orphan branch evidence/<branch> and print image links
   --out <dir>          Report folder (default .fio/web/runs/<time>)
   --json               Print the whole result as JSON
 

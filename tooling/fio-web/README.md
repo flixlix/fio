@@ -55,7 +55,7 @@ working tree ──────────────────────�
                                                                          ├─ fio storage site_seed → localStorage
    flows × phone/desktop × light/dark ─ screenshot + probes ─────────────┘
    pixelmatch (tolerance 0) → report in .fio/web/runs/<time>/{index.html,report.md,summary.json}
-   --publish → orphan `evidence` branch, <branch>/<variant>--<flow>--<screen>--{before,after}.png
+   --publish → orphan branch `evidence/<branch>`, <variant>--<flow>--<screen>--{before,after}.png
 ```
 
 Screens are deterministic (fixed clock, seeded state, reduced motion), so unchanged screens match pixel for pixel.
