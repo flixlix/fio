@@ -21,6 +21,7 @@ export async function listSites(): Promise<SiteSummary[]> {
           id: DEMO_SITE_ID,
           name: `${createSeedSite().name} (demo)`,
           updatedAt: "",
+          version: 0,
         },
       ]
 }
