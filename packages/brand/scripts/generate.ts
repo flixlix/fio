@@ -1,31 +1,30 @@
 import { mkdirSync, writeFileSync } from "node:fs"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import path from "node:path"
 import { crc32, deflateSync } from "node:zlib"
 import { Resvg } from "@resvg/resvg-js"
 import {
   colors,
   cuts,
-  logomark,
   lockup,
+  logomark,
   markViewBox,
   tones,
   wireBody,
   wordmark,
-} from "../src/mark.ts"
-import type { Cut, Tone } from "../src/mark.ts"
-import { defaultOgImage, siteOgImage } from "../src/og.ts"
+} from "@workspace/brand/mark"
+import type { Cut, Tone } from "@workspace/brand/mark"
+import { defaultOgImage, siteOgImage } from "@workspace/brand/og"
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..")
-const publicDir = join(root, "../../apps/web/public")
-const geistDir = join(root, "node_modules/geist/dist/fonts/geist-sans")
+const root = path.join(import.meta.dirname, "..")
+const publicDir = path.join(root, "../../apps/web/public")
+const geistDir = path.join(root, "node_modules/geist/dist/fonts/geist-sans")
 const fontFiles = ["Regular", "Medium", "SemiBold"].map((weight) =>
-  join(geistDir, `Geist-${weight}.ttf`)
+  path.join(geistDir, `Geist-${weight}.ttf`)
 )
 
-const write = (path: string, data: string | Buffer) => {
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, data)
+const write = (file: string, data: string | Buffer) => {
+  mkdirSync(path.dirname(file), { recursive: true })
+  writeFileSync(file, data)
 }
 
 const chunk = (type: string, data: Buffer) => {
@@ -56,7 +55,7 @@ const rgbPng = (width: number, height: number, rgba: Buffer) => {
   header.writeUInt8(8, 8)
   header.writeUInt8(2, 9)
   return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk("IHDR", header),
     chunk("IDAT", deflateSync(raw, { level: 9 })),
     chunk("IEND", Buffer.alloc(0)),
@@ -68,7 +67,7 @@ const png = (svg: string, width: number) => {
     fitTo: { mode: "width", value: width },
     font: { fontFiles, loadSystemFonts: false, defaultFontFamily: "Geist" },
   }).render()
-  const pixels = image.pixels
+  const { pixels } = image
   for (let i = 3; i < pixels.length; i += 4) {
     if (pixels[i] !== 255) return image.asPng()
   }
@@ -77,7 +76,7 @@ const png = (svg: string, width: number) => {
 
 type TileOptions = {
   tone: Tone
-  background?: string
+  background?: string | undefined
   scale: number
   cut?: Cut
   radius?: number
@@ -94,9 +93,10 @@ const tile = ({
   const size = v.size / scale
   const x = v.x - (size - v.size) / 2
   const y = v.y - (size - v.size) / 2
-  const bg = background
-    ? `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${radius * size}" fill="${background}"/>`
-    : ""
+  const bg =
+    typeof background === "string"
+      ? `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${radius * size}" fill="${background}"/>`
+      : ""
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${size} ${size}">${bg}${wireBody(tone, cut)}</svg>`
 }
 
@@ -106,7 +106,7 @@ const ico = (images: { size: number; data: Buffer }[]) => {
   header.writeUInt16LE(1, 2)
   header.writeUInt16LE(images.length, 4)
   let offset = header.length
-  images.forEach(({ size, data }, index) => {
+  for (const [index, { size, data }] of images.entries()) {
     const entry = 6 + index * 16
     header.writeUInt8(size >= 256 ? 0 : size, entry)
     header.writeUInt8(size >= 256 ? 0 : size, entry + 1)
@@ -117,7 +117,7 @@ const ico = (images: { size: number; data: Buffer }[]) => {
     header.writeUInt32LE(data.length, entry + 8)
     header.writeUInt32LE(offset, entry + 12)
     offset += data.length
-  })
+  }
   return Buffer.concat([header, ...images.map(({ data }) => data)])
 }
 
@@ -128,28 +128,28 @@ const variants = {
 }
 
 for (const [suffix, tone] of Object.entries(variants)) {
-  write(join(root, `svg/logomark${suffix}.svg`), logomark(tone))
+  write(path.join(root, `svg/logomark${suffix}.svg`), logomark(tone))
   write(
-    join(root, `svg/logomark-small${suffix}.svg`),
+    path.join(root, `svg/logomark-small${suffix}.svg`),
     logomark(tone, cuts.small)
   )
-  write(join(root, `svg/wordmark${suffix}.svg`), wordmark(tone))
-  write(join(root, `svg/lockup${suffix}.svg`), lockup(tone))
+  write(path.join(root, `svg/wordmark${suffix}.svg`), wordmark(tone))
+  write(path.join(root, `svg/lockup${suffix}.svg`), lockup(tone))
 }
 
 const small = markViewBox(cuts.small)
-const faviconSvg =
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${small.x} ${small.y} ${small.size} ${small.size}" fill="none">` +
-  `<style>.i{stroke:${colors.ink}}.d{fill:${colors.copper}}@media (prefers-color-scheme:dark){.i{stroke:${colors.paper}}.d{fill:${colors.copperLight}}}</style>` +
-  wireBody({ ink: "var(--i)", accent: "var(--d)" }, cuts.small)
-    .replace(/stroke="var\(--i\)"/g, 'class="i"')
-    .replace(/fill="var\(--d\)"/g, 'class="d"') +
-  `</svg>`
-write(join(publicDir, "favicon.svg"), faviconSvg)
+const faviconBody = wireBody(
+  { ink: "var(--i)", accent: "var(--d)" },
+  cuts.small
+)
+  .replaceAll('stroke="var(--i)"', 'class="i"')
+  .replaceAll('fill="var(--d)"', 'class="d"')
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${small.x} ${small.y} ${small.size} ${small.size}" fill="none"><style>.i{stroke:${colors.ink}}.d{fill:${colors.copper}}@media (prefers-color-scheme:dark){.i{stroke:${colors.paper}}.d{fill:${colors.copperLight}}}</style>${faviconBody}</svg>`
+write(path.join(publicDir, "favicon.svg"), faviconSvg)
 
 const icoSizes = [16, 32, 48]
 write(
-  join(publicDir, "favicon.ico"),
+  path.join(publicDir, "favicon.ico"),
   ico(
     icoSizes.map((size) => ({
       size,
@@ -171,22 +171,22 @@ const appIcon = (tone: Tone, background?: string) =>
   tile({ tone, background, scale: 0.6 })
 
 write(
-  join(publicDir, "apple-touch-icon.png"),
+  path.join(publicDir, "apple-touch-icon.png"),
   png(appIcon(tones.light, "#ffffff"), 180)
 )
 for (const size of [192, 512]) {
   write(
-    join(publicDir, `icon-${size}.png`),
+    path.join(publicDir, `icon-${size}.png`),
     png(appIcon(tones.light, "#ffffff"), size)
   )
   write(
-    join(publicDir, `icon-maskable-${size}.png`),
+    path.join(publicDir, `icon-maskable-${size}.png`),
     png(tile({ tone: tones.light, background: "#ffffff", scale: 0.46 }), size)
   )
 }
 
 write(
-  join(publicDir, "site.webmanifest"),
+  path.join(publicDir, "site.webmanifest"),
   `${JSON.stringify(
     {
       name: "fio",
@@ -237,17 +237,17 @@ const ios = {
   ),
 }
 for (const [name, svg] of Object.entries(ios)) {
-  write(join(root, `ios/${name.replace(".png", ".svg")}`), svg)
-  write(join(root, `ios/${name}`), png(svg, 1024))
+  write(path.join(root, `ios/${name.replace(".png", ".svg")}`), svg)
+  write(path.join(root, `ios/${name}`), png(svg, 1024))
 }
 
-write(join(publicDir, "og.png"), png(defaultOgImage(), 1200))
-write(join(root, "og/og-default.svg"), defaultOgImage())
+write(path.join(publicDir, "og.png"), png(defaultOgImage(), 1200))
+write(path.join(root, "og/og-default.svg"), defaultOgImage())
 const example = siteOgImage({
   name: "Casa Rossi",
   breakers: 18,
   ports: 24,
   rooms: 9,
 })
-write(join(root, "og/og-site-example.svg"), example)
-write(join(root, "og/og-site-example.png"), png(example, 1200))
+write(path.join(root, "og/og-site-example.svg"), example)
+write(path.join(root, "og/og-site-example.png"), png(example, 1200))
