@@ -21,10 +21,12 @@ const rules: readonly Rule[] = [
     flows: ["home", "crawl"],
   },
   { pattern: /^apps\/web\/src\/routes\/setup\//u, flows: ["setup"] },
+  { pattern: /^packages\/print\//u, flows: ["labels"] },
+  { pattern: /^apps\/web\/src\/lib\/labels\.ts$/u, flows: ["labels"] },
   {
     pattern:
       /^apps\/web\/src\/(?:routes\/edit\/|components\/editor\/|lib\/editor)/u,
-    flows: ["edit-breaker"],
+    flows: ["edit-breaker", "labels"],
   },
   {
     pattern:

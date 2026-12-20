@@ -15,9 +15,15 @@ describe("changed files to flows", () => {
       "apps/web/src/components/editor/circuit-form.tsx",
       "apps/web/src/routes/setup/index.tsx",
     ])
-    expect(map.flows).toStrictEqual(["setup", "edit-breaker"])
+    expect(map.flows).toStrictEqual(["setup", "edit-breaker", "labels"])
     expect(map.reasons["setup"]).toStrictEqual([
       "apps/web/src/routes/setup/index.tsx",
+    ])
+  })
+
+  it("maps the print package to the labels flow", () => {
+    expect(mapChanges(["packages/print/src/layout.ts"]).flows).toStrictEqual([
+      "labels",
     ])
   })
 
