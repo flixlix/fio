@@ -52,3 +52,19 @@ Nothing is deployed yet.
 - Always on: magic link (the email goes to `EMAIL_QUEUE`) and passkeys.
 - Configurable: Google and Apple turn on when their client ID and secret are set; email and password turns on with `AUTH_EMAIL_PASSWORD=true`.
 - The web app uses the session cookie. Native apps send `Authorization: Bearer <token>`, where the token comes from the `set-auth-token` response header on sign-in (bearer plugin).
+
+## API
+
+`packages/api` is the REST API under `/api/v1` (ADR 0004), built with Hono and `@hono/zod-openapi`. Request bodies are validated with the zod schemas from `@workspace/core` (`siteSchema`, `opsSchema`). The OpenAPI 3.1 document is served at `/api/v1/openapi.json`, ready for generating native clients.
+
+| Method and path                                         | Who            | What                                                                                     |
+| ------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------- |
+| `GET /sites`, `POST /sites`                             | Signed in      | List your sites; create or import one (you become its owner)                             |
+| `GET /sites/{id}`                                       | Member         | Read a site; `ETag` and `If-None-Match` return 304 when unchanged                        |
+| `PUT /sites/{id}`, `DELETE /sites/{id}`                 | Member, owner  | Replace (import) or delete                                                               |
+| `POST /sites/{id}/ops`                                  | Member         | Apply ops with the version check; 409 with `{ conflict }` when an op no longer applies   |
+| `GET /sites/{id}/history`                               | Member         | The op log, newest first                                                                 |
+| `GET/POST /sites/{id}/share-links`, `DELETE …/{linkId}` | Member         | List, create (token returned once) and revoke share links                                |
+| `GET /shared/{token}`                                   | Anyone         | Read through a share link; `public` links hide device names; cached at the edge for 60 s |
+| `GET /sites/{id}/members`, `DELETE …/{userId}`          | Member, owner  | List members; remove one (or yourself)                                                   |
+| `POST /sites/{id}/invites`, `POST /invites/accept`      | Owner, invitee | Email an invite link; accept it as the signed-in user                                    |

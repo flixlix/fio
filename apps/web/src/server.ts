@@ -1,4 +1,5 @@
 import type {
+  ExecutionContext,
   MessageBatch,
   ScheduledController,
 } from "@cloudflare/workers-types/index.ts"
@@ -9,9 +10,18 @@ import { routeRequest } from "./server/router"
 import { bindWorkerEnv } from "./server/runtime"
 
 const worker = {
-  fetch: async (request: Request, env: WorkerEnv): Promise<Response> => {
+  fetch: async (
+    request: Request,
+    env: WorkerEnv,
+    context: ExecutionContext
+  ): Promise<Response> => {
     bindWorkerEnv(env)
-    const routed = await routeRequest(request, env)
+    const routed = await routeRequest(request, {
+      env,
+      keepAlive: (work) => {
+        context.waitUntil(work)
+      },
+    })
     if (routed) return routed
     const response = await handler.fetch(request)
     return response
