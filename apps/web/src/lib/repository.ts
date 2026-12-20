@@ -84,7 +84,7 @@ async function checkSession(): Promise<RepositoryMode> {
 }
 
 export async function ensureRepositoryMode(): Promise<RepositoryMode> {
-  if (!hasLocalStorage()) return "local"
+  if (!hasLocalStorage() || storedMode() === "local") return "local"
   checked ??= checkSession()
   const mode = await checked
   return mode

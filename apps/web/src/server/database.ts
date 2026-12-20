@@ -6,7 +6,7 @@ export async function withDatabase<T>(
   env: WorkerEnv,
   run: (db: Database) => Promise<T>
 ): Promise<T> {
-  const handle = openDatabase(env.DATABASE_URL)
+  const handle = openDatabase(env.DATABASE_URL ?? "")
   try {
     return await run(handle.db)
   } finally {

@@ -20,6 +20,7 @@ export type EditorStore = {
   subscribe: (listener: () => void) => () => void
   dispatch: (ops: Op | Op[], options?: DispatchOptions) => Site
   replace: (site: Site) => void
+  adopt: (site: Site) => void
   undo: () => boolean
   redo: () => boolean
 }
@@ -107,6 +108,10 @@ export function createEditorStore(
     },
     replace(site) {
       push(site, null)
+    },
+    adopt(site) {
+      lastMerge = null
+      set({ ...state, site, version: state.version + 1 })
     },
     undo: () => travel(undone(state)),
     redo: () => travel(redone(state)),
