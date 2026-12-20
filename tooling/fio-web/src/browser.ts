@@ -31,6 +31,17 @@ function seedStorage(entries: Record<string, string>) {
   }
 }
 
+const stillCss =
+  "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}"
+
+function freezeMotion(css: string) {
+  globalThis.document.addEventListener("DOMContentLoaded", () => {
+    const style = globalThis.document.createElement("style")
+    style.textContent = css
+    globalThis.document.head.append(style)
+  })
+}
+
 function applyTheme(theme: string) {
   globalThis.document.addEventListener("DOMContentLoaded", () => {
     globalThis.document.documentElement.classList.toggle(
@@ -55,6 +66,7 @@ export async function openContext(
   })
   await context.addInitScript(seedStorage, storage)
   await context.addInitScript(applyTheme, variant.theme)
+  await context.addInitScript(freezeMotion, stillCss)
   await context.clock.setFixedTime(fixedTime)
   return context
 }

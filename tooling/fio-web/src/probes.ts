@@ -2,10 +2,13 @@ import { AxeBuilder } from "@axe-core/playwright"
 import type { Page } from "playwright-core"
 
 import type { Findings } from "./types"
+import { pool } from "./util"
 
 const blockingImpacts = new Set(["serious", "critical"])
 const shiftKey = "fioLayoutShift"
 const errorStatus = 400
+const linkConcurrency = 4
+const linkTimeoutMs = 15_000
 
 export function watchLayoutShift() {
   Reflect.set(globalThis, "fioLayoutShift", 0)
@@ -58,20 +61,33 @@ async function a11yViolations(page: Page) {
     .map((v) => `${v.id} (${String(v.nodes.length)})`)
 }
 
+async function linkStatus(page: Page, href: string) {
+  const response = await page.request
+    .get(href, { timeout: linkTimeoutMs })
+    .catch(() => null)
+  return response?.status() ?? 0
+}
+
+function isBroken(status: number) {
+  return status === 0 || status >= errorStatus
+}
+
+async function checkLink(page: Page, href: string) {
+  const first = await linkStatus(page, href)
+  if (!isBroken(first)) return first
+  const again = await linkStatus(page, href)
+  return again
+}
+
 async function brokenLinks(page: Page, checked: Map<string, number>) {
   const links = [...new Set(await page.evaluate(sameOriginLinks))]
-  await Promise.all(
-    links
-      .filter((href) => !checked.has(href))
-      .map(async (href) => {
-        const response = await page.request.get(href).catch(() => null)
-        checked.set(href, response?.status() ?? 0)
-      })
-  )
-  return links.filter((href) => {
-    const status = checked.get(href) ?? 0
-    return status === 0 || status >= errorStatus
+  const fresh = links.filter((href) => !checked.has(href))
+  const statuses = await pool(fresh, linkConcurrency, async (href) => {
+    const status = await checkLink(page, href)
+    return [href, status] as const
   })
+  for (const [href, status] of statuses) checked.set(href, status)
+  return links.filter((href) => isBroken(checked.get(href) ?? 0))
 }
 
 export type Probe = { collect: (page: Page) => Promise<Findings> }
