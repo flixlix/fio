@@ -45,7 +45,7 @@ public enum Position {
         return row + ", " + switchText
     }
 
-    static func capitalized(_ text: String) -> String {
+    public static func capitalized(_ text: String) -> String {
         text.prefix(1).uppercased() + text.dropFirst()
     }
 }

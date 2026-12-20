@@ -57,15 +57,14 @@ struct NextSwitchView: View {
                 } else if let panel, let module {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Next up").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
-                        Text("Switch off \(module.code)").font(.fio(.largeTitle, .semibold))
+                        Text("Switch off \(module.code)").fioHeading(.largeTitle)
                         Text(Position.describe(module, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                     }
                     RowStrip(
                         panel: panel,
                         row: module.row,
                         state: { $0.id == module.id ? .off : editor.state(of: $0) },
-                        focus: module.id,
-                        showsFreeSlots: false
+                        focus: module.id
                     )
                     StepCard(steps: ["Flip \(module.code) down", "Walk around and note what went dead"])
                 } else {
@@ -116,7 +115,7 @@ private struct DoneCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: "checkmark.seal.fill").font(.largeTitle).foregroundStyle(Color.fioAccent)
-            Text(title).font(.fio(.title2, .semibold))
+            Text(title).fioHeading(.title2)
             Text(text).font(.fio(.body)).foregroundStyle(.secondary)
         }
         .padding(18)
@@ -146,12 +145,13 @@ private struct PickSwitchSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     SwitchPicker(site: site, selection: $selection, state: state)
                     if let selection, let module = site.module(selection), let panel = site.panel(id: selection.panelId) {
-                        Text("\(module.code) · \(Position.short(module, in: panel))")
+                        Text("\(module.code) · \(Position.words(module, in: panel))")
                             .font(.fio(.subheadline, .semibold))
                     }
                 }
                 .padding(20)
             }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Pick a switch")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -167,7 +167,8 @@ private struct PickSwitchSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(300), .large])
+        .presentationBackground(Color(.systemGroupedBackground))
     }
 }
 
@@ -208,7 +209,7 @@ struct WalkView: View {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
-                        Circle().fill(Color.fioOff).frame(width: 10, height: 10)
+                        Circle().fill(Color.fioAccent).frame(width: 10, height: 10)
                         Text("Switched off").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
                     }
                     Text(code).font(.fio(.largeTitle, .semibold, mono: true))
@@ -261,7 +262,7 @@ struct WalkView: View {
                             roomFor = point
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioOff).font(.title3)
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioAccent).font(.title3)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(point.name)
                                     Text(meta(point)).font(.fio(.footnote)).foregroundStyle(.secondary)
@@ -367,7 +368,7 @@ struct MappingReviewView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(mapped) of \(total) switches mapped").font(.fio(.title2, .semibold))
+                    Text("\(mapped) of \(total) switches mapped").fioHeading(.title2)
                     Text(summary(left: left)).font(.fio(.callout)).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.clear)
@@ -492,7 +493,7 @@ struct NameThingView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         SwitchPicker(site: editor.site, selection: $hunch, state: { editor.state(of: $0) })
                         if let hunch, let module = editor.site.module(hunch), let panel = editor.site.panel(id: hunch.panelId) {
-                            Text("Start with \(module.code) · \(Position.short(module, in: panel))")
+                            Text("Start with \(module.code) · \(Position.words(module, in: panel))")
                                 .font(.fio(.subheadline, .semibold))
                         }
                     }
@@ -571,18 +572,17 @@ struct FlipView: View {
                 case nil:
                     if let module, let panel {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Switch off \(module.code)").font(.fio(.largeTitle, .semibold))
+                            Text("Switch off \(module.code)").fioHeading(.largeTitle)
                             Text(Position.describe(module, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                         }
                         RowStrip(
                             panel: panel,
                             row: module.row,
                             state: { $0.id == module.id ? .off : .dimmed },
-                            focus: module.id,
-                            showsFreeSlots: false
+                            focus: module.id
                         )
                         StepCard(steps: ["Flip \(module.code) down", "Check “\(thing.name)”"])
-                        Text("Is “\(thing.name)” off now?").font(.fio(.title2, .semibold))
+                        Text("Is “\(thing.name)” off now?").fioHeading(.title2)
                     }
                 }
             }
@@ -604,7 +604,7 @@ struct FlipView: View {
                 }
                 SecondaryButton("See what’s left") { navigator.push(.review) }
             case nil:
-                PrimaryButton("Yes, it’s off", tint: .fioOff, ink: .fioOffInk) { yes(ref, module) }
+                PrimaryButton("Yes, it’s off") { yes(ref, module) }
                 SecondaryButton("No, still on", action: no)
                 if let module {
                     Text("If it’s still on, switch \(module.code) back on and fio shows the next one.")
@@ -655,7 +655,7 @@ private struct OutcomeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: symbol).font(.largeTitle).foregroundStyle(Color.fioAccent)
-            Text(title).font(.fio(.title2, .semibold))
+            Text(title).fioHeading(.title2)
             Text(text).font(.fio(.body)).foregroundStyle(.secondary)
         }
         .padding(18)

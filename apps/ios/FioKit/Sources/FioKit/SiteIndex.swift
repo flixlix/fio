@@ -201,10 +201,10 @@ public struct SiteIndex: Sendable {
     public func slot(of module: Module) -> Int { slotByModuleID[module.id] ?? 1 }
 
     public func location(of module: Module) -> String {
-        guard site.panels.count > 1, let panel = panel(of: module) else {
-            return "Row \(module.row), slot \(slot(of: module))"
-        }
-        return "\(panel.name), row \(module.row), slot \(slot(of: module))"
+        guard let panel = panel(of: module) else { return "Row \(module.row)" }
+        let words = Position.words(module, in: panel)
+        guard site.panels.count > 1 else { return Position.capitalized(words) }
+        return "\(panel.name), \(words)"
     }
 
     public func rcd(protecting module: Module) -> Module? {

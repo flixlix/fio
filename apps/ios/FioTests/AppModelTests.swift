@@ -15,12 +15,12 @@ import FioKit
         #expect(m.index?.site.name == "Lindenweg 12")
     }
 
-    @Test func moduleLinkOpensPanel() async {
+    @Test func moduleLinkOpensTheAnswer() async {
         let m = make()
         await m.open(URL(string: "https://fio.app/s/site_garden/f2")!)
         #expect(m.siteID == SeedData.gardenHouseID)
-        #expect(m.tab == .panel)
-        #expect(m.panelPath == [.module("mod_gh_f2")])
+        #expect(m.tab == .find)
+        #expect(m.findPath == [.module("mod_gh_f2")])
     }
 
     @Test func portLinkOpensNetwork() async {
@@ -86,6 +86,16 @@ import FioKit
         #expect(saved?.name == "Flat 3")
         #expect(saved?.panels.first?.modules.count == 12)
         #expect(m.siteID == editor.site.id)
+    }
+
+    @Test func printsAreRecordedPerSite() async {
+        let m = make()
+        await m.start()
+        let site = try? await m.repository.get(SeedData.homeID)
+        #expect(m.printRecord(for: SeedData.homeID) == nil)
+        if let site { m.recordPrint(of: site, at: Date(timeIntervalSince1970: 0)) }
+        #expect(m.printRecord(for: SeedData.homeID) == PrintRecord(version: site?.version ?? -1, date: Date(timeIntervalSince1970: 0)))
+        #expect(m.printRecord(for: SeedData.gardenHouseID) == nil)
     }
 
     @Test func mappingStateIsKeptPerSite() async {
