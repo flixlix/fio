@@ -9,7 +9,7 @@ export const codeBadgeVariants = cva(
     variants: {
       tone: {
         breaker: "bg-primary text-primary-foreground",
-        rcd: "bg-background text-primary-text ring-2 ring-primary-text ring-inset",
+        rcd: "bg-background text-foreground ring-2 ring-primary ring-inset",
         main: "bg-destructive text-background",
         other: "bg-secondary text-secondary-foreground",
         port: "bg-foreground text-background",
