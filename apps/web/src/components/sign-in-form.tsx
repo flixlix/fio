@@ -17,7 +17,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u
 
 function nextStep(found: EmailStatus | null): Step {
   if (found === null) return "password"
-  if (found.known) return found.password ? "password" : "link"
+  if (found.known) return "password"
   return "create"
 }
 

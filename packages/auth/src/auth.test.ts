@@ -86,22 +86,45 @@ describe("auth", { timeout: pgliteAndScryptTimeout }, () => {
     expect(outbox[0]?.text).toContain("/api/auth/magic-link/verify")
   })
 
-  it("tells whether an email has an account and a password", async () => {
+  it("tells whether an email has an account and nothing more", async () => {
     const { auth } = await setup()
     const before = await auth.handler(
       post("/email-status", { email: credentials.email })
     )
-    await expect(before.json()).resolves.toStrictEqual({
-      known: false,
-      password: false,
-    })
+    await expect(before.json()).resolves.toStrictEqual({ known: false })
     await auth.handler(post("/sign-up/email", credentials))
     const after = await auth.handler(
       post("/email-status", { email: "Luca@Example.com" })
     )
-    await expect(after.json()).resolves.toStrictEqual({
-      known: true,
-      password: true,
-    })
+    await expect(after.json()).resolves.toStrictEqual({ known: true })
+  })
+
+  it("allows five email checks a minute from one address", async () => {
+    const secure = "https://fio.example.com"
+    const { auth } = await setup({ BETTER_AUTH_URL: secure })
+    const check = async (ip: string) => {
+      const response = await auth.handler(
+        new Request(`${secure}/api/auth/email-status`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: secure,
+            "cf-connecting-ip": ip,
+          },
+          body: JSON.stringify({ email: credentials.email }),
+        })
+      )
+      return response.status
+    }
+    const statuses = await Promise.all(
+      Array.from({ length: 6 }, () => "203.0.113.7").map(async (ip) => {
+        const status = await check(ip)
+        return status
+      })
+    )
+    expect(statuses.toSorted((a, b) => a - b)).toStrictEqual([
+      200, 200, 200, 200, 200, 429,
+    ])
+    await expect(check("203.0.113.8")).resolves.toBe(200)
   })
 })

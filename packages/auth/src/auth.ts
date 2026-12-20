@@ -2,6 +2,7 @@ import { passkey } from "@better-auth/passkey"
 import {
   accounts,
   passkeys,
+  rateLimits,
   sessions,
   users,
   verifications,
@@ -52,9 +53,18 @@ export function createAuth(options: AuthOptions) {
     database: drizzleAdapter(options.db, {
       provider: "pg",
       usePlural: true,
-      schema: { users, sessions, accounts, verifications, passkeys },
+      schema: {
+        users,
+        sessions,
+        accounts,
+        verifications,
+        passkeys,
+        rateLimits,
+      },
     }),
     emailAndPassword: { enabled: settings.emailPassword },
+    rateLimit: { enabled: settings.rateLimit, storage: "database" },
+    advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     socialProviders: socialProviders(settings),
     plugins: [
       bearer(),

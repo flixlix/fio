@@ -28,6 +28,7 @@ export type AuthSettings = {
   secret: string
   baseURL: string
   emailPassword: boolean
+  rateLimit: boolean
   google: OAuthClient | null
   apple: (OAuthClient & { appBundleIdentifier: string | null }) | null
 }
@@ -49,6 +50,7 @@ export function authSettingsFromEnv(env: AuthEnv): AuthSettings {
     secret: parsed.BETTER_AUTH_SECRET,
     baseURL: parsed.BETTER_AUTH_URL,
     emailPassword: parsed.AUTH_EMAIL_PASSWORD,
+    rateLimit: parsed.BETTER_AUTH_URL.startsWith("https://"),
     google: client(parsed.GOOGLE_CLIENT_ID, parsed.GOOGLE_CLIENT_SECRET),
     apple: apple && {
       ...apple,
