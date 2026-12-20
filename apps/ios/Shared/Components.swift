@@ -2,6 +2,8 @@ import FioKit
 import SwiftUI
 import UIKit
 
+typealias Port = FioKit.Port
+
 extension Color {
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in
@@ -30,9 +32,21 @@ extension Color {
     static let fioPortEdge = Color(light: 0x555555, dark: 0x4A4A4A)
     static let fioPortLabel = Color(light: 0x999999, dark: 0x8A8A8A)
     static let fioPortLabelActive = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+    static let fioOff = Color(light: 0xF2A900, dark: 0xFFC23D)
+    static let fioOffInk = Color(light: 0x1A1300, dark: 0x1A1300)
 }
 
 extension PointKind {
+    static let choices: [PointKind] = [.socket, .light, .appliance]
+
+    var title: String {
+        switch self {
+        case .light: "Light"
+        case .socket: "Socket"
+        case .appliance: "Appliance"
+        }
+    }
+
     var symbol: String {
         switch self {
         case .light: "lightbulb"
@@ -59,6 +73,15 @@ extension ModuleType {
         case .breaker: "Breaker"
         case .rcd: "RCD"
         case .main: "Main switch"
+        case .other: "Other"
+        }
+    }
+
+    var shortTitle: String {
+        switch self {
+        case .breaker: "Breaker"
+        case .rcd: "RCD"
+        case .main: "Main"
         case .other: "Other"
         }
     }

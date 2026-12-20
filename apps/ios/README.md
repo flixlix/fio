@@ -1,6 +1,6 @@
 # fio for iOS
 
-Native SwiftUI app for looking up which breaker feeds a light or socket and where each patch port leads. Read-only for now; editing comes later.
+Native SwiftUI app for looking up which breaker feeds a light or socket and where each patch port leads, and for setting up a panel and mapping what each switch feeds.
 
 ## Layout
 
@@ -43,7 +43,19 @@ The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm 
 - **Panel**: the DIN rows drawn to scale, then every module by row. Module detail shows what a breaker feeds, what an RCD protects and where it sits.
 - **Rooms**: floors and rooms, filterable by power or network. Room detail lists points by breaker and the ports in that room.
 - **Network**: the patch panel grid and every port in use. Port detail says where it leads, the device and PoE.
-- Toolbar on every tab: site switcher (with a share link) and the scanner.
+- Toolbar on every tab: site switcher (with a share link and New site) and the scanner.
+
+## Setup and mapping
+
+A site with no panels opens setup. The Panel tab opens mapping again and adds another panel; the site menu starts a new site. The flows run in one full-screen `NavigationStack` (`Shared/FlowView.swift`), edit through `SiteEditor` and never show the whole panel, only one row at a time.
+
+- **Setup** (about 2 minutes): home and panel name, rows and slots per row, then each row left to right from a palette (Breaker, RCD, Main switch, Other). Codes are the panel letter plus a counting number (A1, A2…; the second panel is B) and widths come from the type. Then rooms, added from a search field that also takes free text. There's one floor by default.
+- **Pick a way**, which can be switched any time:
+  - **Start at the panel**: fio picks the next switch that isn't mapped (never the main switch or an RCD) and says where it is in words. Switch it off, then add what went dead. Things named before can be added with one tap; a thing already on another switch is moved only after asking.
+  - **Start at a socket or light**: name the thing, pick Socket, Light or Appliance, optionally a room and a hunch. fio then asks you to flip one switch at a time: the hunch first, then switches that aren't mapped, then mapped ones, then the main switch and RCDs.
+- **What's left**: switches not checked yet, switches with nothing attached and named things without a switch, each with a hint and an action.
+
+"Checked, nothing attached" and things named but not found yet live on the device (`MappingState`, per site in `UserDefaults`) until the model has a place for them.
 
 ## Links and QR codes
 
@@ -66,14 +78,15 @@ Module keys are the code (`f7`) when it is unique across the site's panels, othe
 
 ## Scanning
 
-The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens its site. Text on a printed label or table is parsed into breakers and ports (`F7 B16 Kitchen sockets`, `FI1 40A 30mA`, `Port 8 Hallway ceiling PoE`) and shown as a preview; importing it needs editing, which isn't built yet.
+The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens its site. Text on a printed label or table is parsed into breakers and ports (`F7 B16 Kitchen sockets`, `FI1 40A 30mA`, `Port 8 Hallway ceiling PoE`) and shown as a preview; importing it isn't built yet.
 
 ## Data
 
-`FioKit/Sources/FioKit/Model.swift` mirrors `@workspace/core`'s schema (`packages/core/src/schema.ts`) field for field: a `Site` with `floors` → `rooms` (stable ids), `panels` → `modules` → `points` (with `roomId`), and `cabinets` → `ports`. Module order within a row is array order and `PanelLayout` derives the DIN slots, like `layoutPanel()`. Nullable fields are written as `null`, so JSON round-trips with the web app; `SiteFile` reads and writes the `{ "format": "fio.site", "site": … }` export. Data access goes through `SiteRepository` (`list`, `get`, `save`, `remove`); `InMemorySiteRepository.sample` serves the same seed site as `createSeedSite()` plus a small garden house, until a backend is chosen.
+`FioKit/Sources/FioKit/Model.swift` mirrors `@workspace/core`'s schema (`packages/core/src/schema.ts`) field for field: a `Site` with `floors` → `rooms` (stable ids), `panels` → `modules` → `points` (with `roomId`), and `cabinets` → `ports`. Module order within a row is array order and `PanelLayout` derives the DIN slots, like `layoutPanel()`. Nullable fields are written as `null`, so JSON round-trips with the web app; `SiteFile` reads and writes the `{ "format": "fio.site", "site": … }` export. Edits are `SiteOp` values named and shaped after `@workspace/core`'s ops (`site.rename`, `floor.add`, `room.add`, `panel.update`, `module.add`, `point.add`, `point.move`…), applied with `Site.apply(_:)` and saved through the repository. Code helpers (`nextCode`, `splitCode`, `compareCodes`, `defaultUnits`, `defaultRating`) are ported from `codes.ts`. Data access goes through `SiteRepository` (`list`, `get`, `save`, `remove`); `InMemorySiteRepository.sample` serves the same seed site as `createSeedSite()` plus a small garden house, until a backend is chosen.
 
 ## Not done yet
 
-- Editing, sync and sign-in (need a backend). The repository has no change subscription yet.
+- Sync and sign-in (need a backend). Edits are saved in memory only. The repository has no change subscription yet.
+- Editing a switch's rating, label or RCD group, and network cabinets in setup.
 - Importing the old prototype export; the web app's `importSite` handles that.
 - The domain, AASA file and App Store Connect setup for universal links and the App Clip.
