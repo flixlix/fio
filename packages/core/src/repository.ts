@@ -1,3 +1,4 @@
+import { z } from "zod"
 import { parseSite } from "./io"
 import { applyOps, OpError, type Op } from "./ops"
 import type { Site } from "./schema"
@@ -53,6 +54,16 @@ interface Store {
 }
 
 const MUTATION_MEMORY = 200
+
+const summaryListSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    version: z.number().int().min(0).default(0),
+    updatedAt: z.string(),
+  })
+)
+const stringListSchema = z.array(z.string())
 
 function summary(site: Site): SiteSummary {
   return {
@@ -186,11 +197,11 @@ export function createLocalStorageRepository(
   }
   const readIndex = (): SiteSummary[] => {
     const value = readJson(indexKey)
-    return Array.isArray(value) ? (value as SiteSummary[]) : []
+    return summaryListSchema.safeParse(value).data ?? []
   }
   const readMutations = (id: string): string[] => {
     const value = readJson(mutationKey(id))
-    return Array.isArray(value) ? (value as string[]) : []
+    return stringListSchema.safeParse(value).data ?? []
   }
   return createRepository(
     {
@@ -221,8 +232,7 @@ export function createLocalStorageRepository(
           JSON.stringify(readIndex().filter((s) => s.id !== id))
         )
       },
-      summaries: () =>
-        readIndex().map((s) => ({ ...s, version: s.version ?? 0 })),
+      summaries: () => readIndex(),
       seen: (siteId, id) => readMutations(siteId).includes(id),
       remember: (siteId, id) =>
         storage.setItem(

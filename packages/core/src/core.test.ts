@@ -23,6 +23,11 @@ import {
   type StorageLike,
 } from "./index"
 
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Missing value")
+  return value
+}
+
 describe("codes", () => {
   it("expands ranges and lists", () => {
     expect(expandCodes("F1-F4")).toEqual(["F1", "F2", "F3", "F4"])
@@ -68,36 +73,36 @@ describe("seed", () => {
   })
 
   it("lays out rows by units", () => {
-    const rows = layoutPanel(createSeedSite().panels[0]!)
+    const rows = layoutPanel(must(createSeedSite().panels[0]))
     expect(rows).toHaveLength(3)
-    expect(rows[0]!.modules.map((m) => m.slot)).toEqual([1, 4, 5, 7, 8, 9, 12])
+    expect(rows[0]?.modules.map((m) => m.slot)).toEqual([1, 4, 5, 7, 8, 9, 12])
   })
 })
 
 describe("ops", () => {
   it("bulk adds modules and skips duplicates", () => {
     const site = newSite("Test")
-    const panel = site.panels[0]!
+    const panel = must(site.panels[0])
     const first = addModulesOp(panel, expandCodes("FI1 F1-F3"), { row: 1 })
-    const next = applyOps(site, [first.op!])
-    expect(next.panels[0]!.modules.map((m) => m.code)).toEqual([
+    const next = applyOps(site, [must(first.op)])
+    expect(next.panels[0]?.modules.map((m) => m.code)).toEqual([
       "FI1",
       "F1",
       "F2",
       "F3",
     ])
-    const again = addModulesOp(next.panels[0]!, ["F3", "F4"], { row: 2 })
+    const again = addModulesOp(must(next.panels[0]), ["F3", "F4"], { row: 2 })
     expect(again.skipped).toEqual(["F3"])
-    const after = applyOps(next, [again.op!])
-    expect(after.panels[0]!.rowCount).toBe(2)
-    expect(site.panels[0]!.modules).toHaveLength(0)
+    const after = applyOps(next, [must(again.op)])
+    expect(after.panels[0]?.rowCount).toBe(2)
+    expect(site.panels[0]?.modules).toHaveLength(0)
   })
 
   it("assigns RCDs and clears them when the RCD is removed", () => {
     const site = createSeedSite()
-    const panel = site.panels[0]!
-    const f19 = findModuleByCode(panel, "F19")!
-    const fi1 = findModuleByCode(panel, "FI1")!
+    const panel = must(site.panels[0])
+    const f19 = must(findModuleByCode(panel, "F19"))
+    const fi1 = must(findModuleByCode(panel, "FI1"))
     let next = applyOps(site, [
       {
         type: "rcd.assign",
@@ -106,11 +111,11 @@ describe("ops", () => {
         moduleIds: [f19.id],
       },
     ])
-    expect(findModuleByCode(next.panels[0]!, "F19")!.rcdId).toBe(fi1.id)
+    expect(findModuleByCode(must(next.panels[0]), "F19")?.rcdId).toBe(fi1.id)
     next = applyOps(next, [
       { type: "module.remove", panelId: panel.id, moduleIds: [fi1.id] },
     ])
-    expect(next.panels[0]!.modules.some((m) => m.rcdId === fi1.id)).toBe(false)
+    expect(next.panels[0]?.modules.some((m) => m.rcdId === fi1.id)).toBe(false)
     expect(() =>
       applyOps(site, [
         { type: "rcd.assign", panelId: panel.id, rcdId: f19.id, moduleIds: [] },
@@ -120,8 +125,8 @@ describe("ops", () => {
 
   it("moves modules between rows", () => {
     const site = createSeedSite()
-    const panel = site.panels[0]!
-    const f1 = findModuleByCode(panel, "F1")!
+    const panel = must(site.panels[0])
+    const f1 = must(findModuleByCode(panel, "F1"))
     const next = applyOps(site, [
       {
         type: "module.move",
@@ -131,18 +136,20 @@ describe("ops", () => {
         index: 0,
       },
     ])
-    const row3 = layoutPanel(next.panels[0]!)[2]!.modules.map(
+    const row3 = layoutPanel(must(next.panels[0]))[2]?.modules.map(
       (m) => m.module.code
     )
-    expect(row3[0]).toBe("F1")
+    expect(row3?.[0]).toBe("F1")
   })
 
   it("duplicates with the next free code", () => {
     const site = createSeedSite()
-    const panel = site.panels[0]!
-    const op = duplicateModuleOp(panel, findModuleByCode(panel, "F19")!.id)!
+    const panel = must(site.panels[0])
+    const op = must(
+      duplicateModuleOp(panel, must(findModuleByCode(panel, "F19")).id)
+    )
     const next = applyOps(site, [op])
-    const copy = findModuleByCode(next.panels[0]!, "F20")!
+    const copy = must(findModuleByCode(must(next.panels[0]), "F20"))
     expect(copy.label).toBe("Spare")
     expect(copy.row).toBe(3)
   })
@@ -152,7 +159,7 @@ describe("ops", () => {
     const next = applyOps(site, [
       { type: "room.remove", roomId: "room_kitchen" },
     ])
-    const pts = next.panels[0]!.modules.flatMap((m) => m.points)
+    const pts = must(next.panels[0]).modules.flatMap((m) => m.points)
     expect(pts.some((p) => p.roomId === "room_kitchen")).toBe(false)
     expect(siteIssues(next).filter((i) => i.code === "missing-room")).toEqual(
       []
@@ -169,8 +176,8 @@ describe("ops", () => {
         patch: { device: "Camera", poe: true },
       },
     ])
-    expect(next.cabinets[0]!.portCount).toBe(30)
-    expect(next.cabinets[0]!.ports.at(-1)).toMatchObject({ n: 30, poe: true })
+    expect(next.cabinets[0]?.portCount).toBe(30)
+    expect(next.cabinets[0]?.ports.at(-1)).toMatchObject({ n: 30, poe: true })
   })
 })
 
@@ -218,11 +225,11 @@ describe("io", () => {
         ports: [{ n: 3, room: "Küche", jack: "A", device: "", poe: false }],
       })
     )
-    const panel = site.panels[0]!
+    const panel = must(site.panels[0])
     expect(panel.modules.map((m) => m.code)).toEqual(["FI1", "F1"])
-    expect(panel.modules[1]!.rcdId).toBe(panel.modules[0]!.id)
+    expect(panel.modules[1]?.rcdId).toBe(panel.modules[0]?.id)
     expect(site.floors.map((f) => f.name)).toEqual(["EG", "Other rooms"])
-    expect(site.cabinets[0]!.portCount).toBe(8)
+    expect(site.cabinets[0]?.portCount).toBe(8)
     expect(siteIssues(site).filter((i) => i.level === "error")).toEqual([])
   })
 
@@ -280,7 +287,7 @@ describe("repositories", () => {
     expect(conflict).toMatchObject({
       conflict: { version: 3, error: "Room room_gone not found" },
     })
-    expect((await repo.get(created.id))!.version).toBe(3)
+    expect((await repo.get(created.id))?.version).toBe(3)
   })
 
   it("stores in localStorage-like storage", async () => {
@@ -293,9 +300,9 @@ describe("repositories", () => {
     const repo = createLocalStorageRepository({ storage, now: fixedNow })
     await repo.save(createSeedSite())
     const again = createLocalStorageRepository({ storage })
-    expect((await again.list())[0]!.name).toBe("Lindenweg 12")
+    expect((await again.list())[0]?.name).toBe("Lindenweg 12")
     expect(
-      (await again.get("site_seed"))!.panels[0]!.modules.length
+      (await again.get("site_seed"))?.panels[0]?.modules.length
     ).toBeGreaterThan(20)
   })
 })
@@ -308,7 +315,7 @@ describe("mock AI editor", () => {
       text: "F19 is the workshop compressor and the bench lights, behind FI1",
     })
     const next = applyOps(site, proposal.ops)
-    const f19 = findModuleByCode(next.panels[0]!, "F19")!
+    const f19 = must(findModuleByCode(must(next.panels[0]), "F19"))
     expect(f19.points.map((p) => [p.name, p.kind, p.roomId])).toEqual([
       ["Compressor", "appliance", "room_workshop"],
       ["Bench lights", "light", "room_workshop"],
@@ -333,7 +340,7 @@ describe("mock AI editor", () => {
       text: "F7 is the kitchen sockets and the dishwasher",
     })
     const next = applyOps(withRoom, proposal.ops)
-    const f7 = findModuleByCode(next.panels[0]!, "F7")!
+    const f7 = must(findModuleByCode(must(next.panels[0]), "F7"))
     expect(f7.label).toBe("Kitchen sockets, dishwasher")
     expect(f7.points.map((p) => p.kind)).toEqual(["socket", "appliance"])
   })
@@ -345,12 +352,12 @@ describe("mock AI editor", () => {
       text: "Port 15 garage workbench poe camera. Port 16-17 office. F18 B10",
     })
     const next = applyOps(site, proposal.ops)
-    expect(next.cabinets[0]!.ports.find((p) => p.n === 15)).toMatchObject({
+    expect(next.cabinets[0]?.ports.find((p) => p.n === 15)).toMatchObject({
       poe: true,
     })
-    expect(next.cabinets[0]!.ports.find((p) => p.n === 17)!.roomId).toBe(
+    expect(next.cabinets[0]?.ports.find((p) => p.n === 17)?.roomId).toBe(
       "room_office"
     )
-    expect(findModuleByCode(next.panels[0]!, "F18")!.rating).toBe("B10")
+    expect(findModuleByCode(must(next.panels[0]), "F18")?.rating).toBe("B10")
   })
 })

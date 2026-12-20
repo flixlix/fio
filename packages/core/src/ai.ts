@@ -44,7 +44,7 @@ export function guessPointKind(text: string): PointKind {
 }
 
 function capitalize(s: string) {
-  return s ? s[0]!.toUpperCase() + s.slice(1) : s
+  return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
 function escapeRegExp(s: string) {
@@ -99,7 +99,9 @@ function pickModule(
   panel: Panel,
   text: string
 ): { code: string; module: Module | null } | null {
-  const tokens = [...text.matchAll(codeToken)].map((m) => m[1]!)
+  const tokens = [...text.matchAll(codeToken)].flatMap((m) =>
+    m[1] ? [m[1]] : []
+  )
   for (const t of tokens) {
     const m = findModuleByCode(panel, t)
     if (m) return { code: m.code, module: m }
@@ -131,7 +133,7 @@ function proposePorts(
     )
     return true
   }
-  const ns = expandNumbers(m[1]!.replace(/\band\b/gi, ","))
+  const ns = expandNumbers((m[1] ?? "").replace(/\band\b/gi, ","))
   let rest = clause.replace(m[0], " ")
   const patch: PortPatch = {}
   const room = findRoomIn(site, rest)
@@ -145,7 +147,7 @@ function proposePorts(
   }
   const jack = /\bjack\s+([\w-]+(?:\s+(?:left|right|top|bottom))?)/i.exec(rest)
   if (jack) {
-    patch.jack = capitalize(jack[1]!)
+    patch.jack = capitalize(jack[1] ?? "")
     rest = rest.replace(jack[0], " ")
   }
   const device = cleanItem(
@@ -205,7 +207,7 @@ function proposeModule(
       rest
     )
   if (rcdMatch) {
-    const rcd = findModuleByCode(panel, rcdMatch[1]!.replace(/\s/g, ""))
+    const rcd = findModuleByCode(panel, (rcdMatch[1] ?? "").replace(/\s/g, ""))
     if (rcd?.type === "rcd" && module.type !== "rcd") {
       if (module.rcdId !== rcd.id) {
         patch.rcdId = rcd.id
@@ -215,14 +217,15 @@ function proposeModule(
     }
   }
   const rating = ratingToken.exec(rest)
-  if (rating && rating[1]!.toUpperCase() !== module.rating.toUpperCase()) {
-    patch.rating = rating[1]!.toUpperCase().replace("X", "×")
+  const ratingText = rating?.[1]?.toUpperCase().replace("X", "×") ?? ""
+  if (rating && ratingText && ratingText !== module.rating.toUpperCase()) {
+    patch.rating = ratingText
     out.changes.push(`${module.code} rating → ${patch.rating}`)
     rest = rest.replace(rating[0], " ")
   } else if (rating) rest = rest.replace(rating[0], " ")
   const room = findRoomIn(site, rest)
   const lead = /\b(?:is|are|feeds|powers|supplies|for|=|:)\s*(.*)$/i.exec(rest)
-  let body = (lead ? lead[1]! : rest).trim()
+  let body = (lead?.[1] ?? rest).trim()
   if (/^spare\b/i.test(body) || /^(unused|free|empty)\b/i.test(body)) {
     if (module.label !== "Spare") {
       patch.label = "Spare"

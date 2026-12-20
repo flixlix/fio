@@ -8,6 +8,8 @@ import {
   siteSchema,
   type Floor,
   type Module,
+  type ModuleType,
+  type PointKind,
   type Site,
 } from "./schema"
 
@@ -88,6 +90,19 @@ const prototypeSchema = z.object({
     .optional(),
 })
 
+const moduleTypeSchema = z.enum(moduleTypes)
+const pointKindSchema = z.enum(pointKinds)
+
+function moduleTypeOf(value: string | undefined): ModuleType {
+  const parsed = moduleTypeSchema.safeParse(value)
+  return parsed.success ? parsed.data : "breaker"
+}
+
+function pointKindOf(value: string | undefined): PointKind {
+  const parsed = pointKindSchema.safeParse(value)
+  return parsed.success ? parsed.data : "socket"
+}
+
 export function fromPrototype(value: unknown): Site {
   const parsed = prototypeSchema.safeParse(value)
   if (!parsed.success)
@@ -142,9 +157,7 @@ export function fromPrototype(value: unknown): Site {
     const modules: Module[] = sorted.map(({ m }, i) => {
       const id = createId("mod")
       if (m.id) idMap.set(m.id, id)
-      const type = (moduleTypes as readonly string[]).includes(m.type ?? "")
-        ? (m.type as Module["type"])
-        : "breaker"
+      const type = moduleTypeOf(m.type)
       return {
         id,
         code: m.code?.trim() || `?${i + 1}`,
@@ -157,22 +170,24 @@ export function fromPrototype(value: unknown): Site {
           Math.min(12, Math.round(m.units ?? defaultUnits(type)))
         ),
         rcdId: null,
-        points: (m.points ?? [])
-          .filter((p) => p.name?.trim())
-          .map((p) => ({
-            id: createId("pt"),
-            name: p.name!.trim(),
-            kind: (pointKinds as readonly string[]).includes(p.kind ?? "")
-              ? (p.kind as (typeof pointKinds)[number])
-              : "socket",
-            roomId: roomFor(p.room),
-          })),
+        points: (m.points ?? []).flatMap((p) => {
+          const name = p.name?.trim()
+          if (!name) return []
+          return [
+            {
+              id: createId("pt"),
+              name,
+              kind: pointKindOf(p.kind),
+              roomId: roomFor(p.room),
+            },
+          ]
+        }),
       }
     })
     sorted.forEach(({ m }, i) => {
       const target = m.rcd ? idMap.get(m.rcd) : undefined
-      const mod = modules[i]!
-      if (target && mod.type !== "rcd" && mod.type !== "main") {
+      const mod = modules[i]
+      if (mod && target && mod.type !== "rcd" && mod.type !== "main") {
         const rcd = modules.find((x) => x.id === target)
         if (rcd?.type === "rcd") mod.rcdId = target
       }
@@ -223,9 +238,9 @@ export function importSite(text: string): Site {
   }
   if (!value || typeof value !== "object")
     throw new ImportError("This is not a fio export.")
-  const obj = value as Record<string, unknown>
-  if (obj.format === EXPORT_FORMAT) return parseSite(obj.site)
-  if ("schemaVersion" in obj) return parseSite(obj)
-  if ("modules" in obj || "ports" in obj) return fromPrototype(obj)
+  if ("format" in value && value.format === EXPORT_FORMAT && "site" in value)
+    return parseSite(value.site)
+  if ("schemaVersion" in value) return parseSite(value)
+  if ("modules" in value || "ports" in value) return fromPrototype(value)
   throw new ImportError("This is not a fio export.")
 }
