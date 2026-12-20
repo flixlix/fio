@@ -36,8 +36,7 @@ struct SwitchTile: View {
     private var ink: Color {
         switch state {
         case .off: .fioOffInk
-        case .mapped: .secondary
-        case .todo, .dimmed: .primary
+        case .todo, .mapped, .dimmed: .primary
         }
     }
 
@@ -84,13 +83,14 @@ struct RowStrip: View {
 
     @State private var width: CGFloat = 0
     @State private var taps = 0
-    private let minimumSlot: CGFloat = 26
+    private let minimumSlot: CGFloat = 40
     private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     private var modules: [Module] { panel.modules.filter { $0.row == row } }
     private var used: Int { modules.reduce(0) { $0 + max(1, $1.units) } }
-    private var columns: Int { max(panel.unitsPerRow, used, 1) }
     private var free: Int { max(0, panel.unitsPerRow - used) }
+    private var showsFree: Bool { showsFreeSlots && free > 0 }
+    private var columns: Int { max(1, modules.count + (showsFree ? 1 : 0)) }
 
     private var contentWidth: CGFloat {
         max(width, CGFloat(columns) * minimumSlot)
@@ -104,17 +104,16 @@ struct RowStrip: View {
                         tile(module)
                             .frame(height: height)
                             .overlay(alignment: .trailing) {
-                                if module.id != modules.last?.id || free > 0 {
+                                if module.id != modules.last?.id || showsFree {
                                     Rectangle().fill(Color(.separator)).frame(width: 0.5)
                                 }
                             }
                             .id(module.id)
-                            .layoutValue(key: ModuleUnits.self, value: max(1, module.units))
+                            .layoutValue(key: ModuleUnits.self, value: 1)
                     }
-                    if showsFreeSlots, free > 0 {
+                    if showsFree {
                         FreeSlots(units: free)
                             .frame(height: height)
-                            .layoutValue(key: ModuleUnits.self, value: free)
                     }
                 }
                 .frame(width: contentWidth, height: height)
@@ -126,7 +125,7 @@ struct RowStrip: View {
         }
         .frame(height: height)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .background(Color(.systemBackground))
+        .background(Color.fioCell)
         .clipShape(shape)
         .overlay { shape.strokeBorder(Color(.separator), lineWidth: 0.5) }
         .sensoryFeedback(.selection, trigger: taps)

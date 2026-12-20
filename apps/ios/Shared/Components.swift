@@ -17,6 +17,7 @@ extension Color {
         })
     }
 
+    static let fioCell = Color(light: 0xFFFFFF, dark: 0x2C2C2E)
     static let fioAccent = Color(light: 0x432DD7, dark: 0x7C86FF)
     static let fioOff = Color(light: 0xF2A900, dark: 0xFFC23D)
     static let fioOffInk = Color(light: 0x1A1300, dark: 0x1A1300)
@@ -195,9 +196,8 @@ struct Callout: View {
     var body: some View {
         Text(text)
             .font(.fio(.callout))
+            .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

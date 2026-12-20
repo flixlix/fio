@@ -54,7 +54,7 @@ struct PortDetailView: View {
                     )
                     Callout(text: callout(port), tone: .network)
                     if let cabinet = index.cabinet(id: cabinetID) {
-                        PatchPanelGrid(cabinet: cabinet, highlighted: n, compact: true)
+                        PatchPanelGrid(cabinet: cabinet, highlighted: n)
                             .accessibilityHidden(true)
                     }
                 }
@@ -62,7 +62,6 @@ struct PortDetailView: View {
 
                 if let port {
                     Section("Details") {
-                        LabeledContent("Leads to", value: index.title(ofPort: n, cabinetID: cabinetID))
                         LabeledContent("Device", value: port.deviceText)
                         LabeledContent("Switch", value: port.poe ? "Port \(n) · PoE" : "Port \(n)")
                     }

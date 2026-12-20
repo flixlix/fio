@@ -37,7 +37,6 @@ struct DINRailLayout: Layout {
 struct PatchPanelGrid: View {
     let cabinet: Cabinet
     var highlighted: Int?
-    var compact = false
     var onTap: ((Int) -> Void)?
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 0.5), count: 8)
@@ -66,8 +65,7 @@ struct PatchPanelGrid: View {
         let tile = PortTile(
             n: n,
             inUse: !(cabinet.ports.first { $0.n == n }?.device.isEmpty ?? true),
-            isHighlighted: highlighted == n,
-            isDimmed: compact && highlighted != nil && highlighted != n
+            isHighlighted: highlighted == n
         )
         if let onTap {
             Button { onTap(n) } label: { tile }
@@ -82,18 +80,16 @@ struct PortTile: View {
     let n: Int
     var inUse = false
     var isHighlighted = false
-    var isDimmed = false
 
     var body: some View {
-        Text("\(n)")
+        Text("P\(n)")
             .font(.fio(.footnote, inUse || isHighlighted ? .semibold : .regular, mono: true))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(isHighlighted ? Color.fioOffInk : inUse ? Color.primary : Color(.tertiaryLabel))
             .frame(maxWidth: .infinity, minHeight: 40)
-            .background(isHighlighted ? Color.fioOff : Color(.systemBackground))
-            .opacity(isDimmed ? 0.4 : 1)
+            .background(isHighlighted ? Color.fioOff : Color.fioCell)
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n), free")

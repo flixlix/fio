@@ -146,12 +146,13 @@ private struct PickSwitchSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     SwitchPicker(site: site, selection: $selection, state: state)
                     if let selection, let module = site.module(selection), let panel = site.panel(id: selection.panelId) {
-                        Text("\(module.code) · \(Position.short(module, in: panel))")
+                        Text("\(module.code) · \(Position.words(module, in: panel))")
                             .font(.fio(.subheadline, .semibold))
                     }
                 }
                 .padding(20)
             }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Pick a switch")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -168,6 +169,7 @@ private struct PickSwitchSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color(.systemGroupedBackground))
     }
 }
 
@@ -492,7 +494,7 @@ struct NameThingView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         SwitchPicker(site: editor.site, selection: $hunch, state: { editor.state(of: $0) })
                         if let hunch, let module = editor.site.module(hunch), let panel = editor.site.panel(id: hunch.panelId) {
-                            Text("Start with \(module.code) · \(Position.short(module, in: panel))")
+                            Text("Start with \(module.code) · \(Position.words(module, in: panel))")
                                 .font(.fio(.subheadline, .semibold))
                         }
                     }
