@@ -354,25 +354,52 @@ struct AnswerView: View {
     let moduleID: String
     var pointIDs: [String] = []
 
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         SiteContent { index in
             if let module = index.module(id: moduleID) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                let page = ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
                         AnswerCard(need: need, module: module, pointIDs: pointIDs, index: index, isCard: false)
-                        FeedsList(module: module, index: index)
+                        if need == .code || pointIDs.isEmpty {
+                            FeedsList(module: module, index: index)
+                        }
                         SafetyNote()
                     }
                     .padding(20)
                 }
-                .background(Color(.systemGroupedBackground))
+                .background(Color(.systemBackground))
                 .navigationTitle(need == .code ? index.title(of: module) : module.code)
                 .navigationBarTitleDisplayMode(.inline)
+                if need == .code {
+                    page
+                } else {
+                    page.flowBottomBar {
+                        PrimaryButton(need == .job ? "It’s off" : "It’s back on", tint: .primary, ink: Color(.systemBackground)) {
+                            model.findPath = []
+                        }
+                        if let next = fallback(for: module, in: index) {
+                            Button("That didn’t work") {
+                                model.findPath.append(.answer(need, moduleID: next.id, pointIDs: pointIDs))
+                            }
+                            .font(.fio(.body))
+                            .tint(.secondary)
+                            .frame(minHeight: 44)
+                        }
+                    }
+                }
             } else {
                 ContentUnavailableView("Not on this panel", systemImage: "questionmark.square.dashed")
             }
         }
         .toolbar { ShareSiteLinkButton(route: .module(moduleID)) }
+    }
+
+    private func fallback(for module: Module, in index: SiteIndex) -> Module? {
+        if module.type == .breaker, let rcd = index.rcd(protecting: module) { return rcd }
+        guard module.type != .main else { return nil }
+        return index.panel(of: module)?.modules.first { $0.type == .main }
     }
 }
 
@@ -387,24 +414,28 @@ struct AnswerCard: View {
         let panel = index.panel(of: module)
         let rcd = index.rcd(protecting: module)
         VStack(alignment: .leading, spacing: 16) {
-            if need == .off, module.type != .main {
-                Text("Most likely").font(.fio(.subheadline, .medium)).foregroundStyle(.secondary)
-            }
-            HStack(spacing: 14) {
-                CodeBadge(module: module, size: .large)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(need.heading(for: module)).fioHeading(.title2)
-                    if let summary = summary {
-                        Text(summary).font(.fio(.body))
-                    }
+            VStack(alignment: .leading, spacing: 8) {
+                if let eyebrow {
+                    Text(eyebrow).font(.fio(.subheadline)).foregroundStyle(.secondary)
+                }
+                Text(need.heading(for: module)).fioHeading(.largeTitle)
+                if let summary, need == .code || pointIDs.isEmpty {
+                    Text(summary).font(.fio(.body))
+                }
+                if let panel {
+                    Text(Position.sentence(module, in: panel, panelCount: index.site.panels.count))
+                        .font(.fio(.body))
                 }
             }
             if let panel {
-                Text(Position.sentence(module, in: panel, panelCount: index.site.panels.count))
-                    .font(.fio(.title3, .semibold))
-                RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id, showsFreeSlots: false)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 8) {
+                    RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id, showsFreeSlots: false)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                    Text("\(Position.stepper(module.row, of: max(1, panel.rowCount))) · \(panel.name)")
+                        .font(.fio(.footnote))
+                        .foregroundStyle(.secondary)
+                }
             }
             if let meta { Text(meta).font(.fio(.subheadline)).foregroundStyle(.secondary) }
             switch module.type {
@@ -412,7 +443,9 @@ struct AnswerCard: View {
                 if need == .off, let rcd, let panel {
                     RcdCheckCard(module: module, rcd: rcd, panel: panel, index: index)
                 } else {
-                    AlsoCutsCard(module: module, others: others, index: index)
+                    if !pointIDs.isEmpty {
+                        AlsoCutsCard(module: module, others: others, index: index)
+                    }
                 }
             case .rcd:
                 RcdResetCard(rcd: module, index: index, expanded: need == .off)
@@ -425,6 +458,15 @@ struct AnswerCard: View {
             }
         }
         .padding(.vertical, isCard ? 6 : 0)
+    }
+
+    private var eyebrow: String? {
+        if need == .off, module.type != .main, pointIDs.isEmpty { return "Most likely" }
+        let picked = module.points.filter { pointIDs.contains($0.id) }
+        guard let first = picked.first else { return nil }
+        let names = picked.count == 1 ? first.name : Lookup.join(picked.map(\.name))
+        guard let room = index.roomName(first.roomId) else { return names }
+        return "\(names) · \(room)"
     }
 
     private var summary: String? {
@@ -460,20 +502,29 @@ struct AlsoCutsCard: View {
     let index: SiteIndex
 
     var body: some View {
-        if !others.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(module.code) also cuts \(others.count == 1 ? "one more thing" : "\(others.count) more things")")
-                    .font(.fio(.body, .semibold))
-                Text(Lookup.join(others.map { point in
-                    guard let room = index.roomName(point.roomId) else { return point.name }
-                    return "\(point.name) (\(room))"
-                }))
-                .font(.fio(.subheadline))
+        if others.isEmpty {
+            Text("Nothing else is on this switch.")
+                .font(.fio(.callout))
                 .foregroundStyle(.secondary)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("This also turns off")
+                    .font(.fio(.subheadline, .medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.bottom, 4)
+                ForEach(others) { point in
+                    HStack {
+                        Text(point.name)
+                        Spacer()
+                        if let room = index.roomName(point.roomId) {
+                            Text(room).foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.fio(.body))
+                    .padding(.vertical, 8)
+                    Divider()
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
     }
 }

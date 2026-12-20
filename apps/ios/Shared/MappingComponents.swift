@@ -21,9 +21,10 @@ struct SwitchTile: View {
             .padding(.horizontal, 2)
             .foregroundStyle(ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background {
+            .overlay {
                 if state == .off {
-                    Rectangle().fill(Color.fioOff)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.fioAccent, lineWidth: 2)
                 }
             }
             .opacity(state == .dimmed ? 0.3 : 1)
@@ -35,8 +36,8 @@ struct SwitchTile: View {
 
     private var ink: Color {
         switch state {
-        case .off: .fioOffInk
-        case .todo, .mapped, .dimmed: .primary
+        case .off: .fioAccent
+        case .todo, .mapped, .dimmed: .secondary
         }
     }
 
@@ -83,14 +84,14 @@ struct RowStrip: View {
 
     @State private var width: CGFloat = 0
     @State private var taps = 0
-    private let minimumSlot: CGFloat = 40
+    private let minimumSlot: CGFloat = 28
     private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     private var modules: [Module] { panel.modules.filter { $0.row == row } }
     private var used: Int { modules.reduce(0) { $0 + max(1, $1.units) } }
     private var free: Int { max(0, panel.unitsPerRow - used) }
     private var showsFree: Bool { showsFreeSlots && free > 0 }
-    private var columns: Int { max(1, modules.count + (showsFree ? 1 : 0)) }
+    private var columns: Int { max(1, used + (showsFree ? free : 0)) }
 
     private var contentWidth: CGFloat {
         max(width, CGFloat(columns) * minimumSlot)
@@ -109,11 +110,12 @@ struct RowStrip: View {
                                 }
                             }
                             .id(module.id)
-                            .layoutValue(key: ModuleUnits.self, value: 1)
+                            .layoutValue(key: ModuleUnits.self, value: max(1, module.units))
                     }
                     if showsFree {
                         FreeSlots(units: free)
                             .frame(height: height)
+                            .layoutValue(key: ModuleUnits.self, value: free)
                     }
                 }
                 .frame(width: contentWidth, height: height)

@@ -87,9 +87,15 @@ struct PortTile: View {
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(isHighlighted ? Color.fioOffInk : inUse ? Color.primary : Color(.tertiaryLabel))
+            .foregroundStyle(isHighlighted ? Color.fioAccent : inUse ? Color.primary : Color(.tertiaryLabel))
             .frame(maxWidth: .infinity, minHeight: 40)
-            .background(isHighlighted ? Color.fioOff : Color.fioCell)
+            .background(Color.fioCell)
+            .overlay {
+                if isHighlighted {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.fioAccent, lineWidth: 2)
+                }
+            }
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n), free")

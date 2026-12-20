@@ -210,7 +210,7 @@ struct WalkView: View {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
-                        Circle().fill(Color.fioOff).frame(width: 10, height: 10)
+                        Circle().fill(Color.fioAccent).frame(width: 10, height: 10)
                         Text("Switched off").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
                     }
                     Text(code).font(.fio(.largeTitle, .semibold, mono: true))
@@ -263,7 +263,7 @@ struct WalkView: View {
                             roomFor = point
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioOff).font(.title3)
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioAccent).font(.title3)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(point.name)
                                     Text(meta(point)).font(.fio(.footnote)).foregroundStyle(.secondary)
@@ -606,7 +606,7 @@ struct FlipView: View {
                 }
                 SecondaryButton("See what’s left") { navigator.push(.review) }
             case nil:
-                PrimaryButton("Yes, it’s off", tint: .fioOff, ink: .fioOffInk) { yes(ref, module) }
+                PrimaryButton("Yes, it’s off") { yes(ref, module) }
                 SecondaryButton("No, still on", action: no)
                 if let module {
                     Text("If it’s still on, switch \(module.code) back on and fio shows the next one.")
