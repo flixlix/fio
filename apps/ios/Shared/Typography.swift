@@ -4,13 +4,23 @@ import UIKit
 enum FioWeight {
     case regular
     case medium
-    case bold
+    case semibold
 
-    var postScriptName: String {
+    func postScriptName(mono: Bool) -> String {
+        switch (self, mono) {
+        case (.regular, false): "Geist-Regular"
+        case (.medium, false): "Geist-Medium"
+        case (.semibold, false): "Geist-SemiBold"
+        case (.regular, true), (.medium, true): "GeistMono-Regular"
+        case (.semibold, true): "GeistMono-SemiBold"
+        }
+    }
+
+    var systemWeight: UIFont.Weight {
         switch self {
-        case .regular: "Satoshi-Regular"
-        case .medium: "Satoshi-Medium"
-        case .bold: "Satoshi-Bold"
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
         }
     }
 }
@@ -52,15 +62,15 @@ extension Font.TextStyle {
 }
 
 extension Font {
-    static func fio(_ style: Font.TextStyle, _ weight: FioWeight = .regular) -> Font {
-        .custom(weight.postScriptName, size: style.defaultSize, relativeTo: style)
+    static func fio(_ style: Font.TextStyle, _ weight: FioWeight = .regular, mono: Bool = false) -> Font {
+        .custom(weight.postScriptName(mono: mono), size: style.defaultSize, relativeTo: style)
     }
 }
 
 extension UIFont {
     static func fio(_ style: Font.TextStyle, _ weight: FioWeight = .regular) -> UIFont {
-        let base = UIFont(name: weight.postScriptName, size: style.defaultSize)
-            ?? .systemFont(ofSize: style.defaultSize, weight: weight == .bold ? .bold : weight == .medium ? .medium : .regular)
+        let base = UIFont(name: weight.postScriptName(mono: false), size: style.defaultSize)
+            ?? .systemFont(ofSize: style.defaultSize, weight: weight.systemWeight)
         return UIFontMetrics(forTextStyle: style.uiTextStyle).scaledFont(for: base)
     }
 }
@@ -70,8 +80,8 @@ enum FioAppearance {
     static func apply() {
         let navigation = UINavigationBarAppearance()
         navigation.configureWithDefaultBackground()
-        navigation.largeTitleTextAttributes = [.font: UIFont.fio(.largeTitle, .bold)]
-        navigation.titleTextAttributes = [.font: UIFont.fio(.headline, .bold)]
+        navigation.largeTitleTextAttributes = [.font: UIFont.fio(.largeTitle, .semibold)]
+        navigation.titleTextAttributes = [.font: UIFont.fio(.headline, .semibold)]
         let button = UIBarButtonItemAppearance()
         button.normal.titleTextAttributes = [.font: UIFont.fio(.body, .medium)]
         navigation.buttonAppearance = button

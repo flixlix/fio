@@ -147,9 +147,9 @@ struct CodeBadge: View {
 
     private var font: Font {
         switch size {
-        case .small: .fio(.subheadline, .bold)
-        case .regular: .fio(.body, .bold)
-        case .large: .fio(.title2, .bold)
+        case .small: .fio(.subheadline, .semibold, mono: true)
+        case .regular: .fio(.body, .semibold, mono: true)
+        case .large: .fio(.title2, .semibold, mono: true)
         }
     }
 
@@ -218,7 +218,7 @@ struct DetailHeader: View {
         HStack(spacing: 14) {
             badge
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.fio(.title2, .bold))
+                Text(title).font(.fio(.title2, .semibold))
                 Text(subtitle).font(.fio(.subheadline)).foregroundStyle(.secondary)
             }
         }

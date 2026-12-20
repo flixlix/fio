@@ -33,9 +33,9 @@ swift test
 
 ## Font
 
-The app and the App Clip use Satoshi from Fontshare: Regular for body text, Medium for UI labels (buttons, tab bar, segmented controls), Bold for headings and codes. `Font.fio(_:_:)` in `Shared/Typography.swift` wraps `Font.custom(_:size:relativeTo:)`, so Dynamic Type still scales it; `FioAppearance` sets the same faces on navigation bars, the tab bar and segmented controls through `UIFontMetrics`.
+The app and the App Clip use Geist: Regular for body text, Medium for UI labels (buttons, tab bar, segmented controls), SemiBold for headings, and Geist Mono for breaker and port codes. `Font.fio(_:_:mono:)` in `Shared/Typography.swift` wraps `Font.custom(_:size:relativeTo:)`, so Dynamic Type still scales it; `FioAppearance` sets the same faces on navigation bars, the tab bar and segmented controls through `UIFontMetrics`.
 
-The font files are not in the repo. `xcodegen generate` runs `scripts/fetch-fonts.sh`, which downloads the official files from Fontshare, copies Regular, Medium, Bold and the licence into `Shared/Resources/Fonts`, and checks their hashes. The ITF Free Font License lets us embed the unmodified files in our own app but not redistribute them, so they stay out of git; committing them would keep the repo from going public. Without the files the app falls back to the system font.
+The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm package (1.10.0) and are licensed under the SIL Open Font License; `OFL.txt` sits next to them. Both targets register them through `UIAppFonts`.
 
 ## Screens
 

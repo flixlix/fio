@@ -47,7 +47,7 @@ struct ScannerSheet: View {
                     .font(.fio(.subheadline))
                     .foregroundStyle(.secondary)
             } else {
-                Text("Read from the label").font(.fio(.headline, .bold))
+                Text("Read from the label").font(.fio(.headline, .semibold))
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(labels.enumerated()), id: \.offset) { _, label in

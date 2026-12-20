@@ -97,7 +97,7 @@ struct ResultCard: View {
                 CodeBadge(module: module, size: .large)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(module.type == .breaker ? "Switch off \(module.code)" : "Open \(module.code)")
-                        .font(.fio(.title3, .bold))
+                        .font(.fio(.title3, .semibold))
                     Text([module.label, index.meta(of: module)].filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.fio(.subheadline))
                         .foregroundStyle(.secondary)
@@ -139,7 +139,7 @@ struct ResultCard: View {
             HStack(spacing: 14) {
                 CodeBadge(port: n, size: .large)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(index.portLabel(n, cabinetID: cabinetID)).font(.fio(.title3, .bold))
+                    Text(index.portLabel(n, cabinetID: cabinetID)).font(.fio(.title3, .semibold))
                     Text(["Switch port \(n)", port?.deviceText, port?.poe == true ? "PoE" : nil].compactMap { $0 }.joined(separator: " · "))
                         .font(.fio(.subheadline))
                         .foregroundStyle(.secondary)

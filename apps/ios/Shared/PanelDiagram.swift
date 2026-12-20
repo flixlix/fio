@@ -90,7 +90,7 @@ struct ModuleTile: View {
     var body: some View {
         VStack(spacing: compact ? 4 : 6) {
             Text(module.code)
-                .font(compact ? .fio(.caption2, .bold) : .fio(.caption, .bold))
+                .font(compact ? .fio(.caption2, .semibold, mono: true) : .fio(.caption, .semibold, mono: true))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             RoundedRectangle(cornerRadius: 3, style: .continuous)
@@ -174,7 +174,7 @@ struct PortTile: View {
     var body: some View {
         VStack(spacing: 3) {
             Text("\(n)")
-                .font(.fio(.caption2))
+                .font(.fio(.caption2, mono: true))
                 .monospacedDigit()
                 .foregroundStyle(inUse ? .white : Color(white: 0.6))
             RoundedRectangle(cornerRadius: 2)
