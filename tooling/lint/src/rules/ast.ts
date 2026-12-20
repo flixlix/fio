@@ -2,7 +2,7 @@ import type { ESTree } from "vite-plus/lint/plugins"
 
 type Node = ESTree.Node
 
-export function isNode(value: unknown): value is Node {
+function isNode(value: unknown): value is Node {
   return (
     typeof value === "object" &&
     value !== null &&

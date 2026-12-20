@@ -89,7 +89,7 @@ class ComplexityCounter {
   }
 }
 
-export function cognitiveComplexity(root: Node): number {
+function cognitiveComplexity(root: Node): number {
   const counter = new ComplexityCounter()
   counter.visitAll(childrenOf(root), 0)
   return counter.score

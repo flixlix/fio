@@ -1,7 +1,7 @@
 import { applyOps } from "@workspace/core"
 import type { Op, Site } from "@workspace/core"
 
-export type EditorState = {
+type EditorState = {
   site: Site
   past: Site[]
   future: Site[]

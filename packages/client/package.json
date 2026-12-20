@@ -14,7 +14,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^22.20.8",
     "@workspace/api": "workspace:*",
     "@workspace/db": "workspace:*",

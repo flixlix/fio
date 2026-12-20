@@ -54,7 +54,7 @@ function routeOf(method: string, url: string) {
 
 export type FakeApi = { url: string; close: () => void }
 
-export async function startFakeApi(): Promise<FakeApi> {
+async function startFakeApi(): Promise<FakeApi> {
   const handlers = routes(createMemoryRepository())
   const server = createServer(
     (request: IncomingMessage, response: ServerResponse) => {

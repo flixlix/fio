@@ -15,9 +15,7 @@
     "@remixicon/react": "^4.9.0",
     "@sentry/cloudflare": "^11.28.0",
     "@tailwindcss/vite": "^4",
-    "@tanstack/react-devtools": "latest",
     "@tanstack/react-router": "latest",
-    "@tanstack/react-router-devtools": "latest",
     "@tanstack/react-start": "latest",
     "@workspace/api": "workspace:*",
     "@workspace/auth": "workspace:*",
@@ -32,7 +30,6 @@
     "drizzle-orm": "^0.45.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

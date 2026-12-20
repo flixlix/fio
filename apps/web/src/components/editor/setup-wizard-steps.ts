@@ -16,7 +16,6 @@ export const setupSearchSchema = z.object({
   step: z.enum(steps).exactOptional(),
   ...panelSearchShape,
 })
-export type SetupSearch = z.output<typeof setupSearchSchema>
 
 export const stepInfo: Record<
   Step,

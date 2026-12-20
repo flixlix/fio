@@ -33,7 +33,7 @@ async function waitForPort(port: number, deadline: number): Promise<void> {
   await waitForPort(port, deadline)
 }
 
-export function hasLocalDatabase(root: string) {
+function hasLocalDatabase(root: string) {
   return existsSync(
     path.join(root, "packages", "db", "scripts", "dev-server.ts")
   )

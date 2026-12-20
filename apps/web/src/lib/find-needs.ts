@@ -38,7 +38,7 @@ const needs: Record<Need, NeedCopy> = {
 
 const EXAMPLE_AT = 3
 
-export function exampleCode(index: SiteIndex) {
+function exampleCode(index: SiteIndex) {
   return (
     index.breakers.at(EXAMPLE_AT)?.code ?? index.breakers.at(0)?.code ?? "A4"
   )

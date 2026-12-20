@@ -5,7 +5,7 @@ import { memberRoles, shareVisibilities } from "@workspace/db"
 const maxMutationIdLength = 128
 const maxLinkNameLength = 80
 
-export const errorSchema = z.object({ error: z.string() }).openapi("Error")
+const errorSchema = z.object({ error: z.string() }).openapi("Error")
 
 export const siteIdParams = z.object({
   siteId: z

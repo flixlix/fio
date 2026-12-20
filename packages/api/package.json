@@ -13,11 +13,9 @@
     "@hono/zod-openapi": "^1.6.4",
     "@workspace/core": "workspace:*",
     "@workspace/db": "workspace:*",
-    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.27"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^22.20.8",
     "typescript": "^6.0.3",
     "vite-plus": "catalog:",

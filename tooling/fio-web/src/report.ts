@@ -12,7 +12,7 @@ function rowLabel(screen: Screen) {
   return `${viewport}${theme === "dark" ? " dark" : ""} ${screen.after.path}`
 }
 
-export function summaryLine(result: Verdict, compared = true) {
+function summaryLine(result: Verdict, compared = true) {
   const t = result.fresh
   return [
     `console ${String(t.console)}`,

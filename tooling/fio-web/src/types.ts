@@ -6,7 +6,7 @@ export const viewports = {
 } as const
 
 export type ViewportName = keyof typeof viewports
-export type Theme = "light" | "dark"
+type Theme = "light" | "dark"
 export type Variant = { viewport: ViewportName; theme: Theme }
 
 export type Findings = {

@@ -6,7 +6,7 @@ import { nightlyBackup } from "./backup-job"
 import { sendEmail } from "./email"
 import type { EmailJob, WorkerEnv } from "./env"
 
-export type ScheduledJob = (env: WorkerEnv, cron: string) => Promise<void>
+type ScheduledJob = (env: WorkerEnv, cron: string) => Promise<void>
 
 const scheduledJobs: ScheduledJob[] = [nightlyBackup]
 

@@ -6,7 +6,7 @@ import { account } from "./account"
 import type { Flow, FlowContext } from "./types"
 import { inSequence } from "./util"
 
-export const site = "site_seed"
+const site = "site_seed"
 const viewer = `/s/${site}`
 
 const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [

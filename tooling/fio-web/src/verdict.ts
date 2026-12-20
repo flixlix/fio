@@ -6,7 +6,7 @@ import type { DiffResult } from "./diff"
 import type { Findings, Shot, SideResult } from "./types"
 import { variantName } from "./types"
 
-export const shiftLimit = 0.1
+const shiftLimit = 0.1
 
 export type Screen = {
   id: string
@@ -15,7 +15,7 @@ export type Screen = {
   diff: (DiffResult & { file: string }) | null
 }
 
-export type Regression = { id: string; kind: string; detail: string }
+type Regression = { id: string; kind: string; detail: string }
 
 export type Verdict = {
   verdict: "Accept" | "Refuse"

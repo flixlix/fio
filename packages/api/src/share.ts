@@ -25,7 +25,7 @@ export function viewOf(link: ShareLink): ShareLinkView {
   }
 }
 
-export function shareUrl(publicUrl: string, token: string): string {
+function shareUrl(publicUrl: string, token: string): string {
   return new URL(`/s/${token}`, publicUrl).toString()
 }
 

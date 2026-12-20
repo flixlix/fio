@@ -1,7 +1,7 @@
 import { layoutPanel, roomIndex, siteIssues, siteStats } from "@workspace/core"
 import type { Cabinet, Issue, Module, Panel, Site } from "@workspace/core"
 
-export function moduleLine(m: Module) {
+function moduleLine(m: Module) {
   const label = m.label === "" ? m.type : m.label
   const points = m.points.length > 0 ? ` (${String(m.points.length)})` : ""
   return `${m.code} ${label}${points}`
