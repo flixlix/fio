@@ -23,6 +23,16 @@ const rules: readonly Rule[] = [
   { pattern: /^apps\/web\/src\/routes\/setup\//u, flows: ["setup"] },
   {
     pattern:
+      /^apps\/web\/src\/(?:routes\/sign-in|components\/(?:sign-in-form|account-bar)|lib\/(?:use-sign-in|auth-client))/u,
+    flows: ["home", "sign-in", "synced"],
+  },
+  {
+    pattern: /^apps\/web\/src\/(?:server\/|server\.ts|lib\/repository)/u,
+    flows: "all",
+  },
+  { pattern: /^packages\/(?:api|auth|client|db)\//u, flows: "all" },
+  {
+    pattern:
       /^apps\/web\/src\/(?:routes\/edit\/|components\/editor\/|lib\/editor)/u,
     flows: ["edit-breaker"],
   },

@@ -59,7 +59,7 @@ export async function sh(
   return out
 }
 
-async function freePort(): Promise<number> {
+export async function freePort(): Promise<number> {
   const server = createServer()
   server.listen(0, "127.0.0.1")
   await once(server, "listening")
@@ -88,18 +88,47 @@ export async function buildApp(root: string) {
   await exec({ cwd: root, command: "pnpm", args: ["--filter", "web", "build"] })
 }
 
-async function exitOf(
+export async function exitOf(
   child: ReturnType<typeof spawn>,
   log: string
 ): Promise<never> {
   const code = await exitCode(child, "exit")
-  throw new Error(`The app server exited with ${String(code)}; see ${log}`)
+  throw new Error(
+    `A process fio-web started exited with ${String(code)}; see ${log}`
+  )
 }
 
-export async function serveApp(root: string, log: string): Promise<RunningApp> {
+export type Spawned = { child: ReturnType<typeof spawn>; stop: () => void }
+
+export function spawnLogged(command: Command & { log: string }): Spawned {
+  mkdirSync(path.dirname(command.log), { recursive: true })
+  const output = openSync(command.log, "a")
+  const child = spawn("pnpm", [...command.args], {
+    cwd: command.cwd,
+    env: { ...processEnv, ...command.env },
+    stdio: ["ignore", output, output],
+    detached: true,
+  })
+  const stop = () => {
+    if (child.exitCode !== null || typeof child.pid !== "number") return
+    try {
+      process.kill(-child.pid, "SIGTERM")
+    } catch {
+      child.kill("SIGTERM")
+    }
+  }
+  return { child, stop }
+}
+
+export type ServeOptions = {
+  root: string
+  log: string
+  env?: (url: string) => Record<string, string>
+}
+
+export async function serveApp(options: ServeOptions): Promise<RunningApp> {
   const port = await freePort()
-  mkdirSync(path.dirname(log), { recursive: true })
-  const output = openSync(log, "a")
+  const url = `http://127.0.0.1:${String(port)}`
   const args = [
     "--filter",
     "web",
@@ -111,30 +140,24 @@ export async function serveApp(root: string, log: string): Promise<RunningApp> {
     "--strictPort",
     "--bypass-lock",
   ]
-  const child = spawn("pnpm", args, {
-    cwd: root,
-    stdio: ["ignore", output, output],
-    detached: true,
+  const env = options.env?.(url) ?? {}
+  const app = spawnLogged({
+    cwd: options.root,
+    command: "pnpm",
+    args,
+    env,
+    log: options.log,
   })
-  const url = `http://127.0.0.1:${String(port)}`
-  const stop = () => {
-    if (child.exitCode !== null || typeof child.pid !== "number") return
-    try {
-      process.kill(-child.pid, "SIGTERM")
-    } catch {
-      child.kill("SIGTERM")
-    }
-  }
   try {
     await Promise.race([
       waitUntilUp(`${url}/`, Date.now() + startupMs),
-      exitOf(child, log),
+      exitOf(app.child, options.log),
     ])
   } catch (error) {
-    stop()
+    app.stop()
     throw error
   }
-  return { url, stop }
+  return { url, stop: app.stop }
 }
 
 export async function resolveRef(root: string, ref: string) {
