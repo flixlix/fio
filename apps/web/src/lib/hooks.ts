@@ -1,7 +1,13 @@
 import * as React from "react"
 
 const REVOKE_DELAY_MS = 1000
-const nonTextInputs = new Set(["checkbox", "radio", "button", "submit", "range"])
+const nonTextInputs = new Set([
+  "checkbox",
+  "radio",
+  "button",
+  "submit",
+  "range",
+])
 
 export function useMediaQuery(query: string, fallback = false): boolean {
   const subscribe = React.useCallback(
