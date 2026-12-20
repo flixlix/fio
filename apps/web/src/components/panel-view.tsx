@@ -118,6 +118,7 @@ export function PanelView({
                 <ModuleCell
                   key={m.id}
                   module={m}
+                  edge={edgeOf(m, panel.cols)}
                   mini={mini}
                   selected={selected === m.key}
                   related={related.has(m.key)}
@@ -191,14 +192,33 @@ function ModuleFace({
   )
 }
 
+type Edge = "start" | "end" | "both" | "none"
+
+const EDGE: Record<Edge, string> = {
+  start: "rounded-l-[calc(var(--radius-2xl)-1px)]",
+  end: "rounded-r-[calc(var(--radius-2xl)-1px)]",
+  both: "rounded-[calc(var(--radius-2xl)-1px)]",
+  none: "",
+}
+
+function edgeOf(m: PanelModule, cols: number): Edge {
+  const start = m.slot === 1
+  const end = m.slot - 1 + m.units >= cols
+  if (start && end) return "both"
+  if (start) return "start"
+  return end ? "end" : "none"
+}
+
 function ModuleCell({
   module: m,
+  edge,
   mini,
   selected,
   related,
   dimmed,
 }: {
   module: PanelModule
+  edge: Edge
   mini: boolean
   selected: boolean
   related: boolean
@@ -214,7 +234,7 @@ function ModuleCell({
   if (mini) {
     return (
       <div
-        className={cn(CELL, "h-12 items-center justify-center")}
+        className={cn(CELL, EDGE[edge], "h-12 items-center justify-center")}
         style={style}
         {...dataState}
       >
@@ -234,6 +254,7 @@ function ModuleCell({
       data-col={m.slot}
       className={cn(
         CELL,
+        EDGE[edge],
         "h-24 gap-1 px-2 pt-3 hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-muted lg:h-28"
       )}
       style={style}

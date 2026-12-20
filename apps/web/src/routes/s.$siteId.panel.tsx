@@ -1,4 +1,4 @@
-import { RiArrowRightSLine, RiLayoutGridLine } from "@remixicon/react"
+import { RiLayoutGridLine } from "@remixicon/react"
 import { createFileRoute, getRouteApi } from "@tanstack/react-router"
 import {
   Empty,
@@ -9,10 +9,7 @@ import {
 } from "@workspace/ui/components/empty"
 import { useEffect, useRef } from "react"
 
-import { CodeBadge } from "@/components/code-badge"
-import { ItemLink } from "@/components/item-link"
 import { PanelView } from "@/components/panel-view"
-import { locationOf } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
@@ -86,7 +83,6 @@ function PanelSection({
   selectedKey: string
   showName: boolean
 }) {
-  const selected = selectedKey.toUpperCase()
   return (
     <section className="flex flex-col gap-4">
       {showName && (
@@ -95,40 +91,6 @@ function PanelSection({
         </h2>
       )}
       <PanelView panel={panel} selectedKey={selectedKey} />
-      <div className="flex flex-col gap-2 pt-2">
-        <h3 className="text-sm font-medium text-muted-foreground">
-          Everything on {showName ? panel.panel.name : "the panel"}
-        </h3>
-        <ul className="flex flex-col divide-y overflow-hidden rounded-3xl border">
-          {panel.modules.map((m) => (
-            <li key={m.id}>
-              <ItemLink
-                itemKey={m.key}
-                aria-current={selected === m.key}
-                className="flex min-h-16 items-center gap-3 px-4 py-2 outline-none hover:bg-muted focus-visible:bg-muted aria-[current=true]:bg-muted"
-              >
-                <CodeBadge code={m.code} tone={m.type} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">
-                    {m.label || m.code}
-                  </span>
-                  <span className="truncate text-sm text-foreground/70">
-                    {[m.rating, locationOf(m), m.upstream?.code]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </span>
-                {m.type === "breaker" && (
-                  <span className="text-sm text-foreground/70 tabular-nums">
-                    {m.points.length}
-                  </span>
-                )}
-                <RiArrowRightSLine className="size-5 text-muted-foreground" />
-              </ItemLink>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   )
 }

@@ -12,6 +12,7 @@ import { useMemo, useState } from "react"
 
 import { itemCode } from "@workspace/core"
 import type { SiteItem } from "@workspace/core"
+import { useOnDrawingPage } from "@/lib/drawing-page"
 import { useSite } from "@/lib/site-context"
 
 const COPIED_MS = 1800
@@ -45,7 +46,7 @@ function CopyLink({ item }: { item: SiteItem }) {
     <Button
       variant="ghost"
       size="lg"
-      className="col-span-2 h-11"
+      className="col-span-full h-11"
       onClick={() => {
         void copy()
       }}
@@ -63,6 +64,7 @@ function CopyLink({ item }: { item: SiteItem }) {
 export function ItemActions({ item }: { item: SiteItem }) {
   const { params } = useSite()
   const isPort = item.type === "port"
+  const onPage = useOnDrawingPage(item)
   const showSearch = useMemo(() => ({ item: item.key }), [item.key])
   const askSearch = useMemo(
     () => ({
@@ -74,20 +76,22 @@ export function ItemActions({ item }: { item: SiteItem }) {
   )
 
   return (
-    <div className="grid grid-cols-2 gap-2">
-      <Link
-        to={isPort ? "/s/$siteId/ports" : "/s/$siteId/panel"}
-        params={params}
-        search={showSearch}
-        className={ACTION}
-      >
-        {isPort ? (
-          <RiRouterLine data-icon="inline-start" />
-        ) : (
-          <RiLayoutGridLine data-icon="inline-start" />
-        )}
-        {isPort ? "Show on patch panel" : "Show on panel"}
-      </Link>
+    <div className={cn("grid gap-2", !onPage && "grid-cols-2")}>
+      {!onPage && (
+        <Link
+          to={isPort ? "/s/$siteId/ports" : "/s/$siteId/panel"}
+          params={params}
+          search={showSearch}
+          className={ACTION}
+        >
+          {isPort ? (
+            <RiRouterLine data-icon="inline-start" />
+          ) : (
+            <RiLayoutGridLine data-icon="inline-start" />
+          )}
+          {isPort ? "Show on patch panel" : "Show on panel"}
+        </Link>
+      )}
       <Link
         to="/s/$siteId/ask"
         params={params}

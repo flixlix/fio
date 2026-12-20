@@ -13,6 +13,7 @@ import {
   locationOf,
 } from "@workspace/core"
 import type { PanelModule, SiteIndex, SiteItem } from "@workspace/core"
+import { useOnDrawingPage } from "@/lib/drawing-page"
 import { useSite } from "@/lib/site-context"
 
 type PortItem = Extract<SiteItem, { type: "port" }>
@@ -59,6 +60,8 @@ function moduleHeading(index: SiteIndex, m: PanelModule) {
 
 function ItemDrawing({ item }: { item: SiteItem }) {
   const { index } = useSite()
+  const onPage = useOnDrawingPage(item)
+  if (onPage) return null
   if (item.type === "module") {
     const panel = indexPanelOf(index, item.module)
     return panel && <PanelView panel={panel} selectedKey={item.key} mini />
