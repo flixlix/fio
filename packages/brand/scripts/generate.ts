@@ -1,5 +1,4 @@
-import { execFileSync } from "node:child_process"
-import { existsSync, mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { crc32, deflateSync } from "node:zlib"
@@ -19,24 +18,10 @@ import { defaultOgImage, siteOgImage } from "../src/og.ts"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const publicDir = join(root, "../../apps/web/public")
-const satoshi = () => {
-  const dir = join(root, "node_modules/.cache/satoshi")
-  const fonts = join(dir, "Satoshi_Complete/Fonts/WEB/fonts")
-  if (!existsSync(fonts)) {
-    mkdirSync(dir, { recursive: true })
-    execFileSync("curl", [
-      "-fsSL",
-      "-o",
-      join(dir, "satoshi.zip"),
-      "https://api.fontshare.com/v2/fonts/download/satoshi",
-    ])
-    execFileSync("unzip", ["-oq", join(dir, "satoshi.zip"), "-d", dir])
-  }
-  return ["Regular", "Medium", "Bold"].map((weight) =>
-    join(fonts, `Satoshi-${weight}.ttf`)
-  )
-}
-const fontFiles = satoshi()
+const geistDir = join(root, "node_modules/geist/dist/fonts/geist-sans")
+const fontFiles = ["Regular", "Medium", "SemiBold"].map((weight) =>
+  join(geistDir, `Geist-${weight}.ttf`)
+)
 
 const write = (path: string, data: string | Buffer) => {
   mkdirSync(dirname(path), { recursive: true })
@@ -81,7 +66,7 @@ const rgbPng = (width: number, height: number, rgba: Buffer) => {
 const png = (svg: string, width: number) => {
   const image = new Resvg(svg, {
     fitTo: { mode: "width", value: width },
-    font: { fontFiles, loadSystemFonts: false, defaultFontFamily: "Satoshi" },
+    font: { fontFiles, loadSystemFonts: false, defaultFontFamily: "Geist" },
   }).render()
   const pixels = image.pixels
   for (let i = 3; i < pixels.length; i += 4) {

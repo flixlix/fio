@@ -48,12 +48,12 @@ const frame = (content: string) => {
   )
 }
 
-const font = `font-family="Satoshi, sans-serif"`
+const font = `font-family="Geist, sans-serif"`
 
 export const defaultOgImage = () =>
   frame(
-    `<text x="80" y="300" ${font} font-size="76" font-weight="700" letter-spacing="-2" fill="${colors.ink}">Know what every</text>` +
-      `<text x="80" y="386" ${font} font-size="76" font-weight="700" letter-spacing="-2" fill="${colors.ink}">breaker feeds.</text>` +
+    `<text x="80" y="300" ${font} font-size="76" font-weight="600" letter-spacing="-2.5" fill="${colors.ink}">Know what every</text>` +
+      `<text x="80" y="386" ${font} font-size="76" font-weight="600" letter-spacing="-2.5" fill="${colors.ink}">breaker feeds.</text>` +
       `<text x="80" y="460" ${font} font-size="28" font-weight="400" fill="#525252">Your electrical panel and network cabinet, mapped.</text>`
   )
 
@@ -66,7 +66,7 @@ export const siteOgImage = ({ name, breakers, ports, rooms }: SiteOgInput) => {
   ].filter((stat): stat is string => stat !== null)
   const size = nameSize(title)
   return frame(
-    `<text x="80" y="${250 + size * 0.75}" ${font} font-size="${size}" font-weight="700" letter-spacing="${-size * 0.025}" fill="${colors.ink}">${title}</text>` +
+    `<text x="80" y="${250 + size * 0.75}" ${font} font-size="${size}" font-weight="600" letter-spacing="${-size * 0.03}" fill="${colors.ink}">${title}</text>` +
       `<text x="80" y="${250 + size * 0.75 + 74}" ${font} font-size="34" font-weight="500" fill="#525252">${escape(stats.join("  ·  "))}</text>`
   )
 }
