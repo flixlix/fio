@@ -1,0 +1,285 @@
+import FioKit
+import SwiftUI
+import UIKit
+
+extension Color {
+    init(light: UInt32, dark: UInt32) {
+        self.init(uiColor: UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(
+                red: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: 1
+            )
+        })
+    }
+
+    static let fioBreaker = Color(light: 0xD9480F, dark: 0xFF8A4C)
+    static let fioBreakerInk = Color(light: 0xFFFFFF, dark: 0x1A0D05)
+    static let fioBreakerSoft = Color(light: 0xFFF1E8, dark: 0x3A2216)
+    static let fioRCD = Color(light: 0x2F5EA8, dark: 0x7AA2E3)
+    static let fioNet = Color(light: 0x1F3B66, dark: 0x8FB3EA)
+    static let fioNetInk = Color(light: 0xFFFFFF, dark: 0x0C1626)
+    static let fioNetSoft = Color(light: 0xE9F0FB, dark: 0x18243A)
+    static let fioMain = Color(light: 0xC92A2A, dark: 0xE05555)
+}
+
+extension PointKind {
+    var symbol: String {
+        switch self {
+        case .light: "lightbulb"
+        case .socket: "poweroutlet.type.f"
+        case .appliance: "powerplug"
+        }
+    }
+}
+
+extension EntryKind {
+    var symbol: String {
+        switch self {
+        case .light: "lightbulb"
+        case .socket: "poweroutlet.type.f"
+        case .appliance: "powerplug"
+        case .data: "network"
+        }
+    }
+}
+
+extension ModuleType {
+    var title: String {
+        switch self {
+        case .breaker: "Breaker"
+        case .rcd: "RCD"
+        case .main: "Main switch"
+        case .other: "Other"
+        }
+    }
+}
+
+func plural(_ count: Int, _ word: String) -> String {
+    "\(count) \(word)\(count == 1 ? "" : "s")"
+}
+
+extension SiteIndex {
+    func title(of module: Module) -> String {
+        if !module.label.isEmpty { return module.label }
+        return module.type == .breaker ? "Breaker \(module.code)" : module.code
+    }
+
+    func meta(of module: Module) -> String {
+        var parts: [String] = []
+        if !module.rating.isEmpty { parts.append(module.rating) }
+        parts.append(location(of: module))
+        if let rcd = rcd(protecting: module) { parts.append("on \(rcd.code)") }
+        return parts.joined(separator: " · ")
+    }
+
+    func range(of rcd: Module) -> String {
+        let codes = breakers(protectedBy: rcd).map(\.code)
+        switch codes.count {
+        case 0: return "its circuits"
+        case 1, 2: return codes.joined(separator: " and ")
+        default: return "\(codes.first!)–\(codes.last!)"
+        }
+    }
+
+    func title(ofPort n: Int) -> String {
+        guard let port = port(n), !port.room.isEmpty else { return "Port \(n)" }
+        return port.jack.isEmpty ? port.room : "\(port.room) · \(port.jack)"
+    }
+}
+
+extension Port {
+    var deviceText: String { device.isEmpty ? "Not in use" : device }
+}
+
+struct CodeBadge: View {
+    enum Style {
+        case breaker, rcd, port, neutral
+    }
+
+    enum Size {
+        case small, regular, large
+    }
+
+    let text: String
+    let style: Style
+    var size: Size = .regular
+
+    init(_ text: String, style: Style, size: Size = .regular) {
+        self.text = text
+        self.style = style
+        self.size = size
+    }
+
+    init(module: Module, size: Size = .regular) {
+        let style: Style = switch module.type {
+        case .breaker: .breaker
+        case .rcd: .rcd
+        case .main, .other: .neutral
+        }
+        self.init(module.code, style: style, size: size)
+    }
+
+    init(port n: Int, size: Size = .regular) {
+        self.init("P\(n)", style: .port, size: size)
+    }
+
+    var body: some View {
+        Text(text)
+            .font(font)
+            .monospacedDigit()
+            .lineLimit(1)
+            .padding(.horizontal, size == .small ? 7 : 10)
+            .frame(minWidth: minWidth, minHeight: height)
+            .foregroundStyle(foreground)
+            .background(background, in: RoundedRectangle(cornerRadius: size == .large ? 14 : 8, style: .continuous))
+            .accessibilityLabel(accessibilityText)
+    }
+
+    private var font: Font {
+        switch size {
+        case .small: .subheadline.bold()
+        case .regular: .body.bold()
+        case .large: .title2.bold()
+        }
+    }
+
+    private var minWidth: CGFloat {
+        switch size {
+        case .small: 40
+        case .regular: 46
+        case .large: 64
+        }
+    }
+
+    private var height: CGFloat {
+        switch size {
+        case .small: 28
+        case .regular: 34
+        case .large: 58
+        }
+    }
+
+    private var foreground: Color {
+        switch style {
+        case .breaker: .fioBreakerInk
+        case .rcd: .white
+        case .port: .fioNetInk
+        case .neutral: .primary
+        }
+    }
+
+    private var background: Color {
+        switch style {
+        case .breaker: .fioBreaker
+        case .rcd: .fioRCD
+        case .port: .fioNet
+        case .neutral: Color(.tertiarySystemFill)
+        }
+    }
+
+    private var accessibilityText: String {
+        style == .port ? "Port \(text.dropFirst())" : text
+    }
+}
+
+struct Callout: View {
+    enum Tone {
+        case power, network
+    }
+
+    let text: String
+    var tone: Tone = .power
+
+    var body: some View {
+        Text(text)
+            .font(.callout)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(tone == .power ? Color.fioBreakerSoft : Color.fioNetSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+struct DetailHeader: View {
+    let badge: CodeBadge
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            badge
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.title2.bold())
+                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct PointLabel: View {
+    let room: String?
+    let name: String
+    let symbol: String
+    var emphasized = false
+
+    var body: some View {
+        Label {
+            Text([room, name].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · "))
+                .fontWeight(emphasized ? .semibold : .regular)
+        } icon: {
+            Image(systemName: symbol)
+                .foregroundStyle(emphasized ? Color.fioBreaker : Color.secondary)
+        }
+    }
+}
+
+struct ModuleRow: View {
+    let module: Module
+    let index: SiteIndex
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CodeBadge(module: module, size: .small)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(index.title(of: module))
+                Text(subtitle).font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            if module.type == .breaker {
+                Text("\(module.points.count)").font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var subtitle: String {
+        if module.type == .breaker { return "\(plural(module.points.count, "point")) · \(index.meta(of: module))" }
+        return index.meta(of: module)
+    }
+}
+
+struct PortRow: View {
+    let port: Port
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CodeBadge(port: port.n, size: .small)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(port.jack.isEmpty ? port.room : "\(port.room) · \(port.jack)")
+                Text(port.poe ? "\(port.deviceText) · PoE" : port.deviceText)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+struct SafetyNote: View {
+    var body: some View {
+        Label("Always check a circuit is dead with a voltage tester before touching wires.", systemImage: "exclamationmark.triangle")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+    }
+}
