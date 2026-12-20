@@ -35,12 +35,30 @@ type FlowRun = {
 const settleMs = 150
 const concurrency = 3
 
+const animationLimitMs = 2000
+
 async function settle(page: Page) {
   await page.waitForLoadState("networkidle")
   await page.evaluate(async () => {
     await globalThis.document.fonts.ready
   })
   await page.waitForTimeout(settleMs)
+  await page.evaluate(async (limit) => {
+    const running = globalThis.document
+      .getAnimations()
+      .filter((a) => a.playState === "running")
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+    const finished = Promise.allSettled(
+      running.map(async (a) => {
+        await a.finished
+      })
+    )
+    const timeout = Promise.withResolvers<boolean>()
+    globalThis.setTimeout(() => {
+      timeout.resolve(true)
+    }, limit)
+    await Promise.race([finished, timeout.promise])
+  }, animationLimitMs)
 }
 
 function shotFile(run: FlowRun, screen: string) {
