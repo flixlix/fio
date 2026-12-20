@@ -9,16 +9,33 @@ enum AppTab: Hashable {
     case network
 }
 
+enum Need: String, Hashable, CaseIterable {
+    case off
+    case job
+    case code
+}
+
 enum Route: Hashable {
     case module(String)
     case port(cabinetID: String, n: Int)
     case room(String)
+    case need(Need)
+    case things(Need, roomID: String)
+    case wholeRoom(Need, roomID: String)
+    case answer(Need, moduleID: String, pointIDs: [String])
+}
+
+struct PrintRecord: Codable, Hashable {
+    var version: Int
+    var date: Date
 }
 
 enum StorageKeys {
     static let lastSiteID = "lastSiteID"
 
     static func mapping(_ site: SiteID) -> String { "mapping.\(site)" }
+
+    static func printed(_ site: SiteID) -> String { "printed.\(site)" }
 }
 
 enum Flow: Hashable, Identifiable {
@@ -65,6 +82,7 @@ final class AppModel {
     var query = ""
     var notice: String?
     var flow: Flow?
+    var showsLabels = false
 
     init(repository: any SiteRepository, usesSingleStack: Bool = false, defaults: UserDefaults = .standard) {
         self.repository = repository
@@ -108,6 +126,7 @@ final class AppModel {
     }
 
     func open(_ link: DeepLink) async {
+        showsLabels = false
         if sites.isEmpty { await start() }
         await select(site: link.site)
         guard siteID == link.site else {
@@ -116,13 +135,11 @@ final class AppModel {
         }
         guard let key = link.key, let index, let target = index.target(forKey: key) else { return }
         switch target {
-        case .module(let module) where usesSingleStack:
+        case .module(let module):
+            tab = .find
             findPath = [.module(module.id)]
         case .port(let cabinetID, let n, _) where usesSingleStack:
             findPath = [.port(cabinetID: cabinetID, n: n)]
-        case .module(let module):
-            tab = .panel
-            panelPath = [.module(module.id)]
         case .port(let cabinetID, let n, _):
             tab = .network
             networkPath = [.port(cabinetID: cabinetID, n: n)]
@@ -137,7 +154,9 @@ final class AppModel {
             return DeepLink(site: siteID, key: index?.key(for: module))
         case .port(let cabinetID, let n):
             return DeepLink(site: siteID, key: index?.key(forPort: n, cabinetID: cabinetID))
-        case .room, nil:
+        case .answer(_, let id, _):
+            return link(for: .module(id))
+        case .room, .need, .things, .wholeRoom, nil:
             return DeepLink(site: siteID)
         }
     }
@@ -176,6 +195,16 @@ final class AppModel {
     func setMappingState(_ state: MappingState, for site: SiteID) {
         guard let data = try? JSONEncoder().encode(state) else { return }
         defaults.set(data, forKey: StorageKeys.mapping(site))
+    }
+
+    func printRecord(for site: SiteID) -> PrintRecord? {
+        guard let data = defaults.data(forKey: StorageKeys.printed(site)) else { return nil }
+        return try? JSONDecoder().decode(PrintRecord.self, from: data)
+    }
+
+    func recordPrint(of site: Site, at date: Date = Date()) {
+        guard let data = try? JSONEncoder().encode(PrintRecord(version: site.version, date: date)) else { return }
+        defaults.set(data, forKey: StorageKeys.printed(site.id))
     }
 
     private func resetNavigation() {

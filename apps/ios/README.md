@@ -4,14 +4,14 @@ Native SwiftUI app for looking up which breaker feeds a light or socket and wher
 
 ## Layout
 
-| Path          | What                                                                                                                                                                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `project.yml` | XcodeGen spec. The `.xcodeproj` is generated and not committed.                                                                                                                                                                         |
-| `FioKit/`     | Swift package with everything that doesn't need UIKit: the data model, the repository protocol and in-memory sample, seed data, search, the "which breaker" answers, deep link parsing and the label parser. Builds and tests on Linux. |
-| `Shared/`     | SwiftUI views and the app model, used by both the app and the App Clip. Also the asset catalog, with the app icons copied from `packages/brand/ios` (default, dark and tinted) and the brand's indigo as the accent colour.             |
-| `Fio/`        | App-only code: tab bar, site switcher, VisionKit scanner, App Intents and Siri shortcuts.                                                                                                                                               |
-| `FioClip/`    | App Clip entry point. Opens a site from the cabinet QR code and shows Find without installing the app.                                                                                                                                  |
-| `FioTests/`   | Tests for the app model: start-up, deep link routing in the app and the clip, share links.                                                                                                                                              |
+| Path          | What                                                                                                                                                                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `project.yml` | XcodeGen spec. The `.xcodeproj` is generated and not committed.                                                                                                                                                                              |
+| `FioKit/`     | Swift package with everything that doesn't need UIKit: the data model, the repository protocol and in-memory sample, seed data, search, the "which breaker" answers, deep link parsing and the label parser. Builds and tests on Linux.      |
+| `Shared/`     | SwiftUI views and the app model, used by both the app and the App Clip. Also the asset catalog, with the app icons copied from `packages/brand/ios` (default, dark and tinted) and the brand's sky (shadcn sky preset) as the accent colour. |
+| `Fio/`        | App-only code: tab bar, site switcher, VisionKit scanner, App Intents and Siri shortcuts.                                                                                                                                                    |
+| `FioClip/`    | App Clip entry point. Opens a site from the cabinet QR code and shows Find without installing the app.                                                                                                                                       |
+| `FioTests/`   | Tests for the app model: start-up, deep link routing in the app and the clip, share links.                                                                                                                                                   |
 
 ## Getting started
 
@@ -39,11 +39,18 @@ The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm 
 
 ## Screens
 
-- **Find**: search for a light, socket, appliance, room or code. Each result says which breaker to switch off, what else goes dark and which RCD sits upstream. Room chips and all circuits when the search is empty.
-- **Panel**: the DIN rows drawn to scale, then every module by row. Module detail shows what a breaker feeds, what an RCD protects and where it sits.
+The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right"), and the answer before anything else.
+
+- **Find** opens on "What do you need?":
+  - **Something went off**: tap the room, then what went off. The answer is the most likely switch, where it sits and, when an RCD is upstream, "Is F4 still up? Then look at FI1, 3 to the left", with the reset steps. "Everything in the kitchen went off" points at the shared RCD when there is one.
+  - **I need to switch something off**: tap the room and the thing. The answer is the switch to turn off and, as a warning, what else it cuts.
+  - **What does a switch do?**: step to the row and tap the switch. The answer is everything it feeds, grouped by room.
+  - Search answers too: the best match is shown as the answer, the rest below it.
+- **Panel**: one row at a time with a row stepper (or swipe); tap a switch for its answer. Mapping, another panel and Print labels are below it.
 - **Rooms**: floors and rooms, filterable by power or network. Room detail lists points by breaker and the ports in that room.
 - **Network**: the patch panel grid and every port in use. Port detail says where it leads, the device and PoE.
-- Toolbar on every tab: site switcher (with a share link and New site) and the scanner.
+- **Print labels** (Panel tab or site menu): an A4 PDF with a strip per row at 17.5 mm per slot, then the QR code and the full table. Long labels and switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device). Print with AirPrint or save and send the PDF.
+- Toolbar on every tab: site switcher (with Print labels, a share link and New site) and the scanner.
 
 ## Setup and mapping
 
@@ -64,6 +71,8 @@ The same URL works everywhere: in the QR code printed on the cabinet, as a unive
 - `https://fio.app/s/<site>` opens a site.
 - `https://fio.app/s/<site>/<key>` or `https://fio.app/s/<site>#<key>` also opens a module (`f7`, `fi1`) or a port (`p8`).
 - `fio://site/<site>/<key>` is the custom scheme fallback.
+
+A link to a site opens Find on "What do you need?"; a link to a switch opens its answer, in the app and in the App Clip, which shows the site read only.
 
 `fio.app` is a placeholder until the domain is decided. It lives in `DeepLink.universalHost` and in the associated domains in `project.yml`. Universal links and the App Clip also need an `apple-app-site-association` file on that domain and an App Clip experience in App Store Connect.
 

@@ -33,6 +33,11 @@ struct RootView: View {
         .sheet(isPresented: $isScanning) {
             ScannerSheet()
         }
+        .sheet(isPresented: $model.showsLabels) {
+            LabelsView()
+                .environment(model)
+                .font(.fio(.body))
+        }
         .fullScreenCover(item: $model.flow) { flow in
             FlowView(flow: flow)
                 .environment(model)
@@ -101,6 +106,13 @@ struct SiteMenu: View {
                 model.flow = .setup(nil)
             } label: {
                 Label("New site", systemImage: "plus")
+            }
+            if model.index?.site.panels.isEmpty == false {
+                Button {
+                    model.showsLabels = true
+                } label: {
+                    Label("Print labels", systemImage: "printer")
+                }
             }
             if let link = model.link() {
                 ShareLink(item: link.universalURL) {

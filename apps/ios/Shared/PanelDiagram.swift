@@ -34,114 +34,26 @@ struct DINRailLayout: Layout {
     }
 }
 
-struct PanelDiagram: View {
-    let layout: PanelLayout
-    var highlighted: Set<String> = []
-    var compact = false
-    var interactive = true
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if layout.panel.modules.isEmpty {
-                Text("No modules yet.").font(.fio(.footnote)).foregroundStyle(.secondary)
-            }
-            ForEach(layout.rows) { row in
-                Text("Row \(row.number)").font(.fio(.caption)).foregroundStyle(.secondary)
-                ZStack {
-                    Capsule()
-                        .fill(Color(.systemGray4))
-                        .frame(height: 10)
-                    DINRailLayout(columns: layout.columns) {
-                        ForEach(row.modules) { placed in
-                            tile(for: placed.module)
-                                .layoutValue(key: ModuleUnits.self, value: placed.module.units)
-                        }
-                    }
-                }
-            }
-        }
-        .padding(10)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    @ViewBuilder
-    private func tile(for module: Module) -> some View {
-        let tile = ModuleTile(
-            module: module,
-            compact: compact,
-            isHighlighted: highlighted.contains(module.id),
-            isDimmed: compact && !highlighted.isEmpty && !highlighted.contains(module.id)
-        )
-        if interactive {
-            NavigationLink(value: Route.module(module.id)) { tile }
-                .buttonStyle(.plain)
-        } else {
-            tile
-        }
-    }
-}
-
-struct ModuleTile: View {
-    let module: Module
-    var compact = false
-    var isHighlighted = false
-    var isDimmed = false
-
-    var body: some View {
-        VStack(spacing: compact ? 4 : 6) {
-            Text(module.code)
-                .font(compact ? .fio(.caption2, .semibold, mono: true) : .fio(.caption, .semibold, mono: true))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(leverColor)
-                .frame(width: compact ? 10 : 14, height: compact ? 16 : 24)
-            Spacer(minLength: 0)
-        }
-        .padding(.top, compact ? 5 : 7)
-        .frame(maxWidth: .infinity)
-        .frame(height: compact ? 54 : 92)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .strokeBorder(isHighlighted ? Color.fioBreaker : Color(.separator), lineWidth: isHighlighted ? 2 : 1)
-        }
-        .opacity(isDimmed ? 0.5 : 1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([module.code, module.label].filter { !$0.isEmpty }.joined(separator: ", "))
-    }
-
-    private var leverColor: Color {
-        switch module.type {
-        case .breaker: Color(.label)
-        case .rcd: .fioRCD
-        case .main: .fioMain
-        case .other: Color(.systemGray)
-        }
-    }
-}
-
 struct PatchPanelGrid: View {
     let cabinet: Cabinet
     var highlighted: Int?
-    var compact = false
-    var interactive = true
+    var onTap: ((Int) -> Void)?
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 12)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 0.5), count: 8)
+    private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("\(cabinet.name) · \(plural(slots, "port"))").font(.fio(.caption)).foregroundStyle(.secondary)
-            LazyVGrid(columns: columns, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("\(cabinet.name) · \(plural(slots, "port"))").font(.fio(.footnote)).foregroundStyle(.secondary)
+            LazyVGrid(columns: columns, spacing: 0.5) {
                 ForEach(1...max(1, slots), id: \.self) { n in
                     cell(n)
                 }
             }
-            .padding(8)
-            .background(Color.fioPatchPanel, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Color(.separator))
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(Color(.separator), lineWidth: 0.5) }
         }
-        .padding(10)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var slots: Int {
@@ -153,12 +65,11 @@ struct PatchPanelGrid: View {
         let tile = PortTile(
             n: n,
             inUse: !(cabinet.ports.first { $0.n == n }?.device.isEmpty ?? true),
-            isHighlighted: highlighted == n,
-            isDimmed: compact && highlighted != nil && highlighted != n
+            isHighlighted: highlighted == n
         )
-        if interactive {
-            NavigationLink(value: Route.port(cabinetID: cabinet.id, n: n)) { tile }
-                .buttonStyle(.plain)
+        if let onTap {
+            Button { onTap(n) } label: { tile }
+                .buttonStyle(PressableStyle())
         } else {
             tile
         }
@@ -169,32 +80,25 @@ struct PortTile: View {
     let n: Int
     var inUse = false
     var isHighlighted = false
-    var isDimmed = false
 
     var body: some View {
-        VStack(spacing: 3) {
-            Text("\(n)")
-                .font(.fio(.caption2, mono: true))
-                .monospacedDigit()
-                .foregroundStyle(inUse ? Color.fioPortLabelActive : Color.fioPortLabel)
-            RoundedRectangle(cornerRadius: 2)
-                .fill(Color.fioPortHole)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 2).strokeBorder(inUse ? Color.fioNet : Color.fioPortEdge, lineWidth: 1)
+        Text("P\(n)")
+            .font(.fio(.footnote, inUse || isHighlighted ? .semibold : .regular, mono: true))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(isHighlighted ? Color.fioAccent : inUse ? Color.primary : Color(.tertiaryLabel))
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(Color.fioCell)
+            .overlay {
+                if isHighlighted {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Color.fioAccent, lineWidth: 2)
+                        .padding(3)
                 }
-                .aspectRatio(5 / 4, contentMode: .fit)
-                .padding(.horizontal, 4)
-        }
-        .padding(.vertical, 4)
-        .frame(maxWidth: .infinity)
-        .background(Color.fioPortFace, in: RoundedRectangle(cornerRadius: 4))
-        .overlay {
-            if isHighlighted {
-                RoundedRectangle(cornerRadius: 4).strokeBorder(Color.fioBreaker, lineWidth: 2)
             }
-        }
-        .opacity(isDimmed ? 0.45 : 1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n)")
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n), free")
     }
 }

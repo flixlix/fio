@@ -114,8 +114,8 @@ struct SiteIndexTests {
         #expect(PanelLayout(panel).rows.map(\.modules.count) == [3, 0])
     }
 
-    @Test func locationNamesRowAndSlot() {
-        #expect(index.location(of: index.module(key: "f1")!) == "Row 1, slot 7")
+    @Test func locationSaysWhereInWords() {
+        #expect(index.location(of: index.module(key: "f1")!) == "Top row, 4th from the left")
     }
 
     @Test func rcdProtectsItsBreakers() {
@@ -169,7 +169,7 @@ struct MultiPanelTests {
     }
 
     @Test func locationNamesThePanel() {
-        #expect(index.location(of: index.module(id: "mod_attic_f1")!) == "Attic panel, row 1, slot 1")
+        #expect(index.location(of: index.module(id: "mod_attic_f1")!) == "Attic panel, the only switch")
     }
 
     @Test func rcdMustBeInTheSamePanel() {
@@ -322,7 +322,7 @@ struct SpokenAnswerTests {
 
     @Test func singleBreaker() {
         let text = index.spokenAnswer(index.answer(question: "which breaker is the dishwasher"))
-        #expect(text == "Switch off F2 (Dishwasher), row 1, slot 8. If you can't find it, FI1 cuts it too.")
+        #expect(text == "Switch off F2 (Dishwasher), top row, 3rd from the right. If you can't find it, FI1 cuts it too.")
     }
 
     @Test func ambiguousQuestionListsOptions() {

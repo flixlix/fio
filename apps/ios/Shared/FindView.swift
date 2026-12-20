@@ -9,147 +9,65 @@ struct FindView: View {
         SiteContent { index in
             List {
                 if model.query.trimmingCharacters(in: .whitespaces).isEmpty {
-                    idle(index)
+                    start(index)
                 } else {
-                    results(index)
+                    SearchAnswers(need: .job, query: model.query, index: index)
                 }
             }
             .listStyle(.insetGrouped)
         }
-        .navigationTitle("Find")
-        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Light, socket, room or breaker")
+        .navigationTitle(model.usesSingleStack ? (model.index?.site.name ?? "fio") : "Find")
+        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Light, socket, room or switch")
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
     }
 
     @ViewBuilder
-    private func idle(_ index: SiteIndex) -> some View {
-        Section {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(index.roomsInUse) { room in
-                        Button(room.name) { model.query = room.name }
-                            .buttonStyle(.bordered)
-                            .buttonBorderShape(.capsule)
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-        } header: {
-            Text("What are you working on?")
-        }
-
-        Section("All circuits") {
-            ForEach(index.breakers) { module in
-                NavigationLink(value: Route.module(module.id)) {
-                    ModuleRow(module: module, index: index)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func results(_ index: SiteIndex) -> some View {
-        let results = index.search(model.query)
-        if results.isEmpty {
-            ContentUnavailableView.search(text: model.query)
-                .listRowBackground(Color.clear)
-        } else {
-            ForEach(results) { result in
-                Section {
-                    NavigationLink(value: route(for: result.feed)) {
-                        ResultCard(result: result, index: index)
-                    }
-                }
-            }
+    private func start(_ index: SiteIndex) -> some View {
+        if model.usesSingleStack {
             Section {
-                SafetyNote()
+                Label("Shared with you · read only", systemImage: "eye")
+                    .font(.fio(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
         }
-    }
-
-    private func route(for feed: Feed) -> Route {
-        switch feed {
-        case .module(let id): .module(id)
-        case .port(let cabinetID, let n): .port(cabinetID: cabinetID, n: n)
-        }
-    }
-}
-
-struct ResultCard: View {
-    let result: SearchResult
-    let index: SiteIndex
-
-    var body: some View {
-        switch result.feed {
-        case .module(let id):
-            if let module = index.module(id: id) { moduleCard(module) }
-        case .port(let cabinetID, let n):
-            portCard(n, cabinetID: cabinetID)
-        }
-    }
-
-    @ViewBuilder
-    private func moduleCard(_ module: Module) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 14) {
-                CodeBadge(module: module, size: .large)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(module.type == .breaker ? "Switch off \(module.code)" : "Open \(module.code)")
-                        .font(.fio(.title3, .semibold))
-                    Text([module.label, index.meta(of: module)].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.fio(.subheadline))
-                        .foregroundStyle(.secondary)
-                }
+        Section {
+            ForEach(Need.order, id: \.self) { need in
+                NavigationLink(value: Route.need(need)) { NeedCard(need: need) }
             }
-            if module.type == .breaker {
-                let matched = result.matches
-                let others = module.points.filter { point in
-                    !matched.contains { $0.pointID == point.id }
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(matched.enumerated()), id: \.offset) { _, entry in
-                        PointLabel(room: entry.room, name: entry.name, symbol: entry.kind.symbol, emphasized: true)
+        } header: {
+            Text("What do you need?")
+        }
+
+        let rooms = index.roomsInUse.filter { index.contents(ofRoom: $0.id)?.circuits.isEmpty == false }
+        if !rooms.isEmpty {
+            Section {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(rooms) { room in
+                            NavigationLink(value: Route.things(.job, roomID: room.id)) {
+                                Text(room.name)
+                                    .font(.fio(.subheadline, .medium))
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 8)
+                                    .background(Color(.tertiarySystemFill), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    ForEach(Array(others.prefix(4).enumerated()), id: \.offset) { _, point in
-                        let room = index.roomName(point.roomId) ?? ""
-                        PointLabel(room: matched.isEmpty ? room : "Also off: \(room)", name: point.name, symbol: point.kind.symbol)
-                            .font(.fio(.subheadline))
-                            .foregroundStyle(.secondary)
-                    }
-                    if others.count > 4 {
-                        Text("+\(others.count - 4) more").font(.fio(.subheadline)).foregroundStyle(.secondary)
-                    }
+                    .padding(.vertical, 4)
                 }
-                if let rcd = index.rcd(protecting: module) {
-                    Text("Can't find it? \(rcd.code) cuts \(index.range(of: rcd)) together.")
-                        .font(.fio(.footnote))
-                        .foregroundStyle(.secondary)
-                }
+                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+            } header: {
+                Text("Or go to a room")
             }
         }
-        .padding(.vertical, 6)
-    }
 
-    @ViewBuilder
-    private func portCard(_ n: Int, cabinetID: String) -> some View {
-        let port = index.port(cabinetID: cabinetID, n: n)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 14) {
-                CodeBadge(port: n, size: .large)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(index.portLabel(n, cabinetID: cabinetID)).font(.fio(.title3, .semibold))
-                    Text(["Switch port \(n)", port?.deviceText, port?.poe == true ? "PoE" : nil].compactMap { $0 }.joined(separator: " · "))
-                        .font(.fio(.subheadline))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            ForEach(Array(result.matches.enumerated()), id: \.offset) { _, entry in
-                PointLabel(room: entry.room, name: entry.name, symbol: entry.kind.symbol, emphasized: true)
-            }
+        Section {
+            SafetyNote()
         }
-        .padding(.vertical, 6)
     }
 }
 

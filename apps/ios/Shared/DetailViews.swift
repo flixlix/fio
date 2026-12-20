@@ -9,6 +9,10 @@ struct RouteDestination: View {
         case .module(let id): ModuleDetailView(moduleID: id)
         case .port(let cabinetID, let n): PortDetailView(cabinetID: cabinetID, n: n)
         case .room(let id): RoomDetailView(roomID: id)
+        case .need(let need): NeedView(need: need)
+        case .things(let need, let roomID): ThingsView(need: need, roomID: roomID)
+        case .wholeRoom(let need, let roomID): WholeRoomView(need: need, roomID: roomID)
+        case .answer(let need, let moduleID, let pointIDs): AnswerView(need: need, moduleID: moduleID, pointIDs: pointIDs)
         }
     }
 }
@@ -30,93 +34,7 @@ struct ModuleDetailView: View {
     let moduleID: String
 
     var body: some View {
-        SiteContent { index in
-            if let module = index.module(id: moduleID) {
-                content(module, index)
-            } else {
-                ContentUnavailableView("Not on this panel", systemImage: "questionmark.square.dashed")
-            }
-        }
-        .toolbar { ShareSiteLinkButton(route: .module(moduleID)) }
-    }
-
-    @ViewBuilder
-    private func content(_ module: Module, _ index: SiteIndex) -> some View {
-        let rcd = index.rcd(protecting: module)
-        List {
-            Section {
-                DetailHeader(badge: CodeBadge(module: module, size: .large), title: index.title(of: module), subtitle: index.meta(of: module))
-                Callout(text: callout(module, rcd: rcd, index: index))
-                if let layout = index.layout(of: module) {
-                    PanelDiagram(layout: layout, highlighted: Set([module.id] + (rcd.map { [$0.id] } ?? [])), compact: true, interactive: false)
-                        .accessibilityHidden(true)
-                }
-            }
-            .listRowSeparator(.hidden)
-
-            switch module.type {
-            case .breaker:
-                feeds(module, index)
-                if let rcd {
-                    Section("Upstream RCD") {
-                        NavigationLink(value: Route.module(rcd.id)) { ModuleRow(module: rcd, index: index) }
-                    }
-                }
-                Section { SafetyNote() }
-            case .rcd:
-                Section("Protects") {
-                    let protected = index.breakers(protectedBy: module)
-                    if protected.isEmpty {
-                        Text("No breakers assigned yet.").foregroundStyle(.secondary)
-                    }
-                    ForEach(protected) { breaker in
-                        NavigationLink(value: Route.module(breaker.id)) { ModuleRow(module: breaker, index: index) }
-                    }
-                }
-            case .main, .other:
-                EmptyView()
-            }
-        }
-        .listStyle(.insetGrouped)
-        .navigationTitle(module.code)
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    @ViewBuilder
-    private func feeds(_ module: Module, _ index: SiteIndex) -> some View {
-        let roomIDs = module.points.map(\.roomId).reduce(into: [String?]()) { if !$0.contains($1) { $0.append($1) } }
-        if module.points.isEmpty {
-            Section("Feeds") { Text("Nothing recorded yet.").foregroundStyle(.secondary) }
-        }
-        ForEach(roomIDs, id: \.self) { roomID in
-            Section(index.roomName(roomID) ?? "No room") {
-                ForEach(module.points.filter { $0.roomId == roomID }) { point in
-                    if let roomID, index.room(id: roomID) != nil {
-                        NavigationLink(value: Route.room(roomID)) {
-                            PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
-                        }
-                    } else {
-                        PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
-                    }
-                }
-            }
-        }
-    }
-
-    private func callout(_ module: Module, rcd: Module?, index: SiteIndex) -> String {
-        switch module.type {
-        case .breaker:
-            var text = "Switch off \(module.code) to work on anything it feeds (\(plural(module.points.count, "point")))."
-            if let rcd { text += " If you can't find it, \(rcd.code) cuts \(index.range(of: rcd)) together." }
-            return text
-        case .rcd:
-            let count = index.breakers(protectedBy: module).count
-            return "Residual current device. Tripping it cuts \(plural(count, "circuit")) at once. If it trips again right after you reset it, unplug things on those circuits one by one to find the fault."
-        case .main:
-            return "Cuts power to everything on this panel, including the network cabinet if it's fed from here."
-        case .other:
-            return "\(module.label.isEmpty ? module.code : module.label). Doesn't feed any rooms directly."
-        }
+        AnswerView(need: .code, moduleID: moduleID)
     }
 }
 
@@ -136,7 +54,7 @@ struct PortDetailView: View {
                     )
                     Callout(text: callout(port), tone: .network)
                     if let cabinet = index.cabinet(id: cabinetID) {
-                        PatchPanelGrid(cabinet: cabinet, highlighted: n, compact: true, interactive: false)
+                        PatchPanelGrid(cabinet: cabinet, highlighted: n)
                             .accessibilityHidden(true)
                     }
                 }
@@ -144,7 +62,6 @@ struct PortDetailView: View {
 
                 if let port {
                     Section("Details") {
-                        LabeledContent("Leads to", value: index.title(ofPort: n, cabinetID: cabinetID))
                         LabeledContent("Device", value: port.deviceText)
                         LabeledContent("Switch", value: port.poe ? "Port \(n) · PoE" : "Port \(n)")
                     }

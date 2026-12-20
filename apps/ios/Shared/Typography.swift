@@ -61,6 +61,25 @@ extension Font.TextStyle {
     }
 }
 
+extension Font.TextStyle {
+    var tracking: CGFloat {
+        switch self {
+        case .largeTitle: -0.7
+        case .title: -0.5
+        case .title2: -0.35
+        case .title3: -0.2
+        case .caption, .caption2: 0.1
+        default: 0
+        }
+    }
+}
+
+extension View {
+    func fioHeading(_ style: Font.TextStyle, _ weight: FioWeight = .semibold) -> some View {
+        font(.fio(style, weight)).tracking(style.tracking)
+    }
+}
+
 extension Font {
     static func fio(_ style: Font.TextStyle, _ weight: FioWeight = .regular, mono: Bool = false) -> Font {
         .custom(weight.postScriptName(mono: mono), size: style.defaultSize, relativeTo: style)
@@ -80,7 +99,7 @@ enum FioAppearance {
     static func apply() {
         let navigation = UINavigationBarAppearance()
         navigation.configureWithDefaultBackground()
-        navigation.largeTitleTextAttributes = [.font: UIFont.fio(.largeTitle, .semibold)]
+        navigation.largeTitleTextAttributes = [.font: UIFont.fio(.largeTitle, .semibold), .kern: -0.7]
         navigation.titleTextAttributes = [.font: UIFont.fio(.headline, .semibold)]
         let button = UIBarButtonItemAppearance()
         button.normal.titleTextAttributes = [.font: UIFont.fio(.body, .medium)]
