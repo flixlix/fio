@@ -112,14 +112,14 @@ function PanelSection({
                   <span className="truncate font-medium">
                     {m.label || m.code}
                   </span>
-                  <span className="truncate text-sm text-muted-foreground">
+                  <span className="truncate text-sm text-foreground/70">
                     {[m.rating, locationOf(m), m.upstream?.code]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
                 </span>
                 {m.type === "breaker" && (
-                  <span className="text-sm text-muted-foreground tabular-nums">
+                  <span className="text-sm text-foreground/70 tabular-nums">
                     {m.points.length}
                   </span>
                 )}

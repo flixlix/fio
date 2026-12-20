@@ -16,7 +16,7 @@ const CELL = cn(
   "relative flex flex-col items-center rounded-xl border bg-card text-card-foreground outline-none",
   "data-[selected=true]:z-10 data-[selected=true]:border-primary data-[selected=true]:ring-3 data-[selected=true]:ring-primary/40",
   "data-[related=true]:border-dashed data-[related=true]:border-primary",
-  "data-[dimmed=true]:*:opacity-40"
+  "data-[dimmed=true]:text-muted-foreground data-[dimmed=true]:*:nth-2:opacity-40"
 )
 
 const NAV_KEYS = new Set([
@@ -106,9 +106,7 @@ export function PanelView({
         {panel.rows.map(({ row, modules }) => (
           <div key={row} className="flex flex-col gap-1">
             {!mini && (
-              <span className="px-1 text-xs text-muted-foreground">
-                Row {row}
-              </span>
+              <span className="px-1 text-xs text-foreground/70">Row {row}</span>
             )}
             <div className="relative grid gap-0.5 sm:gap-1" style={gridStyle}>
               <div className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded-sm bg-border" />
