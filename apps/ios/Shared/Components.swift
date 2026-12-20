@@ -82,15 +82,6 @@ extension ModuleType {
         case .other: "Other"
         }
     }
-
-    var shortTitle: String {
-        switch self {
-        case .breaker: "Breaker"
-        case .rcd: "RCD"
-        case .main: "Main"
-        case .other: "Other"
-        }
-    }
 }
 
 func plural(_ count: Int, _ word: String) -> String {
