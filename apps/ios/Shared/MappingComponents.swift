@@ -514,11 +514,8 @@ struct SecondaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.fio(.body, .medium))
-                .frame(maxWidth: .infinity, minHeight: 30)
+            Text(title).font(.fio(.body, .medium))
         }
-        .buttonStyle(.bordered)
-        .controlSize(.large)
+        .buttonStyle(FilledButtonStyle(fill: Color(.tertiarySystemFill), ink: .fioAccent))
     }
 }
