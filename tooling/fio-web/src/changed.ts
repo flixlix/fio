@@ -1,0 +1,84 @@
+import { flows } from "./flows"
+import { sh } from "./app"
+
+type Rule = { pattern: RegExp; flows: readonly string[] | "all" }
+
+const viewerFlows = ["viewer", "find-breaker", "crawl"]
+
+const rules: readonly Rule[] = [
+  { pattern: /^packages\/(?:ui|core|brand)\//u, flows: "all" },
+  {
+    pattern: /^apps\/web\/(?:package\.json|vite\.config\.ts|public\/)/u,
+    flows: "all",
+  },
+  {
+    pattern: /^apps\/web\/src\/(?:styles\/|router\.tsx|routes\/__root\.tsx)/u,
+    flows: "all",
+  },
+  { pattern: /^pnpm-lock\.yaml$/u, flows: "all" },
+  {
+    pattern: /^apps\/web\/src\/routes\/index\.tsx$/u,
+    flows: ["home", "crawl"],
+  },
+  { pattern: /^apps\/web\/src\/routes\/setup\//u, flows: ["setup"] },
+  {
+    pattern:
+      /^apps\/web\/src\/(?:routes\/edit\/|components\/editor\/|lib\/editor)/u,
+    flows: ["edit-breaker"],
+  },
+  {
+    pattern:
+      /^apps\/web\/src\/(?:routes\/s\.\$siteId\.ask|components\/ask-|lib\/use-ask)/u,
+    flows: ["ask"],
+  },
+  {
+    pattern:
+      /^apps\/web\/src\/(?:components\/(?:command-palette|result-card)|lib\/search-params)/u,
+    flows: ["find-breaker"],
+  },
+  { pattern: /^apps\/web\/src\/routes\/s\./u, flows: viewerFlows },
+  { pattern: /^apps\/web\/src\//u, flows: "all" },
+]
+
+export type ChangeMap = {
+  files: string[]
+  flows: string[]
+  reasons: Record<string, string[]>
+}
+
+function flowsFor(file: string) {
+  const rule = rules.find((r) => r.pattern.test(file))
+  if (!rule) return []
+  return rule.flows === "all" ? flows.map((f) => f.name) : [...rule.flows]
+}
+
+export function mapChanges(files: readonly string[]): ChangeMap {
+  const reasons: Record<string, string[]> = {}
+  for (const file of files) {
+    for (const flow of flowsFor(file)) {
+      reasons[flow] = [...(reasons[flow] ?? []), file]
+    }
+  }
+  return {
+    files: [...files],
+    flows: flows.map((f) => f.name).filter((name) => name in reasons),
+    reasons,
+  }
+}
+
+export async function changedFiles(root: string, base: string) {
+  const committed = await sh(root, "git", [
+    "diff",
+    "--name-only",
+    `${base}...HEAD`,
+  ])
+  const working = await sh(root, "git", ["diff", "--name-only", "HEAD"])
+  const untracked = await sh(root, "git", [
+    "ls-files",
+    "--others",
+    "--exclude-standard",
+  ])
+  return [
+    ...new Set([committed, working, untracked].join("\n").split("\n")),
+  ].filter((f) => f !== "")
+}

@@ -11,7 +11,8 @@
     "test": "vp run -r test",
     "dev:db": "vp run --filter @workspace/db dev:db",
     "db:generate": "vp run --filter @workspace/db generate",
-    "fio": "vpx ./tooling/cli/src/bin.ts"
+    "fio": "vpx ./tooling/cli/src/bin.ts",
+    "fio-web": "vpx ./tooling/fio-web/src/bin.ts"
   },
   "devDependencies": {
     "typescript": "^6.0.2",
