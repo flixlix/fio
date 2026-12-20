@@ -37,8 +37,8 @@ extension Color {
     static let fioEnclosure = Color(light: 0xE6E6EB, dark: 0x1F1F22)
     static let fioRail = Color(light: 0xC9CACF, dark: 0x3A3A3F)
     static let fioModuleFace = Color(light: 0xFFFFFF, dark: 0x3A3A3C)
-    static let fioLeverSlot = Color(light: 0xE4E4E9, dark: 0x232326)
-    static let fioLever = Color(light: 0x3A3A3F, dark: 0xD1D1D6)
+    static let fioLeverSlot = Color(light: 0x4A4A50, dark: 0x141416)
+    static let fioLever = Color(light: 0xFBFBFC, dark: 0xE5E5EA)
     static let fioOffInk = Color(light: 0x1A1300, dark: 0x1A1300)
 }
 

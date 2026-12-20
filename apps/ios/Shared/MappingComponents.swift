@@ -19,14 +19,17 @@ struct SwitchTile: View {
                 .font(.fio(.caption2, .semibold, mono: true))
                 .foregroundStyle(state == .off ? Color.fioOffInk : Color.primary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Lever(isDown: state == .off, isMain: module.type == .main, compact: compact)
-            if !compact, module.type != .breaker, module.units > 1 {
-                Text(module.type.shortTitle)
-                    .font(.fio(.caption2, .medium))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
+            HStack(spacing: 4) {
+                Lever(isDown: state == .off, isMain: module.type == .main, compact: compact)
+                if module.type == .rcd, !compact {
+                    Text("T")
+                        .font(.system(size: 7, weight: .bold))
+                        .foregroundStyle(Color.fioModuleFace)
+                        .frame(width: 11, height: 11)
+                        .background(Color.fioLeverSlot, in: Circle())
+                        .accessibilityHidden(true)
+                }
             }
         }
         .padding(.horizontal, 2)
@@ -83,9 +86,12 @@ private struct Lever: View {
             .frame(width: width + 4, height: height)
             .overlay(alignment: isDown ? .bottom : .top) {
                 RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(knob)
-                    .frame(width: width, height: height / 2)
-                    .shadow(color: .black.opacity(0.2), radius: 0.5, y: 0.5)
+                    .fill(knob.gradient)
+                    .overlay(alignment: isDown ? .bottom : .top) {
+                        Rectangle().fill(Color.black.opacity(0.12)).frame(height: 1).padding(.horizontal, 2).padding(.vertical, 2)
+                    }
+                    .frame(width: width, height: height * 0.55)
+                    .shadow(color: .black.opacity(0.35), radius: 0.5, y: isDown ? -0.5 : 0.5)
                     .padding(2)
             }
     }

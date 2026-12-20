@@ -194,7 +194,7 @@ struct StripPreview: View {
                                 .minimumScaleFactor(0.75)
                         }
                         .padding(4)
-                        .frame(width: CGFloat(cell.widthMillimetres) * scale, height: 58, alignment: .topLeading)
+                        .frame(width: CGFloat(cell.widthMillimetres) * scale, height: 72, alignment: .topLeading)
                         .background(cell.isLong ? Color.fioOff.opacity(0.3) : Color.white)
                         .overlay {
                             Rectangle()

@@ -147,6 +147,8 @@ struct RoomRow: View {
 }
 
 struct NetworkView: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         SiteContent { index in
             List {
@@ -156,7 +158,9 @@ struct NetworkView: View {
                 }
                 ForEach(index.site.cabinets) { cabinet in
                     Section {
-                        PatchPanelGrid(cabinet: cabinet)
+                        PatchPanelGrid(cabinet: cabinet) { n in
+                            model.networkPath.append(.port(cabinetID: cabinet.id, n: n))
+                        }
                     } header: {
                         if index.site.cabinets.count > 1 { Text(cabinet.name) }
                     } footer: {

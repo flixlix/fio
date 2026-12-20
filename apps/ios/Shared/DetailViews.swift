@@ -54,7 +54,7 @@ struct PortDetailView: View {
                     )
                     Callout(text: callout(port), tone: .network)
                     if let cabinet = index.cabinet(id: cabinetID) {
-                        PatchPanelGrid(cabinet: cabinet, highlighted: n, compact: true, interactive: false)
+                        PatchPanelGrid(cabinet: cabinet, highlighted: n, compact: true)
                             .accessibilityHidden(true)
                     }
                 }

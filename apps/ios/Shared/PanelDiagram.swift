@@ -38,9 +38,9 @@ struct PatchPanelGrid: View {
     let cabinet: Cabinet
     var highlighted: Int?
     var compact = false
-    var interactive = true
+    var onTap: ((Int) -> Void)?
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 12)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 8)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -69,9 +69,9 @@ struct PatchPanelGrid: View {
             isHighlighted: highlighted == n,
             isDimmed: compact && highlighted != nil && highlighted != n
         )
-        if interactive {
-            NavigationLink(value: Route.port(cabinetID: cabinet.id, n: n)) { tile }
-                .buttonStyle(.plain)
+        if let onTap {
+            Button { onTap(n) } label: { tile }
+                .buttonStyle(.borderless)
         } else {
             tile
         }
@@ -89,6 +89,8 @@ struct PortTile: View {
             Text("\(n)")
                 .font(.fio(.caption2, .medium, mono: true))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(isHighlighted ? Color.fioOff : inUse ? Color.fioPortLabelActive : Color.fioPortLabel)
             Jack(inUse: inUse, isHighlighted: isHighlighted)
                 .aspectRatio(1.1, contentMode: .fit)
