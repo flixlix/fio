@@ -1,0 +1,150 @@
+import { unlinkRoom } from "./op-helpers"
+import { limits } from "./schema"
+import type { Module, Panel, Site } from "./schema"
+
+export type Random = () => number
+
+const modulus = 2_147_483_647
+const multiplier = 16_807
+
+export function seeded(seed: number): Random {
+  let state = (seed % (modulus - 1)) + 1
+  return () => {
+    state = (state * multiplier) % modulus
+    return (state - 1) / (modulus - 1)
+  }
+}
+
+function pick<T>(random: Random, list: readonly T[]): T | null {
+  return list[Math.floor(random() * list.length)] ?? null
+}
+
+function shuffle<T>(random: Random, list: readonly T[]): T[] {
+  return list
+    .map((item) => ({ item, key: random() }))
+    .toSorted((a, b) => a.key - b.key)
+    .map(({ item }) => item)
+}
+
+function chance(random: Random, p: number): boolean {
+  return random() < p
+}
+
+const half = 0.5
+const third = 0.3
+
+function mutateRooms(site: Site, random: Random, tag: string) {
+  site.floors = shuffle(random, site.floors)
+  const rooms = site.floors.flatMap((f) => f.rooms)
+  const doomed = pick(random, rooms)
+  if (doomed && chance(random, half)) {
+    for (const f of site.floors) {
+      f.rooms = f.rooms.filter((r) => r.id !== doomed.id)
+    }
+    unlinkRoom(site, doomed.id)
+  }
+  const target = pick(random, site.floors)
+  const moved = pick(
+    random,
+    site.floors.flatMap((f) => f.rooms)
+  )
+  if (target && moved && chance(random, half)) {
+    for (const f of site.floors) {
+      f.rooms = f.rooms.filter((r) => r.id !== moved.id)
+    }
+    target.rooms.splice(
+      Math.floor(random() * (target.rooms.length + 1)),
+      0,
+      moved
+    )
+  }
+  if (target) target.rooms.push({ id: `room-${tag}`, name: `Room ${tag}` })
+}
+
+function sortByRow(panel: Panel) {
+  panel.modules = panel.modules.toSorted((a, b) => a.row - b.row)
+  panel.rowCount = Math.max(panel.rowCount, ...panel.modules.map((m) => m.row))
+}
+
+function relinkRcds(panel: Panel, random: Random) {
+  const rcds = panel.modules.filter((m) => m.type === "rcd").map((m) => m.id)
+  for (const m of panel.modules) {
+    const canSit = m.type === "breaker" || m.type === "other"
+    if (!canSit) m.rcdId = null
+    else if (chance(random, third)) m.rcdId = pick(random, rcds)
+    else if (m.rcdId !== null && !rcds.includes(m.rcdId)) m.rcdId = null
+  }
+}
+
+function newModule(tag: string, row: number): Module {
+  return {
+    id: `module-${tag}`,
+    code: `N${tag}`.slice(0, limits.code),
+    type: "breaker",
+    rating: "B16",
+    label: "",
+    row,
+    units: 1,
+    rcdId: null,
+    points: [{ id: `point-${tag}`, roomId: null, name: "Lamp", kind: "light" }],
+  }
+}
+
+function movePoints(panel: Panel, random: Random) {
+  const from = pick(random, panel.modules)
+  const to = pick(random, panel.modules)
+  const point = from?.points[0]
+  if (!from || !to || !point) return
+  from.points = from.points.filter((p) => p.id !== point.id)
+  to.points.splice(Math.floor(random() * (to.points.length + 1)), 0, point)
+}
+
+function mutateModules(panel: Panel, random: Random, tag: string) {
+  panel.modules = shuffle(random, panel.modules)
+  for (const m of panel.modules) {
+    if (chance(random, third)) m.row = 1 + Math.floor(random() * panel.rowCount)
+    if (chance(random, third)) m.label = `L${tag}`
+    if (chance(random, third) && m.type !== "main") {
+      m.type = pick(random, ["breaker", "rcd", "other"] as const) ?? "breaker"
+    }
+  }
+  const doomed = pick(random, panel.modules)
+  if (doomed && chance(random, half)) {
+    panel.modules = panel.modules.filter((m) => m !== doomed)
+  }
+  if (chance(random, half)) {
+    panel.modules.push(
+      newModule(`${tag}-${panel.id}`, Math.min(panel.rowCount + 1, limits.rows))
+    )
+  }
+  movePoints(panel, random)
+  sortByRow(panel)
+  relinkRcds(panel, random)
+}
+
+function mutateCabinets(site: Site, random: Random, tag: string) {
+  site.cabinets = shuffle(random, site.cabinets)
+  for (const cabinet of site.cabinets) {
+    cabinet.ports = cabinet.ports.filter(() => chance(random, half + third))
+    const n = 1 + Math.floor(random() * cabinet.portCount)
+    const ports = cabinet.ports.filter((p) => p.n !== n)
+    ports.push({
+      n,
+      roomId: null,
+      jack: `J${tag}`,
+      device: "AP",
+      poe: chance(random, half),
+    })
+    cabinet.ports = ports.toSorted((a, b) => a.n - b.n)
+  }
+}
+
+export function mutateSite(site: Site, random: Random, tag: string): Site {
+  const next = structuredClone(site)
+  if (chance(random, third)) next.name = `Site ${tag}`
+  mutateRooms(next, random, tag)
+  next.panels = shuffle(random, next.panels)
+  for (const panel of next.panels) mutateModules(panel, random, tag)
+  mutateCabinets(next, random, tag)
+  return next
+}
