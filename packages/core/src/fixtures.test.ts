@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs"
+import { z } from "zod"
 import { describe, expect, it } from "vite-plus/test"
 import { applyOpsCases, fixtureSite } from "./fixtures"
 import { applyOps, OpError, type Op } from "./ops"
@@ -12,6 +13,20 @@ interface FixtureFile {
     expected: { site: Site } | { error: string }
   }[]
 }
+
+const fixtureFileSchema = z.object({
+  base: siteSchema,
+  cases: z.array(
+    z.object({
+      name: z.string(),
+      ops: z.array(z.object({ type: z.string() }).loose()),
+      expected: z.union([
+        z.object({ site: siteSchema }),
+        z.object({ error: z.string() }),
+      ]),
+    })
+  ),
+})
 
 const fixturePath = new URL("../fixtures/apply-ops.json", import.meta.url)
 
@@ -34,7 +49,9 @@ describe("applyOps fixtures", () => {
   const generated = generate()
   if (process.env.FIO_UPDATE_FIXTURES === "1")
     writeFileSync(fixturePath, `${JSON.stringify(generated, null, 2)}\n`)
-  const stored = JSON.parse(readFileSync(fixturePath, "utf8")) as FixtureFile
+  const stored = fixtureFileSchema.parse(
+    JSON.parse(readFileSync(fixturePath, "utf8"))
+  )
 
   it("matches the committed JSON", () => {
     expect(stored).toEqual(generated)
