@@ -3,7 +3,7 @@ export const colors = {
   copperLight: "#e0874f",
   ink: "#0a0a0a",
   paper: "#fafafa",
-  indigo: "#432dd7",
+  sky: "#0069a8",
 }
 
 export type Tone = { ink: string; accent: string }
