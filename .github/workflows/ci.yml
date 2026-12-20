@@ -1,0 +1,226 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+  NEON_DATABASE: fio
+  NEON_ROLE: fio_owner
+
+jobs:
+  check:
+    name: Check and test
+    if: github.event_name == 'push' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+
+  preview:
+    name: Preview
+    needs: check
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: preview-${{ github.event.number }}
+      cancel-in-progress: true
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      FIO_DEPLOY_TARGET: preview
+      PREVIEW_ALIAS: pr-${{ github.event.number }}
+      PREVIEW_WORKER: fio-preview
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Create Neon branch
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch_name: ${{ env.PREVIEW_ALIAS }}
+          database: ${{ env.NEON_DATABASE }}
+          role: ${{ env.NEON_ROLE }}
+
+      - name: Migrate preview database
+        env:
+          NEON_URL: ${{ steps.neon.outputs.db_url }}
+        run: |
+          url=$(node -e 'const u = new URL(process.argv[1]); u.searchParams.delete("channel_binding"); console.log(u.href)' "$NEON_URL")
+          echo "::add-mask::$url"
+          DATABASE_URL="$url" pnpm --filter @workspace/db migrate
+
+      - name: Resolve preview URL
+        id: url
+        run: |
+          subdomain=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            | jq -r '.result.subdomain')
+          echo "url=https://$PREVIEW_ALIAS-$PREVIEW_WORKER.$subdomain.workers.dev" >> "$GITHUB_OUTPUT"
+
+      - name: Write preview secrets
+        env:
+          DATABASE_URL: ${{ steps.neon.outputs.db_url_pooled }}
+          PREVIEW_URL: ${{ steps.url.outputs.url }}
+        run: |
+          umask 077
+          auth_secret=$(openssl rand -base64 32)
+          echo "::add-mask::$auth_secret"
+          jq -n \
+            --arg database "$DATABASE_URL" \
+            --arg secret "$auth_secret" \
+            --arg url "$PREVIEW_URL" \
+            '{DATABASE_URL: $database, BETTER_AUTH_SECRET: $secret, BETTER_AUTH_URL: $url,
+              AUTH_EMAIL_PASSWORD: "true", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "",
+              APPLE_CLIENT_ID: "", APPLE_CLIENT_SECRET: "", APPLE_APP_BUNDLE_ID: "",
+              RESEND_API_KEY: "", EMAIL_FROM: "", SENTRY_DSN: ""}' \
+            > "$RUNNER_TEMP/preview-secrets.json"
+          jq 'map_values("")' "$RUNNER_TEMP/preview-secrets.json" > "$RUNNER_TEMP/base-secrets.json"
+
+      - name: Create the preview Worker on first use
+        working-directory: apps/web
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$PREVIEW_WORKER/settings")
+          if [ "$status" = "404" ]; then
+            pnpm exec cf deploy --secrets-file "$RUNNER_TEMP/base-secrets.json" --message "Empty base for previews"
+          fi
+
+      - name: Upload preview version
+        working-directory: apps/web
+        run: |
+          pnpm exec cf workers versions create \
+            --preview-alias "$PREVIEW_ALIAS" \
+            --secrets-file "$RUNNER_TEMP/preview-secrets.json" \
+            --tag "$PREVIEW_ALIAS" \
+            --message "PR #${{ github.event.number }} at ${{ github.event.pull_request.head.sha }}"
+          rm -f "$RUNNER_TEMP/preview-secrets.json" "$RUNNER_TEMP/base-secrets.json"
+
+      - name: Check preview health
+        env:
+          PREVIEW_URL: ${{ steps.url.outputs.url }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            body=$(curl -s "$PREVIEW_URL/api/health" || true)
+            echo "$body"
+            if [ "$(printf '%s' "$body" | jq -r '.database' 2>/dev/null)" = "up" ]; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+
+      - name: Comment preview URL
+        uses: actions/github-script@v8
+        env:
+          PREVIEW_URL: ${{ steps.url.outputs.url }}
+          NEON_BRANCH: ${{ env.PREVIEW_ALIAS }}
+          NEON_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}
+        with:
+          script: |
+            const marker = "<!-- fio-preview -->"
+            const body = [
+              marker,
+              `**Preview:** ${process.env.PREVIEW_URL}`,
+              "",
+              `Commit ${context.payload.pull_request.head.sha.slice(0, 7)} · Neon branch \`${process.env.NEON_BRANCH}\` (${process.env.NEON_BRANCH_ID}) · deleted when this PR closes`,
+            ].join("\n")
+            const { owner, repo } = context.repo
+            const issue_number = context.issue.number
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number })
+            const existing = comments.find((c) => c.user.type === "Bot" && c.body.includes(marker))
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body })
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body })
+            }
+
+  cleanup:
+    name: Delete preview database
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: pr-${{ github.event.number }}
+
+  deploy:
+    name: Deploy production
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://fio.luca-felix.com
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Migrate production database
+        run: |
+          api=https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID
+          branch=$(curl -sf -H "Authorization: Bearer $NEON_API_KEY" "$api/branches" \
+            | jq -r '.branches[] | select(.default) | .id')
+          url=$(curl -sf -H "Authorization: Bearer $NEON_API_KEY" \
+            "$api/connection_uri?branch_id=$branch&database_name=$NEON_DATABASE&role_name=$NEON_ROLE&pooled=false" \
+            | jq -r '.uri')
+          url=$(node -e 'const u = new URL(process.argv[1]); u.searchParams.delete("channel_binding"); console.log(u.href)' "$url")
+          echo "::add-mask::$url"
+          DATABASE_URL="$url" pnpm --filter @workspace/db migrate
+
+      - name: Deploy Worker
+        working-directory: apps/web
+        run: pnpm exec cf deploy --message "${{ github.sha }}"
+
+      - name: Check production health
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            body=$(curl -s https://fio.luca-felix.com/api/health || true)
+            echo "$body"
+            if [ "$(printf '%s' "$body" | jq -r '.database' 2>/dev/null)" = "up" ]; then exit 0; fi
+            sleep 10
+          done
+          exit 1
