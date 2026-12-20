@@ -10,6 +10,7 @@ ruleTester.run("no-comments", noComments, {
     "// @ts-expect-error: the third-party types are wrong\nconst value: string = 1",
     '/// <reference types="vite/client" />\nexport {}',
     { code: "const a = <div>{`//`}</div>", filename: "view.tsx" },
+    "#!/usr/bin/env node\nconst answer = 42",
   ],
   invalid: [
     {
