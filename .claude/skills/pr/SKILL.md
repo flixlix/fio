@@ -14,7 +14,7 @@ pnpm fio-web changed --base origin/main --publish
 ```
 
 - **Refuse**: fix the cause and run it again. Never open or update a PR on a Refuse.
-- **Accept**: paste the evidence block it prints, as printed. It shows the one or two screens that changed most, cropped to the change, and lists the other changed screens by name. Images go to the R2 bucket `fio-evidence`, so `--publish` needs `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
+- **Accept**: paste the evidence block it prints, as printed. It shows the one or two screens that changed most, cropped to the change, and lists the other changed screens by name.
 
 For any other change, the evidence is the test or command that failed before and passes now.
 

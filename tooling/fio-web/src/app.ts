@@ -28,7 +28,7 @@ async function exitCode(
   return typeof code === "number" ? code : -1
 }
 
-async function exec({ cwd, command, args, env = {} }: Command) {
+export async function exec({ cwd, command, args, env = {} }: Command) {
   const child = spawn(command, [...args], {
     cwd,
     env: { ...processEnv, ...env },
