@@ -1,4 +1,4 @@
-import { RiAddLine, RiArrowRightSLine } from "@remixicon/react"
+import { RiAddLine } from "@remixicon/react"
 import { Link, useRouter } from "@tanstack/react-router"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -24,29 +24,16 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
     <Link
       to="/s/$siteId"
       params={params}
-      className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-4 pl-4 outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+      className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-4 pl-4 outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
     >
       <SiteAvatar siteId={site.id} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-2">
-          <span className="truncate font-medium">{site.name}</span>
-          {site.demo && (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground/80">
-              Demo
-            </span>
-          )}
-        </span>
+        <span className="truncate font-medium">{site.name}</span>
         <span className="text-sm text-muted-foreground">
           {mapped === "" ? "" : `${mapped} · `}
           {editedAgo(site.updatedAt)}
         </span>
       </span>
-      {site.demo && (
-        <RiArrowRightSLine
-          aria-hidden
-          className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
-        />
-      )}
     </Link>
   )
   return (
@@ -57,24 +44,21 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
         "relative border-b transition-colors last:border-b-0 hover:bg-muted/60 has-data-open:bg-muted/60"
       )}
     >
-      {site.demo ? (
-        link
-      ) : (
-        <SiteActionsMenu
-          site={site}
-          onChanged={async () => {
-            await router.invalidate()
-          }}
-        >
-          {link}
-        </SiteActionsMenu>
-      )}
+      <SiteActionsMenu
+        site={site}
+        onChanged={async () => {
+          await router.invalidate()
+        }}
+      >
+        {link}
+      </SiteActionsMenu>
     </li>
   )
 }
 
 export function HomeSites({ sites }: { sites: HomeSite[] }) {
-  const after = FIRST_ROW + sites.length
+  const empty = sites.length === 0
+  const after = FIRST_ROW + Math.max(sites.length, 1)
   return (
     <section
       aria-labelledby="your-sites"
@@ -96,18 +80,33 @@ export function HomeSites({ sites }: { sites: HomeSite[] }) {
             {sites.length}
           </span>
         </div>
-        <ul className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs">
-          {sites.map((site, i) => (
-            <SiteRow key={site.id} site={site} index={i} />
-          ))}
-        </ul>
+        {empty ? (
+          <p
+            className={cn(
+              RISE,
+              riseDelay(FIRST_ROW),
+              "rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-balance text-muted-foreground"
+            )}
+          >
+            No sites yet. Set one up, or try fio with example data.
+          </p>
+        ) : (
+          <ul className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs">
+            {sites.map((site, i) => (
+              <SiteRow key={site.id} site={site} index={i} />
+            ))}
+          </ul>
+        )}
         <Link
           to="/setup"
           className={cn(
-            buttonVariants({ variant: "outline", size: "lg" }),
+            buttonVariants({
+              variant: empty ? "default" : "outline",
+              size: "lg",
+            }),
             RISE,
             riseDelay(after),
-            "h-11 bg-card"
+            empty ? "h-11" : "h-11 bg-card"
           )}
         >
           <RiAddLine data-icon="inline-start" />
