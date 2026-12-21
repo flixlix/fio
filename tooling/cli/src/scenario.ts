@@ -15,6 +15,8 @@ import type {
 import { parse as parseYaml } from "yaml"
 
 import { invalid } from "./errors"
+import { claim, roomRef, slug } from "./scenario-context"
+import type { Context } from "./scenario-context"
 import { scenarioSchema } from "./scenario-schema"
 import type {
   CabinetSpec,
@@ -25,47 +27,9 @@ import type {
   SwitchSpec,
 } from "./scenario-schema"
 
-type Context = {
-  ids: Set<string>
-  rooms: Map<string, string>
-  errors: string[]
-}
-
 type Pending = { sw: Switch; rcd: string | null }
 
 const defaultUpdatedAt = "2026-01-01T00:00:00.000Z"
-
-function slug(text: string) {
-  const value = text
-    .normalize("NFKD")
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/gu, "-")
-    .replaceAll(/^-+|-+$/gu, "")
-  return value === "" ? "x" : value
-}
-
-function claim(context: Context, explicit: string | null, base: string) {
-  if (explicit !== null) {
-    if (context.ids.has(explicit)) {
-      context.errors.push(`Duplicate id ${explicit}`)
-    }
-    context.ids.add(explicit)
-    return explicit
-  }
-  let id = base
-  for (let n = 2; context.ids.has(id); n += 1) id = `${base}-${String(n)}`
-  context.ids.add(id)
-  return id
-}
-
-function roomRef(context: Context, room: string | null, where: string) {
-  if (room === null) return null
-  const id = context.rooms.get(room.trim().toLowerCase())
-  if (typeof id === "string") return id
-  const known = [...context.rooms.keys()].join(", ")
-  context.errors.push(`${where}: unknown room "${room}" (known: ${known})`)
-  return null
-}
 
 function buildFloor(context: Context, spec: FloorSpec): Floor {
   const rooms = spec.rooms.map((room) => {

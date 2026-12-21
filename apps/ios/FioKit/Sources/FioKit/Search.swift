@@ -25,7 +25,7 @@ extension SiteIndex {
         "which", "what", "where", "who", "breaker", "breakers", "fuse", "fuses", "circuit", "circuits",
         "is", "are", "the", "a", "an", "for", "of", "to", "off", "on", "switch", "turn", "cut", "in",
         "my", "our", "does", "do", "i", "need", "controls", "control", "feeds", "feed", "powers", "with",
-        "and", "at", "it", "that", "this", "kill", "isolate", "please", "tell", "me", "find", "s"
+        "and", "at", "it", "that", "this", "kill", "isolate", "please", "tell", "me", "find", "s",
     ]
 
     public func search(_ query: String) -> [SearchResult] {
@@ -108,7 +108,8 @@ extension SiteIndex {
             let room = roomName(thing.roomId).map { "\($0) " } ?? ""
             return "\(answer.breaker.code) for the \(room)\(thing.name.lowercased())"
         }
-        let list = options.count == 2
+        let list =
+            options.count == 2
             ? options.joined(separator: " or ")
             : options.dropLast().joined(separator: ", ") + ", or " + options.last!
         return "It could be \(list)."

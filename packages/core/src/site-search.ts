@@ -1,4 +1,5 @@
-import { NO_ROOM, isUnplaced, portKey } from "./site-index"
+import { isUnplaced } from "./site-entries"
+import { NO_ROOM, portKey } from "./site-index"
 import type { IndexEntry, PanelSwitch, PortView, SiteIndex } from "./site-index"
 import { normalizeText } from "./text"
 

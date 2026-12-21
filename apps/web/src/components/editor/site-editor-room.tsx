@@ -17,7 +17,7 @@ import { RiDeleteBinLine, RiMore2Line } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
 
-import { RenameDialog } from "./fields"
+import { RenameDialog } from "./rename-dialog"
 
 function roomUsage(site: Site, roomId: string) {
   const things = site.panels

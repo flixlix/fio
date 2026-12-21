@@ -1,83 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
-import type { ApplyOpsInput, SiteRepository } from "./repository"
-import type { Site } from "./schema"
 import { applyOps } from "./ops"
+import type { ApplyOpsInput } from "./repository"
 import { createSeedSite } from "./seed"
-import type { SiteSyncer, SyncView } from "./site-sync"
 import { createSiteSyncer } from "./site-sync"
-import { createMemoryRepository } from "./stores"
+import {
+  harness,
+  labelOf,
+  otherClientLabels,
+  sentTypes,
+  withLabel,
+} from "./site-sync-harness"
 import { must } from "./testing"
-
-type Harness = {
-  repo: SiteRepository
-  sent: ApplyOpsInput[]
-  view: SyncView & { site: Site; overwrites: string[] }
-  sync: SiteSyncer
-}
-
-function harness(): Harness {
-  const site = createSeedSite()
-  const repo = createMemoryRepository([site])
-  const sent: ApplyOpsInput[] = []
-  const recording: SiteRepository = {
-    ...repo,
-    applyOps: async (siteId, input) => {
-      sent.push(input)
-      const result = await repo.applyOps(siteId, input)
-      return result
-    },
-  }
-  const view = {
-    site,
-    overwrites: [] as string[],
-    current: () => view.site,
-    adopt: (next: Site) => {
-      view.site = next
-    },
-    overwrite: (next: Site, reason: string) => {
-      view.site = next
-      view.overwrites.push(reason)
-    },
-  }
-  const sync = createSiteSyncer({
-    repository: () => recording,
-    view,
-    base: site,
-  })
-  return { repo, sent, view, sync }
-}
-
-function sentTypes(sent: readonly ApplyOpsInput[]): string[][] {
-  return sent.map((input) => input.ops.map((op) => op.type))
-}
-
-function withLabel(site: Site, index: number, label: string): Site {
-  const next = structuredClone(site)
-  const sw = must(next.panels[0]?.switches[index])
-  sw.label = label
-  return next
-}
-
-function labelOf(site: Site | null, index: number): string {
-  return must(site?.panels[0]?.switches[index]).label
-}
-
-async function otherClientLabels(h: Harness, index: number, label: string) {
-  const server = must(await h.repo.get(h.view.site.id))
-  const panel = must(server.panels[0])
-  await h.repo.applyOps(server.id, {
-    baseVersion: server.version,
-    clientMutationId: `other-${label}`,
-    ops: [
-      {
-        type: "switch.update",
-        panelId: panel.id,
-        switchId: must(panel.switches[index]).id,
-        patch: { label },
-      },
-    ],
-  })
-}
 
 describe("site sync", () => {
   it("sends only the change as ops", async () => {

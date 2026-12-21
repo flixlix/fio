@@ -100,7 +100,8 @@ final class SiteEditor {
     func move(thingID: String, from source: SwitchRef, to target: SwitchRef) -> Bool {
         if source.panelId == target.panelId {
             let count = site.sw(target)?.things.count ?? 0
-            return perform(.thingMove(panelId: target.panelId, thingId: thingID, toSwitchId: target.switchId, index: count))
+            return perform(
+                .thingMove(panelId: target.panelId, thingId: thingID, toSwitchId: target.switchId, index: count))
         }
         guard let thing = site.sw(source)?.things.first(where: { $0.id == thingID }) else { return false }
         return perform([

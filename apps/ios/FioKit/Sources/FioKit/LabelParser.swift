@@ -11,7 +11,8 @@ public enum LabelParser {
     }
 
     public static func parseLine(_ line: String) -> ParsedLabel? {
-        let raw = line
+        let raw =
+            line
             .split(whereSeparator: { $0.isWhitespace || $0 == "|" || $0 == ";" })
             .map(String.init)
             .filter { !$0.trimmingCharacters(in: punctuation).isEmpty }
@@ -70,7 +71,8 @@ public enum LabelParser {
     static func isRating(_ token: String) -> Bool {
         let upper = token.uppercased().replacingOccurrences(of: "X", with: "×")
         let body = upper.split(separator: "×").last.map(String.init) ?? upper
-        if let letter = body.first, "BCDK".contains(letter), let amps = Int(body.dropFirst()), (1...125).contains(amps) {
+        if let letter = body.first, "BCDK".contains(letter), let amps = Int(body.dropFirst()), (1...125).contains(amps)
+        {
             return true
         }
         if body.hasSuffix("A"), let amps = Int(body.dropLast()), (1...125).contains(amps) { return true }

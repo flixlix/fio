@@ -1,11 +1,14 @@
+import FioKit
 import Foundation
 import Testing
-import FioKit
+
 @testable import Fio
 
 @MainActor struct AppModelTests {
     func make(single: Bool = false) -> AppModel {
-        AppModel(repository: InMemorySiteRepository.sample, usesSingleStack: single, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        AppModel(
+            repository: InMemorySiteRepository.sample, usesSingleStack: single,
+            defaults: UserDefaults(suiteName: UUID().uuidString)!)
     }
 
     @Test func startsOnTheMostRecentSite() async {
@@ -54,7 +57,8 @@ import FioKit
     @Test func siteWithoutPanelsOpensSetup() async {
         var empty = Site.new(name: "Flat")
         empty.id = "site_flat"
-        let m = AppModel(repository: InMemorySiteRepository([empty]), defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        let m = AppModel(
+            repository: InMemorySiteRepository([empty]), defaults: UserDefaults(suiteName: UUID().uuidString)!)
         await m.start()
         #expect(m.flow == .setup("site_flat"))
     }
@@ -66,7 +70,9 @@ import FioKit
     }
 
     @Test func clipNeverOpensSetup() async {
-        let m = AppModel(repository: InMemorySiteRepository([]), usesSingleStack: true, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        let m = AppModel(
+            repository: InMemorySiteRepository([]), usesSingleStack: true,
+            defaults: UserDefaults(suiteName: UUID().uuidString)!)
         await m.start()
         #expect(m.flow == nil)
     }
@@ -94,7 +100,9 @@ import FioKit
         let site = try? await m.repository.get(SeedData.homeID)
         #expect(m.printRecord(for: SeedData.homeID) == nil)
         if let site { m.recordPrint(of: site, at: Date(timeIntervalSince1970: 0)) }
-        #expect(m.printRecord(for: SeedData.homeID) == PrintRecord(version: site?.version ?? -1, date: Date(timeIntervalSince1970: 0)))
+        #expect(
+            m.printRecord(for: SeedData.homeID)
+                == PrintRecord(version: site?.version ?? -1, date: Date(timeIntervalSince1970: 0)))
         #expect(m.printRecord(for: SeedData.gardenHouseID) == nil)
     }
 

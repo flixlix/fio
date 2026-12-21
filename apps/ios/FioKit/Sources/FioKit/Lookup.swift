@@ -27,7 +27,8 @@ extension Position {
         guard target.row == sw.row else { return words(target, in: panel) }
         let row = panel.switches.filter { $0.row == sw.row }
         guard let a = row.firstIndex(where: { $0.id == sw.id }),
-              let b = row.firstIndex(where: { $0.id == target.id }) else { return words(target, in: panel) }
+            let b = row.firstIndex(where: { $0.id == target.id })
+        else { return words(target, in: panel) }
         let steps = abs(a - b)
         let side = b < a ? "left" : "right"
         return steps == 1 ? "right next to it on the \(side)" : "\(steps) to the \(side)"

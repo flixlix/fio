@@ -8,7 +8,8 @@ enum CurrentSite {
         let sites = try await repository.list()
         let preferred = UserDefaults.standard.string(forKey: StorageKeys.lastSiteID)
         guard let id = sites.first(where: { $0.id == preferred })?.id ?? sites.first?.id,
-              let site = try await repository.get(id) else {
+            let site = try await repository.get(id)
+        else {
             throw FioIntentError.noSite
         }
         return SiteIndex(site)
@@ -91,7 +92,8 @@ struct FindBreakerIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let index = try await CurrentSite.index()
         guard let breaker = index.sw(id: thing.switchID),
-              let match = breaker.things.first(where: { $0.id == thing.id }) else { throw FioIntentError.notFound }
+            let match = breaker.things.first(where: { $0.id == thing.id })
+        else { throw FioIntentError.notFound }
         let answer = BreakerAnswer(breaker: breaker, rcd: index.rcd(protecting: breaker), matches: [match])
         return .result(dialog: "\(index.spokenAnswer([answer]))")
     }
@@ -119,7 +121,7 @@ struct FioShortcuts: AppShortcutsProvider {
             phrases: [
                 "Which breaker is the \(\.$thing) in \(.applicationName)",
                 "Which breaker is \(\.$thing) on in \(.applicationName)",
-                "Find the breaker for \(\.$thing) in \(.applicationName)"
+                "Find the breaker for \(\.$thing) in \(.applicationName)",
             ],
             shortTitle: "Find a breaker",
             systemImageName: "bolt"
@@ -128,7 +130,7 @@ struct FioShortcuts: AppShortcutsProvider {
             intent: AskBreakerIntent(),
             phrases: [
                 "Ask \(.applicationName) which breaker to switch off",
-                "Which breaker in \(.applicationName)"
+                "Which breaker in \(.applicationName)",
             ],
             shortTitle: "Ask about a breaker",
             systemImageName: "questionmark.bubble"

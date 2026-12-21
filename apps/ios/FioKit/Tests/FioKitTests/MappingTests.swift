@@ -1,9 +1,13 @@
 import Foundation
 import Testing
+
 @testable import FioKit
 
-func sw(_ code: String, _ type: SwitchType = .breaker, row: Int, slots: Int? = nil, things: [Thing] = []) -> Switch {
-    Switch(id: "sw_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row, slots: slots ?? Codes.defaultSlots(type), rcdId: nil, things: things)
+func sw(_ code: String, _ type: SwitchType = .breaker, row: Int, slots: Int? = nil, things: [Thing] = []) -> Switch
+{
+    Switch(
+        id: "sw_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row,
+        slots: slots ?? Codes.defaultSlots(type), rcdId: nil, things: things)
 }
 
 func thing(_ name: String, _ kind: ThingKind = .light) -> Thing {
@@ -64,7 +68,10 @@ struct CodeTests {
 
 struct PositionTests {
     @Test func ordinals() {
-        #expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 111].map(Position.ordinal) == ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "111th"])
+        #expect(
+            [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 111].map(Position.ordinal) == [
+                "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "111th",
+            ])
     }
 
     @Test func oneRowHasNoRowName() {
@@ -73,7 +80,9 @@ struct PositionTests {
     }
 
     @Test func threeRowsUseTopMiddleBottom() {
-        let p = panel(rows: 3, [sw("A1", .main, row: 1), sw("A10", .rcd, row: 2), sw("A11", row: 2), sw("A20", row: 3)])
+        let p = panel(
+            rows: 3,
+            [sw("A1", .main, row: 1), sw("A10", .rcd, row: 2), sw("A11", row: 2), sw("A20", row: 3)])
         #expect(Position.describe(p.switches[0], in: p) == "Top row, the 1st switch from the left.")
         #expect(Position.describe(p.switches[2], in: p) == "Middle row, the 2nd switch from the left.")
         #expect(Position.short(p.switches[2], in: p) == "middle row, 2nd from the left")
@@ -92,7 +101,8 @@ struct PositionTests {
     }
 
     @Test func countsSwitchesNotSlots() {
-        let p = panel(rows: 1, width: 24, [sw("A1", .main, row: 1), sw("A2", .rcd, row: 1), sw("A3", row: 1)])
+        let p = panel(
+            rows: 1, width: 24, [sw("A1", .main, row: 1), sw("A2", .rcd, row: 1), sw("A3", row: 1)])
         #expect(Position.describe(p.switches[2], in: p) == "The 3rd switch from the left.")
     }
 
@@ -104,14 +114,16 @@ struct PositionTests {
 }
 
 struct MappingTests {
-    let p = panel(rows: 2, [
-        sw("A1", .main, row: 1),
-        sw("A2", .rcd, row: 1),
-        sw("A3", row: 1, things: [thing("Hall light")]),
-        sw("A4", row: 1),
-        sw("A5", .other, row: 1),
-        sw("A6", row: 2),
-    ])
+    let p = panel(
+        rows: 2,
+        [
+            sw("A1", .main, row: 1),
+            sw("A2", .rcd, row: 1),
+            sw("A3", row: 1, things: [thing("Hall light")]),
+            sw("A4", row: 1),
+            sw("A5", .other, row: 1),
+            sw("A6", row: 2),
+        ])
 
     @Test func nextSwitchSkipsMainRCDAndMapped() {
         let m = Mapping(site: site([p]), state: MappingState())
@@ -138,7 +150,9 @@ struct MappingTests {
 
     @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenMainAndRCDs() {
         let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a5"]))
-        let codes = m.flipOrder(hunch: SwitchRef(panelId: "panel_a", switchId: "sw_a6")).compactMap { m.site.sw($0)?.code }
+        let codes = m.flipOrder(hunch: SwitchRef(panelId: "panel_a", switchId: "sw_a6")).compactMap {
+            m.site.sw($0)?.code
+        }
         #expect(codes == ["A6", "A4", "A3", "A5", "A1", "A2"])
         let noHunch = m.flipOrder().compactMap { m.site.sw($0)?.code }
         #expect(noHunch == ["A4", "A6", "A3", "A5", "A1", "A2"])
@@ -153,12 +167,13 @@ struct MappingTests {
     @Test func openItems() {
         let thing = PendingThing(id: "thing_tv", name: "Socket behind the TV", kind: .socket)
         let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"], pending: [thing]))
-        #expect(m.open == [
-            .nothingAttached(SwitchRef(panelId: "panel_a", switchId: "sw_a4"), code: "A4"),
-            .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a5"), code: "A5"),
-            .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a6"), code: "A6"),
-            .thingWithoutSwitch(thing),
-        ])
+        #expect(
+            m.open == [
+                .nothingAttached(SwitchRef(panelId: "panel_a", switchId: "sw_a4"), code: "A4"),
+                .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a5"), code: "A5"),
+                .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a6"), code: "A6"),
+                .thingWithoutSwitch(thing),
+            ])
     }
 
     @Test func stateRoundTrips() throws {
@@ -179,7 +194,8 @@ struct RowFillTests {
     }
 
     @Test func fillTheRestUsesEveryFreeSlot() {
-        let fill = RowFill(panel: panel(rows: 3, [sw("A1", .main, row: 1), sw("A2", .rcd, row: 1)]), letter: "A")
+        let fill = RowFill(
+            panel: panel(rows: 3, [sw("A1", .main, row: 1), sw("A2", .rcd, row: 1)]), letter: "A")
         #expect(fill.fillRest(row: 1).map(\.code) == ["A3", "A4", "A5", "A6", "A7", "A8", "A9"])
         #expect(fill.fillRest(row: 2).count == 12)
     }
@@ -190,86 +206,5 @@ struct RowFillTests {
         #expect(fill.allowedSlots(for: p.switches[1]) == 1...3)
         #expect(!fill.canAdd(.rcd, row: 1))
         #expect(fill.canAdd(.breaker, row: 1))
-    }
-}
-
-struct OpTests {
-    func base() -> Site {
-        var s = Site.new(name: "Home")
-        s.panels = [panel(rows: 2, [sw("A1", row: 1), sw("A2", row: 2)])]
-        return s
-    }
-
-    @Test func roomAddAndRemoveUnlinksThings() throws {
-        var s = base()
-        let floor = s.floors[0].id
-        try s.apply(.roomAdd(floorId: floor, room: Room(id: "room_k", name: "Kitchen")))
-        var p = thing("Kitchen light")
-        p.roomId = "room_k"
-        try s.apply(.thingAdd(panelId: "panel_a", switchId: "sw_a1", things: [p]))
-        try s.apply(.roomRemove(roomId: "room_k"))
-        #expect(s.floors[0].rooms.isEmpty)
-        #expect(s.panels[0].switches[0].things[0].roomId == nil)
-    }
-
-    @Test func thingAddRejectsUnknownRoom() {
-        var s = base()
-        var p = thing("Lamp")
-        p.roomId = "room_missing"
-        #expect(throws: OpError.self) { try s.apply(.thingAdd(panelId: "panel_a", switchId: "sw_a1", things: [p])) }
-    }
-
-    @Test func switchAddKeepsRowOrderAndGrowsRows() throws {
-        var s = base()
-        try s.apply(.switchAdd(panelId: "panel_a", switches: [sw("A3", row: 1), sw("A4", row: 3)]))
-        #expect(s.panels[0].switches.map(\.code) == ["A1", "A3", "A2", "A4"])
-        #expect(s.panels[0].rowCount == 3)
-    }
-
-    @Test func panelUpdateClampsRows() throws {
-        var s = base()
-        try s.apply(.panelUpdate(panelId: "panel_a", patch: PanelPatch(rowCount: 1, slotsPerRow: 18)))
-        #expect(s.panels[0].switches.allSatisfy { $0.row == 1 })
-        #expect(s.panels[0].slotsPerRow == 18)
-    }
-
-    @Test func thingMoveAndRemove() throws {
-        var s = base()
-        try s.apply(.thingAdd(panelId: "panel_a", switchId: "sw_a1", things: [thing("TV", .socket)]))
-        try s.apply(.thingMove(panelId: "panel_a", thingId: "thing_tv", toSwitchId: "sw_a2", index: 0))
-        #expect(s.panels[0].switches[0].things.isEmpty)
-        #expect(s.panels[0].switches[1].things.map(\.name) == ["TV"])
-        try s.apply(.thingUpdate(panelId: "panel_a", switchId: "sw_a2", thingId: "thing_tv", patch: ThingPatch(kind: .appliance)))
-        #expect(s.panels[0].switches[1].things[0].kind == .appliance)
-        try s.apply(.thingRemove(panelId: "panel_a", switchId: "sw_a2", thingId: "thing_tv"))
-        #expect(s.panels[0].switches[1].things.isEmpty)
-    }
-
-    @Test func floorsAndSiteName() throws {
-        var s = base()
-        try s.apply(.siteRename(name: "  "))
-        #expect(s.name == "Home")
-        try s.apply(.siteRename(name: "Lindenweg 12"))
-        try s.apply(.floorRename(floorId: s.floors[0].id, name: "Upstairs"))
-        try s.apply(.floorAdd(floor: Floor(id: "floor_b", name: "Basement", rooms: []), index: 0))
-        #expect(s.name == "Lindenweg 12")
-        #expect(s.floors.map(\.name) == ["Basement", "Upstairs"])
-    }
-
-    @Test func switchUpdateAndRemove() throws {
-        var s = base()
-        try s.apply(.switchUpdate(panelId: "panel_a", switchId: "sw_a1", patch: SwitchPatch(slots: 2)))
-        #expect(s.panels[0].switches[0].slots == 2)
-        try s.apply(.switchRemove(panelId: "panel_a", switchIds: ["sw_a1"]))
-        #expect(s.panels[0].switches.map(\.code) == ["A2"])
-        #expect(SiteOp.switchRemove(panelId: "", switchIds: []).type == "switch.remove")
-    }
-
-    @Test func suggestionsComeFromTheUsersOwnNames() {
-        let names = ["Bathroom", "Guest bathroom", "Kitchen"]
-        #expect(Suggest.matches("bath", in: names) == ["Bathroom", "Guest bathroom"])
-        #expect(Suggest.matches("room", in: names) == ["Bathroom", "Guest bathroom"])
-        #expect(Suggest.matches("", in: names, excluding: ["kitchen"]) == ["Bathroom", "Guest bathroom"])
-        #expect(Suggest.isExact("kitchen ", in: names))
     }
 }

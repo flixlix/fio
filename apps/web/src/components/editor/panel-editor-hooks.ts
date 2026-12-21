@@ -176,3 +176,8 @@ export function addCodesToRow(
   toast(`Added ${what}`)
   return true
 }
+
+export function rangeLabel(mods: Switch[]) {
+  if (mods.length === 0) return "nothing yet"
+  return mods.map((m) => m.code).join(", ")
+}
