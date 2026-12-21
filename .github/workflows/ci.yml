@@ -247,7 +247,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://fio.luca-felix.com
+      url: https://usefio.app
     concurrency:
       group: production
       cancel-in-progress: false
@@ -283,7 +283,7 @@ jobs:
       - name: Check production health
         run: |
           for attempt in 1 2 3 4 5 6; do
-            body=$(curl -sL https://app.fio.luca-felix.com/api/health || true)
+            body=$(curl -sL https://app.usefio.app/api/health || true)
             echo "$body"
             if [ "$(printf '%s' "$body" | jq -r '.database' 2>/dev/null)" = "up" ]; then exit 0; fi
             sleep 10

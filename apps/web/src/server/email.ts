@@ -19,7 +19,7 @@ export async function sendEmail(job: EmailJob, env: WorkerEnv): Promise<void> {
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      from: env.EMAIL_FROM ?? "fio <no-reply@fio.app>",
+      from: env.EMAIL_FROM ?? "fio <no-reply@usefio.app>",
       to: [job.to],
       subject: job.subject,
       text: job.text,

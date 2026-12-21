@@ -62,8 +62,9 @@ targets:
       path: Generated/Fio.entitlements
       properties:
         com.apple.developer.associated-domains:
-          - applinks:fio.app
-          - appclips:fio.app
+          - applinks:app.usefio.app
+          - applinks:usefio.app
+          - appclips:app.usefio.app
 
   FioClip:
     type: application.on-demand-install-capable
@@ -102,7 +103,7 @@ targets:
         com.apple.developer.parent-application-identifiers:
           - $(AppIdentifierPrefix)app.fio.Fio
         com.apple.developer.associated-domains:
-          - appclips:fio.app
+          - appclips:app.usefio.app
 
   FioTests:
     type: bundle.unit-test
@@ -137,4 +138,4 @@ schemes:
     run:
       config: Debug
       environmentVariables:
-        _XCAppClipURL: https://fio.app/s/site_seed/f2
+        _XCAppClipURL: https://app.usefio.app/s/site_seed/f2

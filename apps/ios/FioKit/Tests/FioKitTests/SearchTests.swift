@@ -83,15 +83,15 @@ struct DeepLinkTests {
     }
 
     @Test func parsesUniversalLinks() {
-        #expect(DeepLink.parse("https://fio.app/s/site_seed") == DeepLink(site: "site_seed"))
-        #expect(DeepLink.parse("https://www.fio.app/s/site_seed/p8") == DeepLink(site: "site_seed", key: "p8"))
-        #expect(DeepLink.parse("https://fio.app/s/site_seed#fi1") == DeepLink(site: "site_seed", key: "fi1"))
+        #expect(DeepLink.parse("https://app.usefio.app/s/site_seed") == DeepLink(site: "site_seed"))
+        #expect(DeepLink.parse("https://usefio.app/s/site_seed/p8") == DeepLink(site: "site_seed", key: "p8"))
+        #expect(DeepLink.parse("https://app.usefio.app/s/site_seed#fi1") == DeepLink(site: "site_seed", key: "fi1"))
     }
 
     @Test func rejectsForeignLinks() {
         #expect(DeepLink.parse("https://example.com/s/site_seed") == nil)
-        #expect(DeepLink.parse("https://fio.app/about") == nil)
-        #expect(DeepLink.parse("mailto:someone@fio.app") == nil)
+        #expect(DeepLink.parse("https://app.usefio.app/about") == nil)
+        #expect(DeepLink.parse("mailto:someone@usefio.app") == nil)
         #expect(DeepLink.parse("not a url") == nil)
     }
 
@@ -99,7 +99,7 @@ struct DeepLinkTests {
         let link = DeepLink(site: "garden-house", key: "f2")
         #expect(DeepLink.parse(link.universalURL) == link)
         #expect(DeepLink.parse(link.appURL) == link)
-        #expect(link.universalURL.absoluteString == "https://fio.app/s/garden-house/f2")
+        #expect(link.universalURL.absoluteString == "https://app.usefio.app/s/garden-house/f2")
         #expect(link.appURL.absoluteString == "fio://site/garden-house/f2")
     }
 }

@@ -22,7 +22,7 @@ xcodegen generate
 open Fio.xcodeproj
 ```
 
-Set your team in the Fio and FioClip targets before running on a device. The Fio scheme runs the app model tests (`FioTests`) and the FioKit tests; the FioClip scheme launches the clip with `https://fio.app/s/site_seed/f2` as its invocation URL.
+Set your team in the Fio and FioClip targets before running on a device. The Fio scheme runs the app model tests (`FioTests`) and the FioKit tests; the FioClip scheme launches the clip with `https://app.usefio.app/s/site_seed/f2` as its invocation URL.
 
 FioKit on its own, on macOS or Linux:
 
@@ -71,13 +71,13 @@ A site with no panels opens setup. The very first one starts with a three-step i
 
 The same URL works everywhere: in the QR code printed on the cabinet, as a universal link, as the App Clip invocation URL and on the web.
 
-- `https://fio.app/s/<site>` opens a site.
-- `https://fio.app/s/<site>/<key>` or `https://fio.app/s/<site>#<key>` also opens a switch (`f7`, `fi1`) or a port (`p8`).
+- `https://app.usefio.app/s/<site>` opens a site; `usefio.app` and `www.usefio.app` links open too.
+- `https://app.usefio.app/s/<site>/<key>` or `https://app.usefio.app/s/<site>#<key>` also opens a switch (`f7`, `fi1`) or a port (`p8`).
 - `fio://site/<site>/<key>` is the custom scheme fallback.
 
 A link to a site opens Find on "What do you need?"; a link to a switch opens its answer, in the app and in the App Clip, which shows the site read only.
 
-`fio.app` is a placeholder until the domain is decided. It lives in `DeepLink.universalHost` and in the associated domains in `project.yml`. Universal links and the App Clip also need an `apple-app-site-association` file on that domain and an App Clip experience in App Store Connect.
+The host lives in `DeepLink.universalHost` and in the associated domains in `project.yml`. Universal links and the App Clip also need an `apple-app-site-association` file on those hosts and an App Clip experience in App Store Connect.
 
 Until there is a backend, only the seeded sites (`site_seed`, `site_garden`) open; other links show a notice.
 
