@@ -7,3 +7,10 @@ const origin =
 export function appUrl(path: string): string {
   return `${origin}${path}`
 }
+
+export function clickEvent(place: string) {
+  return {
+    "data-s-event": "Landing click",
+    "data-s-event-props": `place=${place}`,
+  }
+}

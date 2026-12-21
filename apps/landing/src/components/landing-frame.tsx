@@ -2,7 +2,7 @@ import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { BrandMark } from "@/components/brand-mark"
-import { appUrl } from "@/app-url"
+import { appUrl, clickEvent } from "@/app-url"
 
 export function LandingNav() {
   return (
@@ -20,6 +20,7 @@ export function LandingNav() {
         <div className="ml-auto flex items-center gap-2">
           <a
             href={appUrl("/sign-in")}
+            {...clickEvent("nav-sign-in")}
             className={cn(
               buttonVariants({ variant: "ghost" }),
               "h-10 rounded-full px-3 text-muted-foreground"
@@ -29,6 +30,7 @@ export function LandingNav() {
           </a>
           <a
             href={appUrl("/setup")}
+            {...clickEvent("nav-start")}
             className={cn(
               buttonVariants(),
               "h-10 rounded-full bg-foreground px-4 text-background hover:bg-foreground/85"
@@ -60,6 +62,7 @@ export function LandingCta() {
       </h2>
       <a
         href={appUrl("/setup")}
+        {...clickEvent("cta-start")}
         className={cn(
           buttonVariants({ size: "lg" }),
           "h-13 rounded-full px-7 text-base transition-[translate,scale,background-color] duration-150 ease-out active:scale-[0.97]"
@@ -77,10 +80,18 @@ export function LandingFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <BrandMark alt="fio" className="h-5 w-auto self-start sm:self-auto" />
         <div className="flex gap-6">
-          <a href={appUrl("/s/demo")} className="hover:text-foreground">
+          <a
+            href={appUrl("/s/demo")}
+            {...clickEvent("footer-demo")}
+            className="hover:text-foreground"
+          >
             Demo
           </a>
-          <a href={appUrl("/sign-in")} className="hover:text-foreground">
+          <a
+            href={appUrl("/sign-in")}
+            {...clickEvent("footer-sign-in")}
+            className="hover:text-foreground"
+          >
             Sign in
           </a>
         </div>

@@ -12,6 +12,7 @@ import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field"
 import { Separator } from "@workspace/ui/components/separator"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { RiUpload2Line } from "@remixicon/react"
+import { track } from "@/lib/analytics"
 import { useEditor } from "@/lib/editor"
 
 const ERROR_DETAILS_SHOWN = 3
@@ -88,6 +89,7 @@ export function ImportCard() {
     try {
       const imported = importSite(raw)
       replace({ ...imported, id: site.id }, `Imported ${imported.name}`)
+      track("Site imported", {})
       setError(null)
       setText("")
     } catch (error_) {

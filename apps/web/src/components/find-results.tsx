@@ -4,12 +4,13 @@ import type { SearchResult, SiteItem } from "@workspace/core"
 import { Link } from "@tanstack/react-router"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
-import { useDeferredValue, useMemo } from "react"
+import { useDeferredValue, useEffect, useMemo } from "react"
 import { AnswerCard } from "@/components/answer-card"
 import { CodeBadge } from "@/components/code-badge"
 import { itemTone } from "@/components/code-tone"
 import { ItemLink } from "@/components/item-link"
 import { ResultCard } from "@/components/result-card"
+import { countOf, track } from "@/lib/analytics"
 import type { Need } from "@/lib/find-needs"
 import { useSite } from "@/lib/site-context"
 
@@ -69,10 +70,25 @@ function AlsoFound({ results }: { results: SearchResult[] }) {
   )
 }
 
+const SEARCH_SETTLE_MS = 1500
+
+function useSearchOutcome(query: string, found: number, need: Need | null) {
+  useEffect(() => {
+    const timer = globalThis.setTimeout(() => {
+      if (query.trim() === "") return
+      track("Searched", { results: countOf(found), need: need ?? "none" })
+    }, SEARCH_SETTLE_MS)
+    return () => {
+      globalThis.clearTimeout(timer)
+    }
+  }, [query, found, need])
+}
+
 export function Results({ query, need }: { query: string; need: Need | null }) {
   const { index, params } = useSite()
   const deferred = useDeferredValue(query)
   const results = useMemo(() => searchSite(index, deferred), [index, deferred])
+  useSearchOutcome(deferred, results.length, need)
   const askSearch = useMemo(() => ({ q: query }), [query])
   const [top, ...rest] = results
   return (

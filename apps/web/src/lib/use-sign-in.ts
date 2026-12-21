@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router"
 import type { EmailStatus } from "@workspace/auth"
 import * as React from "react"
 
+import { track } from "@/lib/analytics"
 import { authClient } from "@/lib/auth-client"
 import {
   adoptLocal,
@@ -41,6 +42,7 @@ export function useSignIn() {
         setStatus(failed(error.message))
         return
       }
+      track(creating ? "Signed up" : "Signed in", { method: "password" })
       await finish()
     },
     [finish]
@@ -57,6 +59,7 @@ export function useSignIn() {
       return
     }
     rememberLinkSent()
+    track("Sign-in link sent", {})
     setStatus({ kind: "link-sent", email })
   }, [])
 
@@ -67,6 +70,7 @@ export function useSignIn() {
       setStatus(failed(result.error.message))
       return
     }
+    track("Signed in", { method: "passkey" })
     await finish()
   }, [finish])
 

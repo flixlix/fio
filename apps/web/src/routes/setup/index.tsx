@@ -16,6 +16,7 @@ import { SetupFix } from "@/components/setup/setup-fix"
 import { SetupHeader } from "@/components/setup/setup-header"
 import { SetupSize } from "@/components/setup/setup-size"
 import { useSetupDraft } from "@/components/setup/use-setup-draft"
+import { track } from "@/lib/analytics"
 import { getRepository } from "@/lib/repository"
 
 export const Route = createFileRoute("/setup/")({
@@ -45,6 +46,7 @@ function useImport(open: ReturnType<typeof useOpenSite>) {
       try {
         const site = importSite(await file.text())
         await open({ ...site, id: createId("site") }, "edit")
+        track("Site created", { from: "file" })
       } catch (error_) {
         setError(
           error_ instanceof ImportError
@@ -67,6 +69,7 @@ function SetupStart() {
   const finish = () => {
     const site = newSite(draft.name, { panel: false, cabinet: false })
     void open({ ...site, panels: [draft.panel] }, "setup")
+    track("Site created", { from: "setup" })
   }
 
   return (
@@ -88,6 +91,7 @@ function SetupStart() {
                     { ...createSeedSite(), id: createId("site") },
                     "edit"
                   )
+                  track("Site created", { from: "example" })
                 }}
               />
               {error !== "" && (
