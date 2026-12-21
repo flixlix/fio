@@ -132,10 +132,8 @@ struct NameThingView: View {
                     }
                 }
             }
-            Section("It’s a") {
-                KindPicker(kind: $kind)
-            }
             Section {
+                KindPicker(kind: $kind)
                 Button {
                     choosingRoom = true
                 } label: {
@@ -158,10 +156,8 @@ struct NameThingView: View {
                     }
                     .padding(.vertical, 8)
                 } label: {
-                    Text("Have a hunch which switch it is?").font(.fio(.body, .medium))
+                    Text("I have a hunch which switch it is").font(.fio(.body, .medium))
                 }
-            } footer: {
-                Text("Optional. Without one, fio starts with the switches that aren’t mapped yet, in panel order.")
             }
         }
         .navigationTitle("Start at a thing")

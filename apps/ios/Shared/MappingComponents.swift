@@ -190,11 +190,7 @@ struct RowStepper: View {
             .accessibilityLabel("Row above")
 
             Spacer()
-            VStack(spacing: 2) {
-                Text(Position.stepper(row, of: count)).font(.fio(.headline, .semibold))
-                Text("counting from the top").font(.fio(.footnote)).foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
+            Text(Position.stepper(row, of: count)).font(.fio(.headline, .semibold))
             Spacer()
 
             Button {

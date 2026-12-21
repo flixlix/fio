@@ -152,11 +152,6 @@ public struct SiteIndex: Sendable {
 
     public func roomName(_ id: String?) -> String? { room(id: id)?.room.name }
 
-    public var roomsInUse: [Room] {
-        let used = Set(entries.compactMap(\.roomId))
-        return site.floors.flatMap(\.rooms).filter { used.contains($0.id) }
-    }
-
     public func contents(ofRoom id: String) -> RoomContents? {
         guard let ref = roomByID[id] else { return nil }
         let breakers = breakers.compactMap { sw -> RoomContents.Breaker? in

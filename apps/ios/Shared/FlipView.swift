@@ -26,8 +26,7 @@ struct FlipView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ProgressHeader(
-                    title: thing.name,
-                    detail: "Try \(min(attempt + 1, max(1, order.count)))",
+                    title: "Switch \(min(attempt + 1, max(1, order.count))) of \(max(1, order.count))",
                     value: Double(min(attempt + 1, order.count)) / Double(max(1, order.count))
                 )
                 switch outcome {
@@ -61,7 +60,6 @@ struct FlipView: View {
                             state: { $0.id == sw.id ? .off : .dimmed },
                             focus: sw.id
                         )
-                        StepCard(steps: ["Flip \(sw.code) down", "Check “\(thing.name)”"])
                         Text("Is “\(thing.name)” off now?").fioHeading(.title2)
                     }
                 }
@@ -87,7 +85,7 @@ struct FlipView: View {
                 PrimaryButton("Yes, it’s off") { yes(ref, sw) }
                 SecondaryButton("No, still on", action: no)
                 if let sw {
-                    Text("If it’s still on, switch \(sw.code) back on and fio shows the next one.")
+                    Text("Still on? Switch \(sw.code) back on first.")
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

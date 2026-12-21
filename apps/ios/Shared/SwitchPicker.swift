@@ -22,9 +22,6 @@ struct SwitchPicker: View {
             }
             if let panel {
                 RowStepper(row: $row, count: max(1, panel.rowCount))
-                Text("Tap the switch.")
-                    .font(.fio(.footnote))
-                    .foregroundStyle(.secondary)
                 RowStrip(
                     panel: panel,
                     row: row,
@@ -60,29 +57,6 @@ struct SwitchPicker: View {
             panelID = site.panels.first?.id ?? ""
             row = 1
         }
-    }
-}
-
-struct StepCard: View {
-    let steps: [String]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(Array(steps.enumerated()), id: \.offset) { offset, step in
-                HStack(spacing: 12) {
-                    Text("\(offset + 1)")
-                        .font(.fio(.subheadline, .semibold))
-                        .foregroundStyle(Color(.systemBackground))
-                        .frame(width: 28, height: 28)
-                        .background(Color.primary, in: Circle())
-                    Text(step).font(.fio(.body))
-                }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 

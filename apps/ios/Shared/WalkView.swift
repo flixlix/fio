@@ -37,13 +37,8 @@ struct WalkView: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Circle().fill(Color.fioAccent).frame(width: 10, height: 10)
-                        Text("Switched off").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(
-                            .uppercase)
-                    }
-                    Text(code).font(.fio(.largeTitle, .semibold, mono: true))
-                    Text("Walk around. Add each thing that went dead.").font(.fio(.callout)).foregroundStyle(.secondary)
+                    Text("\(code) is off").fioHeading(.largeTitle)
+                    Text("Add each thing that went dark.").font(.fio(.callout)).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.clear)
             }
@@ -59,8 +54,6 @@ struct WalkView: View {
                         .disabled(!canAdd)
                 }
                 KindPicker(kind: $kind)
-            } header: {
-                Text("What went dead?")
             } footer: {
                 if !trimmed.isEmpty, kind == nil, pendingMatch == nil {
                     Text("Is it a socket, a light or an appliance?")
@@ -68,7 +61,7 @@ struct WalkView: View {
             }
 
             if !editor.mapping.pending.isEmpty {
-                Section("Named before, not on a switch yet") {
+                Section("Not on a switch yet") {
                     ForEach(editor.mapping.pending) { thing in
                         Button {
                             editor.attach(thing, to: ref)
@@ -110,18 +103,18 @@ struct WalkView: View {
                             ids.map { SiteOp.thingRemove(panelId: ref.panelId, switchId: ref.switchId, thingId: $0) })
                     }
                 } header: {
-                    Text("Dead on \(code) · \(things.count)")
+                    Text("On \(code)")
                 } footer: {
-                    Text("Tap a thing to add its room. Room is optional. Swipe left to remove one.")
+                    Text("Tap a thing to add its room.")
                 }
             }
         }
-        .navigationTitle(code)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
         .flowBottomBar {
             PrimaryButton(
-                things.isEmpty ? "Nothing went dead, switch \(code) back on" : "Done with \(code), switch it back on"
+                things.isEmpty ? "Nothing went dark, \(code) is back on" : "Done, \(code) is back on"
             ) {
                 editor.markChecked(ref)
                 navigator.pop()
@@ -139,7 +132,7 @@ struct WalkView: View {
             Button("Add another “\(ask.thing.name)”") { addNew() }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("If it went dead on \(code), it’s fed from here, not from the switch it was on.")
+            Text("If it went dark on \(code), it’s fed from here, not from the switch it was on.")
         }
         .sheet(item: $roomFor) { thing in
             RoomPicker(

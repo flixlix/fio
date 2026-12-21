@@ -46,17 +46,14 @@ struct PatchPanelGrid: View {
     private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("\(cabinet.name) · \(plural(slots, "port"))").font(.fio(.footnote)).foregroundStyle(.secondary)
-            LazyVGrid(columns: columns, spacing: 0.5) {
-                ForEach(1...max(1, slots), id: \.self) { n in
-                    cell(n)
-                }
+        LazyVGrid(columns: columns, spacing: 0.5) {
+            ForEach(1...max(1, slots), id: \.self) { n in
+                cell(n)
             }
-            .background(Color(.separator))
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(Color(.separator), lineWidth: 0.5) }
         }
+        .background(Color(.separator))
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(Color(.separator), lineWidth: 0.5) }
     }
 
     private var slots: Int {

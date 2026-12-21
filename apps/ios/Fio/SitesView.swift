@@ -28,6 +28,12 @@ struct SitesView: View {
             .navigationTitle("Sites")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("New site", systemImage: "plus") {
+                        model.wantsNewSite = true
+                        dismiss()
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }

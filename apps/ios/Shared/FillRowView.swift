@@ -31,7 +31,7 @@ struct FillRowView: View {
         let free = fill.freeSlots(inRow: row)
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Left to right. Each tap adds the next switch, numbered for you, with its usual width.")
+                Text("Tap what you see, left to right.")
                     .font(.fio(.callout))
                     .foregroundStyle(.secondary)
 
@@ -41,7 +41,7 @@ struct FillRowView: View {
                         Spacer()
                         if free > 0 {
                             Text(
-                                "\(fill.usedSlots(inRow: row)) of \(panel.slotsPerRow) slots · next is \(fill.nextCode)"
+                                "\(plural(free, "slot")) left"
                             )
                             .font(.fio(.footnote))
                             .foregroundStyle(.secondary)
@@ -69,7 +69,6 @@ struct FillRowView: View {
                     WidthCard(
                         sw: selected,
                         range: fill.allowedSlots(for: selected),
-                        rowIsFull: free == 0,
                         onSlots: { slots in
                             change(
                                 .switchUpdate(panelId: panelID, switchId: selected.id, patch: SwitchPatch(slots: slots))
@@ -92,7 +91,7 @@ struct FillRowView: View {
                 }
 
                 if free > 0 {
-                    SecondaryButton(fillTitle(fill)) {
+                    SecondaryButton("Fill the rest with breakers") {
                         let added = fill.fillRest(row: row)
                         cascade = added.map(\.id)
                         if change(.switchAdd(panelId: panelID, switches: added)) { selectedID = added.last?.id }
@@ -105,7 +104,7 @@ struct FillRowView: View {
         .background(Color(.systemGroupedBackground))
         .onChange(of: free == 0) { _, full in justFilled = full }
         .flowBottomBar {
-            PrimaryButton(row < panel.rowCount ? "Next row" : "Next: rooms") {
+            PrimaryButton(row < panel.rowCount ? "Next row" : "Continue") {
                 navigator.push(row < panel.rowCount ? .fill(panelID: panelID, row: row + 1) : .rooms)
             }
         }
@@ -127,13 +126,6 @@ struct FillRowView: View {
         withAnimation(.fioSettle) { editor.perform(op) }
     }
 
-    private func fillTitle(_ fill: RowFill) -> String {
-        let codes = Codes.nextCodes(
-            fill.panel.switches.map(\.code), prefix: fill.letter, count: fill.freeSlots(inRow: row))
-        guard let first = codes.first, let last = codes.last else { return "Fill the rest with breakers" }
-        return first == last
-            ? "Fill the rest with a breaker (\(first))" : "Fill the rest with breakers (\(first)–\(last))"
-    }
 }
 
 private struct PaletteTile: View {
@@ -149,7 +141,6 @@ private struct PaletteTile: View {
                     .strokeBorder(Color.primary, lineWidth: 1.5)
                     .frame(width: CGFloat(Codes.defaultSlots(type)) * 12 + 4, height: 22)
                 Text(type.title).font(.fio(.body, .semibold))
-                Text(detail).font(.fio(.footnote)).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
@@ -162,18 +153,11 @@ private struct PaletteTile: View {
         .accessibilityLabel("Add \(type.title)")
     }
 
-    private var detail: String {
-        switch type {
-        case .other: "Timer, surge…"
-        default: plural(Codes.defaultSlots(type), "slot")
-        }
-    }
 }
 
 private struct WidthCard: View {
     let sw: Switch
     let range: ClosedRange<Int>
-    let rowIsFull: Bool
     let onSlots: (Int) -> Void
     let onRemove: () -> Void
 
@@ -182,7 +166,7 @@ private struct WidthCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(sw.code) · \(sw.type.title)").font(.fio(.headline, .semibold))
-                    Text(sw.slots == 1 ? "One slot wide" : "As wide as \(sw.slots) breakers")
+                    Text(plural(sw.slots, "slot"))
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
                 }
@@ -193,17 +177,11 @@ private struct WidthCard: View {
                     in: range
                 )
                 .labelsHidden()
+                Button("Remove \(sw.code)", systemImage: "trash", role: .destructive, action: onRemove)
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .frame(minWidth: 44, minHeight: 44)
             }
-            if rowIsFull, sw.slots == range.upperBound {
-                Text("The row is full, so \(sw.code) can’t get wider. Remove a switch to make room.")
-                    .font(.fio(.footnote))
-                    .foregroundStyle(.secondary)
-            }
-            Button(role: .destructive, action: onRemove) {
-                Label("Remove \(sw.code)", systemImage: "trash")
-                    .font(.fio(.subheadline, .medium))
-            }
-            .buttonStyle(.borderless)
         }
         .padding(16)
         .background(

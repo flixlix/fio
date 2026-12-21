@@ -26,11 +26,11 @@ import Testing
         #expect(m.findPath == [.sw("sw_gh_f2")])
     }
 
-    @Test func portLinkOpensNetwork() async {
+    @Test func portLinkOpensThePanelTab() async {
         let m = make()
         await m.open(URL(string: "fio://site/site_seed/p9")!)
-        #expect(m.tab == .network)
-        #expect(m.networkPath == [.port(cabinetID: "cab_main", n: 9)])
+        #expect(m.tab == .panel)
+        #expect(m.panelPath == [.port(cabinetID: "cab_main", n: 9)])
     }
 
     @Test func clipUsesFindStack() async {
@@ -38,6 +38,19 @@ import Testing
         await m.open(URL(string: "https://app.fio.how/s/site_seed#fi1")!)
         #expect(m.tab == .find)
         #expect(m.findPath == [.sw("sw_fi1")])
+    }
+
+    @Test func pushesOntoTheOpenTab() async {
+        let app = make()
+        app.tab = .panel
+        app.push(.sw("sw_f1"))
+        #expect(app.panelPath == [.sw("sw_f1")])
+        #expect(app.findPath.isEmpty)
+
+        let clip = make(single: true)
+        clip.tab = .panel
+        clip.push(.sw("sw_f1"))
+        #expect(clip.findPath == [.sw("sw_f1")])
     }
 
     @Test func unknownSiteShowsNotice() async {

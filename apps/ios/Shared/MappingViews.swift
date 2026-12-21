@@ -49,7 +49,6 @@ struct NextSwitchView: View {
             VStack(alignment: .leading, spacing: 20) {
                 ProgressHeader(
                     title: "\(mapped) of \(total) switches mapped",
-                    detail: total == mapped ? "All done" : "\(total - mapped) to go",
                     value: Double(mapped) / Double(max(1, total))
                 )
                 if let finishedPanel, let panel {
@@ -58,8 +57,6 @@ struct NextSwitchView: View {
                         text: "Next is \(panel.name). Go to that panel and keep going.")
                 } else if let panel, let sw {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Next up").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(
-                            .uppercase)
                         Text("Switch off \(sw.code)").fioHeading(.largeTitle)
                         Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                     }
@@ -69,7 +66,7 @@ struct NextSwitchView: View {
                         state: { $0.id == sw.id ? .off : editor.state(of: $0) },
                         focus: sw.id
                     )
-                    StepCard(steps: ["Flip \(sw.code) down", "Walk around and note what went dead"])
+                    Text("Then walk around and see what went dark.").font(.fio(.body))
                 } else {
                     DoneCard(
                         title: "Every switch is mapped",
@@ -87,7 +84,7 @@ struct NextSwitchView: View {
             if finishedPanel != nil, let ref {
                 PrimaryButton("Go on with \(panel?.name ?? "the next panel")") { panelID = ref.panelId }
             } else if let ref, let sw {
-                PrimaryButton("\(sw.code) is off, start walking") {
+                PrimaryButton("\(sw.code) is off") {
                     usedRequest = true
                     picked = nil
                     panelID = ref.panelId

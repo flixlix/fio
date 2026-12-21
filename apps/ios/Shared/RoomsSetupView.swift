@@ -13,7 +13,7 @@ struct RoomsSetupView: View {
         Form {
             Section {
                 LeadText(
-                    "Which rooms are there? Only rooms with lights, sockets or appliances. Type to search, or add your own name. You can skip this."
+                    "Add the rooms you want to map, or skip this."
                 )
             }
             ForEach(editor.site.floors) { floor in
@@ -35,12 +35,14 @@ struct RoomsSetupView: View {
                     HStack {
                         Text(floor.name)
                         Spacer()
-                        Button("Rename") {
-                            floorName = floor.name
-                            renamingFloorID = floor.id
+                        if editor.site.floors.count > 1 {
+                            Button("Rename") {
+                                floorName = floor.name
+                                renamingFloorID = floor.id
+                            }
+                            .font(.fio(.footnote, .medium))
+                            .textCase(nil)
                         }
-                        .font(.fio(.footnote, .medium))
-                        .textCase(nil)
                     }
                 }
             }
@@ -104,12 +106,12 @@ struct ChooseWayView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if mapped > 0 {
                     ProgressHeader(
-                        title: "\(mapped) of \(total) switches mapped", detail: "\(total - mapped) to go",
+                        title: "\(mapped) of \(total) switches mapped",
                         value: Double(mapped) / Double(max(1, total)))
                 } else if let panel = editor.site.panels.last {
                     ReadyNote(text: "\(panel.name) is ready", celebrates: celebratesSetup)
                 }
-                Text("How do you want to find out what each switch does?")
+                Text("Where do you want to start?")
                     .fioHeading(.title2)
 
                 if total == 0 {
@@ -118,21 +120,15 @@ struct ChooseWayView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     WayCard(
-                        title: "Start at the panel",
-                        text:
-                            "Switch one switch off, walk around and note everything that went dark. Then the next one.",
-                        tag: "Best for the whole home · easier with two",
+                        title: "At the panel",
+                        text: "Switch one off and note everything that goes dark. Best for the whole home.",
                         symbol: "square.grid.3x2"
                     ) { navigator.push(.nextSwitch(nil)) }
                     WayCard(
-                        title: "Start at a socket or light",
-                        text: "Pick one thing, then flip switches one at a time until it goes off.",
-                        tag: "Best alone · or when you need one answer now",
+                        title: "At a socket or light",
+                        text: "Flip switches until it goes off. Best for one quick answer.",
                         symbol: "lightbulb"
                     ) { navigator.push(.name(nil)) }
-                    Text("You can switch between the two any time. Everything you find is saved on this phone.")
-                        .font(.fio(.footnote))
-                        .foregroundStyle(.secondary)
                     if mapped > 0 {
                         Button("See what’s left") { navigator.push(.review) }
                             .font(.fio(.body, .medium))
@@ -165,7 +161,6 @@ private struct ReadyNote: View {
 private struct WayCard: View {
     let title: String
     let text: String
-    let tag: String
     let symbol: String
     let action: () -> Void
 
@@ -179,11 +174,6 @@ private struct WayCard: View {
                     Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                 }
                 Text(text).font(.fio(.body)).foregroundStyle(.secondary)
-                Text(tag)
-                    .font(.fio(.footnote, .medium))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Color(.tertiarySystemFill), in: Capsule())
             }
             .multilineTextAlignment(.leading)
             .padding(18)
