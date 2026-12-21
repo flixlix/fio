@@ -12,7 +12,7 @@ import { runSide } from "./capture"
 import { appEnv, startDatabase } from "./database"
 import type { LocalDatabase } from "./database"
 import { publishEvidence } from "./publish"
-import { evidence, writeReport } from "./report"
+import { evidence, mainScreens, writeReport } from "./report"
 import type { Range } from "./report"
 import type { Flow, SideResult, Variant } from "./types"
 import { inSequence } from "./util"
@@ -181,7 +181,7 @@ async function published(
   options: SessionOptions
 ) {
   const branch = await sh(root, "git", ["rev-parse", "--abbrev-ref", "HEAD"])
-  const links = await publishEvidence(root, verdict.changed, {
+  const links = await publishEvidence(root, mainScreens(verdict.changed), {
     branch,
     head: range.head,
     scratch: options.out,

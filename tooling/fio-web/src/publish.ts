@@ -2,6 +2,7 @@ import { rmSync } from "node:fs"
 import path from "node:path"
 
 import { exec, sh } from "./app"
+import { cropPair } from "./crop"
 import { inSequence } from "./util"
 import type { Screen } from "./verdict"
 
@@ -33,23 +34,26 @@ async function parentCommit(root: string, ref: string) {
 }
 
 function entries(screens: readonly Screen[]) {
-  const files: [string, string][] = []
+  const files: [string, string, string][] = []
   for (const s of screens) {
     const name = s.id.replaceAll("/", "--")
-    if (s.before) files.push([s.before.file, `${name}--before.png`])
-    files.push([s.after.file, `${name}--after.png`])
+    const cropped = cropPair(s)
+    if (s.before !== null && cropped.before !== null) {
+      files.push([s.before.file, cropped.before, `${name}--before.png`])
+    }
+    files.push([s.after.file, cropped.after, `${name}--after.png`])
   }
   return files
 }
 
 async function stage(
   root: string,
-  files: readonly [string, string][],
+  files: readonly [string, string, string][],
   env: Record<string, string>
 ) {
   await exec({ cwd: root, command: "git", args: ["read-tree", "--empty"], env })
-  await inSequence(files, async ([file, target]) => {
-    const blob = await sh(root, "git", ["hash-object", "-w", file])
+  await inSequence(files, async ([, cropped, target]) => {
+    const blob = await sh(root, "git", ["hash-object", "-w", cropped])
     const args = [
       "update-index",
       "--add",
@@ -94,7 +98,7 @@ export async function publishEvidence(
   ])
   const slug = await repoSlug(root)
   return new Map(
-    files.map(([file, target]) => [
+    files.map(([file, , target]) => [
       file,
       `https://github.com/${slug}/blob/${ref}/${target}?raw=true`,
     ])

@@ -40,7 +40,7 @@ function weight(screen: Screen) {
   return screen.diff?.ratio ?? 1
 }
 
-function mainScreens(changed: readonly Screen[]) {
+export function mainScreens(changed: readonly Screen[]) {
   const ranked = changed.toSorted((a, b) => weight(b) - weight(a))
   const seen = new Set<string>()
   const main: Screen[] = []
@@ -65,16 +65,11 @@ function table(screens: readonly Screen[], link: ImageLink) {
   ]
 }
 
-function details(rest: readonly Screen[], link: ImageLink) {
+function others(rest: readonly Screen[]) {
   if (rest.length === 0) return []
   const noun = rest.length === 1 ? "screen" : "screens"
   return [
-    "<details>",
-    `<summary>${String(rest.length)} more changed ${noun}</summary>`,
-    "",
-    ...table(rest, link),
-    "",
-    "</details>",
+    `Also changed (${String(rest.length)} ${noun}): ${rest.map((s) => rowLabel(s)).join(", ")}`,
     "",
   ]
 }
@@ -89,7 +84,7 @@ export function evidence(result: Verdict, range: Range, link: ImageLink) {
     `**fio-web: ${result.verdict}** · ${rangeText(range)}`,
     "",
     ...(main.length > 0 ? [...table(main, link), ""] : []),
-    ...details(rest, link),
+    ...others(rest),
     summaryLine(result, range.base !== null),
     ...(problems.length > 0 ? ["", ...problems] : []),
   ].join("\n")

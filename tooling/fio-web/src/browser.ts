@@ -5,6 +5,7 @@ import { chromium } from "playwright-core"
 import type { Browser, BrowserContext } from "playwright-core"
 
 import type { Variant } from "./types"
+import { scale } from "./crop"
 import { viewports } from "./types"
 
 export const fixedTime = new Date("2026-02-01T09:00:00.000Z")
@@ -58,7 +59,7 @@ export async function openContext(
 ): Promise<BrowserContext> {
   const context = await browser.newContext({
     viewport: viewports[variant.viewport],
-    deviceScaleFactor: 1,
+    deviceScaleFactor: scale,
     colorScheme: variant.theme,
     reducedMotion: "reduce",
     isMobile: variant.viewport === "phone",
