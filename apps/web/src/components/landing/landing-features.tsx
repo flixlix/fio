@@ -36,7 +36,7 @@ export function LandingFeatures() {
         <p className="text-[1.75rem] leading-tight font-medium tracking-[-0.02em]">
           Works before you sign up.
         </p>
-        <p className="text-[0.9375rem] text-muted-foreground">
+        <p className="text-[0.9375rem] text-foreground/75">
           Saved on this phone. Sign in later to sync.
         </p>
       </div>
