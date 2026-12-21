@@ -41,3 +41,12 @@ select {
   object-fit: none;
   object-position: left top;
 }
+
+@keyframes fio-tip-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

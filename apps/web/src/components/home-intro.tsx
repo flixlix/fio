@@ -1,60 +1,89 @@
-import { RiFlashlightLine, RiQrScan2Line, RiSearchLine } from "@remixicon/react"
+import * as React from "react"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { BrandMark } from "@/components/brand-mark"
-import { RISE, riseDelay } from "@/lib/motion"
+import { useMediaQuery } from "@/lib/hooks"
 
-const STEPS = [
+const TIPS = [
   {
-    icon: RiQrScan2Line,
-    title: "Scan the sticker",
-    text: "The QR code on the panel door opens your home.",
+    lead: "Something went dark?",
+    rest: "Search what stopped, like “kitchen oven”, and fio shows the breaker.",
   },
   {
-    icon: RiSearchLine,
-    title: "Say what you need",
-    text: "Type the room or the thing, like “kitchen oven”.",
+    lead: "Label the panel.",
+    rest: "Print the labels and stick the QR code on the door. Scanning it opens this site.",
   },
   {
-    icon: RiFlashlightLine,
-    title: "Find the switch",
-    text: "fio shows which switch it is and where it sits.",
+    lead: "Not at home?",
+    rest: "Send a share link, so whoever stands at the panel sees the same map.",
+  },
+  {
+    lead: "Network cabinets too.",
+    rest: "Note which port goes to which room, right next to your breakers.",
   },
 ]
 
 export function HomeIntro() {
+  const [index, setIndex] = React.useState(0)
+  const still = useMediaQuery("(prefers-reduced-motion: reduce)")
+
+  const advance = React.useCallback(() => {
+    setIndex((i) => (i + 1) % TIPS.length)
+  }, [])
+
   return (
-    <section className="flex flex-col gap-10 px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-10 lg:px-16 lg:py-14">
+    <div className="flex flex-col gap-10 px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-10 lg:px-16 lg:py-14">
       <BrandMark alt="fio" className="h-6 w-auto self-start" />
-      <div className="flex flex-col gap-8 lg:my-auto">
-        <h1
-          className={cn(
-            RISE,
-            riseDelay(0),
-            "max-w-md text-[2rem] leading-[1.1] font-semibold tracking-tight text-balance lg:text-5xl"
-          )}
-        >
-          Know which switch, before you reach the panel.
-        </h1>
-        <ol className="flex max-w-md flex-col gap-5">
-          {STEPS.map((step, i) => (
-            <li
-              key={step.title}
-              className={cn(RISE, riseDelay(i + 1), "flex gap-4")}
+      <h1 className="sr-only">fio</h1>
+      <section
+        aria-roledescription="carousel"
+        aria-label="Tips"
+        className="group/tips flex max-w-md flex-col gap-6 lg:my-auto"
+      >
+        <div className="grid">
+          {TIPS.map((tip, i) => (
+            <p
+              key={tip.lead}
+              aria-hidden={i !== index}
+              data-active={i === index}
+              className="col-start-1 row-start-1 text-2xl leading-snug font-semibold tracking-tight text-balance transition-[opacity,translate,filter] duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] data-[active=false]:pointer-events-none data-[active=false]:translate-y-1.5 data-[active=false]:opacity-0 data-[active=false]:blur-[2px] lg:text-3xl"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                <step.icon aria-hidden className="size-5" />
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="font-medium">{step.title}</span>
-                <span className="text-sm text-muted-foreground">
-                  {step.text}
-                </span>
-              </span>
-            </li>
+              {tip.lead}{" "}
+              <span className="text-muted-foreground">{tip.rest}</span>
+            </p>
           ))}
-        </ol>
-      </div>
-    </section>
+        </div>
+        <div className="-mx-1 flex">
+          {TIPS.map((tip, i) => (
+            <button
+              key={tip.lead}
+              type="button"
+              aria-label={`Tip ${String(i + 1)} of ${String(TIPS.length)}`}
+              aria-current={i === index}
+              className="group flex h-6 w-9 items-center px-1 outline-none"
+              onClick={() => {
+                setIndex(i)
+              }}
+            >
+              <span className="h-0.5 w-full overflow-hidden rounded-full bg-foreground/15 group-hover:bg-foreground/25 group-focus-visible:ring-2 group-focus-visible:ring-ring/50">
+                <span
+                  className={cn(
+                    "block h-full origin-left rounded-full bg-foreground/70",
+                    i < index && "scale-x-100",
+                    i > index && "scale-x-0",
+                    i === index &&
+                      (still
+                        ? "scale-x-100"
+                        : "animate-[fio-tip-fill_7s_linear_both]"),
+                    "group-focus-within/tips:[animation-play-state:paused] group-hover/tips:[animation-play-state:paused]"
+                  )}
+                  onAnimationEnd={advance}
+                />
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
   )
 }
