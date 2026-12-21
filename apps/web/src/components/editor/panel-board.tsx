@@ -6,6 +6,9 @@ import { cssVars } from "@workspace/ui/lib/css-vars"
 import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { FreeSpace, RowRange } from "./panel-row-extras"
+import type { RowLayout } from "./panel-row-extras"
+
 const typeLabels: Record<Switch["type"], string> = {
   breaker: "breaker",
   rcd: "RCD",
@@ -34,25 +37,11 @@ export type PanelBoardProps = {
   renderRowFooter?: (row: number) => React.ReactNode
   rowClassName?: (row: number) => string
   tileTransitions?: boolean
+  quietCodes?: boolean
   ariaLabel?: string
 }
 
 const emptyStyle: React.CSSProperties = {}
-
-type RowLayout = ReturnType<typeof layoutPanel>[number]
-
-function FreeSpace({ free }: { free: number }) {
-  if (free <= 0) return null
-  return (
-    <li
-      aria-hidden
-      className="col-span-(--free) col-end-[-1] flex items-center justify-center text-xs text-muted-foreground"
-      style={cssVars({ "--free": free })}
-    >
-      {free} free
-    </li>
-  )
-}
 
 function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
   const { panel, selectedId, dimmed, related, renderTileBadge } = props
@@ -86,6 +75,7 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
                 sw={sw}
                 selected={sw.id === selectedId}
                 transition={props.tileTransitions ?? false}
+                quiet={props.quietCodes ?? false}
                 dimmed={dimmed?.(sw) ?? false}
                 related={related?.(sw) ?? false}
                 badge={renderTileBadge?.(sw)}
@@ -102,6 +92,9 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
             <FreeSpace free={free} />
           )}
         </ul>
+        {props.quietCodes === true && row.switches.length > 0 && (
+          <RowRange row={row} />
+        )}
       </div>
       {row.overflow && (
         <Badge variant="destructive" className="ms-6">
@@ -141,6 +134,7 @@ function SwitchTile({
   related,
   badge,
   transition,
+  quiet,
   onActivate,
   onKeyDown,
 }: {
@@ -150,6 +144,7 @@ function SwitchTile({
   related: boolean
   badge: React.ReactNode
   transition: boolean
+  quiet: boolean
   onActivate: (m: Switch) => void
   onKeyDown: TileKeyDown | undefined
 }) {
@@ -173,12 +168,18 @@ function SwitchTile({
         onKeyDown?.(e, sw)
       }}
       className={cn(
-        "flex w-full min-w-0 flex-col items-start gap-1 overflow-hidden rounded-lg border bg-card px-2 py-2.5 text-left text-card-foreground transition-[background-color,border-color,transform] duration-150 ease-out outline-none select-none hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none",
+        "group flex w-full min-w-0 flex-col items-start gap-1 overflow-hidden rounded-lg border bg-card px-2 py-2.5 text-left text-card-foreground transition-[background-color,border-color,transform] duration-150 ease-out outline-none select-none hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none",
         "data-related:bg-muted data-selected:border-primary data-selected:bg-card data-selected:shadow-[inset_0_0_0_1px_var(--color-primary)]",
         dimmed && "text-muted-foreground"
       )}
     >
-      <span className="max-w-full truncate text-sm font-semibold tracking-tight tabular-nums">
+      <span
+        className={cn(
+          "max-w-full truncate text-sm font-semibold tracking-tight tabular-nums",
+          quiet &&
+            "opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 group-data-selected:text-primary group-data-selected:opacity-100 motion-reduce:transition-none"
+        )}
+      >
         {sw.code}
       </span>
       <span className="line-clamp-3 hidden text-[11px] leading-snug hyphens-auto text-muted-foreground sm:block">

@@ -81,7 +81,6 @@ export function SetupBoard({
   const badge = React.useCallback((sw: Switch) => <TypeBadge sw={sw} />, [])
   const intro = useIntroRows(draft.panel.rowCount)
   const count = draft.panel.switches.length
-  const last = draft.panel.switches.at(-1)?.code ?? ""
   return (
     <div
       className="flex min-w-0 flex-col gap-3"
@@ -89,9 +88,7 @@ export function SetupBoard({
     >
       <div className="flex justify-between gap-4 text-sm text-muted-foreground">
         <span>{draft.panel.name}</span>
-        <span className="tabular-nums">
-          {count} switches{count > 0 && ` · A1–${last}`}
-        </span>
+        <span className="tabular-nums">{count} switches</span>
       </div>
       <PanelBoard
         panel={draft.panel}
@@ -101,11 +98,12 @@ export function SetupBoard({
         renderTileBadge={badge}
         rowClassName={intro.rowClassName}
         tileTransitions
+        quietCodes
       />
       <p className="text-sm text-muted-foreground">
         {editable
           ? "Keys on a selected switch: B R M O change the type, 1–4 the width, Delete leaves the slot empty."
-          : "Codes run A1, A2… left to right. A second panel would use B."}
+          : "Hover a switch to see its code. Codes run left to right; a second panel would use B."}
       </p>
     </div>
   )
