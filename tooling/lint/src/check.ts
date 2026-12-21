@@ -27,12 +27,12 @@ function repoFiles(): RepoFile[] {
     }))
 }
 
-function format(label: string, finding: Finding): string {
+function format(finding: Finding): string {
   const where =
     typeof finding.line === "number"
       ? `${finding.file}:${String(finding.line)}`
       : finding.file
-  return `${label} ${where}\n  ${finding.message}\n`
+  return `error ${where}\n  ${finding.message}\n`
 }
 
 function run(): number {
@@ -41,17 +41,14 @@ function run(): number {
     ...checkSourceComments(files),
     ...checkTsconfigs(files),
     ...checkChangesets(files),
+    ...checkRepoFiles(files),
   ]
-  const warnings = checkRepoFiles(files)
-  for (const finding of warnings) {
-    process.stderr.write(format("warning", finding))
-  }
   for (const finding of errors) {
-    process.stderr.write(format("error", finding))
+    process.stderr.write(format(finding))
   }
   const failed = errors.length > 0
   process.stdout.write(
-    `${failed ? "fail" : "pass"}: fio guards: ${String(errors.length)} error(s), ${String(warnings.length)} warning(s) in ${String(files.length)} files\n`
+    `${failed ? "fail" : "pass"}: fio guards: ${String(errors.length)} error(s) in ${String(files.length)} files\n`
   )
   return failed ? 1 : 0
 }
