@@ -21,6 +21,7 @@ Read a linked doc only when the task touches it.
 
 - Setup, bindings, deploy: [README.md](README.md)
 - Decisions: [docs/adr/README.md](docs/adr/README.md)
+- Words for things in fio: [GLOSSARY.md](GLOSSARY.md)
 - Domain and op fixtures: [packages/core/README.md](packages/core/README.md)
 - iOS: [apps/ios/README.md](apps/ios/README.md)
 - CLI: [tooling/cli/README.md](tooling/cli/README.md), screenshots: [tooling/fio-web/README.md](tooling/fio-web/README.md)
