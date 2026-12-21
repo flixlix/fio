@@ -78,10 +78,10 @@ public enum SiteOp: Hashable, Sendable {
     }
 }
 
-public struct OpError: Error, Hashable, Sendable, CustomStringConvertible {
-    public var description: String
+struct OpError: Error, Hashable, Sendable, CustomStringConvertible {
+    var description: String
 
-    public init(_ description: String) {
+    init(_ description: String) {
         self.description = description
     }
 }

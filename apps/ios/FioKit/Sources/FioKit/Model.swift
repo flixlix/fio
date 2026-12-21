@@ -247,10 +247,10 @@ public struct SiteSummary: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-public enum SiteFile {
-    public static let format = "fio.site"
+enum SiteFile {
+    static let format = "fio.site"
 
-    public enum ImportError: Error, Equatable, Sendable {
+    enum ImportError: Error, Equatable, Sendable {
         case notJSON
         case notAFioSite
         case unsupportedVersion(Int)
@@ -261,13 +261,13 @@ public enum SiteFile {
         var site: Site
     }
 
-    public static func export(_ site: Site) throws -> Data {
+    static func export(_ site: Site) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(Envelope(format: format, site: site))
     }
 
-    public static func `import`(_ data: Data) throws -> Site {
+    static func `import`(_ data: Data) throws -> Site {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw ImportError.notJSON
         }

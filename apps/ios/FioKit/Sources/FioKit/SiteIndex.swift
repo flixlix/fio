@@ -33,7 +33,6 @@ public struct Entry: Hashable, Sendable {
     public var roomId: String?
     public var room: String
     public var name: String
-    public var kind: EntryKind
     public var feed: Feed
     public var pointID: String?
     let haystack: String
@@ -109,7 +108,6 @@ public struct SiteIndex: Sendable {
 
     private let moduleByID: [String: Module]
     private let panelIDByModuleID: [String: String]
-    private let slotByModuleID: [String: Int]
     private let moduleIDByKey: [String: String]
     private let keyByModuleID: [String: String]
     private let roomByID: [String: RoomRef]
@@ -121,7 +119,6 @@ public struct SiteIndex: Sendable {
 
         moduleByID = Dictionary(modules.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         panelIDByModuleID = Dictionary(site.panels.flatMap { panel in panel.modules.map { ($0.id, panel.id) } }, uniquingKeysWith: { first, _ in first })
-        slotByModuleID = Dictionary(layouts.flatMap { $0.rows.flatMap { $0.modules.map { ($0.module.id, $0.slot) } } }, uniquingKeysWith: { first, _ in first })
 
         var codeCounts: [String: Int] = [:]
         for module in modules { codeCounts[FioText.slug(module.code), default: 0] += 1 }
@@ -162,7 +159,7 @@ public struct SiteIndex: Sendable {
 
     private static func entry(roomId: String?, room: String, name: String, kind: EntryKind, feed: Feed, pointID: String?, text: [String]) -> Entry {
         let words = FioText.words(text.joined(separator: " "))
-        return Entry(roomId: roomId, room: room, name: name, kind: kind, feed: feed, pointID: pointID, haystack: words.joined(separator: " "), words: Set(words))
+        return Entry(roomId: roomId, room: room, name: name, feed: feed, pointID: pointID, haystack: words.joined(separator: " "), words: Set(words))
     }
 
     static func parsePortKey(_ key: String) -> (cabinetSlug: String?, n: Int)? {
@@ -193,12 +190,6 @@ public struct SiteIndex: Sendable {
     public func panel(of module: Module) -> Panel? {
         panelIDByModuleID[module.id].flatMap { id in site.panels.first { $0.id == id } }
     }
-
-    public func layout(of module: Module) -> PanelLayout? {
-        panelIDByModuleID[module.id].flatMap { id in layouts.first { $0.id == id } }
-    }
-
-    public func slot(of module: Module) -> Int { slotByModuleID[module.id] ?? 1 }
 
     public func location(of module: Module) -> String {
         guard let panel = panel(of: module) else { return "Row \(module.row)" }

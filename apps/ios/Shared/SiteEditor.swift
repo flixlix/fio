@@ -157,9 +157,4 @@ final class FlowNavigator {
         if !path.isEmpty { path.removeLast() }
         path.append(step)
     }
-
-    func popTo(where match: (FlowStep) -> Bool) {
-        guard let i = path.lastIndex(where: match) else { return }
-        path = Array(path.prefix(through: i))
-    }
 }

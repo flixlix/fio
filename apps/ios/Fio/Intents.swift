@@ -81,7 +81,7 @@ struct CircuitPointQuery: EntityStringQuery {
 
 struct FindBreakerIntent: AppIntent {
     static let title: LocalizedStringResource = "Find the breaker"
-    static var description: IntentDescription {
+    static var description: IntentDescription? {
         IntentDescription("Tells you which breaker to switch off for a light, socket or appliance.")
     }
 
@@ -99,7 +99,7 @@ struct FindBreakerIntent: AppIntent {
 
 struct AskBreakerIntent: AppIntent {
     static let title: LocalizedStringResource = "Ask which breaker"
-    static var description: IntentDescription {
+    static var description: IntentDescription? {
         IntentDescription("Answers questions like \"which breaker is the kitchen light?\" from your panel.")
     }
 

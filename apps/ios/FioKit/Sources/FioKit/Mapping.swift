@@ -225,10 +225,6 @@ public struct RowFill: Sendable {
     public func allowedUnits(for module: Module) -> ClosedRange<Int> {
         1...max(1, module.units + freeUnits(inRow: module.row))
     }
-
-    public func lastRowWithRoom() -> Int? {
-        (1...max(1, panel.rowCount)).first { freeUnits(inRow: $0) > 0 }
-    }
 }
 
 extension Site {
