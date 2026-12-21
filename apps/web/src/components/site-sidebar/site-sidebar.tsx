@@ -16,17 +16,10 @@ import type { LinkProps } from "@/components/site-sidebar/links"
 import { SideSwitcher } from "@/components/site-sidebar/side-switcher"
 import { sideOf, sides } from "@/components/site-sidebar/sides"
 
-const setupSearch = { step: "site" } as const
-
 function SetupItem({ params }: { params: { siteId: string } }) {
   const render = React.useCallback(
     (props: LinkProps) => (
-      <Link
-        {...props}
-        to="/setup/$siteId"
-        params={params}
-        search={setupSearch}
-      />
+      <Link {...props} to="/setup/$siteId" params={params} />
     ),
     [params]
   )

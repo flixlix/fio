@@ -19,7 +19,8 @@ async function openSection(page: Page, name: string) {
 export const editorFlows: readonly Flow[] = [
   {
     name: "setup",
-    summary: "Start a new site in the setup flow",
+    summary:
+      "Start a new site: size the panel, mark the main switch and RCDs, finish",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit("/setup")
@@ -27,9 +28,15 @@ export const editorFlows: readonly Flow[] = [
       await page
         .getByRole("textbox", { name: "What do you call this place?" })
         .fill("Probe flat")
-      await page.getByRole("button", { name: "Start setup" }).click()
+      await page.getByRole("button", { name: "Looks about right" }).click()
+      await page.getByRole("switch", { name: "Main switch top left" }).click()
+      await page.getByRole("switch", { name: "An RCD starts each row" }).click()
+      await page.getByRole("button", { name: /^A6,/u }).click()
+      await capture("setup-fix")
+      await page.getByRole("button", { name: "That's my panel" }).click()
       await page.waitForURL(/\/setup\/site_/u)
-      await capture("setup-started")
+      await page.getByRole("heading", { level: 1 }).waitFor()
+      await capture("setup-ready")
     },
   },
   {

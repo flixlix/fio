@@ -11,7 +11,7 @@ export function StartActions({
 }) {
   const fileRef = React.useRef<HTMLInputElement>(null)
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3">
       <Button
         variant="outline"
         size="lg"
