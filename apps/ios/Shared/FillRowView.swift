@@ -8,6 +8,8 @@ struct FillRowView: View {
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
     @State private var selectedID: String?
+    @State private var cascade: [String] = []
+    @State private var justFilled = false
 
     private var panel: Panel? { editor.site.panel(id: panelID) }
 
@@ -37,17 +39,29 @@ struct FillRowView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(Position.stepper(row, of: panel.rowCount)).font(.fio(.headline, .semibold))
                         Spacer()
-                        Text("\(fill.usedSlots(inRow: row)) of \(panel.slotsPerRow) slots · next is \(fill.nextCode)")
+                        if free > 0 {
+                            Text(
+                                "\(fill.usedSlots(inRow: row)) of \(panel.slotsPerRow) slots · next is \(fill.nextCode)"
+                            )
                             .font(.fio(.footnote))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
+                            .contentTransition(.numericText())
+                            .transition(.opacity)
+                        } else {
+                            DoneNote(text: "Row \(row) is full", celebrates: justFilled)
+                                .font(.fio(.footnote, .medium))
+                                .foregroundStyle(.secondary)
+                                .transition(.opacity)
+                        }
                     }
                     RowStrip(
                         panel: panel,
                         row: row,
                         state: { $0.id == selected?.id ? .off : .todo },
                         focus: selected?.id,
-                        onTap: { selectedID = $0.id }
+                        onTap: { selectedID = $0.id },
+                        cascade: cascade
                     )
                 }
 
@@ -57,12 +71,13 @@ struct FillRowView: View {
                         range: fill.allowedSlots(for: selected),
                         rowIsFull: free == 0,
                         onSlots: { slots in
-                            editor.perform(
+                            change(
                                 .switchUpdate(panelId: panelID, switchId: selected.id, patch: SwitchPatch(slots: slots))
                             )
                         },
                         onRemove: {
-                            if editor.perform(.switchRemove(panelId: panelID, switchIds: [selected.id])) {
+                            cascade = []
+                            if change(.switchRemove(panelId: panelID, switchIds: [selected.id])) {
                                 selectedID = nil
                             }
                         }
@@ -79,17 +94,16 @@ struct FillRowView: View {
                 if free > 0 {
                     SecondaryButton(fillTitle(fill)) {
                         let added = fill.fillRest(row: row)
-                        if editor.perform(.switchAdd(panelId: panelID, switches: added)) { selectedID = added.last?.id }
+                        cascade = added.map(\.id)
+                        if change(.switchAdd(panelId: panelID, switches: added)) { selectedID = added.last?.id }
                     }
-                } else {
-                    Label("Row \(row) is full.", systemImage: "checkmark.circle")
-                        .font(.fio(.subheadline))
-                        .foregroundStyle(.secondary)
+                    .transition(.opacity)
                 }
             }
             .padding(20)
         }
         .background(Color(.systemGroupedBackground))
+        .onChange(of: free == 0) { _, full in justFilled = full }
         .flowBottomBar {
             PrimaryButton(row < panel.rowCount ? "Next row" : "Next: rooms") {
                 navigator.push(row < panel.rowCount ? .fill(panelID: panelID, row: row + 1) : .rooms)
@@ -104,7 +118,13 @@ struct FillRowView: View {
 
     private func add(_ type: SwitchType, _ fill: RowFill) {
         let sw = fill.make(type, row: row)
-        if editor.perform(.switchAdd(panelId: panelID, switches: [sw])) { selectedID = sw.id }
+        cascade = []
+        if change(.switchAdd(panelId: panelID, switches: [sw])) { selectedID = sw.id }
+    }
+
+    @discardableResult
+    private func change(_ op: SiteOp) -> Bool {
+        withAnimation(.fioSettle) { editor.perform(op) }
     }
 
     private func fillTitle(_ fill: RowFill) -> String {
@@ -138,7 +158,7 @@ private struct PaletteTile: View {
             )
             .opacity(isEnabled ? 1 : 0.45)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ShrinkOnPress())
         .accessibilityLabel("Add \(type.title)")
     }
 

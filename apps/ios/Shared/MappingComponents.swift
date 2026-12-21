@@ -83,7 +83,9 @@ struct RowStrip: View {
     var onTap: ((Switch) -> Void)?
     var showsFreeSlots = true
     var height: CGFloat = 52
+    var cascade: [String] = []
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var width: CGFloat = 0
     @State private var taps = 0
     private let minimumSlot: CGFloat = 24
@@ -113,6 +115,7 @@ struct RowStrip: View {
                             }
                             .id(sw.id)
                             .layoutValue(key: SwitchSlots.self, value: max(1, sw.slots))
+                            .transition(entrance(sw))
                     }
                     if showsFree {
                         FreeSlots(slots: free)
@@ -155,6 +158,13 @@ struct RowStrip: View {
         } else {
             tile
         }
+    }
+
+    private func entrance(_ sw: Switch) -> AnyTransition {
+        let grow = AnyTransition.fioGrow(reduceMotion: reduceMotion)
+        guard let index = cascade.firstIndex(of: sw.id) else { return grow }
+        let step = min(0.03, 0.3 / Double(cascade.count))
+        return grow.animation(.fioSettle.delay(Double(index) * step))
     }
 
     private func reveal(_ proxy: ScrollViewProxy) {
