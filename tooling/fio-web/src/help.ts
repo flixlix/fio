@@ -26,6 +26,5 @@ Refuse when the working tree adds a console error, a failed request, horizontal 
 layout shift above 0.1, a serious or critical axe violation, a broken link, or a flow step
 that fails. Changed pixels alone do not refuse; they are the evidence.
 
-Env: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and FIO_EVIDENCE_URL (the bucket's
-public URL) are needed for --publish; FIO_EVIDENCE_BUCKET defaults to fio-evidence.
+Env: --publish needs R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (R2 token for bucket fio-evidence).
 FIO_WEB_CHROMIUM sets the Chromium binary (default /opt/pw-browsers/chromium when present).`

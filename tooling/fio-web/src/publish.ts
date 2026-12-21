@@ -11,6 +11,8 @@ import type { Screen } from "./verdict"
 export type Published = Map<string, string>
 
 const uploads = 4
+const account = "e432a042c4e8d7adcfe989afb012e715"
+const publicUrl = "https://pub-59510026cd8246008ab1f7d294b414b9.r2.dev"
 
 type Store = {
   endpoint: string
@@ -25,15 +27,13 @@ function required(name: string) {
 }
 
 function openStore(scratch: string): Store {
-  const account = required("R2_ACCOUNT_ID")
-  const bucket = env["FIO_EVIDENCE_BUCKET"] ?? "fio-evidence"
   const key = required("R2_ACCESS_KEY_ID")
   const secret = required("R2_SECRET_ACCESS_KEY")
   const config = path.join(scratch, "evidence.curlrc")
   writeFileSync(config, `user = "${key}:${secret}"\n`, { mode: 0o600 })
   return {
-    endpoint: `https://${account}.r2.cloudflarestorage.com/${bucket}`,
-    publicUrl: required("FIO_EVIDENCE_URL").replace(/\/$/u, ""),
+    endpoint: `https://${account}.r2.cloudflarestorage.com/fio-evidence`,
+    publicUrl,
     config,
   }
 }
