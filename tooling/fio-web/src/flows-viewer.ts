@@ -13,6 +13,7 @@ const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
 ]
 
 const crawlLimit = 60
+const sidebarWidth = 1024
 
 function localPaths() {
   return [...globalThis.document.querySelectorAll("a[href]")]
@@ -100,11 +101,17 @@ export const viewerFlows: readonly Flow[] = [
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit(`${viewer}/panel`)
-      const sections = page.getByRole("navigation", { name: "Site sections" })
-      if (!(await sections.isVisible())) {
-        await page.getByRole("button", { name: "Toggle sidebar" }).click()
+      const trigger = page
+        .getByRole("button", { name: /Electrical panel/u })
+        .filter({ visible: true })
+      if ((page.viewportSize()?.width ?? 0) < sidebarWidth) {
+        await page
+          .getByRole("button", { name: "Toggle sidebar" })
+          .filter({ visible: true })
+          .first()
+          .click()
       }
-      await sections.getByRole("button", { name: /Electrical panel/u }).click()
+      await trigger.click()
       const network = page.getByRole("menuitemradio", {
         name: "Network cabinet",
       })
