@@ -1,18 +1,21 @@
 import Foundation
 import Testing
+
 @testable import FioKit
 
 struct PositionWordsTests {
-    let row = panel(rows: 3, [
-        module("A1", .main, row: 1),
-        module("A2", row: 1),
-        module("A3", row: 1),
-        module("A4", row: 1),
-        module("A5", row: 1),
-        module("A6", row: 2),
-        module("A7", row: 3),
-        module("A8", row: 3)
-    ])
+    let row = panel(
+        rows: 3,
+        [
+            module("A1", .main, row: 1),
+            module("A2", row: 1),
+            module("A3", row: 1),
+            module("A4", row: 1),
+            module("A5", row: 1),
+            module("A6", row: 2),
+            module("A7", row: 3),
+            module("A8", row: 3),
+        ])
 
     @Test func namesTheEndsAndCountsFromTheNearerSide() {
         #expect(Position.words(row.modules[0], in: row) == "top row, far left")

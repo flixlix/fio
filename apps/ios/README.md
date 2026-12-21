@@ -31,6 +31,8 @@ cd apps/ios/FioKit
 swift test
 ```
 
+`ApplyOpsFixtureTests` runs `packages/core/fixtures/apply-ops.json` against `Site.apply(_:)`, so the Swift ops give the same sites as the web. A new op type in the fixture fails it until it is ported or listed as not ported. Format with `swift format -i -r apps/ios` (config in `apps/ios/.swift-format`); CI runs `swift format lint --strict`.
+
 ## Font
 
 The app and the App Clip use Geist: Regular for body text, Medium for UI labels (buttons, tab bar, segmented controls), SemiBold for headings, and Geist Mono for breaker and port codes. `Font.fio(_:_:mono:)` in `Shared/Typography.swift` wraps `Font.custom(_:size:relativeTo:)`, so Dynamic Type still scales it; `FioAppearance` sets the same faces on navigation bars, the tab bar and segmented controls through `UIFontMetrics`.
