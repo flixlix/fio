@@ -13,6 +13,7 @@ type Context = {
 const kilobyte = 1024
 const maxKilobytes = 300
 const binaryProbeBytes = 8000
+const maxSwiftLines = 200
 
 const fontFile = /\.(?:ttf|otf|woff2?|eot)$/iu
 const allowedFont = /^Geist(?:Mono)?[-\w]*\.(?:ttf|otf|woff2?)$/u
@@ -116,10 +117,26 @@ function secretFindings(file: RepoFile, text: string): Finding[] {
   })
 }
 
+function swiftLengthFindings(file: RepoFile, text: string): Finding[] {
+  const lines = text.split("\n").filter((line) => line.trim() !== "").length
+  return lines > maxSwiftLines
+    ? [
+        {
+          file: file.path,
+          message: `File has ${String(lines)} non-blank lines (limit ${String(maxSwiftLines)}). Split it into smaller files.`,
+        },
+      ]
+    : []
+}
+
 function swiftFindings(file: RepoFile, text: string): Finding[] {
   if (!file.path.endsWith(".swift")) {
     return []
   }
+  return [...swiftLengthFindings(file, text), ...swiftLineFindings(file, text)]
+}
+
+function swiftLineFindings(file: RepoFile, text: string): Finding[] {
   return text
     .split("\n")
     .flatMap((line, index) =>
