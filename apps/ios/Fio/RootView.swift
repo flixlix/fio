@@ -43,7 +43,10 @@ struct RootView: View {
                 .environment(model)
                 .font(.fio(.body))
         }
-        .alert("Can't open that site", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+        .alert(
+            "Can't open that site",
+            isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })
+        ) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.notice ?? "")
@@ -91,13 +94,16 @@ struct SiteMenu: View {
 
     var body: some View {
         Menu {
-            Picker("Site", selection: Binding(
-                get: { model.siteID },
-                set: { id in
-                    guard let id else { return }
-                    Task { await model.select(site: id) }
-                }
-            )) {
+            Picker(
+                "Site",
+                selection: Binding(
+                    get: { model.siteID },
+                    set: { id in
+                        guard let id else { return }
+                        Task { await model.select(site: id) }
+                    }
+                )
+            ) {
                 ForEach(model.sites) { site in
                     Text(site.name).tag(Optional(site.id))
                 }

@@ -12,7 +12,8 @@ struct RouteDestination: View {
         case .need(let need): NeedView(need: need)
         case .things(let need, let roomID): ThingsView(need: need, roomID: roomID)
         case .wholeRoom(let need, let roomID): WholeRoomView(need: need, roomID: roomID)
-        case .answer(let need, let moduleID, let pointIDs): AnswerView(need: need, moduleID: moduleID, pointIDs: pointIDs)
+        case .answer(let need, let moduleID, let pointIDs):
+            AnswerView(need: need, moduleID: moduleID, pointIDs: pointIDs)
         }
     }
 }
@@ -83,7 +84,10 @@ struct PortDetailView: View {
 
     private func callout(_ port: Port?) -> String {
         guard let port else { return "Spare. Nothing is recorded for this port." }
-        if port.poe { return "Powered over the cable (PoE). Unplugging port \(port.n) switches the \(port.deviceText.lowercased()) off." }
+        if port.poe {
+            return
+                "Powered over the cable (PoE). Unplugging port \(port.n) switches the \(port.deviceText.lowercased()) off."
+        }
         if !port.device.isEmpty { return "Data only. No breaker involved." }
         return "Wired, but nothing is plugged in at the wall."
     }
@@ -97,15 +101,18 @@ struct RoomDetailView: View {
             if let contents = index.contents(ofRoom: roomID) {
                 List {
                     if contents.isEmpty {
-                        ContentUnavailableView("Nothing recorded in \(contents.room.name)", systemImage: "square.dashed")
-                            .listRowBackground(Color.clear)
+                        ContentUnavailableView(
+                            "Nothing recorded in \(contents.room.name)", systemImage: "square.dashed"
+                        )
+                        .listRowBackground(Color.clear)
                     }
                     ForEach(contents.circuits) { circuit in
                         Section {
                             NavigationLink(value: Route.module(circuit.module.id)) {
                                 HStack(spacing: 12) {
                                     CodeBadge(module: circuit.module, size: .small)
-                                    Text(index.title(of: circuit.module)).font(.fio(.subheadline)).foregroundStyle(.secondary)
+                                    Text(index.title(of: circuit.module)).font(.fio(.subheadline)).foregroundStyle(
+                                        .secondary)
                                 }
                             }
                             ForEach(circuit.points) { point in

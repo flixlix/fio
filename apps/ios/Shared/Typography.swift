@@ -88,7 +88,8 @@ extension Font {
 
 extension UIFont {
     static func fio(_ style: Font.TextStyle, _ weight: FioWeight = .regular) -> UIFont {
-        let base = UIFont(name: weight.postScriptName(mono: false), size: style.defaultSize)
+        let base =
+            UIFont(name: weight.postScriptName(mono: false), size: style.defaultSize)
             ?? .systemFont(ofSize: style.defaultSize, weight: weight.systemWeight)
         return UIFontMetrics(forTextStyle: style.uiTextStyle).scaledFont(for: base)
     }
