@@ -53,12 +53,9 @@ export const tileMark = (id = "fio-tile") =>
 
 export const filledLogo = (word: string, id = "fio-tile") => {
   const { filled } = lockups
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${filled.viewBox}" role="img" aria-label="fio">` +
-    tileBody(id) +
-    `<path fill="${word}" transform="${filled.word}" d="${paths.word}"/></svg>`
-  )
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${filled.viewBox}" role="img" aria-label="fio">${tileBody(id)}<path fill="${word}" transform="${filled.word}" d="${paths.word}"/></svg>`
 }
+
 export type IconBackground = string | readonly [top: string, bottom: string]
 
 const fill = (background: IconBackground) =>
