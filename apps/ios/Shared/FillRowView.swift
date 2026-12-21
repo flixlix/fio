@@ -39,11 +39,21 @@ struct FillRowView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(Position.stepper(row, of: panel.rowCount)).font(.fio(.headline, .semibold))
                         Spacer()
-                        Text("\(fill.usedSlots(inRow: row)) of \(panel.slotsPerRow) slots · next is \(fill.nextCode)")
+                        if free > 0 {
+                            Text(
+                                "\(fill.usedSlots(inRow: row)) of \(panel.slotsPerRow) slots · next is \(fill.nextCode)"
+                            )
                             .font(.fio(.footnote))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                             .contentTransition(.numericText())
+                            .transition(.opacity)
+                        } else {
+                            DoneNote(text: "Row \(row) is full", celebrates: justFilled)
+                                .font(.fio(.footnote, .medium))
+                                .foregroundStyle(.secondary)
+                                .transition(.opacity)
+                        }
                     }
                     RowStrip(
                         panel: panel,
@@ -88,11 +98,6 @@ struct FillRowView: View {
                         if change(.switchAdd(panelId: panelID, switches: added)) { selectedID = added.last?.id }
                     }
                     .transition(.opacity)
-                } else {
-                    DoneNote(text: "Row \(row) is full.", celebrates: justFilled)
-                        .font(.fio(.subheadline))
-                        .foregroundStyle(.secondary)
-                        .transition(.opacity)
                 }
             }
             .padding(20)
