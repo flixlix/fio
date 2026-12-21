@@ -11,7 +11,7 @@ import {
   AlertDialogTrigger,
 } from "@workspace/ui/components/alert-dialog"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
-import { Button } from "@workspace/ui/components/button"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { RiDeleteBinLine } from "@remixicon/react"
 
@@ -86,29 +86,38 @@ function PlanSummary({ request }: { request: Promise<Loaded> }) {
   )
 }
 
-function OutcomeMessage({ outcome }: { outcome: DeleteOutcome | null }) {
+function FailedMessage() {
+  return (
+    <Alert variant="destructive">
+      <AlertDescription>
+        Couldn&apos;t delete your account. Nothing was removed. Try again.
+      </AlertDescription>
+    </Alert>
+  )
+}
+
+function ConfirmButton({
+  outcome,
+  busy,
+  onConfirm,
+}: {
+  outcome: DeleteOutcome | null
+  busy: boolean
+  onConfirm: () => void
+}) {
   if (outcome === "sign-in-again") {
     return (
-      <Alert variant="destructive">
-        <AlertDescription>
-          To keep your account safe, sign in again first, then come back here.{" "}
-          <Link to="/sign-in" className="underline underline-offset-4">
-            Sign in again
-          </Link>
-        </AlertDescription>
-      </Alert>
+      <Link to="/sign-in" className={buttonVariants()}>
+        Sign in again
+      </Link>
     )
   }
-  if (outcome === "failed") {
-    return (
-      <Alert variant="destructive">
-        <AlertDescription>
-          Couldn&apos;t delete your account. Nothing was removed. Try again.
-        </AlertDescription>
-      </Alert>
-    )
-  }
-  return null
+  return (
+    <Button variant="destructive" disabled={busy} onClick={onConfirm}>
+      {busy && <Spinner data-icon="inline-start" />}
+      Delete account
+    </Button>
+  )
 }
 
 export function DeleteAccountDialog({
@@ -145,28 +154,26 @@ export function DeleteAccountDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Delete your account?</AlertDialogTitle>
           <AlertDialogDescription>
-            Your sign-in, sessions and memberships are removed for good. This
-            can&apos;t be undone.
+            {outcome === "sign-in-again"
+              ? "You signed in a while ago. Sign in again, then come back to Account to delete it."
+              : "Your sign-in, sessions and memberships are removed for good. This can't be undone."}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {request && (
+        {request && outcome !== "sign-in-again" && (
           <React.Suspense fallback={planSpinner}>
             <PlanSummary request={request} />
           </React.Suspense>
         )}
-        <OutcomeMessage outcome={outcome} />
+        {outcome === "failed" && <FailedMessage />}
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button
-            variant="destructive"
-            disabled={busy}
-            onClick={() => {
+          <ConfirmButton
+            outcome={outcome}
+            busy={busy}
+            onConfirm={() => {
               void confirm()
             }}
-          >
-            {busy && <Spinner data-icon="inline-start" />}
-            Delete account
-          </Button>
+          />
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
