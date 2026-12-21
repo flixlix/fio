@@ -46,8 +46,12 @@ export function LandingCta() {
   return (
     <section
       aria-labelledby="cta-title"
-      className="flex flex-col items-center gap-7 px-5 pt-6 pb-32 text-center lg:pb-36"
+      className="relative isolate flex flex-col items-center gap-7 px-5 pt-16 pb-32 text-center lg:pb-36"
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-foreground)_6%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-foreground)_6%,transparent)_1px,transparent_1px)] mask-[radial-gradient(ellipse_50%_60%_at_50%_45%,black,transparent)] bg-size-[2.5rem_2.5rem] bg-position-[center_top]"
+      />
       <h2
         id="cta-title"
         className="text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-6xl"

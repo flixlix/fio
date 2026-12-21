@@ -75,7 +75,10 @@ export function PhoneAnswer() {
       >
         <div className="flex flex-col gap-4 rounded-3xl border p-5">
           <span className="text-[15px] text-muted-foreground">Switch off</span>
-          <span className="grid h-[72px] min-w-[84px] place-items-center self-start rounded-[20px] border-2 border-primary px-4 text-[32px] font-semibold text-primary tabular-nums">
+          <span
+            key={shown.code}
+            className="grid h-[72px] min-w-[84px] animate-in place-items-center self-start rounded-[20px] border-2 border-primary px-4 text-[32px] font-semibold text-primary tabular-nums duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] zoom-in-90 fade-in"
+          >
             {shown.code}
           </span>
           <span className="text-[20px] leading-snug font-medium">

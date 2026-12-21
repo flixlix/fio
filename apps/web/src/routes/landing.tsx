@@ -8,6 +8,7 @@ import {
 } from "@/components/landing/landing-frame"
 import { LandingHero } from "@/components/landing/landing-hero"
 import { LandingSteps } from "@/components/landing/landing-steps"
+import landingCss from "@/styles/landing.css?url"
 
 const description =
   "Search your electrical panel and network cabinet by room or thing. fio says which switch to flip and where it sits."
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/landing")({
       { name: "description", content: description },
       { property: "og:description", content: description },
     ],
+    links: [{ rel: "stylesheet", href: landingCss }],
   }),
   component: Landing,
 })

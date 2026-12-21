@@ -6,13 +6,13 @@ import { LandingActions } from "@/components/landing/landing-actions"
 import { PhoneAnswer } from "@/components/landing/phone-answer"
 import { RISE, riseDelay } from "@/lib/motion"
 
-const DOTS =
-  "pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(color-mix(in_oklch,var(--color-foreground)_9%,transparent)_1px,transparent_1px)] bg-size-[22px_22px] mask-[radial-gradient(ellipse_60%_55%_at_50%_40%,black,transparent)]"
+const GRID =
+  "pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_45%_35%_at_50%_62%,color-mix(in_oklch,var(--color-primary)_12%,transparent),transparent),linear-gradient(to_right,color-mix(in_oklch,var(--color-foreground)_6%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-foreground)_6%,transparent)_1px,transparent_1px)] bg-[size:100%_100%,2.5rem_2.5rem,2.5rem_2.5rem] bg-position-[center_top] mask-[radial-gradient(ellipse_75%_70%_at_50%_40%,black,transparent)]"
 
 export function LandingHero() {
   return (
     <section className="relative isolate overflow-hidden">
-      <div aria-hidden className={DOTS} />
+      <div aria-hidden className={GRID} />
       <div className="mx-auto flex max-w-6xl flex-col items-center px-5 pt-14 pb-20 text-center lg:px-8 lg:pt-20 lg:pb-28">
         <h1
           className={cn(

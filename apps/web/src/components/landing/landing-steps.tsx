@@ -88,14 +88,14 @@ function Step({
   children: ReactNode
 }) {
   return (
-    <li className="flex flex-col gap-6 overflow-hidden rounded-[1.75rem] bg-muted/60 px-7 pt-7 sm:px-8 sm:pt-8">
+    <li className="landing-reveal flex flex-col gap-6 overflow-hidden rounded-[1.75rem] bg-muted/60 px-7 pt-7 sm:px-8 sm:pt-8">
       <p className="text-lg">
         <span className="font-medium">{title}</span>{" "}
         <span className="text-muted-foreground">{text}</span>
       </p>
       <div
         aria-hidden
-        className="flex h-56 flex-col gap-2 rounded-t-[1.25rem] border border-b-0 bg-card p-5"
+        className="flex h-56 flex-col gap-2 rounded-t-[1.25rem] border border-b-0 bg-card p-5 select-none"
       >
         {children}
       </div>

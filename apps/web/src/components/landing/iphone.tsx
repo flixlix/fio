@@ -10,7 +10,7 @@ export function IPhone({
 }) {
   return (
     <div className={cn("relative h-[920px] w-[450px] shrink-0", className)}>
-      <div className="absolute top-[23px] left-[24px] h-[874px] w-[402px] overflow-hidden rounded-[64px] bg-background text-foreground">
+      <div className="absolute top-[23px] left-[24px] h-[874px] w-[402px] overflow-hidden rounded-[64px] bg-background text-foreground select-none">
         {children}
       </div>
       <img

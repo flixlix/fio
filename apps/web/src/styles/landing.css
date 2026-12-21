@@ -1,0 +1,63 @@
+@keyframes landing-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+    scale: 0.98;
+  }
+}
+
+@keyframes landing-fill {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes landing-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.landing-float {
+  animation: landing-float var(--float-duration, 7s) ease-in-out
+    var(--float-delay, 0s) infinite;
+}
+
+.landing-fill {
+  animation: landing-fill 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.6s both;
+}
+
+.landing-glow {
+  animation: landing-glow 2.4s ease-in-out infinite;
+}
+
+@supports (animation-timeline: view()) {
+  .landing-reveal {
+    animation: landing-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-float,
+  .landing-glow,
+  .landing-fill,
+  .landing-reveal {
+    animation: none !important;
+  }
+}
