@@ -4,11 +4,16 @@ import { applyOpsOrReason } from "./ops"
 import { parseSite } from "./parse"
 import type { Site } from "./schema"
 
+export const siteRoles = ["owner", "editor"] as const
+
+export type SiteRole = (typeof siteRoles)[number]
+
 export type SiteSummary = {
   id: string
   name: string
   version: number
   updatedAt: string
+  role?: SiteRole | undefined
 }
 
 export type RepositoryEvent =
@@ -65,6 +70,7 @@ export const summaryListSchema = z.array(
     name: z.string(),
     version: z.number().int().min(0).default(0),
     updatedAt: z.string(),
+    role: z.enum(siteRoles).optional(),
   })
 )
 

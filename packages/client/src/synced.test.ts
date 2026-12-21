@@ -77,6 +77,29 @@ describe("synced repository", { timeout: pgliteTestTimeout }, () => {
     expect(events).toStrictEqual(["removed"])
     await expect(repository.get(site.id)).resolves.toBeNull()
   })
+
+  it("lists the member's role", async () => {
+    const { repository, site } = await withSite()
+    await expect(repository.list()).resolves.toMatchObject([
+      { id: site.id, role: "owner" },
+    ])
+  })
+
+  it("leaves a site and forgets it locally", async () => {
+    const { repository, site } = await withSite()
+    await repository.get(site.id)
+    await repository.leave(site.id, "u1")
+    await expect(repository.list()).resolves.toStrictEqual([])
+    await expect(repository.get(site.id)).resolves.toBeNull()
+  })
+
+  it("keeps the site when leaving fails", async () => {
+    const { repository, site } = await withSite()
+    await expect(repository.leave(site.id, "u3")).rejects.toThrow(
+      "Member not found"
+    )
+    await expect(repository.list()).resolves.toMatchObject([{ id: site.id }])
+  })
 })
 
 describe("background conflicts", { timeout: pgliteTestTimeout }, () => {

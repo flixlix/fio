@@ -1,10 +1,11 @@
 import { RiAddLine, RiArrowRightSLine } from "@remixicon/react"
-import { Link } from "@tanstack/react-router"
+import { Link, useRouter } from "@tanstack/react-router"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 
 import { AccountBar } from "@/components/account-bar"
+import { SiteActionsMenu } from "@/components/site-actions-menu"
 import { editedAgo, mappedLine } from "@/data/home-sites"
 import type { HomeSite } from "@/data/home-sites"
 import { RISE, riseDelay } from "@/lib/motion"
@@ -12,6 +13,7 @@ import { RISE, riseDelay } from "@/lib/motion"
 const FIRST_ROW = 4
 
 function SiteRow({ site, index }: { site: HomeSite; index: number }) {
+  const router = useRouter()
   const params = useMemo(() => ({ siteId: site.id }), [site.id])
   const mapped = mappedLine(site.stats)
   return (
@@ -19,13 +21,13 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
       className={cn(
         RISE,
         riseDelay(FIRST_ROW + index),
-        "border-b last:border-b-0"
+        "flex items-center border-b pr-2 last:border-b-0"
       )}
     >
       <Link
         to="/s/$siteId"
         params={params}
-        className="group flex min-h-16 items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted"
+        className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-2 pl-4 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted"
       >
         <span
           aria-hidden
@@ -47,11 +49,21 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
             {editedAgo(site.updatedAt)}
           </span>
         </span>
-        <RiArrowRightSLine
-          aria-hidden
-          className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
-        />
+        {site.demo && (
+          <RiArrowRightSLine
+            aria-hidden
+            className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
+          />
+        )}
       </Link>
+      {!site.demo && (
+        <SiteActionsMenu
+          site={site}
+          onChanged={async () => {
+            await router.invalidate()
+          }}
+        />
+      )}
     </li>
   )
 }

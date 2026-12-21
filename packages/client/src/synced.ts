@@ -22,6 +22,7 @@ export type SyncedRepository = SiteRepository & {
   onConflict: (listener: (conflict: SyncConflict) => void) => () => void
   flush: () => Promise<void>
   pending: () => number
+  leave: (siteId: string, userId: string) => Promise<void>
 }
 
 export type SyncedOptions = {
@@ -79,6 +80,7 @@ async function listSites(sync: Sync): Promise<SiteSummary[]> {
       name: s.name,
       version: s.version,
       updatedAt: s.updatedAt,
+      role: s.role,
     }))
     sync.cache.writeSummaries(summaries)
     return summaries
@@ -119,13 +121,11 @@ async function saveSite(sync: Sync, site: Site): Promise<Site> {
   return localView(sync, site.id) ?? site
 }
 
-async function removeSite(sync: Sync, id: string): Promise<void> {
-  const { cache } = sync
-  await sync.api.deleteSite(id)
+function forgetSite({ cache, emit }: Sync, id: string): void {
   cache.removeSite(id)
   cache.writeSummaries(cache.readSummaries().filter((s) => s.id !== id))
   cache.writeOutbox(cache.readOutbox().filter((e) => entrySiteId(e) !== id))
-  sync.emit({ type: "removed", siteId: id })
+  emit({ type: "removed", siteId: id })
 }
 
 function createState(options: SyncedOptions) {
@@ -190,7 +190,12 @@ export function createSyncedRepository(
     flush: sync.flush,
     pending: () => sync.cache.readOutbox().length,
     remove: async (id) => {
-      await removeSite(sync, id)
+      await sync.api.deleteSite(id)
+      forgetSite(sync, id)
+    },
+    leave: async (siteId, userId) => {
+      await sync.api.removeMember(siteId, userId)
+      forgetSite(sync, siteId)
     },
     onConflict: (listener) => {
       conflictListeners.add(listener)
