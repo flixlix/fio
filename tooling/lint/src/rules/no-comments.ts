@@ -2,7 +2,7 @@ import { defineRule } from "vite-plus/lint/plugins"
 
 const allowed = [/^\s*@ts-expect-error\b/u, /^\/\s*<reference\s/u]
 
-export function isAllowedComment(value: string): boolean {
+function isAllowedComment(value: string): boolean {
   return allowed.some((pattern) => pattern.test(value))
 }
 

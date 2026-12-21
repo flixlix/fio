@@ -3,7 +3,6 @@ import SwiftUI
 import UIKit
 
 struct LabelsView: View {
-    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

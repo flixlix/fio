@@ -10,7 +10,7 @@ import { viewports } from "./types"
 export const fixedTime = new Date("2026-02-01T09:00:00.000Z")
 const bundledChromium = "/opt/pw-browsers/chromium"
 
-export function chromiumPath() {
+function chromiumPath() {
   const configured = env["FIO_WEB_CHROMIUM"]
   if (typeof configured === "string" && configured !== "") return configured
   return existsSync(bundledChromium) ? bundledChromium : null

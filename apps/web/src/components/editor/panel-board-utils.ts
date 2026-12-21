@@ -1,6 +1,6 @@
 import type { Panel } from "@workspace/core"
 
-export const rcdTones = [
+const rcdTones = [
   "bg-primary text-primary-foreground",
   "bg-foreground text-background",
   "bg-chart-1 text-foreground",

@@ -2,7 +2,7 @@ import type { EmailJob, WorkerEnv } from "./env"
 
 const resendEndpoint = "https://api.resend.com/emails"
 
-export class EmailNotSentError extends Error {
+class EmailNotSentError extends Error {
   public constructor(status: number) {
     super(`Email provider answered ${String(status)}`)
     this.name = "EmailNotSentError"

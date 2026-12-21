@@ -441,14 +441,14 @@ struct AnswerCard: View {
             switch module.type {
             case .breaker:
                 if !pointIDs.isEmpty {
-                    AlsoCutsCard(module: module, others: others, index: index, title: need == .off ? "Also on \(module.code)" : "This also turns off")
+                    AlsoCutsCard(others: others, index: index, title: need == .off ? "Also on \(module.code)" : "This also turns off")
                 }
                 if need == .off, let rcd, let panel {
                     RcdCheckCard(module: module, rcd: rcd, panel: panel, index: index)
                 }
             case .rcd:
                 if need == .job {
-                    AlsoCutsCard(module: module, others: index.breakers(protectedBy: module).flatMap(\.points).filter { !pointIDs.contains($0.id) }, index: index)
+                    AlsoCutsCard(others: index.breakers(protectedBy: module).flatMap(\.points).filter { !pointIDs.contains($0.id) }, index: index)
                 } else {
                     RcdResetCard(rcd: module, index: index, expanded: need == .off)
                 }
@@ -500,7 +500,6 @@ struct AnswerCard: View {
 }
 
 struct AlsoCutsCard: View {
-    let module: Module
     let others: [Point]
     let index: SiteIndex
     var title = "This also turns off"

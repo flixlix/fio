@@ -4,9 +4,9 @@ import { objectField, parseJsonObject } from "./json.ts"
 import type { JsonObject } from "./json.ts"
 import type { Finding, RepoFile } from "./types.ts"
 
-export const baseConfig = "tsconfig.base.json"
+const baseConfig = "tsconfig.base.json"
 
-export const requiredFlags = [
+const requiredFlags = [
   "strict",
   "noUncheckedIndexedAccess",
   "exactOptionalPropertyTypes",
@@ -22,10 +22,7 @@ export const requiredFlags = [
   "isolatedModules",
 ] as const
 
-export const forbiddenFlags = [
-  "allowUnreachableCode",
-  "allowUnusedLabels",
-] as const
+const forbiddenFlags = ["allowUnreachableCode", "allowUnusedLabels"] as const
 
 const packageConfig =
   /^(?:apps|packages|tooling)\/[^/]+\/tsconfig(?:\.[\w-]+)?\.json$/u

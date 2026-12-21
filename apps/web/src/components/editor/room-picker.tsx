@@ -110,7 +110,7 @@ export function RoomPicker({
   )
 }
 
-export function NewRoomDialog({
+function NewRoomDialog({
   open,
   onOpenChange,
   onCreated,

@@ -86,10 +86,6 @@ export function useEditor() {
   }
 }
 
-export function useSite() {
-  return useEditor().site
-}
-
 export type LoadState =
   | { status: "loading" }
   | { status: "missing" }

@@ -21,7 +21,6 @@ extension Color {
     static let fioAccent = Color(light: 0x0069A8, dark: 0x00BCFF)
     static let fioAccentInk = Color(light: 0xF0F9FF, dark: 0x052F4A)
     static let fioOff = Color(light: 0xF2A900, dark: 0xFFC23D)
-    static let fioOffInk = Color(light: 0x1A1300, dark: 0x1A1300)
 }
 
 extension PointKind {
@@ -44,16 +43,6 @@ extension PointKind {
     }
 }
 
-extension EntryKind {
-    var symbol: String {
-        switch self {
-        case .light: "lightbulb"
-        case .socket: "poweroutlet.type.f"
-        case .appliance: "powerplug"
-        case .data: "network"
-        }
-    }
-}
 
 extension ModuleType {
     var title: String {
@@ -74,14 +63,6 @@ extension SiteIndex {
     func title(of module: Module) -> String {
         if !module.label.isEmpty { return module.label }
         return module.type == .breaker ? "Breaker \(module.code)" : module.code
-    }
-
-    func meta(of module: Module) -> String {
-        var parts: [String] = []
-        if !module.rating.isEmpty { parts.append(module.rating) }
-        parts.append(location(of: module))
-        if let rcd = rcd(protecting: module) { parts.append("on \(rcd.code)") }
-        return parts.joined(separator: " · ")
     }
 
     func range(of rcd: Module) -> String {
@@ -187,12 +168,7 @@ struct CodeBadge: View {
 }
 
 struct Callout: View {
-    enum Tone {
-        case power, network
-    }
-
     let text: String
-    var tone: Tone = .power
 
     var body: some View {
         Text(text)
@@ -233,30 +209,6 @@ struct PointLabel: View {
             Image(systemName: symbol)
                 .foregroundStyle(emphasized ? Color.primary : Color.secondary)
         }
-    }
-}
-
-struct ModuleRow: View {
-    let module: Module
-    let index: SiteIndex
-
-    var body: some View {
-        HStack(spacing: 12) {
-            CodeBadge(module: module, size: .small)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(index.title(of: module))
-                Text(subtitle).font(.fio(.footnote)).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-            if module.type == .breaker {
-                Text("\(module.points.count)").font(.fio(.subheadline)).monospacedDigit().foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var subtitle: String {
-        if module.type == .breaker { return "\(plural(module.points.count, "point")) · \(index.meta(of: module))" }
-        return index.meta(of: module)
     }
 }
 

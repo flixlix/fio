@@ -52,7 +52,7 @@ struct PortDetailView: View {
                         title: index.title(ofPort: n, cabinetID: cabinetID),
                         subtitle: "\(index.portLabel(n, cabinetID: cabinetID)) → switch port \(n)"
                     )
-                    Callout(text: callout(port), tone: .network)
+                    Callout(text: callout(port))
                     if let cabinet = index.cabinet(id: cabinetID) {
                         PatchPanelGrid(cabinet: cabinet, highlighted: n)
                             .accessibilityHidden(true)

@@ -7,7 +7,7 @@ import type { Screen } from "./verdict"
 
 export type Published = Map<string, string>
 
-export function evidenceRef(branch: string) {
+function evidenceRef(branch: string) {
   return `evidence/${branch}`
 }
 

@@ -4,14 +4,14 @@ import { z } from "zod"
 const name = z.string().trim().min(1).max(limits.name)
 const optionalId = z.string().min(1).max(limits.id).optional()
 
-export const pointSpecSchema = z.strictObject({
+const pointSpecSchema = z.strictObject({
   id: optionalId,
   name: z.string().trim().min(1).max(limits.text),
   kind: z.enum(pointKinds),
   room: z.string().optional(),
 })
 
-export const moduleObjectSchema = z.strictObject({
+const moduleObjectSchema = z.strictObject({
   id: optionalId,
   code: z.string().trim().min(1).max(limits.code),
   type: z.enum(moduleTypes).optional(),
@@ -22,9 +22,9 @@ export const moduleObjectSchema = z.strictObject({
   points: z.array(pointSpecSchema).default([]),
 })
 
-export const moduleSpecSchema = z.union([z.string(), moduleObjectSchema])
+const moduleSpecSchema = z.union([z.string(), moduleObjectSchema])
 
-export const panelSpecSchema = z.strictObject({
+const panelSpecSchema = z.strictObject({
   id: optionalId,
   name: name.default("Electrical panel"),
   room: z.string().optional(),
@@ -37,7 +37,7 @@ export const panelSpecSchema = z.strictObject({
   rows: z.array(z.array(moduleSpecSchema)).min(1).max(limits.rows),
 })
 
-export const portSpecSchema = z.strictObject({
+const portSpecSchema = z.strictObject({
   n: z.number().int().min(1).max(limits.ports),
   room: z.string().optional(),
   jack: z.string().default(""),
@@ -45,7 +45,7 @@ export const portSpecSchema = z.strictObject({
   poe: z.boolean().default(false),
 })
 
-export const cabinetSpecSchema = z.strictObject({
+const cabinetSpecSchema = z.strictObject({
   id: optionalId,
   name: name.default("Network cabinet"),
   room: z.string().optional(),
@@ -53,12 +53,9 @@ export const cabinetSpecSchema = z.strictObject({
   ports: z.array(portSpecSchema).default([]),
 })
 
-export const roomSpecSchema = z.union([
-  name,
-  z.strictObject({ id: optionalId, name }),
-])
+const roomSpecSchema = z.union([name, z.strictObject({ id: optionalId, name })])
 
-export const floorSpecSchema = z.strictObject({
+const floorSpecSchema = z.strictObject({
   id: optionalId,
   name,
   rooms: z.array(roomSpecSchema).default([]),

@@ -8,7 +8,6 @@ import handler from "@tanstack/react-start/server-entry"
 import type { EmailJob, WorkerEnv } from "./server/env"
 import { runEmailBatch, runScheduled } from "./server/jobs"
 import { routeRequest } from "./server/router"
-import { bindWorkerEnv } from "./server/runtime"
 
 const worker = {
   fetch: async (
@@ -16,7 +15,6 @@ const worker = {
     env: WorkerEnv,
     context: ExecutionContext
   ): Promise<Response> => {
-    bindWorkerEnv(env)
     const routed = await routeRequest(request, {
       env,
       keepAlive: (work) => {
@@ -28,11 +26,9 @@ const worker = {
     return response
   },
   scheduled: async (controller: ScheduledController, env: WorkerEnv) => {
-    bindWorkerEnv(env)
     await runScheduled(controller, env)
   },
   queue: async (batch: MessageBatch<EmailJob>, env: WorkerEnv) => {
-    bindWorkerEnv(env)
     await runEmailBatch(batch, env)
   },
 }

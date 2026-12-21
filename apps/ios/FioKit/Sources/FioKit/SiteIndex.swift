@@ -5,13 +5,13 @@ public enum Feed: Hashable, Sendable {
     case port(cabinetID: String, n: Int)
 }
 
-public enum EntryKind: String, Hashable, Sendable, CaseIterable {
+enum EntryKind: String, Hashable, Sendable, CaseIterable {
     case light
     case socket
     case appliance
     case data
 
-    public init(_ kind: PointKind) {
+    init(_ kind: PointKind) {
         switch kind {
         case .light: self = .light
         case .socket: self = .socket
@@ -33,7 +33,6 @@ public struct Entry: Hashable, Sendable {
     public var roomId: String?
     public var room: String
     public var name: String
-    public var kind: EntryKind
     public var feed: Feed
     public var pointID: String?
     let haystack: String
@@ -109,7 +108,6 @@ public struct SiteIndex: Sendable {
 
     private let moduleByID: [String: Module]
     private let panelIDByModuleID: [String: String]
-    private let slotByModuleID: [String: Int]
     private let moduleIDByKey: [String: String]
     private let keyByModuleID: [String: String]
     private let roomByID: [String: RoomRef]
@@ -121,7 +119,6 @@ public struct SiteIndex: Sendable {
 
         moduleByID = Dictionary(modules.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         panelIDByModuleID = Dictionary(site.panels.flatMap { panel in panel.modules.map { ($0.id, panel.id) } }, uniquingKeysWith: { first, _ in first })
-        slotByModuleID = Dictionary(layouts.flatMap { $0.rows.flatMap { $0.modules.map { ($0.module.id, $0.slot) } } }, uniquingKeysWith: { first, _ in first })
 
         var codeCounts: [String: Int] = [:]
         for module in modules { codeCounts[FioText.slug(module.code), default: 0] += 1 }
@@ -147,22 +144,22 @@ public struct SiteIndex: Sendable {
                 let ref = point.roomId.flatMap { rooms[$0] }
                 let kind = EntryKind(point.kind)
                 let text = [ref?.room.name ?? "", point.name, ref?.floor.name ?? "", kind.searchWords, module.code, module.label, module.rating]
-                entries.append(SiteIndex.entry(roomId: point.roomId, room: ref?.room.name ?? "", name: point.name, kind: kind, feed: .module(module.id), pointID: point.id, text: text))
+                entries.append(SiteIndex.entry(roomId: point.roomId, room: ref?.room.name ?? "", name: point.name, feed: .module(module.id), pointID: point.id, text: text))
             }
         }
         for cabinet in site.cabinets {
             for port in cabinet.ports.sorted(by: { $0.n < $1.n }) where port.roomId != nil || !port.jack.isEmpty || !port.device.isEmpty {
                 let ref = port.roomId.flatMap { rooms[$0] }
                 let text = [ref?.room.name ?? "", port.jack, ref?.floor.name ?? "", EntryKind.data.searchWords, "p\(port.n)", port.device, port.poe ? "poe" : ""]
-                entries.append(SiteIndex.entry(roomId: port.roomId, room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack, kind: .data, feed: .port(cabinetID: cabinet.id, n: port.n), pointID: nil, text: text))
+                entries.append(SiteIndex.entry(roomId: port.roomId, room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack, feed: .port(cabinetID: cabinet.id, n: port.n), pointID: nil, text: text))
             }
         }
         self.entries = entries
     }
 
-    private static func entry(roomId: String?, room: String, name: String, kind: EntryKind, feed: Feed, pointID: String?, text: [String]) -> Entry {
+    private static func entry(roomId: String?, room: String, name: String, feed: Feed, pointID: String?, text: [String]) -> Entry {
         let words = FioText.words(text.joined(separator: " "))
-        return Entry(roomId: roomId, room: room, name: name, kind: kind, feed: feed, pointID: pointID, haystack: words.joined(separator: " "), words: Set(words))
+        return Entry(roomId: roomId, room: room, name: name, feed: feed, pointID: pointID, haystack: words.joined(separator: " "), words: Set(words))
     }
 
     static func parsePortKey(_ key: String) -> (cabinetSlug: String?, n: Int)? {
@@ -193,12 +190,6 @@ public struct SiteIndex: Sendable {
     public func panel(of module: Module) -> Panel? {
         panelIDByModuleID[module.id].flatMap { id in site.panels.first { $0.id == id } }
     }
-
-    public func layout(of module: Module) -> PanelLayout? {
-        panelIDByModuleID[module.id].flatMap { id in layouts.first { $0.id == id } }
-    }
-
-    public func slot(of module: Module) -> Int { slotByModuleID[module.id] ?? 1 }
 
     public func location(of module: Module) -> String {
         guard let panel = panel(of: module) else { return "Row \(module.row)" }

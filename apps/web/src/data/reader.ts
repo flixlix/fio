@@ -3,7 +3,7 @@ import type { Site, SiteSummary } from "@workspace/core"
 
 import { ensureRepositoryMode, getRepository } from "@/lib/repository"
 
-export const DEMO_SITE_ID = "demo"
+const DEMO_SITE_ID = "demo"
 
 export async function readSite(id: string): Promise<Site | null> {
   await ensureRepositoryMode()

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "treatConfigHintsAsErrors": true,
+  "workspaces": {
+    ".": {},
+    "packages/brand": {
+      "entry": ["scripts/*.ts"],
+      "ignoreDependencies": ["geist"]
+    },
+    "packages/db": {
+      "entry": ["scripts/*.ts"]
+    },
+    "tooling/cli": {
+      "entry": ["src/bin.ts"]
+    },
+    "tooling/fio-web": {
+      "entry": ["src/bin.ts"]
+    },
+    "tooling/lint": {
+      "entry": ["src/check.ts"]
+    }
+  }
+}

@@ -22,7 +22,7 @@ export type PaneProps = {
   onFix: (target: IssueTarget) => void
 }
 
-export function DescribePane({ search, onFix }: PaneProps) {
+function DescribePane({ search, onFix }: PaneProps) {
   return (
     <>
       <DescribeBox

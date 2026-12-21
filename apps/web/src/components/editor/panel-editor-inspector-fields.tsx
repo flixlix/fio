@@ -31,7 +31,7 @@ import {
 import { CommitInput, Stepper } from "./fields"
 import { END_OF_ROW } from "./panel-editor-hooks"
 
-export type ModuleUpdate = (patch: Partial<Module>, merge?: string) => void
+type ModuleUpdate = (patch: Partial<Module>, merge?: string) => void
 export type ModuleMove = (row: number, index: number) => void
 
 type FieldProps = { module: Module; update: ModuleUpdate }

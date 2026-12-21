@@ -8,7 +8,7 @@ import { usageError } from "./errors"
 import { createFileStore } from "./file-store"
 import { createHttpRepository } from "./http-target"
 
-export type TargetKind = "file" | "memory" | "http"
+type TargetKind = "file" | "memory" | "http"
 
 export type Target = {
   kind: TargetKind
