@@ -44,11 +44,11 @@ struct SitesView: View {
                 titleVisibility: .visible,
                 presenting: deleting
             ) { site in
-                Button("Delete \(site.name)", role: .destructive) {
+                Button("Delete", role: .destructive) {
                     Task { await model.delete(site: site.id) }
                 }
             } message: { _ in
-                Text("Its panels, rooms, things and ports are deleted with it. You can’t undo this.")
+                Text("Its panels, switches and ports are removed from this device. This can’t be undone.")
             }
         }
         .onAppear { model.siteProblem = nil }
@@ -56,10 +56,7 @@ struct SitesView: View {
 
     private func row(_ site: SiteSummary) -> some View {
         Button {
-            Task {
-                await model.select(site: site.id)
-                dismiss()
-            }
+            open(site)
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -79,12 +76,20 @@ struct SitesView: View {
         }
         .foregroundStyle(.primary)
         .swipeActions {
-            Button("Delete", systemImage: "trash", role: .destructive) { deleting = site }
+            Button("Delete site", systemImage: "trash", role: .destructive) { deleting = site }
             Button("Rename", systemImage: "pencil") { startRename(site) }
         }
         .contextMenu {
+            Button("Open site", systemImage: "arrow.right.circle") { open(site) }
             Button("Rename", systemImage: "pencil") { startRename(site) }
-            Button("Delete", systemImage: "trash", role: .destructive) { deleting = site }
+            Button("Delete site", systemImage: "trash", role: .destructive) { deleting = site }
+        }
+    }
+
+    private func open(_ site: SiteSummary) {
+        Task {
+            await model.select(site: site.id)
+            dismiss()
         }
     }
 

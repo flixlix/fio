@@ -53,7 +53,7 @@ The phone never shows the whole panel: one row at a time, the position in words 
 - **Network**: the patch panel grid and every port in use. Port detail says where it leads, the device and PoE.
 - **Print labels** (Panel tab or site menu): an A4 PDF with a strip per row at 17.5 mm per slot, then the QR code and the full table. Long labels and switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device). Print with AirPrint or save and send the PDF.
 - Toolbar on every tab: site switcher (with Print labels, a share link, New site and Manage sites) and the scanner.
-- **Manage sites** (site menu): every site with when it last changed. Tap one to open it; swipe or long-press to rename or delete it. Deleting asks first and also forgets that site's mapping notes and print record on the device. Deleting the last site starts setup for a new one.
+- **Manage sites** (site menu): every site with when it last changed. Tap one to open it; swipe or long-press to rename or delete it. Delete site asks first and also forgets that site's mapping notes and print record on the device. Deleting the last site starts setup for a new one.
 
 ## Setup and mapping
 
