@@ -1,6 +1,5 @@
 import * as React from "react"
 import type { Switch } from "@workspace/core"
-import { cn } from "@workspace/ui/lib/utils"
 
 import { useEditor } from "@/lib/editor"
 import { PanelBoard } from "./panel-board"
@@ -34,7 +33,7 @@ function isAssignable(m: Switch) {
   return m.type === "breaker" || m.type === "other"
 }
 
-function RcdBoard({ panel, activeRcd, tones }: RcdContext) {
+function RcdBoard({ panel, activeRcd }: RcdContext) {
   const { run } = useEditor()
   const activeId = activeRcd?.id ?? null
   const toggle = (m: Switch) => {
@@ -52,23 +51,17 @@ function RcdBoard({ panel, activeRcd, tones }: RcdContext) {
       ariaLabel={`${panel.name}, tap to assign to ${activeRcd?.code ?? "an RCD"}`}
       onActivate={toggle}
       onTileKeyDown={moveFocus}
-      selectedId={null}
+      selectedId={activeId}
       dimmed={(m) =>
         m.type === "main" || (m.type === "rcd" && m.id !== activeId)
       }
+      related={(m) => activeId !== null && m.rcdId === activeId}
       renderTileBadge={(m) => {
-        const id = m.type === "rcd" ? m.id : m.rcdId
-        if (id === null) return null
-        const rcd = panel.switches.find((x) => x.id === id)
+        if (m.type === "rcd" || m.rcdId === null) return null
+        const rcd = panel.switches.find((x) => x.id === m.rcdId)
         return (
-          <span
-            className={cn(
-              "rounded-md px-1 text-[10px] leading-4 font-semibold",
-              tones.get(id),
-              m.type !== "rcd" && id !== activeId && "opacity-60"
-            )}
-          >
-            {rcd?.code}
+          <span className="text-[11px] text-muted-foreground">
+            behind {rcd?.code}
           </span>
         )
       }}
