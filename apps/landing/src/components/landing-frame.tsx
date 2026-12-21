@@ -74,26 +74,30 @@ export function LandingCta() {
   )
 }
 
+const footerLinks = [
+  { path: "/s/demo", label: "Demo", event: "footer-demo" },
+  { path: "/sign-in", label: "Sign in", event: "footer-sign-in" },
+  { path: "/privacy", label: "Privacy", event: "footer-privacy" },
+  { path: "/legal", label: "Legal notice", event: "footer-legal" },
+  { path: "/terms", label: "Terms", event: "footer-terms" },
+]
+
 export function LandingFooter() {
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <BrandMark alt="fio" className="h-5 w-auto self-start sm:self-auto" />
-        <div className="flex gap-6">
-          <a
-            href={appUrl("/s/demo")}
-            {...clickEvent("footer-demo")}
-            className="hover:text-foreground"
-          >
-            Demo
-          </a>
-          <a
-            href={appUrl("/sign-in")}
-            {...clickEvent("footer-sign-in")}
-            className="hover:text-foreground"
-          >
-            Sign in
-          </a>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {footerLinks.map((link) => (
+            <a
+              key={link.path}
+              href={appUrl(link.path)}
+              {...clickEvent(link.event)}
+              className="hover:text-foreground"
+            >
+              {link.label}
+            </a>
+          ))}
         </div>
       </div>
     </footer>

@@ -13,6 +13,7 @@ const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
 ]
 
 const crawlLimit = 60
+const needsDbPaths = ["/account"]
 const sidebarWidth = 1024
 
 function localPaths() {
@@ -45,6 +46,19 @@ export const viewerFlows: readonly Flow[] = [
     run: async ({ visit, capture }) => {
       await visit("/")
       await capture("home")
+    },
+  },
+  {
+    name: "legal",
+    summary: "Privacy policy, legal notice and terms",
+    variants: "all",
+    run: async ({ visit, capture }) => {
+      await visit("/privacy")
+      await capture("privacy")
+      await visit("/legal")
+      await capture("legal")
+      await visit("/terms")
+      await capture("terms")
     },
   },
   {
@@ -127,7 +141,7 @@ export const viewerFlows: readonly Flow[] = [
     summary: "Every page reachable by links from / (phone, light)",
     variants: "phone-light",
     run: async (context) => {
-      await crawl(context, ["/"], new Set(["/"]))
+      await crawl(context, ["/"], new Set(["/", ...needsDbPaths]))
     },
   },
 ]

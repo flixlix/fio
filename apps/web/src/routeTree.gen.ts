@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as LegalRouteImport } from './routes/legal'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as EditIndexRouteImport } from './routes/edit/index'
 import { Route as EditSiteIdRouteImport } from './routes/edit/$siteId'
 import { Route as SSiteIdRouteImport } from './routes/s.$siteId'
@@ -36,9 +39,24 @@ const AccountRoute = AccountRouteImport.update({
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditIndexRoute = EditIndexRouteImport.update({
@@ -110,7 +128,10 @@ const SSiteIdRRoomRoute = SSiteIdRRoomRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/legal': typeof LegalRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
   '/edit/$siteId': typeof EditSiteIdRoute
   '/s/$siteId': typeof SSiteIdRouteWithChildren
   '/setup/$siteId': typeof SetupSiteIdRoute
@@ -128,7 +149,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/legal': typeof LegalRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
   '/edit/$siteId': typeof EditSiteIdRoute
   '/setup/$siteId': typeof SetupSiteIdRoute
   '/edit': typeof EditIndexRoute
@@ -146,7 +170,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/legal': typeof LegalRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
   '/edit/$siteId': typeof EditSiteIdRoute
   '/s/$siteId': typeof SSiteIdRouteWithChildren
   '/setup/$siteId': typeof SetupSiteIdRoute
@@ -166,7 +193,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/legal'
+    | '/privacy'
     | '/sign-in'
+    | '/terms'
     | '/edit/$siteId'
     | '/s/$siteId'
     | '/setup/$siteId'
@@ -184,7 +214,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/legal'
+    | '/privacy'
     | '/sign-in'
+    | '/terms'
     | '/edit/$siteId'
     | '/setup/$siteId'
     | '/edit'
@@ -201,7 +234,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/legal'
+    | '/privacy'
     | '/sign-in'
+    | '/terms'
     | '/edit/$siteId'
     | '/s/$siteId'
     | '/setup/$siteId'
@@ -220,7 +256,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  LegalRoute: typeof LegalRoute
+  PrivacyRoute: typeof PrivacyRoute
   SignInRoute: typeof SignInRoute
+  TermsRoute: typeof TermsRoute
   EditSiteIdRoute: typeof EditSiteIdRoute
   SSiteIdRoute: typeof SSiteIdRouteWithChildren
   SetupSiteIdRoute: typeof SetupSiteIdRoute
@@ -244,11 +283,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in': {
       id: '/sign-in'
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/edit/': {
@@ -373,7 +433,10 @@ const SSiteIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  LegalRoute: LegalRoute,
+  PrivacyRoute: PrivacyRoute,
   SignInRoute: SignInRoute,
+  TermsRoute: TermsRoute,
   EditSiteIdRoute: EditSiteIdRoute,
   SSiteIdRoute: SSiteIdRouteWithChildren,
   SetupSiteIdRoute: SetupSiteIdRoute,

@@ -13,6 +13,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { RiLogoutBoxRLine } from "@remixicon/react"
 
 import { DeleteAccountDialog } from "@/components/account-delete"
+import { LegalLinks } from "@/components/legal-page"
 import { BrandMark } from "@/components/brand-mark"
 import { signOut } from "@/lib/account"
 import { authClient } from "@/lib/auth-client"
@@ -125,6 +126,7 @@ function AccountPage() {
         Account
       </h1>
       <AccountBody />
+      <LegalLinks className="mt-auto border-t pt-6" />
     </main>
   )
 }
