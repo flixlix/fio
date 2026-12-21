@@ -115,7 +115,7 @@ export function PanelBoard(props: PanelBoardProps) {
       <div
         data-panel-board
         aria-label={ariaLabel ?? panel.name}
-        className="flex min-w-[calc(var(--cols)*3.25rem)] flex-col gap-3 rounded-2xl border bg-muted/40 p-3"
+        className="flex min-w-[calc(var(--cols)*4.25rem)] flex-col gap-3 rounded-2xl border bg-muted/40 p-3"
         style={cssVars({ "--cols": panel.unitsPerRow })}
       >
         {rows.map((row) => (

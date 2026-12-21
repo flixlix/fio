@@ -157,7 +157,7 @@ export function PanelEditor({
 }) {
   const panel = usePanel(panelId)
   const [selectedId, setSelectedId] = React.useState<string | null>(null)
-  const wide = useMediaQuery("(min-width: 1024px)")
+  const wide = useMediaQuery("(min-width: 1536px)")
 
   if (!panel) return <NoPanel onPanelChange={onPanelChange} />
 
@@ -170,7 +170,7 @@ export function PanelEditor({
   return (
     <div className="flex flex-col gap-4">
       <PanelHeader panel={panel} onPanelChange={onPanelChange} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_20rem] 2xl:items-start">
         <Board {...selection} />
         {wide ? (
           <ModuleSidebar {...selection} />
