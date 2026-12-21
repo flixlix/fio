@@ -1,7 +1,7 @@
 import Foundation
 
 public enum ParsedLabel: Hashable, Sendable {
-    case module(code: String, type: ModuleType, rating: String, label: String)
+    case sw(code: String, type: SwitchType, rating: String, label: String)
     case port(n: Int, text: String, poe: Bool)
 }
 
@@ -38,7 +38,7 @@ public enum LabelParser {
             used += 1
         }
 
-        return .module(code: code, type: moduleType(forCode: code), rating: rating, label: text(raw.dropFirst(used)))
+        return .sw(code: code, type: switchType(forCode: code), rating: rating, label: text(raw.dropFirst(used)))
     }
 
     static let punctuation = CharacterSet(charactersIn: ":,.-–")
@@ -56,7 +56,7 @@ public enum LabelParser {
         return nil
     }
 
-    public static func moduleType(forCode code: String) -> ModuleType {
+    public static func switchType(forCode code: String) -> SwitchType {
         let upper = code.trimmingCharacters(in: .whitespaces).uppercased()
         let letters = String(upper.prefix { $0.isLetter })
         let rest = upper.dropFirst(letters.count)

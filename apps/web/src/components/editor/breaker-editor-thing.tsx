@@ -1,6 +1,6 @@
 import * as React from "react"
-import { pointKindLabels, pointKinds } from "@workspace/core"
-import type { Module, Panel, Point, PointKind } from "@workspace/core"
+import { thingKindLabels, thingKinds } from "@workspace/core"
+import type { Panel, Switch, Thing, ThingKind } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -21,14 +21,14 @@ import {
 import { RiMore2Line } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
-import { circuitsOf, kindIcon } from "./circuit-editor-kinds"
+import { circuitsOf, kindIcon } from "./breaker-editor-kinds"
 import { CommitInput } from "./fields"
 import { RoomPicker } from "./room-picker"
 
-type PointProps = {
+type ThingProps = {
   panel: Panel
-  module: Module
-  point: Point
+  sw: Switch
+  thing: Thing
   index: number
 }
 
@@ -37,8 +37,8 @@ export function KindToggle({
   onChange,
   size = "default",
 }: {
-  value: PointKind
-  onChange: (kind: PointKind) => void
+  value: ThingKind
+  onChange: (kind: ThingKind) => void
   size?: "sm" | "default"
 }) {
   const selected = React.useMemo(() => [value], [value])
@@ -50,19 +50,19 @@ export function KindToggle({
       deselectable={false}
       value={selected}
       onValueChange={(v) => {
-        const kind = pointKinds.find((k) => k === v[0]) ?? null
+        const kind = thingKinds.find((k) => k === v[0]) ?? null
         if (kind !== null) onChange(kind)
       }}
       aria-label="Kind"
     >
-      {pointKinds.map((k) => {
+      {thingKinds.map((k) => {
         const Icon = kindIcon[k]
         return (
           <ToggleGroupItem
             key={k}
             value={k}
-            aria-label={pointKindLabels[k]}
-            title={pointKindLabels[k]}
+            aria-label={thingKindLabels[k]}
+            title={thingKindLabels[k]}
           >
             <Icon />
           </ToggleGroupItem>
@@ -72,9 +72,9 @@ export function KindToggle({
   )
 }
 
-function MoveToBreaker({ panel, module, point }: Omit<PointProps, "index">) {
+function MoveToBreaker({ panel, sw, thing }: Omit<ThingProps, "index">) {
   const { run } = useEditor()
-  const others = circuitsOf(panel).filter((m) => m.id !== module.id)
+  const others = circuitsOf(panel).filter((m) => m.id !== sw.id)
   if (others.length === 0) return null
   return (
     <DropdownMenuSub>
@@ -88,13 +88,13 @@ function MoveToBreaker({ panel, module, point }: Omit<PointProps, "index">) {
               onSelect={() => {
                 run(
                   {
-                    type: "point.move",
+                    type: "thing.move",
                     panelId: panel.id,
-                    pointId: point.id,
-                    toModuleId: m.id,
-                    index: m.points.length,
+                    thingId: thing.id,
+                    toSwitchId: m.id,
+                    index: m.things.length,
                   },
-                  { undoLabel: `Moved ${point.name} to ${m.code}` }
+                  { undoLabel: `Moved ${thing.name} to ${m.code}` }
                 )
               }}
             >
@@ -108,14 +108,14 @@ function MoveToBreaker({ panel, module, point }: Omit<PointProps, "index">) {
   )
 }
 
-function PointMenu({ panel, module, point, index }: PointProps) {
+function ThingMenu({ panel, sw, thing, index }: ThingProps) {
   const { run } = useEditor()
   const moveTo = (at: number) => {
     run({
-      type: "point.move",
+      type: "thing.move",
       panelId: panel.id,
-      pointId: point.id,
-      toModuleId: module.id,
+      thingId: thing.id,
+      toSwitchId: sw.id,
       index: at,
     })
   }
@@ -126,7 +126,7 @@ function PointMenu({ panel, module, point, index }: PointProps) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`More for ${point.name}`}
+            aria-label={`More for ${thing.name}`}
             {...props}
           >
             <RiMore2Line />
@@ -144,14 +144,14 @@ function PointMenu({ panel, module, point, index }: PointProps) {
             Move up
           </DropdownMenuItem>
           <DropdownMenuItem
-            disabled={index === module.points.length - 1}
+            disabled={index === sw.things.length - 1}
             onSelect={() => {
               moveTo(index + 1)
             }}
           >
             Move down
           </DropdownMenuItem>
-          <MoveToBreaker panel={panel} module={module} point={point} />
+          <MoveToBreaker panel={panel} sw={sw} thing={thing} />
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -160,12 +160,12 @@ function PointMenu({ panel, module, point, index }: PointProps) {
             onSelect={() => {
               run(
                 {
-                  type: "point.remove",
+                  type: "thing.remove",
                   panelId: panel.id,
-                  moduleId: module.id,
-                  pointId: point.id,
+                  switchId: sw.id,
+                  thingId: thing.id,
                 },
-                { undoLabel: `Removed ${point.name}` }
+                { undoLabel: `Removed ${thing.name}` }
               )
             }}
           >
@@ -177,33 +177,33 @@ function PointMenu({ panel, module, point, index }: PointProps) {
   )
 }
 
-export function PointRow(props: PointProps) {
-  const { panel, module, point } = props
+export function ThingRow(props: ThingProps) {
+  const { panel, sw, thing } = props
   const { run } = useEditor()
-  const update = (patch: Partial<Point>, merge = "") => {
+  const update = (patch: Partial<Thing>, merge = "") => {
     run(
       {
-        type: "point.update",
+        type: "thing.update",
         panelId: panel.id,
-        moduleId: module.id,
-        pointId: point.id,
+        switchId: sw.id,
+        thingId: thing.id,
         patch,
       },
-      merge === "" ? {} : { merge: `${merge}:${point.id}` }
+      merge === "" ? {} : { merge: `${merge}:${thing.id}` }
     )
   }
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 p-2 sm:grid-cols-[auto_minmax(0,1fr)_11rem_auto]">
       <KindToggle
         size="sm"
-        value={point.kind}
+        value={thing.kind}
         onChange={(kind) => {
           update({ kind })
         }}
       />
       <CommitInput
         aria-label="Name"
-        value={point.name}
+        value={thing.name}
         onCommit={(name) => {
           update({ name }, "name")
         }}
@@ -211,13 +211,13 @@ export function PointRow(props: PointProps) {
       <div className="col-span-2 col-start-2 row-start-2 sm:col-span-1 sm:col-start-auto sm:row-start-auto">
         <RoomPicker
           size="sm"
-          value={point.roomId}
+          value={thing.roomId}
           onChange={(roomId) => {
             update({ roomId })
           }}
         />
       </div>
-      <PointMenu {...props} />
+      <ThingMenu {...props} />
     </div>
   )
 }

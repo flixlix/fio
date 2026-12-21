@@ -101,7 +101,7 @@ In `apps/web`, signed-out users keep the local `localStorage` repository. After 
 ## Labels, backups, email and errors
 
 - **Printable labels** (ADR 0008): `packages/print` renders a PDF with `@react-pdf/renderer`:
-  - one landscape page of label strips, each cell exactly 17.5 mm per DIN module (checked in the PDF: F1 to F2 is 49.606 pt);
+  - one landscape page of label strips, each cell exactly 17.5 mm per DIN switch (checked in the PDF: F1 to F2 is 49.606 pt);
   - one page with a QR code for a share link, and the breaker and port tables.
 
   It uses Geist (OFL). `downloadLabels(site, shareUrl)` in `apps/web/src/lib/labels.ts` renders it in the browser.

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "site_seed",
   "name": "Lindenweg 12",
   "version": 0,
@@ -86,8 +86,8 @@
       "name": "Main panel",
       "roomId": "room_utility",
       "rowCount": 3,
-      "unitsPerRow": 12,
-      "modules": [
+      "slotsPerRow": 12,
+      "switches": [
         {
           "id": "mod_q1",
           "code": "Q1",
@@ -95,9 +95,9 @@
           "rating": "63 A",
           "label": "Main switch",
           "row": 1,
-          "units": 3,
+          "slots": 3,
           "rcdId": null,
-          "points": []
+          "things": []
         },
         {
           "id": "mod_spd",
@@ -106,9 +106,9 @@
           "rating": "Type 2",
           "label": "Surge protection",
           "row": 1,
-          "units": 1,
+          "slots": 1,
           "rcdId": null,
-          "points": []
+          "things": []
         },
         {
           "id": "mod_fi1",
@@ -117,9 +117,9 @@
           "rating": "40 A 30 mA",
           "label": "RCD ground floor",
           "row": 1,
-          "units": 2,
+          "slots": 2,
           "rcdId": null,
-          "points": []
+          "things": []
         },
         {
           "id": "mod_f1",
@@ -128,9 +128,9 @@
           "rating": "B16",
           "label": "Kitchen sockets",
           "row": 1,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi1",
-          "points": [
+          "things": [
             {
               "id": "pt_seed001",
               "roomId": "room_kitchen",
@@ -158,9 +158,9 @@
           "rating": "B16",
           "label": "Dishwasher",
           "row": 1,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi1",
-          "points": [
+          "things": [
             {
               "id": "pt_seed004",
               "roomId": "room_kitchen",
@@ -176,9 +176,9 @@
           "rating": "3×B16",
           "label": "Cooktop",
           "row": 1,
-          "units": 3,
+          "slots": 3,
           "rcdId": "mod_fi1",
-          "points": [
+          "things": [
             {
               "id": "pt_seed005",
               "roomId": "room_kitchen",
@@ -194,9 +194,9 @@
           "rating": "B16",
           "label": "Oven",
           "row": 1,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi1",
-          "points": [
+          "things": [
             {
               "id": "pt_seed006",
               "roomId": "room_kitchen",
@@ -212,9 +212,9 @@
           "rating": "40 A 30 mA",
           "label": "RCD first floor & basement",
           "row": 2,
-          "units": 2,
+          "slots": 2,
           "rcdId": null,
-          "points": []
+          "things": []
         },
         {
           "id": "mod_f5",
@@ -223,9 +223,9 @@
           "rating": "B10",
           "label": "Ground floor lights",
           "row": 2,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi1",
-          "points": [
+          "things": [
             {
               "id": "pt_seed007",
               "roomId": "room_hall",
@@ -265,9 +265,9 @@
           "rating": "B16",
           "label": "Living & dining sockets",
           "row": 2,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi1",
-          "points": [
+          "things": [
             {
               "id": "pt_seed012",
               "roomId": "room_living",
@@ -301,9 +301,9 @@
           "rating": "B16",
           "label": "Terrace",
           "row": 2,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi1",
-          "points": [
+          "things": [
             {
               "id": "pt_seed016",
               "roomId": "room_terrace",
@@ -325,9 +325,9 @@
           "rating": "B10",
           "label": "First floor lights",
           "row": 2,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": [
+          "things": [
             {
               "id": "pt_seed018",
               "roomId": "room_landing",
@@ -361,9 +361,9 @@
           "rating": "B16",
           "label": "Bedroom & kids' sockets",
           "row": 2,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": [
+          "things": [
             {
               "id": "pt_seed022",
               "roomId": "room_bedroom",
@@ -385,9 +385,9 @@
           "rating": "B16",
           "label": "Bathroom",
           "row": 2,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": [
+          "things": [
             {
               "id": "pt_seed024",
               "roomId": "room_bath",
@@ -421,9 +421,9 @@
           "rating": "B16",
           "label": "Office",
           "row": 2,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": [
+          "things": [
             {
               "id": "pt_seed028",
               "roomId": "room_office",
@@ -445,9 +445,9 @@
           "rating": "B16",
           "label": "Washing machine",
           "row": 3,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": [
+          "things": [
             {
               "id": "pt_seed030",
               "roomId": "room_laundry",
@@ -463,9 +463,9 @@
           "rating": "B16",
           "label": "Dryer",
           "row": 3,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": [
+          "things": [
             {
               "id": "pt_seed031",
               "roomId": "room_laundry",
@@ -481,9 +481,9 @@
           "rating": "B10",
           "label": "Basement lights",
           "row": 3,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": [
+          "things": [
             {
               "id": "pt_seed032",
               "roomId": "room_utility",
@@ -511,9 +511,9 @@
           "rating": "B16",
           "label": "Workshop sockets",
           "row": 3,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": [
+          "things": [
             {
               "id": "pt_seed035",
               "roomId": "room_workshop",
@@ -535,9 +535,9 @@
           "rating": "B16",
           "label": "Heating",
           "row": 3,
-          "units": 1,
+          "slots": 1,
           "rcdId": null,
-          "points": [
+          "things": [
             {
               "id": "pt_seed037",
               "roomId": "room_utility",
@@ -559,9 +559,9 @@
           "rating": "B16",
           "label": "Network cabinet",
           "row": 3,
-          "units": 1,
+          "slots": 1,
           "rcdId": null,
-          "points": [
+          "things": [
             {
               "id": "pt_seed039",
               "roomId": "room_utility",
@@ -577,9 +577,9 @@
           "rating": "B6",
           "label": "Doorbell & smoke detectors",
           "row": 3,
-          "units": 1,
+          "slots": 1,
           "rcdId": null,
-          "points": [
+          "things": [
             {
               "id": "pt_seed040",
               "roomId": "room_hall",
@@ -601,9 +601,9 @@
           "rating": "B16",
           "label": "Spare",
           "row": 3,
-          "units": 1,
+          "slots": 1,
           "rcdId": "mod_fi2",
-          "points": []
+          "things": []
         }
       ]
     }

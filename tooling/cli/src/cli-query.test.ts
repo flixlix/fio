@@ -7,7 +7,7 @@ import { z } from "zod"
 import { harness, smallFlat } from "./testing"
 
 const dupe =
-  '{"type":"module.update","panelId":"panel_main","moduleId":"mod_f2","patch":{"code":"F1"}}'
+  '{"type":"switch.update","panelId":"panel_main","switchId":"mod_f2","patch":{"code":"F1"}}'
 
 const answerSchema = z.object({ answer: z.string() }).loose()
 
@@ -23,7 +23,7 @@ async function seededFlat() {
 }
 
 describe("fio queries", () => {
-  it("finds the breaker that feeds a point", async () => {
+  it("finds the breaker that feeds a thing", async () => {
     const { data, code } = await seededFlat()
     await expect(data(["which", "last", "dishwasher"])).resolves.toMatchObject({
       results: [{ code: "F2", rcd: "FI1", location: "Row 1, slot 7" }],

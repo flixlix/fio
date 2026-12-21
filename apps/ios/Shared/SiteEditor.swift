@@ -88,33 +88,33 @@ final class SiteEditor {
     }
 
     @discardableResult
-    func attach(_ thing: PendingThing, to ref: ModuleRef) -> Bool {
+    func attach(_ thing: PendingThing, to ref: SwitchRef) -> Bool {
         let roomId = site.room(id: thing.roomId) == nil ? nil : thing.roomId
-        let point = Point(id: thing.id, roomId: roomId, name: thing.name, kind: thing.kind)
-        guard perform(.pointAdd(panelId: ref.panelId, moduleId: ref.moduleId, points: [point])) else { return false }
+        let thing = Thing(id: thing.id, roomId: roomId, name: thing.name, kind: thing.kind)
+        guard perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) else { return false }
         forget(thing.id)
         return true
     }
 
     @discardableResult
-    func move(pointID: String, from source: ModuleRef, to target: ModuleRef) -> Bool {
+    func move(thingID: String, from source: SwitchRef, to target: SwitchRef) -> Bool {
         if source.panelId == target.panelId {
-            let count = site.module(target)?.points.count ?? 0
-            return perform(.pointMove(panelId: target.panelId, pointId: pointID, toModuleId: target.moduleId, index: count))
+            let count = site.sw(target)?.things.count ?? 0
+            return perform(.thingMove(panelId: target.panelId, thingId: thingID, toSwitchId: target.switchId, index: count))
         }
-        guard let point = site.module(source)?.points.first(where: { $0.id == pointID }) else { return false }
+        guard let thing = site.sw(source)?.things.first(where: { $0.id == thingID }) else { return false }
         return perform([
-            .pointRemove(panelId: source.panelId, moduleId: source.moduleId, pointId: pointID),
-            .pointAdd(panelId: target.panelId, moduleId: target.moduleId, points: [point]),
+            .thingRemove(panelId: source.panelId, switchId: source.switchId, thingId: thingID),
+            .thingAdd(panelId: target.panelId, switchId: target.switchId, things: [thing]),
         ])
     }
 
-    func markChecked(_ ref: ModuleRef) {
-        updateMapping { state in _ = state.checked.insert(ref.moduleId) }
+    func markChecked(_ ref: SwitchRef) {
+        updateMapping { state in _ = state.checked.insert(ref.switchId) }
     }
 
-    func state(of module: Module) -> SwitchState {
-        progress.isMapped(module) ? .mapped : .todo
+    func state(of sw: Switch) -> SwitchState {
+        progress.isMapped(sw) ? .mapped : .todo
     }
 
     private func save() {
@@ -133,10 +133,10 @@ enum FlowStep: Hashable {
     case fill(panelID: String, row: Int)
     case rooms
     case choose
-    case nextSwitch(ModuleRef?)
-    case walk(ModuleRef)
+    case nextSwitch(SwitchRef?)
+    case walk(SwitchRef)
     case name(PendingThing?)
-    case flip(PendingThing, hunch: ModuleRef?)
+    case flip(PendingThing, hunch: SwitchRef?)
     case review
 }
 

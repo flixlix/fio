@@ -64,6 +64,6 @@ describe("repositories", () => {
     const list = await again.list()
     const site = await again.get("site_seed")
     expect(list[0]?.name).toBe("Lindenweg 12")
-    expect(site?.panels[0]?.modules.length).toBeGreaterThan(20)
+    expect(site?.panels[0]?.switches.length).toBeGreaterThan(20)
   })
 })

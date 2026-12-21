@@ -9,24 +9,24 @@ extension Position {
         return fromRight < index + 1 ? "\(ordinal(fromRight)) from the right" : "\(ordinal(index + 1)) from the left"
     }
 
-    public static func words(_ module: Module, in panel: Panel) -> String {
-        let row = panel.modules.filter { $0.row == module.row }
-        let index = row.firstIndex { $0.id == module.id } ?? 0
+    public static func words(_ sw: Switch, in panel: Panel) -> String {
+        let row = panel.switches.filter { $0.row == sw.row }
+        let index = row.firstIndex { $0.id == sw.id } ?? 0
         let place = place(index: index, count: row.count)
-        guard let rowText = Position.row(module.row, of: panel.rowCount) else { return place }
+        guard let rowText = Position.row(sw.row, of: panel.rowCount) else { return place }
         return rowText + ", " + place
     }
 
-    public static func sentence(_ module: Module, in panel: Panel, panelCount: Int) -> String {
-        let text = words(module, in: panel)
+    public static func sentence(_ sw: Switch, in panel: Panel, panelCount: Int) -> String {
+        let text = words(sw, in: panel)
         if panelCount > 1 { return "\(panel.name), \(text)." }
         return capitalized(text) + "."
     }
 
-    public static func nextTo(_ target: Module, from module: Module, in panel: Panel) -> String {
-        guard target.row == module.row else { return words(target, in: panel) }
-        let row = panel.modules.filter { $0.row == module.row }
-        guard let a = row.firstIndex(where: { $0.id == module.id }),
+    public static func nextTo(_ target: Switch, from sw: Switch, in panel: Panel) -> String {
+        guard target.row == sw.row else { return words(target, in: panel) }
+        let row = panel.switches.filter { $0.row == sw.row }
+        guard let a = row.firstIndex(where: { $0.id == sw.id }),
               let b = row.firstIndex(where: { $0.id == target.id }) else { return words(target, in: panel) }
         let steps = abs(a - b)
         let side = b < a ? "left" : "right"
@@ -44,28 +44,28 @@ public enum Lookup {
         }
     }
 
-    public static func feeds(_ module: Module, limit: Int = 3) -> String {
-        if !module.label.isEmpty { return module.label }
-        let names = module.points.map(\.name)
+    public static func feeds(_ sw: Switch, limit: Int = 3) -> String {
+        if !sw.label.isEmpty { return sw.label }
+        let names = sw.things.map(\.name)
         guard names.count > limit else { return join(names) }
         return join(Array(names.prefix(limit - 1)) + ["\(names.count - limit + 1) more"])
     }
 }
 
 public enum LikelyCause: Hashable, Sendable {
-    case one(Module)
-    case shared(rcd: Module, breakers: [Module])
-    case several([Module])
+    case one(Switch)
+    case shared(rcd: Switch, breakers: [Switch])
+    case several([Switch])
 }
 
 extension SiteIndex {
-    public func likelyCause(of breakers: [Module]) -> LikelyCause? {
-        var unique: [Module] = []
-        for module in breakers where !unique.contains(where: { $0.id == module.id }) { unique.append(module) }
+    public func likelyCause(of breakers: [Switch]) -> LikelyCause? {
+        var unique: [Switch] = []
+        for sw in breakers where !unique.contains(where: { $0.id == sw.id }) { unique.append(sw) }
         guard let first = unique.first else { return nil }
         if unique.count == 1 { return .one(first) }
         let rcds = unique.map { rcd(protecting: $0)?.id }
-        if let id = rcds.first ?? nil, rcds.allSatisfy({ $0 == id }), let rcd = module(id: id) {
+        if let id = rcds.first ?? nil, rcds.allSatisfy({ $0 == id }), let rcd = sw(id: id) {
             return .shared(rcd: rcd, breakers: unique)
         }
         return .several(unique)

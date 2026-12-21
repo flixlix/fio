@@ -1,17 +1,17 @@
 import { layoutPanel, roomIndex, siteIssues, siteStats } from "@workspace/core"
-import type { Cabinet, Issue, Module, Panel, Site } from "@workspace/core"
+import type { Cabinet, Issue, Panel, Site, Switch } from "@workspace/core"
 
-function moduleLine(m: Module) {
+function switchLine(m: Switch) {
   const label = m.label === "" ? m.type : m.label
-  const points = m.points.length > 0 ? ` (${String(m.points.length)})` : ""
-  return `${m.code} ${label}${points}`
+  const things = m.things.length > 0 ? ` (${String(m.things.length)})` : ""
+  return `${m.code} ${label}${things}`
 }
 
 function panelLines(panel: Panel) {
-  const head = `Panel ${panel.name} (${panel.id}): ${String(panel.rowCount)} row(s) × ${String(panel.unitsPerRow)} units`
+  const head = `Panel ${panel.name} (${panel.id}): ${String(panel.rowCount)} row(s) × ${String(panel.slotsPerRow)} slots`
   const rows = layoutPanel(panel).map(
     (row) =>
-      `  Row ${String(row.row)}: ${row.modules.map((p) => moduleLine(p.module)).join(" · ") || "empty"}${row.overflow ? "  [overflow]" : ""}`
+      `  Row ${String(row.row)}: ${row.switches.map((p) => switchLine(p.sw)).join(" · ") || "empty"}${row.overflow ? "  [overflow]" : ""}`
   )
   return [head, ...rows]
 }
@@ -46,7 +46,7 @@ export function siteLines(site: Site) {
   const counts = issueCounts(siteIssues(site))
   return [
     `${site.name} (${site.id}) · version ${String(site.version)} · updated ${site.updatedAt}`,
-    `${String(stats.floors)} floor(s), ${String(stats.rooms)} room(s) · ${String(stats.breakers)} breaker(s), ${String(stats.rcds)} RCD(s), ${String(stats.points)} point(s) · ${String(stats.portsInUse)} of ${String(stats.ports)} port(s) in use`,
+    `${String(stats.floors)} floor(s), ${String(stats.rooms)} room(s) · ${String(stats.breakers)} breaker(s), ${String(stats.rcds)} RCD(s), ${String(stats.things)} thing(s) · ${String(stats.portsInUse)} of ${String(stats.ports)} port(s) in use`,
     ...site.floors.map(
       (f) =>
         `Floor ${f.name}: ${f.rooms.map((r) => `${r.name} (${r.id})`).join(", ") || "no rooms"}`

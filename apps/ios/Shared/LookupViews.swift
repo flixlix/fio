@@ -44,11 +44,11 @@ extension Need {
         }
     }
 
-    func heading(for module: Module) -> String {
+    func heading(for sw: Switch) -> String {
         switch self {
-        case .off: module.type == .main ? "Switch \(module.code) back on" : "Flip \(module.code) back up"
-        case .job: "Switch off \(module.code)"
-        case .code: module.code
+        case .off: sw.type == .main ? "Switch \(sw.code) back on" : "Flip \(sw.code) back up"
+        case .job: "Switch off \(sw.code)"
+        case .code: sw.code
         }
     }
 }
@@ -110,16 +110,16 @@ private struct PickRoomView: View {
     @ViewBuilder
     private func rooms(_ index: SiteIndex) -> some View {
         let floors = index.site.floors.filter { floor in
-            floor.rooms.contains { index.contents(ofRoom: $0.id)?.circuits.isEmpty == false }
+            floor.rooms.contains { index.contents(ofRoom: $0.id)?.breakers.isEmpty == false }
         }
         ForEach(floors) { floor in
-            let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter { !$0.circuits.isEmpty }
+            let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter { !$0.breakers.isEmpty }
             Section {
                 ForEach(rooms, id: \.room.id) { contents in
                     NavigationLink(value: Route.things(need, roomID: contents.room.id)) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(contents.room.name).font(.fio(.body, .medium))
-                            Text(Lookup.join(contents.circuits.flatMap(\.points).prefix(3).map(\.name)) + (contents.circuits.flatMap(\.points).count > 3 ? "…" : ""))
+                            Text(Lookup.join(contents.breakers.flatMap(\.things).prefix(3).map(\.name)) + (contents.breakers.flatMap(\.things).count > 3 ? "…" : ""))
                                 .font(.fio(.footnote))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -139,12 +139,12 @@ private struct PickRoomView: View {
                 }
             }
         }
-        let loose = index.breakers.flatMap { module in module.points.filter { index.room(id: $0.roomId) == nil }.map { (module, $0) } }
+        let loose = index.breakers.flatMap { sw in sw.things.filter { index.room(id: $0.roomId) == nil }.map { (sw, $0) } }
         if !loose.isEmpty {
             Section("Not in a room") {
-                ForEach(loose, id: \.1.id) { module, point in
-                    NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: [point.id])) {
-                        PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                ForEach(loose, id: \.1.id) { sw, thing in
+                    NavigationLink(value: Route.answer(need, switchID: sw.id, thingIDs: [thing.id])) {
+                        ThingLabel(room: nil, name: thing.name, symbol: thing.kind.symbol)
                     }
                 }
             }
@@ -163,17 +163,17 @@ struct SearchAnswers: View {
             ContentUnavailableView.search(text: query)
                 .listRowBackground(Color.clear)
         } else {
-            let top = results.first.flatMap { result -> (SearchResult, Module)? in
-                guard case .module(let id) = result.feed, let module = index.module(id: id) else { return nil }
-                return (result, module)
+            let top = results.first.flatMap { result -> (SearchResult, Switch)? in
+                guard case .sw(let id) = result.feed, let sw = index.sw(id: id) else { return nil }
+                return (result, sw)
             }
             if let top {
-                let module = top.1
-                let pointIDs = top.0.matches.compactMap(\.pointID)
+                let sw = top.1
+                let thingIDs = top.0.matches.compactMap(\.thingID)
                 Section {
-                    AnswerCard(need: need, module: module, pointIDs: pointIDs, index: index)
-                    NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: pointIDs)) {
-                        Text("Everything on \(module.code)").font(.fio(.body, .medium))
+                    AnswerCard(need: need, sw: sw, thingIDs: thingIDs, index: index)
+                    NavigationLink(value: Route.answer(need, switchID: sw.id, thingIDs: thingIDs)) {
+                        Text("Everything on \(sw.code)").font(.fio(.body, .medium))
                     }
                 } header: {
                     Text(results.count > 1 ? "Best match" : "Answer")
@@ -195,7 +195,7 @@ struct SearchAnswers: View {
 
     private func route(for result: SearchResult) -> Route {
         switch result.feed {
-        case .module(let id): .answer(need, moduleID: id, pointIDs: result.matches.compactMap(\.pointID))
+        case .sw(let id): .answer(need, switchID: id, thingIDs: result.matches.compactMap(\.thingID))
         case .port(let cabinetID, let n): .port(cabinetID: cabinetID, n: n)
         }
     }
@@ -207,14 +207,14 @@ private struct MatchRow: View {
 
     var body: some View {
         switch result.feed {
-        case .module(let id):
-            if let module = index.module(id: id) {
+        case .sw(let id):
+            if let sw = index.sw(id: id) {
                 HStack(spacing: 12) {
-                    CodeBadge(module: module, size: .small)
+                    CodeBadge(sw: sw, size: .small)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(result.matches.isEmpty ? index.title(of: module) : Lookup.join(result.matches.map { [$0.room, $0.name].filter { !$0.isEmpty }.joined(separator: " · ") }))
+                        Text(result.matches.isEmpty ? index.title(of: sw) : Lookup.join(result.matches.map { [$0.room, $0.name].filter { !$0.isEmpty }.joined(separator: " · ") }))
                             .lineLimit(2)
-                        Text(index.location(of: module)).font(.fio(.footnote)).foregroundStyle(.secondary)
+                        Text(index.location(of: sw)).font(.fio(.footnote)).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -237,15 +237,15 @@ struct ThingsView: View {
     var body: some View {
         SiteContent { index in
             if let contents = index.contents(ofRoom: roomID) {
-                let things = contents.circuits.flatMap { circuit in circuit.points.map { (circuit.module, $0) } }
+                let things = contents.breakers.flatMap { breaker in breaker.things.map { (breaker.sw, $0) } }
                 List {
                     Section {
-                        ForEach(things, id: \.1.id) { module, point in
-                            NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: [point.id])) {
+                        ForEach(things, id: \.1.id) { sw, thing in
+                            NavigationLink(value: Route.answer(need, switchID: sw.id, thingIDs: [thing.id])) {
                                 HStack {
-                                    PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                                    ThingLabel(room: nil, name: thing.name, symbol: thing.kind.symbol)
                                     Spacer(minLength: 8)
-                                    Text(module.code)
+                                    Text(sw.code)
                                         .font(.fio(.subheadline, .medium, mono: true))
                                         .foregroundStyle(.secondary)
                                 }
@@ -258,7 +258,7 @@ struct ThingsView: View {
                             .textCase(nil)
                             .accessibilityRemoveTraits(.isHeader)
                     }
-                    if contents.circuits.count > 1 {
+                    if contents.breakers.count > 1 {
                         Section {
                             NavigationLink(value: Route.wholeRoom(need, roomID: roomID)) {
                                 Label(need == .off ? "Everything in \(contents.room.name) went off" : "The whole room, like drilling a wall", systemImage: "square.dashed")
@@ -283,12 +283,12 @@ struct WholeRoomView: View {
     var body: some View {
         SiteContent { index in
             if let contents = index.contents(ofRoom: roomID) {
-                let pointIDs = contents.circuits.flatMap(\.points).map(\.id)
-                switch index.likelyCause(of: contents.circuits.map(\.module)) {
-                case .one(let module):
-                    AnswerView(need: need, moduleID: module.id, pointIDs: pointIDs)
+                let thingIDs = contents.breakers.flatMap(\.things).map(\.id)
+                switch index.likelyCause(of: contents.breakers.map(\.sw)) {
+                case .one(let sw):
+                    AnswerView(need: need, switchID: sw.id, thingIDs: thingIDs)
                 case .shared(let rcd, _) where need == .off:
-                    AnswerView(need: need, moduleID: rcd.id, pointIDs: pointIDs)
+                    AnswerView(need: need, switchID: rcd.id, thingIDs: thingIDs)
                 case .shared(_, let breakers), .several(let breakers):
                     SeveralSwitchesView(need: need, room: contents.room, breakers: breakers, index: index)
                 case nil:
@@ -302,7 +302,7 @@ struct WholeRoomView: View {
 private struct SeveralSwitchesView: View {
     let need: Need
     let room: Room
-    let breakers: [Module]
+    let breakers: [Switch]
     let index: SiteIndex
 
     var body: some View {
@@ -315,22 +315,22 @@ private struct SeveralSwitchesView: View {
                         .font(.fio(.body))
                         .foregroundStyle(.secondary)
                 }
-                ForEach(breakers) { module in
-                    if let panel = index.panel(of: module) {
-                        NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: module.points.filter { $0.roomId == room.id }.map(\.id))) {
+                ForEach(breakers) { sw in
+                    if let panel = index.panel(of: sw) {
+                        NavigationLink(value: Route.answer(need, switchID: sw.id, thingIDs: sw.things.filter { $0.roomId == room.id }.map(\.id))) {
                             VStack(alignment: .leading, spacing: 10) {
                                 HStack(spacing: 12) {
-                                    CodeBadge(module: module)
+                                    CodeBadge(sw: sw)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(Lookup.feeds(module)).font(.fio(.body, .medium)).foregroundStyle(.primary)
-                                        Text(Position.sentence(module, in: panel, panelCount: index.site.panels.count))
+                                        Text(Lookup.feeds(sw)).font(.fio(.body, .medium)).foregroundStyle(.primary)
+                                        Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
                                             .font(.fio(.subheadline))
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer(minLength: 0)
                                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                                 }
-                                RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id, height: 44)
+                                RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id, height: 44)
                                     .allowsHitTesting(false)
                             }
                             .padding(16)
@@ -351,26 +351,26 @@ private struct SeveralSwitchesView: View {
 
 struct AnswerView: View {
     let need: Need
-    let moduleID: String
-    var pointIDs: [String] = []
+    let switchID: String
+    var thingIDs: [String] = []
 
     @Environment(AppModel.self) private var model
 
     var body: some View {
         SiteContent { index in
-            if let module = index.module(id: moduleID) {
+            if let sw = index.sw(id: switchID) {
                 let page = ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
-                        AnswerCard(need: need, module: module, pointIDs: pointIDs, index: index, isCard: false)
-                        if need == .code || pointIDs.isEmpty {
-                            FeedsList(module: module, index: index)
+                        AnswerCard(need: need, sw: sw, thingIDs: thingIDs, index: index, isCard: false)
+                        if need == .code || thingIDs.isEmpty {
+                            FeedsList(sw: sw, index: index)
                         }
                         SafetyNote()
                     }
                     .padding(20)
                 }
                 .background(Color(.systemBackground))
-                .navigationTitle(need == .code ? index.title(of: module) : module.code)
+                .navigationTitle(need == .code ? index.title(of: sw) : sw.code)
                 .navigationBarTitleDisplayMode(.inline)
                 if need == .code {
                     page
@@ -379,9 +379,9 @@ struct AnswerView: View {
                         PrimaryButton(need == .job ? "It’s off" : "It’s back on") {
                             model.findPath = []
                         }
-                        if let next = fallback(for: module, in: index) {
+                        if let next = fallback(for: sw, in: index) {
                             Button("That didn’t work") {
-                                model.findPath.append(.answer(need, moduleID: next.id, pointIDs: pointIDs))
+                                model.findPath.append(.answer(need, switchID: next.id, thingIDs: thingIDs))
                             }
                             .font(.fio(.body))
                             .foregroundStyle(Color(.label))
@@ -393,64 +393,64 @@ struct AnswerView: View {
                 ContentUnavailableView("Not on this panel", systemImage: "questionmark.square.dashed")
             }
         }
-        .toolbar { ShareSiteLinkButton(route: .module(moduleID)) }
+        .toolbar { ShareSiteLinkButton(route: .sw(switchID)) }
     }
 
-    private func fallback(for module: Module, in index: SiteIndex) -> Module? {
-        if module.type == .breaker, let rcd = index.rcd(protecting: module) { return rcd }
-        guard module.type != .main else { return nil }
-        return index.panel(of: module)?.modules.first { $0.type == .main }
+    private func fallback(for sw: Switch, in index: SiteIndex) -> Switch? {
+        if sw.type == .breaker, let rcd = index.rcd(protecting: sw) { return rcd }
+        guard sw.type != .main else { return nil }
+        return index.panel(of: sw)?.switches.first { $0.type == .main }
     }
 }
 
 struct AnswerCard: View {
     let need: Need
-    let module: Module
-    let pointIDs: [String]
+    let sw: Switch
+    let thingIDs: [String]
     let index: SiteIndex
     var isCard = true
 
     var body: some View {
-        let panel = index.panel(of: module)
-        let rcd = index.rcd(protecting: module)
+        let panel = index.panel(of: sw)
+        let rcd = index.rcd(protecting: sw)
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 if let eyebrow {
                     Text(eyebrow).font(.fio(.subheadline)).foregroundStyle(.secondary)
                 }
-                Text(need.heading(for: module)).fioHeading(.largeTitle)
-                if let summary, need == .code || pointIDs.isEmpty {
+                Text(need.heading(for: sw)).fioHeading(.largeTitle)
+                if let summary, need == .code || thingIDs.isEmpty {
                     Text(summary).font(.fio(.body))
                 }
                 if let panel {
-                    Text(Position.sentence(module, in: panel, panelCount: index.site.panels.count))
+                    Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
                         .font(.fio(.body))
                 }
             }
             if let panel {
                 VStack(alignment: .leading, spacing: 8) {
-                    RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id)
+                    RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
-                    Text("\(Position.stepper(module.row, of: max(1, panel.rowCount))) · \(panel.name)")
+                    Text("\(Position.stepper(sw.row, of: max(1, panel.rowCount))) · \(panel.name)")
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
                 }
             }
             if let meta { Text(meta).font(.fio(.subheadline)).foregroundStyle(.secondary) }
-            switch module.type {
+            switch sw.type {
             case .breaker:
-                if !pointIDs.isEmpty {
-                    AlsoCutsCard(others: others, index: index, title: need == .off ? "Also on \(module.code)" : "This also turns off")
+                if !thingIDs.isEmpty {
+                    AlsoCutsCard(others: others, index: index, title: need == .off ? "Also on \(sw.code)" : "This also turns off")
                 }
                 if need == .off, let rcd, let panel {
-                    RcdCheckCard(module: module, rcd: rcd, panel: panel, index: index)
+                    RcdCheckCard(sw: sw, rcd: rcd, panel: panel, index: index)
                 }
             case .rcd:
                 if need == .job {
-                    AlsoCutsCard(others: index.breakers(protectedBy: module).flatMap(\.points).filter { !pointIDs.contains($0.id) }, index: index)
+                    AlsoCutsCard(others: index.breakers(protectedBy: sw).flatMap(\.things).filter { !thingIDs.contains($0.id) }, index: index)
                 } else {
-                    RcdResetCard(rcd: module, index: index, expanded: need == .off)
+                    RcdResetCard(rcd: sw, index: index, expanded: need == .off)
                 }
             case .main:
                 Text("Cuts power to everything on this panel, the network cabinet too if it’s fed from here.")
@@ -464,8 +464,8 @@ struct AnswerCard: View {
     }
 
     private var eyebrow: String? {
-        if need == .off, module.type != .main, pointIDs.isEmpty { return "Most likely" }
-        let picked = index.site.panels.flatMap(\.modules).flatMap(\.points).filter { pointIDs.contains($0.id) }
+        if need == .off, sw.type != .main, thingIDs.isEmpty { return "Most likely" }
+        let picked = index.site.panels.flatMap(\.switches).flatMap(\.things).filter { thingIDs.contains($0.id) }
         guard let first = picked.first else { return nil }
         let names = picked.count == 1 ? first.name : Lookup.join(picked.map(\.name))
         guard let room = index.roomName(first.roomId) else { return names }
@@ -473,34 +473,34 @@ struct AnswerCard: View {
     }
 
     private var summary: String? {
-        switch module.type {
+        switch sw.type {
         case .breaker:
-            let feeds = Lookup.feeds(module)
+            let feeds = Lookup.feeds(sw)
             return feeds.isEmpty ? "Nothing recorded on it yet." : Position.capitalized(feeds) + "."
         case .rcd:
-            return "Cuts \(index.range(of: module)) together."
+            return "Cuts \(index.range(of: sw)) together."
         case .main:
             return "The main switch."
         case .other:
-            return module.label.isEmpty ? nil : module.label
+            return sw.label.isEmpty ? nil : sw.label
         }
     }
 
     private var meta: String? {
         var parts: [String] = []
-        if !module.rating.isEmpty { parts.append(module.rating) }
-        if module.type == .breaker, let rcd = index.rcd(protecting: module), need != .off { parts.append("behind \(rcd.code)") }
+        if !sw.rating.isEmpty { parts.append(sw.rating) }
+        if sw.type == .breaker, let rcd = index.rcd(protecting: sw), need != .off { parts.append("behind \(rcd.code)") }
         return parts.isEmpty || need != .code ? nil : parts.joined(separator: " · ")
     }
 
-    private var others: [Point] {
-        guard !pointIDs.isEmpty else { return [] }
-        return module.points.filter { !pointIDs.contains($0.id) }
+    private var others: [Thing] {
+        guard !thingIDs.isEmpty else { return [] }
+        return sw.things.filter { !thingIDs.contains($0.id) }
     }
 }
 
 struct AlsoCutsCard: View {
-    let others: [Point]
+    let others: [Thing]
     let index: SiteIndex
     var title = "This also turns off"
 
@@ -515,11 +515,11 @@ struct AlsoCutsCard: View {
                     .font(.fio(.subheadline, .medium))
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 4)
-                ForEach(others) { point in
+                ForEach(others) { thing in
                     HStack {
-                        Text(point.name)
+                        Text(thing.name)
                         Spacer()
-                        if let room = index.roomName(point.roomId) {
+                        if let room = index.roomName(thing.roomId) {
                             Text(room).foregroundStyle(.secondary)
                         }
                     }
@@ -533,15 +533,15 @@ struct AlsoCutsCard: View {
 }
 
 struct RcdCheckCard: View {
-    let module: Module
-    let rcd: Module
+    let sw: Switch
+    let rcd: Switch
     let panel: Panel
     let index: SiteIndex
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Is \(module.code) still up?").font(.fio(.body, .semibold))
-            Text("Then look at \(rcd.code), \(Position.nextTo(rcd, from: module, in: panel)). If \(rcd.code) is down, it cut \(index.range(of: rcd)) together.")
+            Text("Is \(sw.code) still up?").font(.fio(.body, .semibold))
+            Text("Then look at \(rcd.code), \(Position.nextTo(rcd, from: sw, in: panel)). If \(rcd.code) is down, it cut \(index.range(of: rcd)) together.")
                 .font(.fio(.callout))
                 .foregroundStyle(.secondary)
             ResetSteps(rcd: rcd, expanded: false)
@@ -551,7 +551,7 @@ struct RcdCheckCard: View {
 }
 
 struct RcdResetCard: View {
-    let rcd: Module
+    let rcd: Switch
     let index: SiteIndex
     let expanded: Bool
 
@@ -567,10 +567,10 @@ struct RcdResetCard: View {
 }
 
 private struct ResetSteps: View {
-    let rcd: Module
+    let rcd: Switch
     @State private var isOpen: Bool
 
-    init(rcd: Module, expanded: Bool) {
+    init(rcd: Switch, expanded: Bool) {
         self.rcd = rcd
         _isOpen = State(initialValue: expanded)
     }
@@ -602,34 +602,34 @@ private struct ResetSteps: View {
 }
 
 struct FeedsList: View {
-    let module: Module
+    let sw: Switch
     let index: SiteIndex
 
     var body: some View {
-        switch module.type {
+        switch sw.type {
         case .breaker:
-            let roomIDs = module.points.map(\.roomId).reduce(into: [String?]()) { if !$0.contains($1) { $0.append($1) } }
-            if !module.points.isEmpty {
+            let roomIDs = sw.things.map(\.roomId).reduce(into: [String?]()) { if !$0.contains($1) { $0.append($1) } }
+            if !sw.things.isEmpty {
                 GroupBox {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(roomIDs, id: \.self) { roomID in
                             VStack(alignment: .leading, spacing: 8) {
                                 roomTitle(roomID)
-                                ForEach(module.points.filter { $0.roomId == roomID }) { point in
-                                    PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                                ForEach(sw.things.filter { $0.roomId == roomID }) { thing in
+                                    ThingLabel(room: nil, name: thing.name, symbol: thing.kind.symbol)
                                 }
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } label: {
-                    Text("Everything on \(module.code)").font(.fio(.headline, .semibold))
+                    Text("Everything on \(sw.code)").font(.fio(.headline, .semibold))
                 }
             }
-            if let rcd = index.rcd(protecting: module) {
-                NavigationLink(value: Route.module(rcd.id)) {
+            if let rcd = index.rcd(protecting: sw) {
+                NavigationLink(value: Route.sw(rcd.id)) {
                     HStack(spacing: 12) {
-                        CodeBadge(module: rcd, size: .small)
+                        CodeBadge(sw: rcd, size: .small)
                         Text("Behind \(rcd.code), which cuts \(index.range(of: rcd))").foregroundStyle(.primary)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -640,14 +640,14 @@ struct FeedsList: View {
                 .buttonStyle(.plain)
             }
         case .rcd:
-            let protected = index.breakers(protectedBy: module)
+            let protected = index.breakers(protectedBy: sw)
             if !protected.isEmpty {
                 GroupBox {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(protected) { breaker in
-                            NavigationLink(value: Route.module(breaker.id)) {
+                            NavigationLink(value: Route.sw(breaker.id)) {
                                 HStack(spacing: 12) {
-                                    CodeBadge(module: breaker, size: .small)
+                                    CodeBadge(sw: breaker, size: .small)
                                     Text(Lookup.feeds(breaker)).foregroundStyle(.primary).lineLimit(1)
                                     Spacer(minLength: 0)
                                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -657,7 +657,7 @@ struct FeedsList: View {
                         }
                     }
                 } label: {
-                    Text("\(module.code) cuts").font(.fio(.headline, .semibold))
+                    Text("\(sw.code) cuts").font(.fio(.headline, .semibold))
                 }
             }
         case .main, .other:
@@ -693,8 +693,8 @@ struct TapSwitchView: View {
                     Text("Find the switch on your panel, then tap it here.")
                         .font(.fio(.callout))
                         .foregroundStyle(.secondary)
-                    RowBrowser(site: index.site) { module in
-                        model.findPath.append(.module(module.id))
+                    RowBrowser(site: index.site) { sw in
+                        model.findPath.append(.sw(sw.id))
                     }
                 }
                 .padding(20)
@@ -708,7 +708,7 @@ struct TapSwitchView: View {
 
 struct RowBrowser: View {
     let site: Site
-    let onPick: (Module) -> Void
+    let onPick: (Switch) -> Void
 
     @State private var panelID = ""
     @State private var row = 1
@@ -730,18 +730,18 @@ struct RowBrowser: View {
                     row: row,
                     onTap: onPick
                 )
-                let modules = panel.modules.filter { $0.row == row }
-                if modules.isEmpty {
+                let switches = panel.switches.filter { $0.row == row }
+                if switches.isEmpty {
                     Text("Nothing in this row yet.").font(.fio(.callout)).foregroundStyle(.secondary)
                 } else {
                     VStack(spacing: 0) {
-                        ForEach(modules) { module in
-                            Button { onPick(module) } label: {
+                        ForEach(switches) { sw in
+                            Button { onPick(sw) } label: {
                                 HStack(spacing: 12) {
-                                    CodeBadge(module: module, size: .small)
+                                    CodeBadge(sw: sw, size: .small)
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(rowTitle(module)).foregroundStyle(.primary).lineLimit(1)
-                                        Text(Position.capitalized(Position.words(module, in: panel)))
+                                        Text(rowTitle(sw)).foregroundStyle(.primary).lineLimit(1)
+                                        Text(Position.capitalized(Position.words(sw, in: panel)))
                                             .font(.fio(.footnote))
                                             .foregroundStyle(.secondary)
                                     }
@@ -753,7 +753,7 @@ struct RowBrowser: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            if module.id != modules.last?.id {
+                            if sw.id != switches.last?.id {
                                 Divider().padding(.leading, 66)
                             }
                         }
@@ -768,14 +768,14 @@ struct RowBrowser: View {
         .onChange(of: panelID) { row = 1 }
     }
 
-    private func rowTitle(_ module: Module) -> String {
-        switch module.type {
+    private func rowTitle(_ sw: Switch) -> String {
+        switch sw.type {
         case .breaker:
-            let feeds = Lookup.feeds(module)
+            let feeds = Lookup.feeds(sw)
             return feeds.isEmpty ? "Nothing recorded yet" : feeds
-        case .rcd: return module.label.isEmpty ? "RCD" : module.label
-        case .main: return module.label.isEmpty ? "Main switch" : module.label
-        case .other: return module.label.isEmpty ? module.type.title : module.label
+        case .rcd: return sw.label.isEmpty ? "RCD" : sw.label
+        case .main: return sw.label.isEmpty ? "Main switch" : sw.label
+        case .other: return sw.label.isEmpty ? sw.type.title : sw.label
         }
     }
 }

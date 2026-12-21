@@ -1,30 +1,30 @@
-import { newModule, newPanel } from "@workspace/core"
+import { newPanel, newSwitch } from "@workspace/core"
 import { describe, expect, it } from "vite-plus/test"
-import { mmToPt, moduleWidthMm, panelStrips } from "./layout"
+import { mmToPt, panelStrips, switchWidthMm } from "./layout"
 import { qrMatrix } from "./qr"
 
 describe("label strips", () => {
-  it("sizes each cell to the module's DIN width", () => {
+  it("sizes each cell to the sw's DIN width", () => {
     const panel = {
       ...newPanel(),
-      modules: [
-        newModule("Q1", 1, { type: "main", units: 4, label: "Main" }),
-        newModule("F1", 1, { label: "Kitchen" }),
+      switches: [
+        newSwitch("Q1", 1, { type: "main", slots: 4, label: "Main" }),
+        newSwitch("F1", 1, { label: "Kitchen" }),
       ],
     }
     const [strip] = panelStrips(panel)
     expect(strip?.cells.map((c) => [c.code, c.widthMm])).toStrictEqual([
-      ["Q1", 4 * moduleWidthMm],
-      ["F1", moduleWidthMm],
+      ["Q1", 4 * switchWidthMm],
+      ["F1", switchWidthMm],
     ])
-    expect(mmToPt(moduleWidthMm)).toBeCloseTo(49.606, 3)
+    expect(mmToPt(switchWidthMm)).toBeCloseTo(49.606, 3)
   })
 
   it("splits a row wider than the page into parts", () => {
-    const modules = Array.from({ length: 24 }, (_, i) =>
-      newModule(`F${String(i + 1)}`, 1)
+    const switches = Array.from({ length: 24 }, (_, i) =>
+      newSwitch(`F${String(i + 1)}`, 1)
     )
-    const strips = panelStrips({ ...newPanel(), unitsPerRow: 24, modules })
+    const strips = panelStrips({ ...newPanel(), slotsPerRow: 24, switches })
     expect(strips.map((s) => [s.part, s.cells.length])).toStrictEqual([
       [1, 15],
       [2, 9],

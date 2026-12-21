@@ -1,6 +1,6 @@
 {
   "base": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "id": "site_fx",
     "name": "Fixture home",
     "version": 3,
@@ -37,8 +37,8 @@
         "name": "Main panel",
         "roomId": "room_hall",
         "rowCount": 2,
-        "unitsPerRow": 12,
-        "modules": [
+        "slotsPerRow": 12,
+        "switches": [
           {
             "id": "mod_q1",
             "code": "Q1",
@@ -46,9 +46,9 @@
             "rating": "63 A",
             "label": "Main switch",
             "row": 1,
-            "units": 3,
+            "slots": 3,
             "rcdId": null,
-            "points": []
+            "things": []
           },
           {
             "id": "mod_fi1",
@@ -57,9 +57,9 @@
             "rating": "40 A 30 mA",
             "label": "",
             "row": 1,
-            "units": 2,
+            "slots": 2,
             "rcdId": null,
-            "points": []
+            "things": []
           },
           {
             "id": "mod_f1",
@@ -68,9 +68,9 @@
             "rating": "B16",
             "label": "Kitchen sockets",
             "row": 1,
-            "units": 1,
+            "slots": 1,
             "rcdId": "mod_fi1",
-            "points": [
+            "things": [
               {
                 "id": "pt_1",
                 "roomId": "room_kitchen",
@@ -92,9 +92,9 @@
             "rating": "B10",
             "label": "Lights",
             "row": 1,
-            "units": 1,
+            "slots": 1,
             "rcdId": "mod_fi1",
-            "points": [
+            "things": [
               {
                 "id": "pt_3",
                 "roomId": "room_hall",
@@ -110,9 +110,9 @@
             "rating": "40 A 30 mA",
             "label": "",
             "row": 2,
-            "units": 2,
+            "slots": 2,
             "rcdId": null,
-            "points": []
+            "things": []
           },
           {
             "id": "mod_f3",
@@ -121,9 +121,9 @@
             "rating": "B16",
             "label": "Bathroom",
             "row": 2,
-            "units": 1,
+            "slots": 1,
             "rcdId": "mod_fi2",
-            "points": [
+            "things": [
               {
                 "id": "pt_4",
                 "roomId": "room_bath",
@@ -248,7 +248,7 @@
       ]
     },
     {
-      "name": "remove room unlinks points, ports and panel",
+      "name": "remove room unlinks things, ports and panel",
       "ops": [
         {
           "type": "room.remove",
@@ -266,14 +266,14 @@
             "name": "Garage",
             "roomId": null,
             "rowCount": 1,
-            "unitsPerRow": 12,
-            "modules": []
+            "slotsPerRow": 12,
+            "switches": []
           }
         }
       ]
     },
     {
-      "name": "shrink panel rows clamps modules",
+      "name": "shrink panel rows clamps switches",
       "ops": [
         {
           "type": "panel.update",
@@ -294,12 +294,12 @@
       ]
     },
     {
-      "name": "add modules at end of row 2",
+      "name": "add switches at end of row 2",
       "ops": [
         {
-          "type": "module.add",
+          "type": "switch.add",
           "panelId": "panel_a",
-          "modules": [
+          "switches": [
             {
               "id": "mod_f4",
               "code": "F4",
@@ -307,9 +307,9 @@
               "rating": "B16",
               "label": "",
               "row": 2,
-              "units": 1,
+              "slots": 1,
               "rcdId": null,
-              "points": []
+              "things": []
             },
             {
               "id": "mod_f5",
@@ -318,21 +318,21 @@
               "rating": "B16",
               "label": "",
               "row": 2,
-              "units": 1,
+              "slots": 1,
               "rcdId": null,
-              "points": []
+              "things": []
             }
           ]
         }
       ]
     },
     {
-      "name": "add module after another",
+      "name": "add switch after another",
       "ops": [
         {
-          "type": "module.add",
+          "type": "switch.add",
           "panelId": "panel_a",
-          "modules": [
+          "switches": [
             {
               "id": "mod_f1b",
               "code": "F1a",
@@ -340,9 +340,9 @@
               "rating": "B16",
               "label": "",
               "row": 1,
-              "units": 1,
+              "slots": 1,
               "rcdId": null,
-              "points": []
+              "things": []
             }
           ],
           "afterId": "mod_f1"
@@ -350,12 +350,12 @@
       ]
     },
     {
-      "name": "add module grows rows",
+      "name": "add switch grows rows",
       "ops": [
         {
-          "type": "module.add",
+          "type": "switch.add",
           "panelId": "panel_a",
-          "modules": [
+          "switches": [
             {
               "id": "mod_f9",
               "code": "F9",
@@ -363,21 +363,21 @@
               "rating": "B16",
               "label": "",
               "row": 4,
-              "units": 1,
+              "slots": 1,
               "rcdId": null,
-              "points": []
+              "things": []
             }
           ]
         }
       ]
     },
     {
-      "name": "update module",
+      "name": "update switch",
       "ops": [
         {
-          "type": "module.update",
+          "type": "switch.update",
           "panelId": "panel_a",
-          "moduleId": "mod_f2",
+          "switchId": "mod_f2",
           "patch": {
             "label": "Hall lights",
             "rating": "B6"
@@ -389,9 +389,9 @@
       "name": "changing an RCD's type releases its breakers",
       "ops": [
         {
-          "type": "module.update",
+          "type": "switch.update",
           "panelId": "panel_a",
-          "moduleId": "mod_fi1",
+          "switchId": "mod_fi1",
           "patch": {
             "type": "other"
           }
@@ -402,43 +402,43 @@
       "name": "remove RCD clears references",
       "ops": [
         {
-          "type": "module.remove",
+          "type": "switch.remove",
           "panelId": "panel_a",
-          "moduleIds": ["mod_fi2"]
+          "switchIds": ["mod_fi2"]
         }
       ]
     },
     {
-      "name": "move module within row",
+      "name": "move switch within row",
       "ops": [
         {
-          "type": "module.move",
+          "type": "switch.move",
           "panelId": "panel_a",
-          "moduleId": "mod_f2",
+          "switchId": "mod_f2",
           "row": 1,
           "index": 0
         }
       ]
     },
     {
-      "name": "move module to other row",
+      "name": "move switch to other row",
       "ops": [
         {
-          "type": "module.move",
+          "type": "switch.move",
           "panelId": "panel_a",
-          "moduleId": "mod_f1",
+          "switchId": "mod_f1",
           "row": 2,
           "index": 1
         }
       ]
     },
     {
-      "name": "move module to new row",
+      "name": "move switch to new row",
       "ops": [
         {
-          "type": "module.move",
+          "type": "switch.move",
           "panelId": "panel_a",
-          "moduleId": "mod_f3",
+          "switchId": "mod_f3",
           "row": 3,
           "index": 0
         }
@@ -451,7 +451,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "mod_fi2",
-          "moduleIds": ["mod_f1", "mod_f2"]
+          "switchIds": ["mod_f1", "mod_f2"]
         }
       ]
     },
@@ -462,18 +462,18 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": null,
-          "moduleIds": ["mod_f3", "mod_q1"]
+          "switchIds": ["mod_f3", "mod_q1"]
         }
       ]
     },
     {
-      "name": "add points",
+      "name": "add things",
       "ops": [
         {
-          "type": "point.add",
+          "type": "thing.add",
           "panelId": "panel_a",
-          "moduleId": "mod_f3",
-          "points": [
+          "switchId": "mod_f3",
+          "things": [
             {
               "id": "pt_5",
               "roomId": "room_bath",
@@ -485,13 +485,13 @@
       ]
     },
     {
-      "name": "update point",
+      "name": "update thing",
       "ops": [
         {
-          "type": "point.update",
+          "type": "thing.update",
           "panelId": "panel_a",
-          "moduleId": "mod_f1",
-          "pointId": "pt_2",
+          "switchId": "mod_f1",
+          "thingId": "pt_2",
           "patch": {
             "roomId": "room_hall",
             "name": "Dryer"
@@ -500,36 +500,36 @@
       ]
     },
     {
-      "name": "remove point",
+      "name": "remove thing",
       "ops": [
         {
-          "type": "point.remove",
+          "type": "thing.remove",
           "panelId": "panel_a",
-          "moduleId": "mod_f1",
-          "pointId": "pt_1"
+          "switchId": "mod_f1",
+          "thingId": "pt_1"
         }
       ]
     },
     {
-      "name": "move point to another module",
+      "name": "move thing to another switch",
       "ops": [
         {
-          "type": "point.move",
+          "type": "thing.move",
           "panelId": "panel_a",
-          "pointId": "pt_2",
-          "toModuleId": "mod_f3",
+          "thingId": "pt_2",
+          "toSwitchId": "mod_f3",
           "index": 0
         }
       ]
     },
     {
-      "name": "reorder point",
+      "name": "reorder thing",
       "ops": [
         {
-          "type": "point.move",
+          "type": "thing.move",
           "panelId": "panel_a",
-          "pointId": "pt_2",
-          "toModuleId": "mod_f1",
+          "thingId": "pt_2",
+          "toSwitchId": "mod_f1",
           "index": 0
         }
       ]
@@ -635,9 +635,9 @@
           }
         },
         {
-          "type": "module.add",
+          "type": "switch.add",
           "panelId": "panel_a",
-          "modules": [
+          "switches": [
             {
               "id": "mod_f4",
               "code": "F4",
@@ -645,17 +645,17 @@
               "rating": "B16",
               "label": "",
               "row": 2,
-              "units": 1,
+              "slots": 1,
               "rcdId": null,
-              "points": []
+              "things": []
             }
           ]
         },
         {
-          "type": "point.add",
+          "type": "thing.add",
           "panelId": "panel_a",
-          "moduleId": "mod_f4",
-          "points": [
+          "switchId": "mod_f4",
+          "things": [
             {
               "id": "pt_6",
               "roomId": "room_garage",
@@ -668,7 +668,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "mod_fi2",
-          "moduleIds": ["mod_f4"]
+          "switchIds": ["mod_f4"]
         }
       ]
     },
@@ -676,20 +676,20 @@
       "name": "error: unknown panel",
       "ops": [
         {
-          "type": "module.remove",
+          "type": "switch.remove",
           "panelId": "panel_x",
-          "moduleIds": []
+          "switchIds": []
         }
       ]
     },
     {
-      "name": "error: unknown room on point",
+      "name": "error: unknown room on thing",
       "ops": [
         {
-          "type": "point.update",
+          "type": "thing.update",
           "panelId": "panel_a",
-          "moduleId": "mod_f1",
-          "pointId": "pt_1",
+          "switchId": "mod_f1",
+          "thingId": "pt_1",
           "patch": {
             "roomId": "room_x"
           }
@@ -703,17 +703,17 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "mod_f1",
-          "moduleIds": ["mod_f2"]
+          "switchIds": ["mod_f2"]
         }
       ]
     },
     {
-      "name": "error: duplicate module id",
+      "name": "error: duplicate switch id",
       "ops": [
         {
-          "type": "module.add",
+          "type": "switch.add",
           "panelId": "panel_a",
-          "modules": [
+          "switches": [
             {
               "id": "mod_f1",
               "code": "F7",
@@ -721,9 +721,9 @@
               "rating": "B16",
               "label": "",
               "row": 1,
-              "units": 1,
+              "slots": 1,
               "rcdId": null,
-              "points": []
+              "things": []
             }
           ]
         }
@@ -748,10 +748,10 @@
           "name": "Should not stick"
         },
         {
-          "type": "point.remove",
+          "type": "thing.remove",
           "panelId": "panel_a",
-          "moduleId": "mod_missing",
-          "pointId": "pt_1"
+          "switchId": "mod_missing",
+          "thingId": "pt_1"
         }
       ]
     }

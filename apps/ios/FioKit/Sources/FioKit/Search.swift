@@ -9,11 +9,11 @@ public struct SearchResult: Hashable, Sendable, Identifiable {
 }
 
 public struct BreakerAnswer: Hashable, Sendable {
-    public var breaker: Module
-    public var rcd: Module?
-    public var matches: [Point]
+    public var breaker: Switch
+    public var rcd: Switch?
+    public var matches: [Thing]
 
-    public init(breaker: Module, rcd: Module?, matches: [Point]) {
+    public init(breaker: Switch, rcd: Switch?, matches: [Thing]) {
         self.breaker = breaker
         self.rcd = rcd
         self.matches = matches
@@ -38,7 +38,7 @@ extension SiteIndex {
 
         if let target = target(forKey: FioText.slug(query)) {
             switch target {
-            case .module(let module): direct = .module(module.id)
+            case .sw(let sw): direct = .sw(sw.id)
             case .port(let cabinetID, let n, _): direct = .port(cabinetID: cabinetID, n: n)
             }
             if let direct {
@@ -61,24 +61,24 @@ extension SiteIndex {
 
         var scored: [(entry: Entry, score: Int)] = []
         for entry in entries {
-            guard case .module = entry.feed else { continue }
+            guard case .sw = entry.feed else { continue }
             let score = tokens.reduce(0) { $0 + (SiteIndex.matches(entry, token: $1) ? 1 : 0) }
             if score > 0 { scored.append((entry, score)) }
         }
         guard let best = scored.map(\.score).max() else { return [] }
 
         var order: [String] = []
-        var points: [String: [Point]] = [:]
+        var things: [String: [Thing]] = [:]
         for (entry, score) in scored where score == best {
-            guard case .module(let id) = entry.feed else { continue }
-            guard let point = module(id: id)?.points.first(where: { $0.id == entry.pointID }) else { continue }
-            if points[id] == nil { order.append(id) }
-            points[id, default: []].append(point)
+            guard case .sw(let id) = entry.feed else { continue }
+            guard let thing = sw(id: id)?.things.first(where: { $0.id == entry.thingID }) else { continue }
+            if things[id] == nil { order.append(id) }
+            things[id, default: []].append(thing)
         }
 
         return order.compactMap { id in
-            guard let breaker = module(id: id) else { return nil }
-            return BreakerAnswer(breaker: breaker, rcd: rcd(protecting: breaker), matches: points[id] ?? [])
+            guard let breaker = sw(id: id) else { return nil }
+            return BreakerAnswer(breaker: breaker, rcd: rcd(protecting: breaker), matches: things[id] ?? [])
         }
     }
 
@@ -104,9 +104,9 @@ extension SiteIndex {
             return sentence
         }
         let options = answers.prefix(3).map { answer in
-            guard let point = answer.matches.first else { return answer.breaker.code }
-            let room = roomName(point.roomId).map { "\($0) " } ?? ""
-            return "\(answer.breaker.code) for the \(room)\(point.name.lowercased())"
+            guard let thing = answer.matches.first else { return answer.breaker.code }
+            let room = roomName(thing.roomId).map { "\($0) " } ?? ""
+            return "\(answer.breaker.code) for the \(room)\(thing.name.lowercased())"
         }
         let list = options.count == 2
             ? options.joined(separator: " or ")

@@ -17,8 +17,8 @@ function seedPanel(): PanelIndex {
   return panel
 }
 
-function moduleOf(panel: PanelIndex, code: string) {
-  const found = panel.modules.find((m) => m.code === code)
+function switchOf(panel: PanelIndex, code: string) {
+  const found = panel.switches.find((m) => m.code === code)
   if (!found) throw new Error(`no ${code}`)
   return found
 }
@@ -48,44 +48,44 @@ describe("position in words", () => {
     expect(rowInWords(5, 8)).toBe("row 5 of 8")
   })
 
-  it("counts switches by module from the nearer side", () => {
+  it("counts switches by sw from the nearer side", () => {
     const panel = seedPanel()
-    expect(positionInWords(panel, moduleOf(panel, "Q1"))).toBe(
+    expect(positionInWords(panel, switchOf(panel, "Q1"))).toBe(
       "top row, far left"
     )
-    expect(positionInWords(panel, moduleOf(panel, "F1"))).toBe(
+    expect(positionInWords(panel, switchOf(panel, "F1"))).toBe(
       "top row, 4th from the left"
     )
-    expect(positionInWords(panel, moduleOf(panel, "F2"))).toBe(
+    expect(positionInWords(panel, switchOf(panel, "F2"))).toBe(
       "top row, 3rd from the right"
     )
-    expect(positionInWords(panel, moduleOf(panel, "F4"))).toBe(
+    expect(positionInWords(panel, switchOf(panel, "F4"))).toBe(
       "top row, far right"
     )
-    expect(positionInWords(panel, moduleOf(panel, "F14"))).toBe(
+    expect(positionInWords(panel, switchOf(panel, "F14"))).toBe(
       "bottom row, 3rd from the left"
     )
   })
 
-  it("points from one switch to another", () => {
+  it("things from one switch to another", () => {
     const panel = seedPanel()
-    const f1 = moduleOf(panel, "F1")
-    expect(nextTo(panel, f1, moduleOf(panel, "FI1"))).toBe(
+    const f1 = switchOf(panel, "F1")
+    expect(nextTo(panel, f1, switchOf(panel, "FI1"))).toBe(
       "right next to it on the left"
     )
-    expect(nextTo(panel, moduleOf(panel, "F4"), moduleOf(panel, "FI1"))).toBe(
+    expect(nextTo(panel, switchOf(panel, "F4"), switchOf(panel, "FI1"))).toBe(
       "4 to the left"
     )
-    expect(nextTo(panel, f1, moduleOf(panel, "FI2"))).toBe(
+    expect(nextTo(panel, f1, switchOf(panel, "FI2"))).toBe(
       "middle row, far left"
     )
   })
 
   it("says what a switch feeds", () => {
     const panel = seedPanel()
-    expect(feedsInWords(moduleOf(panel, "F1"))).toBe("Kitchen sockets")
-    const unnamed = { ...moduleOf(panel, "F1"), label: "" }
+    expect(feedsInWords(switchOf(panel, "F1"))).toBe("Kitchen sockets")
+    const unnamed = { ...switchOf(panel, "F1"), label: "" }
     expect(feedsInWords(unnamed)).toMatch(/ and /u)
-    expect(feedsInWords({ ...unnamed, points: [] })).toBe("")
+    expect(feedsInWords({ ...unnamed, things: [] })).toBe("")
   })
 })

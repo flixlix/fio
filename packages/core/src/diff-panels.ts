@@ -1,10 +1,10 @@
 import type { DiffContext } from "./diff-context"
 import { changed, emit, idSet, isEmpty } from "./diff-context"
-import { diffModules } from "./diff-modules"
+import { diffSwitches } from "./diff-switches"
 import { panelOf } from "./op-helpers"
 import type { Cabinet, Panel, Port } from "./schema"
 
-const panelKeys = ["name", "roomId", "unitsPerRow"] as const
+const panelKeys = ["name", "roomId", "slotsPerRow"] as const
 const cabinetKeys = ["name", "roomId"] as const
 const portKeys = ["roomId", "jack", "device", "poe"] as const
 
@@ -35,7 +35,7 @@ function diffPanel(context: DiffContext, panel: Panel, index: number) {
   if (!isEmpty(patch)) {
     emit(context, { type: "panel.update", panelId: panel.id, patch })
   }
-  diffModules(context, panel)
+  diffSwitches(context, panel)
   if (panelOf(context.work, panel.id).rowCount !== panel.rowCount) {
     emit(context, {
       type: "panel.update",

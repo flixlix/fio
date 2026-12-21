@@ -4,38 +4,38 @@ public struct PanelPatch: Hashable, Sendable {
     public var name: String?
     public var roomId: String??
     public var rowCount: Int?
-    public var unitsPerRow: Int?
+    public var slotsPerRow: Int?
 
-    public init(name: String? = nil, roomId: String?? = nil, rowCount: Int? = nil, unitsPerRow: Int? = nil) {
+    public init(name: String? = nil, roomId: String?? = nil, rowCount: Int? = nil, slotsPerRow: Int? = nil) {
         self.name = name
         self.roomId = roomId
         self.rowCount = rowCount
-        self.unitsPerRow = unitsPerRow
+        self.slotsPerRow = slotsPerRow
     }
 }
 
-public struct ModulePatch: Hashable, Sendable {
+public struct SwitchPatch: Hashable, Sendable {
     public var code: String?
-    public var type: ModuleType?
+    public var type: SwitchType?
     public var rating: String?
     public var label: String?
-    public var units: Int?
+    public var slots: Int?
 
-    public init(code: String? = nil, type: ModuleType? = nil, rating: String? = nil, label: String? = nil, units: Int? = nil) {
+    public init(code: String? = nil, type: SwitchType? = nil, rating: String? = nil, label: String? = nil, slots: Int? = nil) {
         self.code = code
         self.type = type
         self.rating = rating
         self.label = label
-        self.units = units
+        self.slots = slots
     }
 }
 
-public struct PointPatch: Hashable, Sendable {
+public struct ThingPatch: Hashable, Sendable {
     public var name: String?
-    public var kind: PointKind?
+    public var kind: ThingKind?
     public var roomId: String??
 
-    public init(name: String? = nil, kind: PointKind? = nil, roomId: String?? = nil) {
+    public init(name: String? = nil, kind: ThingKind? = nil, roomId: String?? = nil) {
         self.name = name
         self.kind = kind
         self.roomId = roomId
@@ -50,13 +50,13 @@ public enum SiteOp: Hashable, Sendable {
     case roomRemove(roomId: String)
     case panelAdd(panel: Panel, index: Int? = nil)
     case panelUpdate(panelId: String, patch: PanelPatch)
-    case moduleAdd(panelId: String, modules: [Module], afterId: String? = nil)
-    case moduleUpdate(panelId: String, moduleId: String, patch: ModulePatch)
-    case moduleRemove(panelId: String, moduleIds: [String])
-    case pointAdd(panelId: String, moduleId: String, points: [Point])
-    case pointUpdate(panelId: String, moduleId: String, pointId: String, patch: PointPatch)
-    case pointRemove(panelId: String, moduleId: String, pointId: String)
-    case pointMove(panelId: String, pointId: String, toModuleId: String, index: Int)
+    case switchAdd(panelId: String, switches: [Switch], afterId: String? = nil)
+    case switchUpdate(panelId: String, switchId: String, patch: SwitchPatch)
+    case switchRemove(panelId: String, switchIds: [String])
+    case thingAdd(panelId: String, switchId: String, things: [Thing])
+    case thingUpdate(panelId: String, switchId: String, thingId: String, patch: ThingPatch)
+    case thingRemove(panelId: String, switchId: String, thingId: String)
+    case thingMove(panelId: String, thingId: String, toSwitchId: String, index: Int)
 
     public var type: String {
         switch self {
@@ -67,13 +67,13 @@ public enum SiteOp: Hashable, Sendable {
         case .roomRemove: "room.remove"
         case .panelAdd: "panel.add"
         case .panelUpdate: "panel.update"
-        case .moduleAdd: "module.add"
-        case .moduleUpdate: "module.update"
-        case .moduleRemove: "module.remove"
-        case .pointAdd: "point.add"
-        case .pointUpdate: "point.update"
-        case .pointRemove: "point.remove"
-        case .pointMove: "point.move"
+        case .switchAdd: "switch.add"
+        case .switchUpdate: "switch.update"
+        case .switchRemove: "switch.remove"
+        case .thingAdd: "thing.add"
+        case .thingUpdate: "thing.update"
+        case .thingRemove: "thing.remove"
+        case .thingMove: "thing.move"
         }
     }
 }
@@ -113,33 +113,33 @@ extension Site {
             panels.insert(panel, at: Self.clamp(index, panels.count))
         case .panelUpdate(let panelId, let patch):
             try updatePanel(panelId, patch)
-        case .moduleAdd(let panelId, let modules, let afterId):
-            try addModules(panelId, modules, afterId: afterId)
-        case .moduleUpdate(let panelId, let moduleId, let patch):
-            try updateModule(panelId, moduleId, patch)
-        case .moduleRemove(let panelId, let moduleIds):
+        case .switchAdd(let panelId, let switches, let afterId):
+            try addSwitches(panelId, switches, afterId: afterId)
+        case .switchUpdate(let panelId, let switchId, let patch):
+            try updateSwitch(panelId, switchId, patch)
+        case .switchRemove(let panelId, let switchIds):
             let p = try panelIndex(panelId)
-            let ids = Set(moduleIds)
-            panels[p].modules.removeAll { ids.contains($0.id) }
-            for m in panels[p].modules.indices where panels[p].modules[m].rcdId.map(ids.contains) == true {
-                panels[p].modules[m].rcdId = nil
+            let ids = Set(switchIds)
+            panels[p].switches.removeAll { ids.contains($0.id) }
+            for m in panels[p].switches.indices where panels[p].switches[m].rcdId.map(ids.contains) == true {
+                panels[p].switches[m].rcdId = nil
             }
-        case .pointAdd(let panelId, let moduleId, let points):
-            let (p, m) = try moduleIndex(panelId, moduleId)
-            for point in points { try checkRoomRef(point.roomId) }
-            panels[p].modules[m].points.append(contentsOf: points)
-        case .pointUpdate(let panelId, let moduleId, let pointId, let patch):
-            let (p, m) = try moduleIndex(panelId, moduleId)
-            guard let i = panels[p].modules[m].points.firstIndex(where: { $0.id == pointId }) else { throw OpError("Point \(pointId) not found") }
+        case .thingAdd(let panelId, let switchId, let things):
+            let (p, m) = try switchIndex(panelId, switchId)
+            for thing in things { try checkRoomRef(thing.roomId) }
+            panels[p].switches[m].things.append(contentsOf: things)
+        case .thingUpdate(let panelId, let switchId, let thingId, let patch):
+            let (p, m) = try switchIndex(panelId, switchId)
+            guard let i = panels[p].switches[m].things.firstIndex(where: { $0.id == thingId }) else { throw OpError("Thing \(thingId) not found") }
             if let roomId = patch.roomId { try checkRoomRef(roomId) }
-            if let name = patch.name { panels[p].modules[m].points[i].name = name }
-            if let kind = patch.kind { panels[p].modules[m].points[i].kind = kind }
-            if let roomId = patch.roomId { panels[p].modules[m].points[i].roomId = roomId }
-        case .pointRemove(let panelId, let moduleId, let pointId):
-            let (p, m) = try moduleIndex(panelId, moduleId)
-            panels[p].modules[m].points.removeAll { $0.id == pointId }
-        case .pointMove(let panelId, let pointId, let toModuleId, let index):
-            try movePoint(panelId, pointId, toModuleId, index)
+            if let name = patch.name { panels[p].switches[m].things[i].name = name }
+            if let kind = patch.kind { panels[p].switches[m].things[i].kind = kind }
+            if let roomId = patch.roomId { panels[p].switches[m].things[i].roomId = roomId }
+        case .thingRemove(let panelId, let switchId, let thingId):
+            let (p, m) = try switchIndex(panelId, switchId)
+            panels[p].switches[m].things.removeAll { $0.id == thingId }
+        case .thingMove(let panelId, let thingId, let toSwitchId, let index):
+            try moveThing(panelId, thingId, toSwitchId, index)
         }
     }
 
@@ -170,18 +170,18 @@ extension Site {
         return i
     }
 
-    private func moduleIndex(_ panelId: String, _ moduleId: String) throws -> (Int, Int) {
+    private func switchIndex(_ panelId: String, _ switchId: String) throws -> (Int, Int) {
         let p = try panelIndex(panelId)
-        guard let m = panels[p].modules.firstIndex(where: { $0.id == moduleId }) else { throw OpError("Module \(moduleId) not found") }
+        guard let m = panels[p].switches.firstIndex(where: { $0.id == switchId }) else { throw OpError("Switch \(switchId) not found") }
         return (p, m)
     }
 
     private mutating func unlinkRoom(_ roomId: String) {
         for p in panels.indices {
             if panels[p].roomId == roomId { panels[p].roomId = nil }
-            for m in panels[p].modules.indices {
-                for i in panels[p].modules[m].points.indices where panels[p].modules[m].points[i].roomId == roomId {
-                    panels[p].modules[m].points[i].roomId = nil
+            for m in panels[p].switches.indices {
+                for i in panels[p].switches[m].things.indices where panels[p].switches[m].things[i].roomId == roomId {
+                    panels[p].switches[m].things[i].roomId = nil
                 }
             }
         }
@@ -199,64 +199,64 @@ extension Site {
         if let name = patch.name { panels[p].name = name }
         if let roomId = patch.roomId { panels[p].roomId = roomId }
         if let rowCount = patch.rowCount { panels[p].rowCount = rowCount }
-        if let unitsPerRow = patch.unitsPerRow { panels[p].unitsPerRow = unitsPerRow }
-        for m in panels[p].modules.indices {
-            panels[p].modules[m].row = min(panels[p].modules[m].row, panels[p].rowCount)
+        if let slotsPerRow = patch.slotsPerRow { panels[p].slotsPerRow = slotsPerRow }
+        for m in panels[p].switches.indices {
+            panels[p].switches[m].row = min(panels[p].switches[m].row, panels[p].rowCount)
         }
-        panels[p].sortModules()
+        panels[p].sortSwitches()
     }
 
-    private mutating func addModules(_ panelId: String, _ modules: [Module], afterId: String?) throws {
+    private mutating func addSwitches(_ panelId: String, _ switches: [Switch], afterId: String?) throws {
         let p = try panelIndex(panelId)
-        var existing = Set(panels[p].modules.map(\.id))
-        for m in modules {
-            guard existing.insert(m.id).inserted else { throw OpError("Module \(m.id) already exists") }
+        var existing = Set(panels[p].switches.map(\.id))
+        for m in switches {
+            guard existing.insert(m.id).inserted else { throw OpError("Switch \(m.id) already exists") }
             panels[p].rowCount = max(panels[p].rowCount, m.row)
         }
-        var at = panels[p].modules.count
+        var at = panels[p].switches.count
         if let afterId, !afterId.isEmpty {
-            guard let i = panels[p].modules.firstIndex(where: { $0.id == afterId }) else { throw OpError("Module \(afterId) not found") }
+            guard let i = panels[p].switches.firstIndex(where: { $0.id == afterId }) else { throw OpError("Switch \(afterId) not found") }
             at = i + 1
         }
-        panels[p].modules.insert(contentsOf: modules, at: at)
-        panels[p].sortModules()
+        panels[p].switches.insert(contentsOf: switches, at: at)
+        panels[p].sortSwitches()
     }
 
-    private mutating func updateModule(_ panelId: String, _ moduleId: String, _ patch: ModulePatch) throws {
-        let (p, m) = try moduleIndex(panelId, moduleId)
-        if let code = patch.code { panels[p].modules[m].code = code }
-        if let rating = patch.rating { panels[p].modules[m].rating = rating }
-        if let label = patch.label { panels[p].modules[m].label = label }
-        if let units = patch.units { panels[p].modules[m].units = units }
+    private mutating func updateSwitch(_ panelId: String, _ switchId: String, _ patch: SwitchPatch) throws {
+        let (p, m) = try switchIndex(panelId, switchId)
+        if let code = patch.code { panels[p].switches[m].code = code }
+        if let rating = patch.rating { panels[p].switches[m].rating = rating }
+        if let label = patch.label { panels[p].switches[m].label = label }
+        if let slots = patch.slots { panels[p].switches[m].slots = slots }
         if let type = patch.type {
-            panels[p].modules[m].type = type
+            panels[p].switches[m].type = type
             if type != .rcd {
-                for o in panels[p].modules.indices where panels[p].modules[o].rcdId == moduleId {
-                    panels[p].modules[o].rcdId = nil
+                for o in panels[p].switches.indices where panels[p].switches[o].rcdId == switchId {
+                    panels[p].switches[o].rcdId = nil
                 }
             }
         }
-        if panels[p].modules[m].type == .rcd || panels[p].modules[m].type == .main {
-            panels[p].modules[m].rcdId = nil
+        if panels[p].switches[m].type == .rcd || panels[p].switches[m].type == .main {
+            panels[p].switches[m].rcdId = nil
         }
     }
 
-    private mutating func movePoint(_ panelId: String, _ pointId: String, _ toModuleId: String, _ index: Int) throws {
+    private mutating func moveThing(_ panelId: String, _ thingId: String, _ toSwitchId: String, _ index: Int) throws {
         let p = try panelIndex(panelId)
-        guard let from = panels[p].modules.firstIndex(where: { $0.points.contains { $0.id == pointId } }) else {
-            throw OpError("Point \(pointId) not found")
+        guard let from = panels[p].switches.firstIndex(where: { $0.things.contains { $0.id == thingId } }) else {
+            throw OpError("Thing \(thingId) not found")
         }
-        let (_, to) = try moduleIndex(panelId, toModuleId)
-        let i = panels[p].modules[from].points.firstIndex { $0.id == pointId }!
-        let point = panels[p].modules[from].points.remove(at: i)
-        panels[p].modules[to].points.insert(point, at: Self.clamp(index, panels[p].modules[to].points.count))
+        let (_, to) = try switchIndex(panelId, toSwitchId)
+        let i = panels[p].switches[from].things.firstIndex { $0.id == thingId }!
+        let thing = panels[p].switches[from].things.remove(at: i)
+        panels[p].switches[to].things.insert(thing, at: Self.clamp(index, panels[p].switches[to].things.count))
     }
 }
 
 extension Panel {
-    mutating func sortModules() {
-        let order = Dictionary(uniqueKeysWithValues: modules.enumerated().map { ($1.id, $0) })
-        modules.sort { a, b in
+    mutating func sortSwitches() {
+        let order = Dictionary(uniqueKeysWithValues: switches.enumerated().map { ($1.id, $0) })
+        switches.sort { a, b in
             a.row != b.row ? a.row < b.row : order[a.id, default: 0] < order[b.id, default: 0]
         }
     }

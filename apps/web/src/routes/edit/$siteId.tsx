@@ -34,7 +34,7 @@ const tabClasses: Record<Tab, string> = {
   rooms: "",
   panel: "",
   rcd: "",
-  circuits: "",
+  breakers: "",
   network: "",
   data: "",
 }
@@ -69,7 +69,7 @@ function useEditNavigation() {
   const selectTab = React.useCallback(
     (value: unknown) => {
       const next = tabs.find((t) => t === value) ?? null
-      if (next !== null) setSearch({ tab: next, module: null }, false)
+      if (next !== null) setSearch({ tab: next, switch: null }, false)
     },
     [setSearch]
   )

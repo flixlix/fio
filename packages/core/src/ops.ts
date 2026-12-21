@@ -1,5 +1,5 @@
 import { panelHandlers } from "./ops-panel"
-import { pointHandlers } from "./ops-points"
+import { thingHandlers } from "./ops-things"
 import { siteHandlers } from "./ops-site"
 import type { Op, OpHandlers, OpOf, OpType } from "./op-types"
 import type { Site } from "./schema"
@@ -7,7 +7,7 @@ import type { Site } from "./schema"
 const handlers: OpHandlers = {
   ...siteHandlers,
   ...panelHandlers,
-  ...pointHandlers,
+  ...thingHandlers,
 }
 
 function apply<K extends OpType>(site: Site, op: OpOf<K>) {

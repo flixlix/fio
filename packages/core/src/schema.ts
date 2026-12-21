@@ -1,9 +1,9 @@
 import { z } from "zod"
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
-export const pointKinds = ["light", "socket", "appliance"] as const
-export const moduleTypes = ["breaker", "rcd", "main", "other"] as const
+export const thingKinds = ["light", "socket", "appliance"] as const
+export const switchTypes = ["breaker", "rcd", "main", "other"] as const
 
 export const limits = {
   id: 64,
@@ -13,9 +13,9 @@ export const limits = {
   rating: 32,
   jack: 40,
   rows: 20,
-  units: 12,
-  minUnitsPerRow: 4,
-  maxUnitsPerRow: 48,
+  slots: 12,
+  minSlotsPerRow: 4,
+  maxSlotsPerRow: 48,
   ports: 192,
 } as const
 
@@ -33,23 +33,23 @@ export const floorSchema = z.object({
   rooms: z.array(roomSchema),
 })
 
-export const pointSchema = z.object({
+export const thingSchema = z.object({
   id: idSchema,
   roomId: idSchema.nullable(),
   name: z.string().trim().min(1).max(limits.text),
-  kind: z.enum(pointKinds),
+  kind: z.enum(thingKinds),
 })
 
-export const moduleSchema = z.object({
+export const switchSchema = z.object({
   id: idSchema,
   code: z.string().trim().min(1).max(limits.code),
-  type: z.enum(moduleTypes),
+  type: z.enum(switchTypes),
   rating: z.string().trim().max(limits.rating),
   label: z.string().trim().max(limits.text),
   row: z.number().int().min(1).max(limits.rows),
-  units: z.number().int().min(1).max(limits.units),
+  slots: z.number().int().min(1).max(limits.slots),
   rcdId: idSchema.nullable(),
-  points: z.array(pointSchema),
+  things: z.array(thingSchema),
 })
 
 export const panelSchema = z.object({
@@ -57,12 +57,12 @@ export const panelSchema = z.object({
   name: nameSchema,
   roomId: idSchema.nullable(),
   rowCount: z.number().int().min(1).max(limits.rows),
-  unitsPerRow: z
+  slotsPerRow: z
     .number()
     .int()
-    .min(limits.minUnitsPerRow)
-    .max(limits.maxUnitsPerRow),
-  modules: z.array(moduleSchema),
+    .min(limits.minSlotsPerRow)
+    .max(limits.maxSlotsPerRow),
+  switches: z.array(switchSchema),
 })
 
 export const portSchema = z.object({
@@ -92,25 +92,25 @@ export const siteSchema = z.object({
   cabinets: z.array(cabinetSchema),
 })
 
-export type PointKind = (typeof pointKinds)[number]
-export type ModuleType = (typeof moduleTypes)[number]
+export type ThingKind = (typeof thingKinds)[number]
+export type SwitchType = (typeof switchTypes)[number]
 export type Room = z.infer<typeof roomSchema>
 export type Floor = z.infer<typeof floorSchema>
-export type Point = z.infer<typeof pointSchema>
-export type Module = z.infer<typeof moduleSchema>
+export type Thing = z.infer<typeof thingSchema>
+export type Switch = z.infer<typeof switchSchema>
 export type Panel = z.infer<typeof panelSchema>
 export type Port = z.infer<typeof portSchema>
 export type Cabinet = z.infer<typeof cabinetSchema>
 export type Site = z.infer<typeof siteSchema>
 
-export const moduleTypeLabels: Record<ModuleType, string> = {
+export const switchTypeLabels: Record<SwitchType, string> = {
   breaker: "Breaker",
   rcd: "RCD",
   main: "Main switch",
   other: "Other",
 }
 
-export const pointKindLabels: Record<PointKind, string> = {
+export const thingKindLabels: Record<ThingKind, string> = {
   light: "Light",
   socket: "Socket",
   appliance: "Appliance",

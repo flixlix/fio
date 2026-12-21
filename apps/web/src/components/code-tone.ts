@@ -33,5 +33,5 @@ export type CodeSize = NonNullable<
 >
 
 export function itemTone(item: SiteItem): CodeTone {
-  return item.type === "port" ? "port" : item.module.type
+  return item.type === "port" ? "port" : item.sw.type
 }

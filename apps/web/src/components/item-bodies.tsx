@@ -9,10 +9,10 @@ import type { ReactNode } from "react"
 import { ItemLink } from "@/components/item-link"
 import { KindIcon } from "@/components/kind-icon"
 import type {
-  PanelModule,
-  PointView,
+  PanelSwitch,
   PortView,
   SiteItem,
+  ThingView,
 } from "@workspace/core"
 import { lowerFirst } from "@/data/text"
 
@@ -33,7 +33,7 @@ function Effect({ children }: { children: ReactNode }) {
   )
 }
 
-function UpstreamLink({ module: m }: { module: PanelModule }) {
+function UpstreamLink({ sw: m }: { sw: PanelSwitch }) {
   const up = m.upstream
   if (!up) return null
   return (
@@ -51,15 +51,15 @@ function UpstreamLink({ module: m }: { module: PanelModule }) {
   )
 }
 
-function PointList({ points }: { points: PointView[] }) {
-  if (points.length === 0) {
+function ThingList({ things }: { things: ThingView[] }) {
+  if (things.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">Nothing linked to it yet.</p>
     )
   }
   return (
     <ul className="flex flex-col">
-      {points.map((p) => (
+      {things.map((p) => (
         <li key={p.id} className="flex min-h-10 items-center gap-3 text-sm">
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted">
             <KindIcon kind={p.kind} className="size-4 text-muted-foreground" />
@@ -74,22 +74,22 @@ function PointList({ points }: { points: PointView[] }) {
   )
 }
 
-function BreakerBody({ module: m }: { module: PanelModule }) {
+function BreakerBody({ sw: m }: { sw: PanelSwitch }) {
   return (
     <>
       <Effect>
         Switching {m.code} off cuts power to everything below.
-        <UpstreamLink module={m} /> Check with a voltage tester before you touch
-        any wires.
+        <UpstreamLink sw={m} /> Check with a voltage tester before you touch any
+        wires.
       </Effect>
       <Section title="Powers">
-        <PointList points={m.points} />
+        <ThingList things={m.things} />
       </Section>
     </>
   )
 }
 
-function ProtectedList({ breakers }: { breakers: PanelModule[] }) {
+function ProtectedList({ breakers }: { breakers: PanelSwitch[] }) {
   if (breakers.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">No switches linked yet.</p>
@@ -114,7 +114,7 @@ function ProtectedList({ breakers }: { breakers: PanelModule[] }) {
   )
 }
 
-function RcdBody({ module: m }: { module: PanelModule }) {
+function RcdBody({ sw: m }: { sw: PanelSwitch }) {
   const n = m.protects.length
   return (
     <>
@@ -131,9 +131,9 @@ function RcdBody({ module: m }: { module: PanelModule }) {
   )
 }
 
-export function ModuleBody({ module: m }: { module: PanelModule }) {
-  if (m.type === "breaker") return <BreakerBody module={m} />
-  if (m.type === "rcd") return <RcdBody module={m} />
+export function SwitchBody({ sw: m }: { sw: PanelSwitch }) {
+  if (m.type === "breaker") return <BreakerBody sw={m} />
+  if (m.type === "rcd") return <RcdBody sw={m} />
   if (m.type !== "main") return null
   return (
     <Effect>

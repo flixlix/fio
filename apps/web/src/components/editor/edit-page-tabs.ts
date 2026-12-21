@@ -7,7 +7,7 @@ export const tabs = [
   "rooms",
   "panel",
   "rcd",
-  "circuits",
+  "breakers",
   "network",
   "data",
 ] as const
@@ -18,7 +18,7 @@ export const tabLabels: Record<Tab, string> = {
   rooms: "Rooms",
   panel: "Panel",
   rcd: "RCDs",
-  circuits: "Circuits",
+  breakers: "Breakers",
   network: "Network",
   data: "Data",
 }

@@ -154,13 +154,13 @@ export const flows: readonly Flow[] = [
   },
   {
     name: "edit-breaker",
-    summary: "Open the editor, go to Circuits and relabel a breaker",
+    summary: "Open the editor, go to Breakers and relabel a breaker",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}`)
       await capture("edit")
-      await page.getByRole("tab", { name: "Circuits" }).click()
-      await capture("edit-circuits")
+      await page.getByRole("tab", { name: "Breakers" }).click()
+      await capture("edit-breakers")
       const label = page.getByRole("textbox", { name: "Label" })
       await label.fill("Garden office")
       await label.blur()
@@ -212,7 +212,7 @@ export const flows: readonly Flow[] = [
       await page.getByRole("searchbox").waitFor()
       await capture("synced-site")
       await visit(`/edit/${site}`)
-      await page.getByRole("tab", { name: "Circuits" }).waitFor()
+      await page.getByRole("tab", { name: "Breakers" }).waitFor()
       await capture("synced-edit")
     },
   },

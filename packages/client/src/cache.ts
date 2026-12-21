@@ -1,4 +1,9 @@
-import { opsSchema, parseSite, summaryListSchema } from "@workspace/core"
+import {
+  opsSchema,
+  parseSite,
+  summaryListSchema,
+  upgradeOps,
+} from "@workspace/core"
 import type { Site, SiteSummary, StorageLike } from "@workspace/core"
 import { z } from "zod"
 import type { OpsRequest } from "./api"
@@ -13,7 +18,7 @@ const entrySchema = z.union([
     siteId: z.string(),
     request: z.object({
       baseVersion: z.number().int(),
-      ops: opsSchema,
+      ops: z.preprocess(upgradeOps, opsSchema),
       clientMutationId: z.string(),
     }),
   }),

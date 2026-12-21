@@ -1,29 +1,29 @@
 import { z } from "zod"
 import { newCabinet, newPanel, newSite } from "./actions"
-import { compareCodes, defaultUnits } from "./codes"
+import { compareCodes, defaultSlots } from "./codes"
 import { createId } from "./ids"
 import { ImportError, parseSite } from "./parse"
-import { limits, moduleTypes, pointKinds } from "./schema"
+import { limits, switchTypes, thingKinds } from "./schema"
 import type {
   Cabinet,
   Floor,
-  Module,
-  ModuleType,
   Panel,
-  Point,
-  PointKind,
   Site,
+  Switch,
+  SwitchType,
+  Thing,
+  ThingKind,
 } from "./schema"
 
-const STANDARD_UNITS_PER_ROW = 12
+const STANDARD_SLOTS_PER_ROW = 12
 
-const prototypePointSchema = z.object({
+const prototypeThingSchema = z.object({
   room: z.coerce.string().optional(),
   name: z.coerce.string().optional(),
   kind: z.string().optional(),
 })
 
-const prototypeModuleSchema = z.object({
+const prototypeSwitchSchema = z.object({
   id: z.string().optional(),
   code: z.coerce.string().optional(),
   type: z.string().optional(),
@@ -33,7 +33,7 @@ const prototypeModuleSchema = z.object({
   pos: z.coerce.number().optional(),
   units: z.coerce.number().optional(),
   rcd: z.string().nullable().optional(),
-  points: z.array(prototypePointSchema).optional(),
+  points: z.array(prototypeThingSchema).optional(),
 })
 
 const prototypePortSchema = z.object({
@@ -57,25 +57,25 @@ const prototypeSchema = z.object({
       floors: z.array(prototypeFloorSchema).optional(),
     })
     .optional(),
-  modules: z.array(prototypeModuleSchema).optional(),
+  modules: z.array(prototypeSwitchSchema).optional(),
   ports: z.array(prototypePortSchema).optional(),
 })
 
-type PrototypeModule = z.infer<typeof prototypeModuleSchema>
+type PrototypeSwitch = z.infer<typeof prototypeSwitchSchema>
 type PrototypePort = z.infer<typeof prototypePortSchema>
 type PrototypeFloor = { name: string; rooms?: string[] | undefined }
 type RoomFor = (name: string | undefined) => string | null
 
-const moduleTypeSchema = z.enum(moduleTypes)
-const pointKindSchema = z.enum(pointKinds)
+const switchTypeSchema = z.enum(switchTypes)
+const thingKindSchema = z.enum(thingKinds)
 
-function moduleTypeOf(value: string | undefined): ModuleType {
-  const parsed = moduleTypeSchema.safeParse(value)
+function switchTypeOf(value: string | undefined): SwitchType {
+  const parsed = switchTypeSchema.safeParse(value)
   return parsed.success ? parsed.data : "breaker"
 }
 
-function pointKindOf(value: string | undefined): PointKind {
-  const parsed = pointKindSchema.safeParse(value)
+function thingKindOf(value: string | undefined): ThingKind {
+  const parsed = thingKindSchema.safeParse(value)
   return parsed.success ? parsed.data : "socket"
 }
 
@@ -120,30 +120,30 @@ function createRoomBook(source: PrototypeFloor[]) {
   return { floors, roomFor }
 }
 
-function convertPoints(
-  points: PrototypeModule["points"],
+function convertThings(
+  things: PrototypeSwitch["points"],
   roomFor: RoomFor
-): Point[] {
-  return (points ?? []).flatMap((p) => {
+): Thing[] {
+  return (things ?? []).flatMap((p) => {
     const name = p.name?.trim() ?? ""
     if (name === "") return []
     return [
       {
         id: createId("pt"),
         name,
-        kind: pointKindOf(p.kind),
+        kind: thingKindOf(p.kind),
         roomId: roomFor(p.room),
       },
     ]
   })
 }
 
-function convertModule(
-  m: PrototypeModule,
+function convertSwitch(
+  m: PrototypeSwitch,
   index: number,
   roomFor: RoomFor
-): Module {
-  const type = moduleTypeOf(m.type)
+): Switch {
+  const type = switchTypeOf(m.type)
   const code = m.code?.trim() ?? ""
   return {
     id: createId("mod"),
@@ -152,28 +152,28 @@ function convertModule(
     rating: m.rating ?? "",
     label: m.label ?? "",
     row: clamp(m.row ?? 1, limits.rows),
-    units: clamp(m.units ?? defaultUnits(type), limits.units),
+    slots: clamp(m.units ?? defaultSlots(type), limits.slots),
     rcdId: null,
-    points: convertPoints(m.points, roomFor),
+    things: convertThings(m.points, roomFor),
   }
 }
 
-function linkRcds(source: PrototypeModule[], modules: Module[]) {
+function linkRcds(source: PrototypeSwitch[], switches: Switch[]) {
   const idMap = new Map(
     source.flatMap((m, i) => {
-      const target = modules[i]
+      const target = switches[i]
       return typeof m.id === "string" && target ? [[m.id, target]] : []
     })
   )
   for (const [i, m] of source.entries()) {
-    const mod = modules[i]
+    const sw = switches[i]
     const rcd = typeof m.rcd === "string" ? idMap.get(m.rcd) : null
-    const canLink = mod?.type === "breaker" || mod?.type === "other"
-    if (mod && canLink && rcd?.type === "rcd") mod.rcdId = rcd.id
+    const canLink = sw?.type === "breaker" || sw?.type === "other"
+    if (sw && canLink && rcd?.type === "rcd") sw.rcdId = rcd.id
   }
 }
 
-function convertPanel(source: PrototypeModule[], roomFor: RoomFor): Panel {
+function convertPanel(source: PrototypeSwitch[], roomFor: RoomFor): Panel {
   const sorted = source
     .map((m, i) => ({ m, i }))
     .toSorted(
@@ -183,15 +183,15 @@ function convertPanel(source: PrototypeModule[], roomFor: RoomFor): Panel {
         compareCodes(a.m.code ?? "", b.m.code ?? "")
     )
     .map(({ m }) => m)
-  const modules = sorted.map((m, i) => convertModule(m, i, roomFor))
-  linkRcds(sorted, modules)
+  const switches = sorted.map((m, i) => convertSwitch(m, i, roomFor))
+  linkRcds(sorted, switches)
   const panel = newPanel()
-  panel.modules = modules
-  panel.rowCount = Math.max(1, ...modules.map((m) => m.row))
+  panel.switches = switches
+  panel.rowCount = Math.max(1, ...switches.map((m) => m.row))
   const widths = Array.from({ length: panel.rowCount }, (_, r) =>
-    modules.filter((m) => m.row === r + 1).reduce((n, m) => n + m.units, 0)
+    switches.filter((m) => m.row === r + 1).reduce((n, m) => n + m.slots, 0)
   )
-  panel.unitsPerRow = Math.max(STANDARD_UNITS_PER_ROW, ...widths)
+  panel.slotsPerRow = Math.max(STANDARD_SLOTS_PER_ROW, ...widths)
   return panel
 }
 
@@ -239,11 +239,17 @@ function siteNameOf(name: string): string {
 }
 
 export function fromPrototype(value: unknown): Site {
-  const { site: meta = {}, modules = [], ports = [] } = readPrototype(value)
+  const {
+    site: meta = {},
+    modules: switches = [],
+    ports = [],
+  } = readPrototype(value)
   const { name = "", portCount = 0, floors = [] } = meta
   const site = newSite(siteNameOf(name), { panel: false, cabinet: false })
   const book = createRoomBook(floors)
-  if (modules.length > 0) site.panels.push(convertPanel(modules, book.roomFor))
+  if (switches.length > 0) {
+    site.panels.push(convertPanel(switches, book.roomFor))
+  }
   if (ports.length > 0 || portCount > 0) {
     site.cabinets.push(convertCabinet(ports, portCount, book.roomFor))
   }

@@ -1,5 +1,5 @@
-import { duplicateModuleOp } from "@workspace/core"
-import type { Module, Panel } from "@workspace/core"
+import { duplicateSwitchOp } from "@workspace/core"
+import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { FieldGroup } from "@workspace/ui/components/field"
@@ -16,31 +16,31 @@ import {
 
 type InspectorProps = {
   panel: Panel
-  module: Module
+  sw: Switch
   onDeleted: () => void
   onSelect: (id: string) => void
-  onEditCircuit: ((moduleId: string) => void) | undefined
+  onEditBreaker: ((switchId: string) => void) | undefined
 }
 
-function CircuitSummary({
-  module,
-  onEditCircuit,
-}: Pick<InspectorProps, "module" | "onEditCircuit">) {
+function BreakerSummary({
+  sw,
+  onEditBreaker,
+}: Pick<InspectorProps, "sw" | "onEditBreaker">) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-2xl bg-muted px-3 py-2">
       <span className="text-sm">
-        Feeds <Badge variant="secondary">{module.points.length}</Badge>{" "}
-        {module.points.length === 1 ? "thing" : "things"}
+        Feeds <Badge variant="secondary">{sw.things.length}</Badge>{" "}
+        {sw.things.length === 1 ? "thing" : "things"}
       </span>
-      {onEditCircuit && (
+      {onEditBreaker && (
         <Button
           size="sm"
           variant="outline"
           onClick={() => {
-            onEditCircuit(module.id)
+            onEditBreaker(sw.id)
           }}
         >
-          Edit circuit
+          Edit breaker
         </Button>
       )}
     </div>
@@ -49,10 +49,10 @@ function CircuitSummary({
 
 function InspectorActions({
   panel,
-  module,
+  sw,
   onDeleted,
   onSelect,
-}: Omit<InspectorProps, "onEditCircuit">) {
+}: Omit<InspectorProps, "onEditBreaker">) {
   const { run } = useEditor()
   return (
     <div className="flex gap-2">
@@ -60,9 +60,9 @@ function InspectorActions({
         variant="outline"
         className="flex-1"
         onClick={() => {
-          const op = duplicateModuleOp(panel, module.id)
-          if (op?.type === "module.add" && run(op)) {
-            onSelect(op.modules[0]?.id ?? module.id)
+          const op = duplicateSwitchOp(panel, sw.id)
+          if (op?.type === "switch.add" && run(op)) {
+            onSelect(op.switches[0]?.id ?? sw.id)
           }
         }}
       >
@@ -75,11 +75,11 @@ function InspectorActions({
         onClick={() => {
           run(
             {
-              type: "module.remove",
+              type: "switch.remove",
               panelId: panel.id,
-              moduleIds: [module.id],
+              switchIds: [sw.id],
             },
-            { undoLabel: `Deleted ${module.code}` }
+            { undoLabel: `Deleted ${sw.code}` }
           )
           onDeleted()
         }}
@@ -91,40 +91,35 @@ function InspectorActions({
   )
 }
 
-export function ModuleInspector(props: InspectorProps) {
-  const { panel, module, onEditCircuit } = props
+export function SwitchInspector(props: InspectorProps) {
+  const { panel, sw, onEditBreaker } = props
   const { run } = useEditor()
-  const update = (patch: Partial<Module>, merge = "") => {
+  const update = (patch: Partial<Switch>, merge = "") => {
     run(
-      { type: "module.update", panelId: panel.id, moduleId: module.id, patch },
-      merge === "" ? {} : { merge: `${merge}:${module.id}` }
+      { type: "switch.update", panelId: panel.id, switchId: sw.id, patch },
+      merge === "" ? {} : { merge: `${merge}:${sw.id}` }
     )
   }
   const move = (row: number, index: number) => {
     run({
-      type: "module.move",
+      type: "switch.move",
       panelId: panel.id,
-      moduleId: module.id,
+      switchId: sw.id,
       row,
       index,
     })
   }
-  const assignable = module.type === "breaker" || module.type === "other"
+  const assignable = sw.type === "breaker" || sw.type === "other"
 
   return (
     <FieldGroup className="gap-5">
-      <CodeAndLabel panel={panel} module={module} update={update} />
-      <TypeField module={module} update={update} />
-      <RatingField module={module} update={update} />
-      {assignable && <RcdField panel={panel} module={module} update={update} />}
-      <WidthAndPosition
-        panel={panel}
-        module={module}
-        update={update}
-        move={move}
-      />
-      {module.type === "breaker" && (
-        <CircuitSummary module={module} onEditCircuit={onEditCircuit} />
+      <CodeAndLabel panel={panel} sw={sw} update={update} />
+      <TypeField sw={sw} update={update} />
+      <RatingField sw={sw} update={update} />
+      {assignable && <RcdField panel={panel} sw={sw} update={update} />}
+      <WidthAndPosition panel={panel} sw={sw} update={update} move={move} />
+      {sw.type === "breaker" && (
+        <BreakerSummary sw={sw} onEditBreaker={onEditBreaker} />
       )}
       <InspectorActions {...props} />
     </FieldGroup>

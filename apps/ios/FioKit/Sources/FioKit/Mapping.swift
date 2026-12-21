@@ -27,21 +27,21 @@ public enum Position {
         "Row \(number) of \(count)"
     }
 
-    public static func index(of module: Module, in panel: Panel) -> Int? {
-        panel.modules.filter { $0.row == module.row }.firstIndex { $0.id == module.id }.map { $0 + 1 }
+    public static func index(of sw: Switch, in panel: Panel) -> Int? {
+        panel.switches.filter { $0.row == sw.row }.firstIndex { $0.id == sw.id }.map { $0 + 1 }
     }
 
-    public static func describe(_ module: Module, in panel: Panel) -> String {
-        let n = index(of: module, in: panel) ?? 1
+    public static func describe(_ sw: Switch, in panel: Panel) -> String {
+        let n = index(of: sw, in: panel) ?? 1
         let switchText = "the \(ordinal(n)) switch from the left"
-        guard let row = row(module.row, of: panel.rowCount) else { return capitalized(switchText) + "." }
+        guard let row = row(sw.row, of: panel.rowCount) else { return capitalized(switchText) + "." }
         return capitalized(row) + ", " + switchText + "."
     }
 
-    public static func short(_ module: Module, in panel: Panel) -> String {
-        let n = index(of: module, in: panel) ?? 1
+    public static func short(_ sw: Switch, in panel: Panel) -> String {
+        let n = index(of: sw, in: panel) ?? 1
         let switchText = "\(ordinal(n)) from the left"
-        guard let row = row(module.row, of: panel.rowCount) else { return switchText }
+        guard let row = row(sw.row, of: panel.rowCount) else { return switchText }
         return row + ", " + switchText
     }
 
@@ -50,17 +50,17 @@ public enum Position {
     }
 }
 
-extension ModuleType {
+extension SwitchType {
     public var isMappable: Bool { self == .breaker || self == .other }
 }
 
 public struct PendingThing: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     public var name: String
-    public var kind: PointKind
+    public var kind: ThingKind
     public var roomId: String?
 
-    public init(id: String = FioID.make("pt"), name: String, kind: PointKind, roomId: String? = nil) {
+    public init(id: String = FioID.make("pt"), name: String, kind: ThingKind, roomId: String? = nil) {
         self.id = id
         self.name = name
         self.kind = kind
@@ -78,14 +78,14 @@ public struct MappingState: Codable, Hashable, Sendable {
     }
 }
 
-public struct ModuleRef: Hashable, Sendable, Identifiable {
+public struct SwitchRef: Hashable, Sendable, Identifiable {
     public var panelId: String
-    public var moduleId: String
-    public var id: String { moduleId }
+    public var switchId: String
+    public var id: String { switchId }
 
-    public init(panelId: String, moduleId: String) {
+    public init(panelId: String, switchId: String) {
         self.panelId = panelId
-        self.moduleId = moduleId
+        self.switchId = switchId
     }
 }
 
@@ -98,14 +98,14 @@ public struct Mapping: Sendable {
         self.state = state
     }
 
-    public func switches(in panel: Panel) -> [Module] {
-        panel.modules.filter { $0.type.isMappable }
+    public func switches(in panel: Panel) -> [Switch] {
+        panel.switches.filter { $0.type.isMappable }
     }
 
-    public var switches: [Module] { site.panels.flatMap(switches(in:)) }
+    public var switches: [Switch] { site.panels.flatMap(switches(in:)) }
 
-    public func isMapped(_ module: Module) -> Bool {
-        !module.points.isEmpty || state.checked.contains(module.id)
+    public func isMapped(_ sw: Switch) -> Bool {
+        !sw.things.isEmpty || state.checked.contains(sw.id)
     }
 
     public func mappedCount(in panel: Panel? = nil) -> Int {
@@ -116,38 +116,38 @@ public struct Mapping: Sendable {
         (panel.map(switches(in:)) ?? switches).count
     }
 
-    public func nextSwitch(in panel: Panel) -> Module? {
+    public func nextSwitch(in panel: Panel) -> Switch? {
         switches(in: panel).first { !isMapped($0) }
     }
 
-    public func nextSwitch(preferring panelId: String?) -> ModuleRef? {
+    public func nextSwitch(preferring panelId: String?) -> SwitchRef? {
         let ordered = site.panels.filter { $0.id == panelId } + site.panels.filter { $0.id != panelId }
         for panel in ordered {
-            if let module = nextSwitch(in: panel) { return ModuleRef(panelId: panel.id, moduleId: module.id) }
+            if let sw = nextSwitch(in: panel) { return SwitchRef(panelId: panel.id, switchId: sw.id) }
         }
         return nil
     }
 
-    public func flipOrder(hunch: ModuleRef? = nil) -> [ModuleRef] {
-        let all = site.panels.flatMap { panel in panel.modules.map { (panel, $0) } }
-        let rest = all.filter { $0.1.id != hunch?.moduleId }
+    public func flipOrder(hunch: SwitchRef? = nil) -> [SwitchRef] {
+        let all = site.panels.flatMap { panel in panel.switches.map { (panel, $0) } }
+        let rest = all.filter { $0.1.id != hunch?.switchId }
         let mappable = rest.filter { $0.1.type.isMappable }
         let unmapped = mappable.filter { !isMapped($0.1) }
-        let mapped = mappable.filter { !$0.1.points.isEmpty }
-        let empty = mappable.filter { $0.1.points.isEmpty && state.checked.contains($0.1.id) }
+        let mapped = mappable.filter { !$0.1.things.isEmpty }
+        let empty = mappable.filter { $0.1.things.isEmpty && state.checked.contains($0.1.id) }
         let last = rest.filter { !$0.1.type.isMappable }
-        var order = (unmapped + mapped + empty + last).map { ModuleRef(panelId: $0.0.id, moduleId: $0.1.id) }
-        if let hunch, all.contains(where: { $0.1.id == hunch.moduleId }) { order.insert(hunch, at: 0) }
+        var order = (unmapped + mapped + empty + last).map { SwitchRef(panelId: $0.0.id, switchId: $0.1.id) }
+        if let hunch, all.contains(where: { $0.1.id == hunch.switchId }) { order.insert(hunch, at: 0) }
         return order
     }
 
-    public func owner(ofPointNamed name: String) -> (ModuleRef, Point)? {
+    public func owner(ofThingNamed name: String) -> (SwitchRef, Thing)? {
         let key = FioText.normalize(name.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !key.isEmpty else { return nil }
         for panel in site.panels {
-            for module in panel.modules {
-                if let point = module.points.first(where: { FioText.normalize($0.name) == key }) {
-                    return (ModuleRef(panelId: panel.id, moduleId: module.id), point)
+            for sw in panel.switches {
+                if let thing = sw.things.first(where: { FioText.normalize($0.name) == key }) {
+                    return (SwitchRef(panelId: panel.id, switchId: sw.id), thing)
                 }
             }
         }
@@ -155,19 +155,19 @@ public struct Mapping: Sendable {
     }
 
     public enum Open: Hashable, Sendable {
-        case notChecked(ModuleRef, code: String)
-        case nothingAttached(ModuleRef, code: String)
+        case notChecked(SwitchRef, code: String)
+        case nothingAttached(SwitchRef, code: String)
         case thingWithoutSwitch(PendingThing)
     }
 
     public var open: [Open] {
         var items: [Open] = []
         for panel in site.panels {
-            for module in switches(in: panel) where module.points.isEmpty {
-                let ref = ModuleRef(panelId: panel.id, moduleId: module.id)
-                items.append(state.checked.contains(module.id)
-                    ? .nothingAttached(ref, code: module.code)
-                    : .notChecked(ref, code: module.code))
+            for sw in switches(in: panel) where sw.things.isEmpty {
+                let ref = SwitchRef(panelId: panel.id, switchId: sw.id)
+                items.append(state.checked.contains(sw.id)
+                    ? .nothingAttached(ref, code: sw.code)
+                    : .notChecked(ref, code: sw.code))
             }
         }
         return items + state.pending.map(Open.thingWithoutSwitch)
@@ -183,47 +183,47 @@ public struct RowFill: Sendable {
         self.letter = letter
     }
 
-    public func modules(inRow row: Int) -> [Module] {
-        panel.modules.filter { $0.row == row }
+    public func switches(inRow row: Int) -> [Switch] {
+        panel.switches.filter { $0.row == row }
     }
 
-    public func usedUnits(inRow row: Int) -> Int {
-        modules(inRow: row).reduce(0) { $0 + max(1, $1.units) }
+    public func usedSlots(inRow row: Int) -> Int {
+        switches(inRow: row).reduce(0) { $0 + max(1, $1.slots) }
     }
 
-    public func freeUnits(inRow row: Int) -> Int {
-        max(0, panel.unitsPerRow - usedUnits(inRow: row))
+    public func freeSlots(inRow row: Int) -> Int {
+        max(0, panel.slotsPerRow - usedSlots(inRow: row))
     }
 
     public var nextCode: String {
-        Codes.nextCode(panel.modules.map(\.code), prefix: letter)
+        Codes.nextCode(panel.switches.map(\.code), prefix: letter)
     }
 
-    public func canAdd(_ type: ModuleType, row: Int) -> Bool {
-        freeUnits(inRow: row) >= Codes.defaultUnits(type)
+    public func canAdd(_ type: SwitchType, row: Int) -> Bool {
+        freeSlots(inRow: row) >= Codes.defaultSlots(type)
     }
 
-    public func make(_ type: ModuleType, row: Int, code: String? = nil) -> Module {
-        Module(
+    public func make(_ type: SwitchType, row: Int, code: String? = nil) -> Switch {
+        Switch(
             id: FioID.make("mod"),
             code: code ?? nextCode,
             type: type,
             rating: Codes.defaultRating(type),
             label: "",
             row: row,
-            units: Codes.defaultUnits(type),
+            slots: Codes.defaultSlots(type),
             rcdId: nil,
-            points: []
+            things: []
         )
     }
 
-    public func fillRest(row: Int) -> [Module] {
-        let codes = Codes.nextCodes(panel.modules.map(\.code), prefix: letter, count: freeUnits(inRow: row))
+    public func fillRest(row: Int) -> [Switch] {
+        let codes = Codes.nextCodes(panel.switches.map(\.code), prefix: letter, count: freeSlots(inRow: row))
         return codes.map { make(.breaker, row: row, code: $0) }
     }
 
-    public func allowedUnits(for module: Module) -> ClosedRange<Int> {
-        1...max(1, module.units + freeUnits(inRow: module.row))
+    public func allowedSlots(for sw: Switch) -> ClosedRange<Int> {
+        1...max(1, sw.slots + freeSlots(inRow: sw.row))
     }
 }
 
@@ -257,8 +257,8 @@ extension Site {
         panels.first { $0.id == id }
     }
 
-    public func module(_ ref: ModuleRef) -> Module? {
-        panel(id: ref.panelId)?.modules.first { $0.id == ref.moduleId }
+    public func sw(_ ref: SwitchRef) -> Switch? {
+        panel(id: ref.panelId)?.switches.first { $0.id == ref.switchId }
     }
 }
 

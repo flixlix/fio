@@ -1,7 +1,7 @@
 import type { Site } from "./schema"
 
 import { buildSiteIndex } from "./site-index"
-import type { IndexEntry, PanelModule, SiteIndex } from "./site-index"
+import type { IndexEntry, PanelSwitch, SiteIndex } from "./site-index"
 import { locationOf, protectsRange, searchSite } from "./site-search"
 import type { SearchResult, SiteItem } from "./site-search"
 import { lowerFirst, normalizeText } from "./text"
@@ -51,28 +51,28 @@ function answerRcds(index: SiteIndex) {
       const range = protectsRange(r, index)
       return `- ${r.code} (${r.label === "" ? "RCD" : r.label}) protects ${range === "" ? "no breakers yet" : range}`
     }),
-    "If one trips again right after you reset it, switch off the breakers behind it, reset the RCD, then switch them back on one at a time. The one that trips it is the faulty circuit.",
+    "If one trips again right after you reset it, switch off the breakers behind it, reset the RCD, then switch them back on one at a time. The one that trips it is the faulty breaker.",
   ].join("\n")
 }
 
-function pointList(points: { room: string; name: string }[]) {
-  return points.map((p) => `${p.room} ${lowerFirst(p.name)}`).join(", ")
+function thingList(things: { room: string; name: string }[]) {
+  return things.map((p) => `${p.room} ${lowerFirst(p.name)}`).join(", ")
 }
 
-function describeBreaker(m: PanelModule, hits: IndexEntry[], index: SiteIndex) {
+function describeBreaker(m: PanelSwitch, hits: IndexEntry[], index: SiteIndex) {
   const where = `${m.label}, ${locationOf(m).toLowerCase()}`
-  const others = m.points.filter(
+  const others = m.things.filter(
     (p) => !hits.some((h) => h.room === p.room && h.name === p.name)
   )
   const lines =
     hits.length > 0
-      ? [`Switch off **${m.code}** (${where}) for ${pointList(hits)}.`]
+      ? [`Switch off **${m.code}** (${where}) for ${thingList(hits)}.`]
       : [`**${m.code}** (${where}) feeds:`]
   if (others.length > 0) {
     lines.push(
       hits.length > 0
-        ? `It also cuts: ${pointList(others)}.`
-        : `- ${pointList(others)}`
+        ? `It also cuts: ${thingList(others)}.`
+        : `- ${thingList(others)}`
     )
   }
   if (m.upstream) {
@@ -84,8 +84,8 @@ function describeBreaker(m: PanelModule, hits: IndexEntry[], index: SiteIndex) {
 }
 
 function describeItem(item: SiteItem, hits: IndexEntry[], index: SiteIndex) {
-  if (item.type === "module") {
-    const m = item.module
+  if (item.type === "sw") {
+    const m = item.sw
     if (m.type === "breaker") return describeBreaker(m, hits, index)
     const name = m.label === "" ? m.type : m.label
     return [`${m.code} is the ${name}, at ${locationOf(m)}.`]
@@ -101,7 +101,7 @@ function answerSearch(index: SiteIndex, results: SearchResult[]) {
   const lines = results
     .slice(0, MAX_RESULTS)
     .flatMap(({ item, hits }) => describeItem(item, hits, index))
-  if (results.some((r) => r.item.type === "module")) lines.push(SAFETY)
+  if (results.some((r) => r.item.type === "sw")) lines.push(SAFETY)
   return lines.join("\n")
 }
 

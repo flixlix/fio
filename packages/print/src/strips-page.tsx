@@ -39,7 +39,7 @@ export function StripsPage({ site }: { site: Site }) {
       <Text style={styles.title}>{site.name}: breaker labels</Text>
       <Text style={styles.muted}>
         Print at 100 % (no scaling). Cut along the dashed lines; each box is one
-        DIN module wide (17.5 mm).
+        DIN sw wide (17.5 mm).
       </Text>
       {strips.map((strip) => (
         <StripView

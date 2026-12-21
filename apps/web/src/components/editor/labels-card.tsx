@@ -93,7 +93,7 @@ export function LabelsCard({
         <CardTitle>Labels</CardTitle>
         <CardDescription>
           A PDF to print: strips to stick under each row of breakers and a table
-          of every circuit.
+          of every breaker.
           {signedIn ? "" : " Sign in to add a QR code to the table."}
         </CardDescription>
       </CardHeader>

@@ -83,7 +83,7 @@ panels:
         - code: F1
           label: Kitchen sockets
           rcd: FI1
-          points:
+          things:
             - { name: Counter sockets, kind: socket, room: Kitchen }
         - F2-F4
 cabinets:
@@ -92,14 +92,14 @@ cabinets:
       - { n: 1, room: Kitchen, jack: Wall, device: Fridge screen, poe: true }
 ```
 
-Each panel row is a list of modules: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `units`, `rcd` (code of an RCD in the same panel) and `points`. `fio schema scenario` prints the full schema. Unknown rooms or RCDs fail with exit 4 and a list of what is wrong.
+Each panel row is a list of switches: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `slots`, `rcd` (code of an RCD in the same panel) and `things`. `fio schema scenario` prints the full schema. Unknown rooms or RCDs fail with exit 4 and a list of what is wrong.
 
 ## Verify my change
 
 ```sh
 export FIO_STATE_DIR=$(mktemp -d)                       # isolated state
 pnpm fio seed --scenario tooling/cli/scenarios/small-flat.yaml
-pnpm fio apply last '{"type":"point.add","panelId":"panel_flat-panel","moduleId":"mod_f6","points":[{"id":"pt_oven","name":"Oven","kind":"appliance","roomId":"room_kitchen"}]}'
+pnpm fio apply last '{"type":"thing.add","panelId":"panel_flat-panel","switchId":"mod_f6","things":[{"id":"pt_oven","name":"Oven","kind":"appliance","roomId":"room_kitchen"}]}'
 pnpm fio which last oven --json                         # did the change land where the viewer will look?
 pnpm fio validate last --strict                         # no new issues
 pnpm fio storage last > /tmp/storage.json               # load the same state into the browser

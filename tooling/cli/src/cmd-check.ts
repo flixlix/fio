@@ -40,8 +40,8 @@ export const validate: Command = {
   usage: "fio validate [<site>] [--file <file|->] [--strict]",
   description: [
     "Checks a stored site, or a file (fio export, bare site or prototype export) without saving it.",
-    "Errors: duplicate codes or ids, RCD links to missing RCDs, points or ports in deleted rooms, duplicate or out-of-range ports.",
-    "Warnings: breakers without points or label, row overflow, ports with a device but no room.",
+    "Errors: duplicate codes or ids, RCD links to missing RCDs, things or ports in deleted rooms, duplicate or out-of-range ports.",
+    "Warnings: breakers without things or label, row overflow, ports with a device but no room.",
     "Exits 1 when there are errors (or warnings with --strict), 4 when the file is not a valid site.",
   ],
   options: {

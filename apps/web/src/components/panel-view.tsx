@@ -1,4 +1,4 @@
-import type { PanelIndex, PanelModule } from "@workspace/core"
+import type { PanelIndex, PanelSwitch } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 import type { KeyboardEvent } from "react"
@@ -11,7 +11,7 @@ const CELL = cn(
   "data-[selected=true]:border-primary data-[selected=true]:bg-card data-[selected=true]:shadow-[inset_0_0_0_1px_var(--color-primary)] data-[selected=true]:hover:bg-card"
 )
 
-const UNIT_MIN = "4.25rem"
+const SLOT_MIN = "4.25rem"
 
 const NAV_KEYS = new Set([
   "ArrowLeft",
@@ -24,7 +24,7 @@ const NAV_KEYS = new Set([
 
 function highlightSets(panel: PanelIndex, selectedKey: string) {
   const key = selectedKey.toUpperCase()
-  const selected = panel.modules.find((m) => m.key === key)
+  const selected = panel.switches.find((m) => m.key === key)
   const related = new Set<string>()
   for (const m of selected?.protects ?? []) related.add(m.key)
   return { selected: selected?.key ?? "", related }
@@ -61,7 +61,7 @@ function moveFocus(event: KeyboardEvent<HTMLAnchorElement>) {
   const current = event.currentTarget
   const root = current.closest("[data-panel]")
   if (!root) return
-  const all = [...root.querySelectorAll<HTMLElement>("[data-module]")]
+  const all = [...root.querySelectorAll<HTMLElement>("[data-switch]")]
   const next = focusTarget(event.key, all, current)
   if (!next) return
   event.preventDefault()
@@ -86,7 +86,7 @@ export function PanelView({
     [panel.cols]
   )
   const widthStyle = useMemo(
-    () => (mini ? {} : { minWidth: `calc(${panel.cols} * ${UNIT_MIN})` }),
+    () => (mini ? {} : { minWidth: `calc(${panel.cols} * ${SLOT_MIN})` }),
     [panel.cols, mini]
   )
 
@@ -107,7 +107,7 @@ export function PanelView({
         )}
         style={widthStyle}
       >
-        {panel.rows.map(({ row, modules }) => (
+        {panel.rows.map(({ row, switches }) => (
           <div key={row} className="flex items-stretch gap-2">
             {!mini && (
               <span
@@ -121,16 +121,16 @@ export function PanelView({
               className={cn("grid min-w-0 flex-1", mini ? "gap-1" : "gap-1.5")}
               style={gridStyle}
             >
-              {modules.map((m) => (
-                <ModuleCell
+              {switches.map((m) => (
+                <SwitchCell
                   key={m.id}
-                  module={m}
+                  sw={m}
                   mini={mini}
                   selected={selected === m.key}
                   related={related.has(m.key)}
                 />
               ))}
-              <FreeSpace cols={panel.cols} modules={modules} mini={mini} />
+              <FreeSpace cols={panel.cols} switches={switches} mini={mini} />
             </div>
           </div>
         ))}
@@ -141,14 +141,14 @@ export function PanelView({
 
 function FreeSpace({
   cols,
-  modules,
+  switches,
   mini,
 }: {
   cols: number
-  modules: PanelModule[]
+  switches: PanelSwitch[]
   mini: boolean
 }) {
-  const used = modules.reduce((n, m) => n + m.units, 0)
+  const used = switches.reduce((n, m) => n + m.slots, 0)
   const free = cols - used
   const style = useMemo(() => ({ gridColumn: `span ${free} / -1` }), [free])
   if (free <= 0) return null
@@ -162,13 +162,7 @@ function FreeSpace({
   )
 }
 
-function ModuleFace({
-  module: m,
-  mini,
-}: {
-  module: PanelModule
-  mini: boolean
-}) {
+function SwitchFace({ sw: m, mini }: { sw: PanelSwitch; mini: boolean }) {
   return (
     <>
       <span
@@ -188,18 +182,18 @@ function ModuleFace({
   )
 }
 
-function ModuleCell({
-  module: m,
+function SwitchCell({
+  sw: m,
   mini,
   selected,
   related,
 }: {
-  module: PanelModule
+  sw: PanelSwitch
   mini: boolean
   selected: boolean
   related: boolean
 }) {
-  const style = useMemo(() => ({ gridColumn: `span ${m.units}` }), [m.units])
+  const style = useMemo(() => ({ gridColumn: `span ${m.slots}` }), [m.slots])
   const dataState = {
     "data-selected": selected,
     "data-related": related,
@@ -212,7 +206,7 @@ function ModuleCell({
         style={style}
         {...dataState}
       >
-        <ModuleFace module={m} mini />
+        <SwitchFace sw={m} mini />
       </div>
     )
   }
@@ -223,7 +217,7 @@ function ModuleCell({
       title={m.label}
       aria-label={m.label === "" ? m.code : `${m.code}, ${m.label}`}
       aria-current={selected}
-      data-module=""
+      data-switch=""
       onKeyDown={moveFocus}
       data-row={m.row}
       data-col={m.slot}
@@ -234,7 +228,7 @@ function ModuleCell({
       style={style}
       {...dataState}
     >
-      <ModuleFace module={m} mini={false} />
+      <SwitchFace sw={m} mini={false} />
     </ItemLink>
   )
 }

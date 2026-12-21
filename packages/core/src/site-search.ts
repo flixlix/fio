@@ -1,9 +1,9 @@
 import { NO_ROOM, isUnplaced, portKey } from "./site-index"
-import type { IndexEntry, PanelModule, PortView, SiteIndex } from "./site-index"
+import type { IndexEntry, PanelSwitch, PortView, SiteIndex } from "./site-index"
 import { normalizeText } from "./text"
 
 export type SiteItem =
-  | { type: "module"; key: string; module: PanelModule }
+  | { type: "sw"; key: string; sw: PanelSwitch }
   | {
       type: "port"
       key: string
@@ -28,8 +28,8 @@ const CODE_TOKEN = /^[a-z]{1,4}\d+(?:~\d+)?$/u
 const PORT_KEY = /^P(?:ORT)?\s*(?<n>\d+)(?:~(?<cabinet>\d+))?$/u
 const MIN_PLURAL_LENGTH = 4
 
-export function indexPanelOf(index: SiteIndex, module: PanelModule) {
-  return index.panels.find((p) => p.panel.id === module.panelId) ?? null
+export function indexPanelOf(index: SiteIndex, sw: PanelSwitch) {
+  return index.panels.find((p) => p.panel.id === sw.panelId) ?? null
 }
 
 export function indexCabinetOf(index: SiteIndex, cabinetId: string) {
@@ -54,8 +54,8 @@ function resolvePort(index: SiteIndex, code: string): SiteItem | null {
 export function resolveItem(index: SiteIndex, key: string): SiteItem | null {
   const code = key.trim().toUpperCase()
   if (code === "") return null
-  const module = index.byKey.get(code)
-  if (module) return { type: "module", key: module.key, module }
+  const sw = index.byKey.get(code)
+  if (sw) return { type: "sw", key: sw.key, sw }
   return resolvePort(index, code)
 }
 
@@ -77,8 +77,8 @@ function matches(entry: IndexEntry, token: string) {
 }
 
 function entryItem(entry: IndexEntry): SiteItem | null {
-  if (entry.module) {
-    return { type: "module", key: entry.module.key, module: entry.module }
+  if (entry.sw) {
+    return { type: "sw", key: entry.sw.key, sw: entry.sw }
   }
   if (!entry.port) return null
   return {
@@ -119,9 +119,9 @@ function addHit(results: Map<string, SearchResult>, entry: IndexEntry) {
 
 function panelOrder(index: SiteIndex) {
   const order = new Map<string, number>()
-  for (const [i, m] of index.modules.entries()) order.set(m.key, i)
+  for (const [i, m] of index.switches.entries()) order.set(m.key, i)
   for (const [i, p] of index.ports.entries()) {
-    order.set(p.key, index.modules.length + i)
+    order.set(p.key, index.switches.length + i)
   }
   return order
 }
@@ -161,7 +161,7 @@ export function entriesForRoom(index: SiteIndex, roomId: string) {
   return index.entries.filter((e) => e.roomId === roomId)
 }
 
-export function protectsRange(rcd: PanelModule, index: SiteIndex) {
+export function protectsRange(rcd: PanelSwitch, index: SiteIndex) {
   const list = rcd.protects
   const [head] = list
   const tail = list.at(-1)
@@ -175,10 +175,10 @@ export function protectsRange(rcd: PanelModule, index: SiteIndex) {
     : list.map((m) => m.code).join(", ")
 }
 
-export function locationOf(m: PanelModule) {
+export function locationOf(m: PanelSwitch) {
   return `Row ${m.row}, slot ${m.slot}`
 }
 
 export function itemCode(item: SiteItem) {
-  return item.type === "port" ? `P${item.n}` : item.module.code
+  return item.type === "port" ? `P${item.n}` : item.sw.code
 }

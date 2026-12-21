@@ -54,20 +54,20 @@ export function PanelSettings({
         <FieldGroup>
           <NameAndRoom panel={panel} />
           <Field orientation="horizontal">
-            <FieldLabel>Units per row</FieldLabel>
+            <FieldLabel>Slots per row</FieldLabel>
             <Stepper
-              label="Units"
-              value={panel.unitsPerRow}
-              min={limits.minUnitsPerRow}
-              max={limits.maxUnitsPerRow}
-              onChange={(unitsPerRow) => {
+              label="Slots"
+              value={panel.slotsPerRow}
+              min={limits.minSlotsPerRow}
+              max={limits.maxSlotsPerRow}
+              onChange={(slotsPerRow) => {
                 run(
                   {
                     type: "panel.update",
                     panelId: panel.id,
-                    patch: { unitsPerRow },
+                    patch: { slotsPerRow },
                   },
-                  { merge: `panel-units:${panel.id}` }
+                  { merge: `panel-slots:${panel.id}` }
                 )
               }}
             />

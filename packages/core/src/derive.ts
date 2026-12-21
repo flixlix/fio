@@ -1,24 +1,24 @@
 import type {
   Cabinet,
   Floor,
-  Module,
   Panel,
-  Point,
   Port,
   Room,
   Site,
+  Switch,
+  Thing,
 } from "./schema"
 
-export type PlacedModule = {
-  module: Module
+export type PlacedSwitch = {
+  sw: Switch
   slot: number
   span: number
 }
 
 export type PanelRow = {
   row: number
-  modules: PlacedModule[]
-  usedUnits: number
+  switches: PlacedSwitch[]
+  usedSlots: number
   overflow: boolean
 }
 
@@ -26,17 +26,17 @@ export function layoutPanel(panel: Panel): PanelRow[] {
   const rows: PanelRow[] = []
   for (let row = 1; row <= panel.rowCount; row++) {
     let slot = 1
-    const placed: PlacedModule[] = []
-    for (const m of panel.modules) {
+    const placed: PlacedSwitch[] = []
+    for (const m of panel.switches) {
       if (m.row !== row) continue
-      placed.push({ module: m, slot, span: m.units })
-      slot += m.units
+      placed.push({ sw: m, slot, span: m.slots })
+      slot += m.slots
     }
     rows.push({
       row,
-      modules: placed,
-      usedUnits: slot - 1,
-      overflow: slot - 1 > panel.unitsPerRow,
+      switches: placed,
+      usedSlots: slot - 1,
+      overflow: slot - 1 > panel.slotsPerRow,
     })
   }
   return rows
@@ -70,22 +70,22 @@ export function findRoomByName(site: Site, name: string): RoomRef | null {
   return null
 }
 
-export function modulesById(panel: Panel): Map<string, Module> {
-  return new Map(panel.modules.map((m) => [m.id, m]))
+export function switchesById(panel: Panel): Map<string, Switch> {
+  return new Map(panel.switches.map((m) => [m.id, m]))
 }
 
-export function breakersUnder(panel: Panel, rcdId: string): Module[] {
-  return panel.modules.filter((m) => m.rcdId === rcdId)
+export function breakersUnder(panel: Panel, rcdId: string): Switch[] {
+  return panel.switches.filter((m) => m.rcdId === rcdId)
 }
 
-export function findModuleByCode(panel: Panel, code: string): Module | null {
+export function findSwitchByCode(panel: Panel, code: string): Switch | null {
   const key = code.trim().toUpperCase()
-  return panel.modules.find((m) => m.code.toUpperCase() === key) ?? null
+  return panel.switches.find((m) => m.code.toUpperCase() === key) ?? null
 }
 
-export type PointRef = {
-  point: Point
-  module: Module
+export type ThingRef = {
+  thing: Thing
+  sw: Switch
   panel: Panel
 }
 
@@ -94,10 +94,10 @@ export type PortRef = {
   cabinet: Cabinet
 }
 
-export function listPoints(site: Site): PointRef[] {
+export function listThings(site: Site): ThingRef[] {
   return site.panels.flatMap((panel) =>
-    panel.modules.flatMap((module) =>
-      module.points.map((point) => ({ point, module, panel }))
+    panel.switches.flatMap((sw) =>
+      sw.things.map((thing) => ({ thing, sw, panel }))
     )
   )
 }
@@ -118,8 +118,8 @@ export type SiteStats = {
   panels: number
   breakers: number
   rcds: number
-  points: number
-  breakersWithPoints: number
+  things: number
+  breakersWithThings: number
   breakersWithRcd: number
   cabinets: number
   ports: number
@@ -127,16 +127,16 @@ export type SiteStats = {
 }
 
 export function siteStats(site: Site): SiteStats {
-  const modules = site.panels.flatMap((p) => p.modules)
-  const breakers = modules.filter((m) => m.type === "breaker")
+  const switches = site.panels.flatMap((p) => p.switches)
+  const breakers = switches.filter((m) => m.type === "breaker")
   return {
     floors: site.floors.length,
     rooms: site.floors.reduce((n, f) => n + f.rooms.length, 0),
     panels: site.panels.length,
     breakers: breakers.length,
-    rcds: modules.filter((m) => m.type === "rcd").length,
-    points: modules.reduce((n, m) => n + m.points.length, 0),
-    breakersWithPoints: breakers.filter((m) => m.points.length > 0).length,
+    rcds: switches.filter((m) => m.type === "rcd").length,
+    things: switches.reduce((n, m) => n + m.things.length, 0),
+    breakersWithThings: breakers.filter((m) => m.things.length > 0).length,
     breakersWithRcd: breakers.filter((m) => m.rcdId !== null).length,
     cabinets: site.cabinets.length,
     ports: site.cabinets.reduce((n, c) => n + c.portCount, 0),

@@ -53,13 +53,13 @@ function sentTypes(sent: readonly ApplyOpsInput[]): string[][] {
 
 function withLabel(site: Site, index: number, label: string): Site {
   const next = structuredClone(site)
-  const module = must(next.panels[0]?.modules[index])
-  module.label = label
+  const sw = must(next.panels[0]?.switches[index])
+  sw.label = label
   return next
 }
 
 function labelOf(site: Site | null, index: number): string {
-  return must(site?.panels[0]?.modules[index]).label
+  return must(site?.panels[0]?.switches[index]).label
 }
 
 async function otherClientLabels(h: Harness, index: number, label: string) {
@@ -70,9 +70,9 @@ async function otherClientLabels(h: Harness, index: number, label: string) {
     clientMutationId: `other-${label}`,
     ops: [
       {
-        type: "module.update",
+        type: "switch.update",
         panelId: panel.id,
-        moduleId: must(panel.modules[index]).id,
+        switchId: must(panel.switches[index]).id,
         patch: { label },
       },
     ],
@@ -84,7 +84,7 @@ describe("site sync", () => {
     const h = harness()
     h.view.site = withLabel(h.view.site, 3, "Shed")
     await h.sync.sync()
-    expect(sentTypes(h.sent)).toStrictEqual([["module.update"]])
+    expect(sentTypes(h.sent)).toStrictEqual([["switch.update"]])
     expect(labelOf(await h.repo.get(h.view.site.id), 3)).toBe("Shed")
   })
 
@@ -104,19 +104,19 @@ describe("site sync", () => {
     const h = harness()
     const server = must(await h.repo.get(h.view.site.id))
     const panel = must(server.panels[0])
-    const moduleId = must(panel.modules[3]).id
+    const switchId = must(panel.switches[3]).id
     await h.repo.applyOps(server.id, {
       baseVersion: server.version,
       clientMutationId: "other-remove",
       ops: [
-        { type: "module.remove", panelId: panel.id, moduleIds: [moduleId] },
+        { type: "switch.remove", panelId: panel.id, switchIds: [switchId] },
       ],
     })
     h.view.site = withLabel(h.view.site, 3, "Shed")
     await h.sync.sync()
     expect(h.view.overwrites).toStrictEqual(["conflict"])
     expect(
-      h.view.site.panels[0]?.modules.filter((m) => m.id === moduleId)
+      h.view.site.panels[0]?.switches.filter((m) => m.id === switchId)
     ).toStrictEqual([])
   })
 

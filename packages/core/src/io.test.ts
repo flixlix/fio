@@ -49,8 +49,8 @@ describe("io", () => {
   it("imports the prototype format", () => {
     const site = importSite(JSON.stringify(prototypeExport))
     const panel = must(site.panels[0])
-    expect(panel.modules.map((m) => m.code)).toStrictEqual(["FI1", "F1"])
-    expect(panel.modules[1]?.rcdId).toBe(panel.modules[0]?.id)
+    expect(panel.switches.map((m) => m.code)).toStrictEqual(["FI1", "F1"])
+    expect(panel.switches[1]?.rcdId).toBe(panel.switches[0]?.id)
     expect(site.floors.map((f) => f.name)).toStrictEqual(["EG", "Other rooms"])
     expect(site.cabinets[0]?.portCount).toBe(8)
     expect(siteIssues(site).filter((i) => i.level === "error")).toStrictEqual(

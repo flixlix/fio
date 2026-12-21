@@ -16,13 +16,13 @@ enum Need: String, Hashable, CaseIterable {
 }
 
 enum Route: Hashable {
-    case module(String)
+    case sw(String)
     case port(cabinetID: String, n: Int)
     case room(String)
     case need(Need)
     case things(Need, roomID: String)
     case wholeRoom(Need, roomID: String)
-    case answer(Need, moduleID: String, pointIDs: [String])
+    case answer(Need, switchID: String, thingIDs: [String])
 }
 
 struct PrintRecord: Codable, Hashable {
@@ -130,14 +130,14 @@ final class AppModel {
         if sites.isEmpty { await start() }
         await select(site: link.site)
         guard siteID == link.site else {
-            notice = "This code points to a site that isn't available in the app yet."
+            notice = "This code is for a site that isn’t available in the app yet."
             return
         }
         guard let key = link.key, let index, let target = index.target(forKey: key) else { return }
         switch target {
-        case .module(let module):
+        case .sw(let sw):
             tab = .find
-            findPath = [.module(module.id)]
+            findPath = [.sw(sw.id)]
         case .port(let cabinetID, let n, _) where usesSingleStack:
             findPath = [.port(cabinetID: cabinetID, n: n)]
         case .port(let cabinetID, let n, _):
@@ -149,13 +149,13 @@ final class AppModel {
     func link(for route: Route? = nil) -> DeepLink? {
         guard let siteID else { return nil }
         switch route {
-        case .module(let id):
-            guard let module = index?.module(id: id) else { return DeepLink(site: siteID) }
-            return DeepLink(site: siteID, key: index?.key(for: module))
+        case .sw(let id):
+            guard let sw = index?.sw(id: id) else { return DeepLink(site: siteID) }
+            return DeepLink(site: siteID, key: index?.key(for: sw))
         case .port(let cabinetID, let n):
             return DeepLink(site: siteID, key: index?.key(forPort: n, cabinetID: cabinetID))
         case .answer(_, let id, _):
-            return link(for: .module(id))
+            return link(for: .sw(id))
         case .room, .need, .things, .wholeRoom, nil:
             return DeepLink(site: siteID)
         }

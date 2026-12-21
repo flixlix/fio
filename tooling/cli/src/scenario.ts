@@ -1,16 +1,16 @@
 import {
   SCHEMA_VERSION,
   expandCodes,
-  newModule,
+  newSwitch,
   parseSite,
 } from "@workspace/core"
 import type {
   Cabinet,
   Floor,
-  Module,
   Panel,
-  Point,
   Site,
+  Switch,
+  Thing,
 } from "@workspace/core"
 import { parse as parseYaml } from "yaml"
 
@@ -19,10 +19,10 @@ import { scenarioSchema } from "./scenario-schema"
 import type {
   CabinetSpec,
   FloorSpec,
-  ModuleObject,
-  ModuleSpec,
   PanelSpec,
   Scenario,
+  SwitchObject,
+  SwitchSpec,
 } from "./scenario-schema"
 
 type Context = {
@@ -31,7 +31,7 @@ type Context = {
   errors: string[]
 }
 
-type Pending = { module: Module; rcd: string | null }
+type Pending = { sw: Switch; rcd: string | null }
 
 const defaultUpdatedAt = "2026-01-01T00:00:00.000Z"
 
@@ -81,64 +81,60 @@ function buildFloor(context: Context, spec: FloorSpec): Floor {
   }
 }
 
-function modulePoints(context: Context, spec: ModuleObject): Point[] {
-  return spec.points.map((point) => ({
+function switchThings(context: Context, spec: SwitchObject): Thing[] {
+  return spec.things.map((thing) => ({
     id: claim(
       context,
-      point.id ?? null,
-      `pt_${slug(`${spec.code} ${point.name}`)}`
+      thing.id ?? null,
+      `pt_${slug(`${spec.code} ${thing.name}`)}`
     ),
-    name: point.name,
-    kind: point.kind,
+    name: thing.name,
+    kind: thing.kind,
     roomId: roomRef(
       context,
-      point.room ?? null,
-      `${spec.code} · ${point.name}`
+      thing.room ?? null,
+      `${spec.code} · ${thing.name}`
     ),
   }))
 }
 
-function moduleOverrides(spec: ModuleObject) {
-  const overrides: Partial<Omit<Module, "id">> = {}
+function switchOverrides(spec: SwitchObject) {
+  const overrides: Partial<Omit<Switch, "id">> = {}
   if (spec.type) overrides.type = spec.type
   if (typeof spec.rating === "string") overrides.rating = spec.rating
   if (typeof spec.label === "string") overrides.label = spec.label
-  if (typeof spec.units === "number") overrides.units = spec.units
+  if (typeof spec.slots === "number") overrides.slots = spec.slots
   return overrides
 }
 
-function buildModule(
+function buildSwitch(
   context: Context,
-  spec: ModuleObject,
+  spec: SwitchObject,
   row: number
 ): Pending {
-  const base = newModule(spec.code, row, moduleOverrides(spec))
-  const module: Module = {
+  const base = newSwitch(spec.code, row, switchOverrides(spec))
+  const sw: Switch = {
     ...base,
     id: claim(context, spec.id ?? null, `mod_${slug(spec.code)}`),
-    points: modulePoints(context, spec),
+    things: switchThings(context, spec),
   }
-  return { module, rcd: spec.rcd ?? null }
+  return { sw, rcd: spec.rcd ?? null }
 }
 
-function expandSpec(spec: ModuleSpec): ModuleObject[] {
+function expandSpec(spec: SwitchSpec): SwitchObject[] {
   if (typeof spec !== "string") return [spec]
-  return expandCodes(spec).map((code) => ({ code, points: [] }))
+  return expandCodes(spec).map((code) => ({ code, things: [] }))
 }
 
 function linkRcds(context: Context, pending: Pending[]) {
-  const byCode = new Map(
-    pending.map((p) => [p.module.code.toUpperCase(), p.module])
-  )
-  for (const { module, rcd } of pending) {
+  const byCode = new Map(pending.map((p) => [p.sw.code.toUpperCase(), p.sw]))
+  for (const { sw, rcd } of pending) {
     if (rcd === null) continue
     const target = byCode.get(rcd.trim().toUpperCase())
     if (target?.type === "rcd") {
-      module.rcdId = target.id
+      sw.rcdId = target.id
     } else {
-      context.errors.push(
-        `${module.code}: "${rcd}" is not an RCD in this panel`
-      )
+      context.errors.push(`${sw.code}: "${rcd}" is not an RCD in this panel`)
     }
   }
 }
@@ -147,7 +143,7 @@ function buildPanel(context: Context, spec: PanelSpec): Panel {
   const pending = spec.rows.flatMap((row, index) =>
     row
       .flatMap((entry) => expandSpec(entry))
-      .map((m) => buildModule(context, m, index + 1))
+      .map((m) => buildSwitch(context, m, index + 1))
   )
   linkRcds(context, pending)
   return {
@@ -155,8 +151,8 @@ function buildPanel(context: Context, spec: PanelSpec): Panel {
     name: spec.name,
     roomId: roomRef(context, spec.room ?? null, spec.name),
     rowCount: spec.rows.length,
-    unitsPerRow: spec.unitsPerRow,
-    modules: pending.map((p) => p.module),
+    slotsPerRow: spec.slotsPerRow,
+    switches: pending.map((p) => p.sw),
   }
 }
 

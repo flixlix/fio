@@ -1,6 +1,6 @@
 import * as React from "react"
-import { limits, moduleTypeLabels, moduleTypes } from "@workspace/core"
-import type { Module, ModuleType, Panel } from "@workspace/core"
+import { limits, switchTypeLabels, switchTypes } from "@workspace/core"
+import type { Panel, Switch, SwitchType } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   Field,
@@ -31,12 +31,12 @@ import {
 import { CommitInput, Stepper } from "./fields"
 import { END_OF_ROW } from "./panel-editor-hooks"
 
-type ModuleUpdate = (patch: Partial<Module>, merge?: string) => void
-export type ModuleMove = (row: number, index: number) => void
+type SwitchUpdate = (patch: Partial<Switch>, merge?: string) => void
+export type SwitchMove = (row: number, index: number) => void
 
-type FieldProps = { module: Module; update: ModuleUpdate }
+type FieldProps = { sw: Switch; update: SwitchUpdate }
 
-const ratingChoices: Record<ModuleType, string[]> = {
+const ratingChoices: Record<SwitchType, string[]> = {
   breaker: ["B6", "B10", "B13", "B16", "B20", "B32", "C16", "3×B16"],
   rcd: ["25 A 30 mA", "40 A 30 mA", "63 A 30 mA", "40 A 300 mA"],
   main: ["40 A", "63 A", "3×63 A"],
@@ -45,27 +45,27 @@ const ratingChoices: Record<ModuleType, string[]> = {
 
 const NO_RCD = "none"
 
-function rcdName(rcd: Module) {
+function rcdName(rcd: Switch) {
   return rcd.label === "" ? rcd.code : `${rcd.code} · ${rcd.label}`
 }
 
 export function CodeAndLabel({
   panel,
-  module,
+  sw,
   update,
 }: FieldProps & { panel: Panel }) {
   return (
     <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
       <Field>
-        <FieldLabel htmlFor="module-code">Code</FieldLabel>
+        <FieldLabel htmlFor="switch-code">Code</FieldLabel>
         <CommitInput
-          id="module-code"
-          value={module.code}
+          id="switch-code"
+          value={sw.code}
           autoCapitalize="characters"
           onCommit={(code) => {
-            const clash = panel.modules.some(
+            const clash = panel.switches.some(
               (m) =>
-                m.id !== module.id &&
+                m.id !== sw.id &&
                 m.code.toUpperCase() === code.trim().toUpperCase()
             )
             if (!clash) update({ code: code.trim() }, "code")
@@ -73,12 +73,12 @@ export function CodeAndLabel({
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor="module-label">Label</FieldLabel>
+        <FieldLabel htmlFor="switch-label">Label</FieldLabel>
         <CommitInput
-          id="module-label"
+          id="switch-label"
           allowEmpty
-          value={module.label}
-          placeholder={module.type === "breaker" ? "e.g. Kitchen sockets" : ""}
+          value={sw.label}
+          placeholder={sw.type === "breaker" ? "e.g. Kitchen sockets" : ""}
           onCommit={(label) => {
             update({ label }, "label")
           }}
@@ -88,8 +88,8 @@ export function CodeAndLabel({
   )
 }
 
-export function TypeField({ module, update }: FieldProps) {
-  const value = React.useMemo(() => [module.type], [module.type])
+export function TypeField({ sw, update }: FieldProps) {
+  const value = React.useMemo(() => [sw.type], [sw.type])
   return (
     <FieldSet>
       <FieldLegend variant="label">Type</FieldLegend>
@@ -99,15 +99,15 @@ export function TypeField({ module, update }: FieldProps) {
         deselectable={false}
         value={value}
         onValueChange={(v) => {
-          const type = moduleTypes.find((t) => t === v[0]) ?? module.type
-          if (type !== module.type) update({ type })
+          const type = switchTypes.find((t) => t === v[0]) ?? sw.type
+          if (type !== sw.type) update({ type })
         }}
         aria-label="Type"
         className="w-full"
       >
-        {moduleTypes.map((t) => (
+        {switchTypes.map((t) => (
           <ToggleGroupItem key={t} value={t} className="flex-1">
-            {moduleTypeLabels[t]}
+            {switchTypeLabels[t]}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -115,24 +115,24 @@ export function TypeField({ module, update }: FieldProps) {
   )
 }
 
-export function RatingField({ module, update }: FieldProps) {
+export function RatingField({ sw, update }: FieldProps) {
   return (
     <Field>
-      <FieldLabel htmlFor="module-rating">Rating</FieldLabel>
+      <FieldLabel htmlFor="switch-rating">Rating</FieldLabel>
       <CommitInput
-        id="module-rating"
+        id="switch-rating"
         allowEmpty
-        value={module.rating}
+        value={sw.rating}
         onCommit={(rating) => {
           update({ rating }, "rating")
         }}
       />
       <div className="flex flex-wrap gap-1.5">
-        {ratingChoices[module.type].map((r) => (
+        {ratingChoices[sw.type].map((r) => (
           <Button
             key={r}
             size="xs"
-            variant={module.rating === r ? "default" : "secondary"}
+            variant={sw.rating === r ? "default" : "secondary"}
             onClick={() => {
               update({ rating: r })
             }}
@@ -145,27 +145,23 @@ export function RatingField({ module, update }: FieldProps) {
   )
 }
 
-export function RcdField({
-  panel,
-  module,
-  update,
-}: FieldProps & { panel: Panel }) {
-  const rcds = panel.modules.filter((m) => m.type === "rcd")
+export function RcdField({ panel, sw, update }: FieldProps & { panel: Panel }) {
+  const rcds = panel.switches.filter((m) => m.type === "rcd")
   const items = React.useMemo(
     () => [
       { value: NO_RCD, label: "No RCD" },
-      ...panel.modules
+      ...panel.switches
         .filter((m) => m.type === "rcd")
         .map((r) => ({ value: r.id, label: rcdName(r) })),
     ],
-    [panel.modules]
+    [panel.switches]
   )
   return (
     <Field>
       <FieldLabel>Behind RCD</FieldLabel>
       <Select
         items={items}
-        value={module.rcdId ?? NO_RCD}
+        value={sw.rcdId ?? NO_RCD}
         onValueChange={(v) => {
           const picked = typeof v === "string" && v !== NO_RCD && v !== ""
           update({ rcdId: picked ? v : null })
@@ -195,15 +191,15 @@ export function RcdField({
 }
 
 function PositionButtons({
-  module,
+  sw,
   index,
   rowLength,
   move,
 }: {
-  module: Module
+  sw: Switch
   index: number
   rowLength: number
-  move: ModuleMove
+  move: SwitchMove
 }) {
   return (
     <div className="flex gap-1">
@@ -213,7 +209,7 @@ function PositionButtons({
         aria-label="Move left"
         disabled={index <= 0}
         onClick={() => {
-          move(module.row, index - 1)
+          move(sw.row, index - 1)
         }}
       >
         <RiArrowLeftLine />
@@ -224,7 +220,7 @@ function PositionButtons({
         aria-label="Move right"
         disabled={index >= rowLength - 1}
         onClick={() => {
-          move(module.row, index + 1)
+          move(sw.row, index + 1)
         }}
       >
         <RiArrowRightLine />
@@ -233,9 +229,9 @@ function PositionButtons({
         variant="outline"
         size="icon"
         aria-label="Move up a row"
-        disabled={module.row <= 1}
+        disabled={sw.row <= 1}
         onClick={() => {
-          move(module.row - 1, END_OF_ROW)
+          move(sw.row - 1, END_OF_ROW)
         }}
       >
         <RiArrowUpLine />
@@ -245,7 +241,7 @@ function PositionButtons({
         size="icon"
         aria-label="Move down a row"
         onClick={() => {
-          move(module.row + 1, END_OF_ROW)
+          move(sw.row + 1, END_OF_ROW)
         }}
       >
         <RiArrowDownLine />
@@ -256,32 +252,32 @@ function PositionButtons({
 
 export function WidthAndPosition({
   panel,
-  module,
+  sw,
   update,
   move,
-}: FieldProps & { panel: Panel; move: ModuleMove }) {
-  const rowModules = panel.modules.filter((m) => m.row === module.row)
-  const index = rowModules.findIndex((m) => m.id === module.id)
+}: FieldProps & { panel: Panel; move: SwitchMove }) {
+  const rowSwitches = panel.switches.filter((m) => m.row === sw.row)
+  const index = rowSwitches.findIndex((m) => m.id === sw.id)
   return (
     <div className="grid grid-cols-2 gap-4">
       <Field>
         <FieldLabel>Width</FieldLabel>
         <Stepper
-          label="Units"
-          value={module.units}
+          label="Slots"
+          value={sw.slots}
           min={1}
-          max={limits.units}
-          onChange={(units) => {
-            update({ units }, "units")
+          max={limits.slots}
+          onChange={(slots) => {
+            update({ slots }, "slots")
           }}
         />
       </Field>
       <Field>
         <FieldLabel>Position</FieldLabel>
         <PositionButtons
-          module={module}
+          sw={sw}
           index={index}
-          rowLength={rowModules.length}
+          rowLength={rowSwitches.length}
           move={move}
         />
       </Field>

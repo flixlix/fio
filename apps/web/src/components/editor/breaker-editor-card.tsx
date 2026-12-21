@@ -1,4 +1,4 @@
-import type { Module, Panel } from "@workspace/core"
+import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -12,34 +12,28 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
 
 import { useEditor } from "@/lib/editor"
-import { AddPoint } from "./circuit-editor-add"
-import { PointRow } from "./circuit-editor-point"
+import { AddThing } from "./breaker-editor-add"
+import { ThingRow } from "./breaker-editor-thing"
 import { DescribeBox } from "./describe-card"
 import { CommitInput } from "./fields"
 
-type CardProps = { panel: Panel; module: Module }
-type Update = (patch: Partial<Module>, merge: string) => void
+type CardProps = { panel: Panel; sw: Switch }
+type Update = (patch: Partial<Switch>, merge: string) => void
 
 const SPARE = "Spare"
 
-function CircuitHeader({
-  panel,
-  module,
-  update,
-}: CardProps & { update: Update }) {
-  const rcd = panel.modules.find((m) => m.id === module.rcdId)
-  const spare = module.label === SPARE
+function BreakerHeader({ panel, sw, update }: CardProps & { update: Update }) {
+  const rcd = panel.switches.find((m) => m.id === sw.rcdId)
+  const spare = sw.label === SPARE
   return (
     <CardHeader>
       <CardTitle className="flex items-center gap-2 text-xl">
-        <span className="tabular-nums">{module.code}</span>
-        {module.rating !== "" && (
-          <Badge variant="secondary">{module.rating}</Badge>
-        )}
+        <span className="tabular-nums">{sw.code}</span>
+        {sw.rating !== "" && <Badge variant="secondary">{sw.rating}</Badge>}
         {rcd && <Badge variant="outline">behind {rcd.code}</Badge>}
       </CardTitle>
       <CardDescription className="sr-only">
-        What {module.code} feeds
+        What {sw.code} feeds
       </CardDescription>
       <CardAction>
         <Button
@@ -57,23 +51,17 @@ function CircuitHeader({
   )
 }
 
-function LabelAndRating({
-  module,
-  update,
-}: {
-  module: Module
-  update: Update
-}) {
+function LabelAndRating({ sw, update }: { sw: Switch; update: Update }) {
   return (
     <FieldGroup>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
         <Field>
-          <FieldLabel htmlFor={`label-${module.id}`}>Label</FieldLabel>
+          <FieldLabel htmlFor={`label-${sw.id}`}>Label</FieldLabel>
           <CommitInput
-            id={`label-${module.id}`}
+            id={`label-${sw.id}`}
             allowEmpty
             className="h-10 sm:h-9"
-            value={module.label}
+            value={sw.label}
             placeholder="e.g. Kitchen sockets"
             onCommit={(label) => {
               update({ label }, "label")
@@ -81,12 +69,12 @@ function LabelAndRating({
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor={`rating-${module.id}`}>Rating</FieldLabel>
+          <FieldLabel htmlFor={`rating-${sw.id}`}>Rating</FieldLabel>
           <CommitInput
-            id={`rating-${module.id}`}
+            id={`rating-${sw.id}`}
             allowEmpty
             className="h-10 sm:h-9"
-            value={module.rating}
+            value={sw.rating}
             placeholder="B16"
             onCommit={(rating) => {
               update({ rating }, "rating")
@@ -98,51 +86,51 @@ function LabelAndRating({
   )
 }
 
-function PointList({ panel, module }: CardProps) {
+function ThingList({ panel, sw }: CardProps) {
   return (
     <section
       className="flex flex-col gap-2"
-      aria-label={`Things on ${module.code}`}
+      aria-label={`Things on ${sw.code}`}
     >
       <h3 className="text-sm font-medium">
         Lights, sockets and appliances{" "}
-        <Badge variant="secondary">{module.points.length}</Badge>
+        <Badge variant="secondary">{sw.things.length}</Badge>
       </h3>
-      {module.points.length > 0 && (
+      {sw.things.length > 0 && (
         <ul className="flex flex-col divide-y rounded-2xl border">
-          {module.points.map((p, i) => (
+          {sw.things.map((p, i) => (
             <li key={p.id}>
-              <PointRow panel={panel} module={module} point={p} index={i} />
+              <ThingRow panel={panel} sw={sw} thing={p} index={i} />
             </li>
           ))}
         </ul>
       )}
-      <AddPoint panel={panel} module={module} />
+      <AddThing panel={panel} sw={sw} />
     </section>
   )
 }
 
-export function CircuitCard({ panel, module }: CardProps) {
+export function BreakerCard({ panel, sw }: CardProps) {
   const { run } = useEditor()
   const update: Update = (patch, merge) => {
     run(
-      { type: "module.update", panelId: panel.id, moduleId: module.id, patch },
-      { merge: `${merge}:${module.id}` }
+      { type: "switch.update", panelId: panel.id, switchId: sw.id, patch },
+      { merge: `${merge}:${sw.id}` }
     )
   }
   return (
     <Card>
-      <CircuitHeader panel={panel} module={module} update={update} />
+      <BreakerHeader panel={panel} sw={sw} update={update} />
       <CardContent className="flex flex-col gap-6">
-        <LabelAndRating module={module} update={update} />
+        <LabelAndRating sw={sw} update={update} />
         <DescribeBox
-          id={`describe-${module.id}`}
-          scopeCode={module.code}
+          id={`describe-${sw.id}`}
+          scopeCode={sw.code}
           panelId={panel.id}
-          label={`What does ${module.code} feed?`}
+          label={`What does ${sw.code} feed?`}
           placeholder="e.g. the kitchen sockets and the dishwasher"
         />
-        <PointList panel={panel} module={module} />
+        <ThingList panel={panel} sw={sw} />
       </CardContent>
     </Card>
   )

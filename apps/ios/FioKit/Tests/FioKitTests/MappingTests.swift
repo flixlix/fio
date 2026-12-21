@@ -2,16 +2,16 @@ import Foundation
 import Testing
 @testable import FioKit
 
-func module(_ code: String, _ type: ModuleType = .breaker, row: Int, units: Int? = nil, points: [Point] = []) -> Module {
-    Module(id: "mod_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row, units: units ?? Codes.defaultUnits(type), rcdId: nil, points: points)
+func sw(_ code: String, _ type: SwitchType = .breaker, row: Int, slots: Int? = nil, things: [Thing] = []) -> Switch {
+    Switch(id: "mod_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row, slots: slots ?? Codes.defaultSlots(type), rcdId: nil, things: things)
 }
 
-func point(_ name: String, _ kind: PointKind = .light) -> Point {
-    Point(id: "pt_\(FioText.slug(name))", roomId: nil, name: name, kind: kind)
+func thing(_ name: String, _ kind: ThingKind = .light) -> Thing {
+    Thing(id: "pt_\(FioText.slug(name))", roomId: nil, name: name, kind: kind)
 }
 
-func panel(_ id: String = "panel_a", rows: Int, width: Int = 12, _ modules: [Module]) -> Panel {
-    Panel(id: id, name: "Main panel", roomId: nil, rowCount: rows, unitsPerRow: width, modules: modules)
+func panel(_ id: String = "panel_a", rows: Int, width: Int = 12, _ switches: [Switch]) -> Panel {
+    Panel(id: id, name: "Main panel", roomId: nil, rowCount: rows, slotsPerRow: width, switches: switches)
 }
 
 func site(_ panels: [Panel]) -> Site {
@@ -43,7 +43,7 @@ struct CodeTests {
     }
 
     @Test func defaultsMatchCore() {
-        #expect(ModuleType.allCases.map(Codes.defaultUnits) == [1, 2, 3, 1])
+        #expect(SwitchType.allCases.map(Codes.defaultSlots) == [1, 2, 3, 1])
         #expect(Codes.defaultRating(.rcd) == "40 A 30 mA")
         #expect(Codes.defaultRating(.other) == "")
     }
@@ -68,49 +68,49 @@ struct PositionTests {
     }
 
     @Test func oneRowHasNoRowName() {
-        let p = panel(rows: 1, [module("A1", row: 1), module("A2", row: 1)])
-        #expect(Position.describe(p.modules[1], in: p) == "The 2nd switch from the left.")
+        let p = panel(rows: 1, [sw("A1", row: 1), sw("A2", row: 1)])
+        #expect(Position.describe(p.switches[1], in: p) == "The 2nd switch from the left.")
     }
 
     @Test func threeRowsUseTopMiddleBottom() {
-        let p = panel(rows: 3, [module("A1", .main, row: 1), module("A10", .rcd, row: 2), module("A11", row: 2), module("A20", row: 3)])
-        #expect(Position.describe(p.modules[0], in: p) == "Top row, the 1st switch from the left.")
-        #expect(Position.describe(p.modules[2], in: p) == "Middle row, the 2nd switch from the left.")
-        #expect(Position.short(p.modules[2], in: p) == "middle row, 2nd from the left")
-        #expect(Position.describe(p.modules[3], in: p) == "Bottom row, the 1st switch from the left.")
+        let p = panel(rows: 3, [sw("A1", .main, row: 1), sw("A10", .rcd, row: 2), sw("A11", row: 2), sw("A20", row: 3)])
+        #expect(Position.describe(p.switches[0], in: p) == "Top row, the 1st switch from the left.")
+        #expect(Position.describe(p.switches[2], in: p) == "Middle row, the 2nd switch from the left.")
+        #expect(Position.short(p.switches[2], in: p) == "middle row, 2nd from the left")
+        #expect(Position.describe(p.switches[3], in: p) == "Bottom row, the 1st switch from the left.")
     }
 
     @Test func twoRowsHaveNoMiddle() {
-        let p = panel(rows: 2, [module("A1", row: 1), module("A2", row: 2)])
-        #expect(Position.describe(p.modules[1], in: p) == "Bottom row, the 1st switch from the left.")
+        let p = panel(rows: 2, [sw("A1", row: 1), sw("A2", row: 2)])
+        #expect(Position.describe(p.switches[1], in: p) == "Bottom row, the 1st switch from the left.")
     }
 
     @Test func eightRowsCountRows() {
-        let p = panel(rows: 8, [module("A1", row: 5)])
-        #expect(Position.describe(p.modules[0], in: p) == "Row 5 of 8, the 1st switch from the left.")
+        let p = panel(rows: 8, [sw("A1", row: 5)])
+        #expect(Position.describe(p.switches[0], in: p) == "Row 5 of 8, the 1st switch from the left.")
         #expect(Position.stepper(5, of: 8) == "Row 5 of 8")
     }
 
-    @Test func countsModulesNotSlots() {
-        let p = panel(rows: 1, width: 24, [module("A1", .main, row: 1), module("A2", .rcd, row: 1), module("A3", row: 1)])
-        #expect(Position.describe(p.modules[2], in: p) == "The 3rd switch from the left.")
+    @Test func countsSwitchesNotSlots() {
+        let p = panel(rows: 1, width: 24, [sw("A1", .main, row: 1), sw("A2", .rcd, row: 1), sw("A3", row: 1)])
+        #expect(Position.describe(p.switches[2], in: p) == "The 3rd switch from the left.")
     }
 
     @Test func wideRows() {
-        let mods = (1...24).map { module("A\($0)", row: 1) }
+        let mods = (1...24).map { sw("A\($0)", row: 1) }
         let p = panel(rows: 1, width: 24, mods)
-        #expect(Position.short(p.modules[23], in: p) == "24th from the left")
+        #expect(Position.short(p.switches[23], in: p) == "24th from the left")
     }
 }
 
 struct MappingTests {
     let p = panel(rows: 2, [
-        module("A1", .main, row: 1),
-        module("A2", .rcd, row: 1),
-        module("A3", row: 1, points: [point("Hall light")]),
-        module("A4", row: 1),
-        module("A5", .other, row: 1),
-        module("A6", row: 2),
+        sw("A1", .main, row: 1),
+        sw("A2", .rcd, row: 1),
+        sw("A3", row: 1, things: [thing("Hall light")]),
+        sw("A4", row: 1),
+        sw("A5", .other, row: 1),
+        sw("A6", row: 2),
     ])
 
     @Test func nextSwitchSkipsMainRCDAndMapped() {
@@ -127,36 +127,36 @@ struct MappingTests {
     }
 
     @Test func nextSwitchFinishesOnePanelThenOffersTheNext() {
-        let second = panel("panel_b", rows: 1, [module("B1", row: 1)])
+        let second = panel("panel_b", rows: 1, [sw("B1", row: 1)])
         let done = MappingState(checked: ["mod_a4", "mod_a5", "mod_a6"])
         let m = Mapping(site: site([p, second]), state: done)
-        #expect(m.nextSwitch(preferring: "panel_a") == ModuleRef(panelId: "panel_b", moduleId: "mod_b1"))
+        #expect(m.nextSwitch(preferring: "panel_a") == SwitchRef(panelId: "panel_b", switchId: "mod_b1"))
         let fresh = Mapping(site: site([p, second]), state: MappingState())
-        #expect(fresh.nextSwitch(preferring: "panel_b")?.moduleId == "mod_b1")
-        #expect(fresh.nextSwitch(preferring: nil)?.moduleId == "mod_a4")
+        #expect(fresh.nextSwitch(preferring: "panel_b")?.switchId == "mod_b1")
+        #expect(fresh.nextSwitch(preferring: nil)?.switchId == "mod_a4")
     }
 
     @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenMainAndRCDs() {
         let m = Mapping(site: site([p]), state: MappingState(checked: ["mod_a5"]))
-        let codes = m.flipOrder(hunch: ModuleRef(panelId: "panel_a", moduleId: "mod_a6")).compactMap { m.site.module($0)?.code }
+        let codes = m.flipOrder(hunch: SwitchRef(panelId: "panel_a", switchId: "mod_a6")).compactMap { m.site.sw($0)?.code }
         #expect(codes == ["A6", "A4", "A3", "A5", "A1", "A2"])
-        let noHunch = m.flipOrder().compactMap { m.site.module($0)?.code }
+        let noHunch = m.flipOrder().compactMap { m.site.sw($0)?.code }
         #expect(noHunch == ["A4", "A6", "A3", "A5", "A1", "A2"])
     }
 
     @Test func findsTheOwnerOfANamedThing() {
         let m = Mapping(site: site([p]), state: MappingState())
-        #expect(m.owner(ofPointNamed: " hall LIGHT ")?.0.moduleId == "mod_a3")
-        #expect(m.owner(ofPointNamed: "Garden light") == nil)
+        #expect(m.owner(ofThingNamed: " hall LIGHT ")?.0.switchId == "mod_a3")
+        #expect(m.owner(ofThingNamed: "Garden light") == nil)
     }
 
     @Test func openItems() {
         let thing = PendingThing(id: "pt_tv", name: "Socket behind the TV", kind: .socket)
         let m = Mapping(site: site([p]), state: MappingState(checked: ["mod_a4"], pending: [thing]))
         #expect(m.open == [
-            .nothingAttached(ModuleRef(panelId: "panel_a", moduleId: "mod_a4"), code: "A4"),
-            .notChecked(ModuleRef(panelId: "panel_a", moduleId: "mod_a5"), code: "A5"),
-            .notChecked(ModuleRef(panelId: "panel_a", moduleId: "mod_a6"), code: "A6"),
+            .nothingAttached(SwitchRef(panelId: "panel_a", switchId: "mod_a4"), code: "A4"),
+            .notChecked(SwitchRef(panelId: "panel_a", switchId: "mod_a5"), code: "A5"),
+            .notChecked(SwitchRef(panelId: "panel_a", switchId: "mod_a6"), code: "A6"),
             .thingWithoutSwitch(thing),
         ])
     }
@@ -170,24 +170,24 @@ struct MappingTests {
 
 struct RowFillTests {
     @Test func addsWithTheNextCodeAndDefaultWidth() {
-        let fill = RowFill(panel: panel(rows: 3, [module("A1", .main, row: 1)]), letter: "A")
+        let fill = RowFill(panel: panel(rows: 3, [sw("A1", .main, row: 1)]), letter: "A")
         let rcd = fill.make(.rcd, row: 1)
         #expect(rcd.code == "A2")
-        #expect(rcd.units == 2)
+        #expect(rcd.slots == 2)
         #expect(rcd.rating == "40 A 30 mA")
-        #expect(fill.freeUnits(inRow: 1) == 9)
+        #expect(fill.freeSlots(inRow: 1) == 9)
     }
 
     @Test func fillTheRestUsesEveryFreeSlot() {
-        let fill = RowFill(panel: panel(rows: 3, [module("A1", .main, row: 1), module("A2", .rcd, row: 1)]), letter: "A")
+        let fill = RowFill(panel: panel(rows: 3, [sw("A1", .main, row: 1), sw("A2", .rcd, row: 1)]), letter: "A")
         #expect(fill.fillRest(row: 1).map(\.code) == ["A3", "A4", "A5", "A6", "A7", "A8", "A9"])
         #expect(fill.fillRest(row: 2).count == 12)
     }
 
     @Test func widthChangeCannotOverfill() {
-        let p = panel(rows: 1, width: 4, [module("A1", row: 1), module("A2", .rcd, row: 1)])
+        let p = panel(rows: 1, width: 4, [sw("A1", row: 1), sw("A2", .rcd, row: 1)])
         let fill = RowFill(panel: p, letter: "A")
-        #expect(fill.allowedUnits(for: p.modules[1]) == 1...3)
+        #expect(fill.allowedSlots(for: p.switches[1]) == 1...3)
         #expect(!fill.canAdd(.rcd, row: 1))
         #expect(fill.canAdd(.breaker, row: 1))
     }
@@ -196,53 +196,53 @@ struct RowFillTests {
 struct OpTests {
     func base() -> Site {
         var s = Site.new(name: "Home")
-        s.panels = [panel(rows: 2, [module("A1", row: 1), module("A2", row: 2)])]
+        s.panels = [panel(rows: 2, [sw("A1", row: 1), sw("A2", row: 2)])]
         return s
     }
 
-    @Test func roomAddAndRemoveUnlinksPoints() throws {
+    @Test func roomAddAndRemoveUnlinksThings() throws {
         var s = base()
         let floor = s.floors[0].id
         try s.apply(.roomAdd(floorId: floor, room: Room(id: "room_k", name: "Kitchen")))
-        var p = point("Kitchen light")
+        var p = thing("Kitchen light")
         p.roomId = "room_k"
-        try s.apply(.pointAdd(panelId: "panel_a", moduleId: "mod_a1", points: [p]))
+        try s.apply(.thingAdd(panelId: "panel_a", switchId: "mod_a1", things: [p]))
         try s.apply(.roomRemove(roomId: "room_k"))
         #expect(s.floors[0].rooms.isEmpty)
-        #expect(s.panels[0].modules[0].points[0].roomId == nil)
+        #expect(s.panels[0].switches[0].things[0].roomId == nil)
     }
 
-    @Test func pointAddRejectsUnknownRoom() {
+    @Test func thingAddRejectsUnknownRoom() {
         var s = base()
-        var p = point("Lamp")
+        var p = thing("Lamp")
         p.roomId = "room_missing"
-        #expect(throws: OpError.self) { try s.apply(.pointAdd(panelId: "panel_a", moduleId: "mod_a1", points: [p])) }
+        #expect(throws: OpError.self) { try s.apply(.thingAdd(panelId: "panel_a", switchId: "mod_a1", things: [p])) }
     }
 
-    @Test func moduleAddKeepsRowOrderAndGrowsRows() throws {
+    @Test func switchAddKeepsRowOrderAndGrowsRows() throws {
         var s = base()
-        try s.apply(.moduleAdd(panelId: "panel_a", modules: [module("A3", row: 1), module("A4", row: 3)]))
-        #expect(s.panels[0].modules.map(\.code) == ["A1", "A3", "A2", "A4"])
+        try s.apply(.switchAdd(panelId: "panel_a", switches: [sw("A3", row: 1), sw("A4", row: 3)]))
+        #expect(s.panels[0].switches.map(\.code) == ["A1", "A3", "A2", "A4"])
         #expect(s.panels[0].rowCount == 3)
     }
 
     @Test func panelUpdateClampsRows() throws {
         var s = base()
-        try s.apply(.panelUpdate(panelId: "panel_a", patch: PanelPatch(rowCount: 1, unitsPerRow: 18)))
-        #expect(s.panels[0].modules.allSatisfy { $0.row == 1 })
-        #expect(s.panels[0].unitsPerRow == 18)
+        try s.apply(.panelUpdate(panelId: "panel_a", patch: PanelPatch(rowCount: 1, slotsPerRow: 18)))
+        #expect(s.panels[0].switches.allSatisfy { $0.row == 1 })
+        #expect(s.panels[0].slotsPerRow == 18)
     }
 
-    @Test func pointMoveAndRemove() throws {
+    @Test func thingMoveAndRemove() throws {
         var s = base()
-        try s.apply(.pointAdd(panelId: "panel_a", moduleId: "mod_a1", points: [point("TV", .socket)]))
-        try s.apply(.pointMove(panelId: "panel_a", pointId: "pt_tv", toModuleId: "mod_a2", index: 0))
-        #expect(s.panels[0].modules[0].points.isEmpty)
-        #expect(s.panels[0].modules[1].points.map(\.name) == ["TV"])
-        try s.apply(.pointUpdate(panelId: "panel_a", moduleId: "mod_a2", pointId: "pt_tv", patch: PointPatch(kind: .appliance)))
-        #expect(s.panels[0].modules[1].points[0].kind == .appliance)
-        try s.apply(.pointRemove(panelId: "panel_a", moduleId: "mod_a2", pointId: "pt_tv"))
-        #expect(s.panels[0].modules[1].points.isEmpty)
+        try s.apply(.thingAdd(panelId: "panel_a", switchId: "mod_a1", things: [thing("TV", .socket)]))
+        try s.apply(.thingMove(panelId: "panel_a", thingId: "pt_tv", toSwitchId: "mod_a2", index: 0))
+        #expect(s.panels[0].switches[0].things.isEmpty)
+        #expect(s.panels[0].switches[1].things.map(\.name) == ["TV"])
+        try s.apply(.thingUpdate(panelId: "panel_a", switchId: "mod_a2", thingId: "pt_tv", patch: ThingPatch(kind: .appliance)))
+        #expect(s.panels[0].switches[1].things[0].kind == .appliance)
+        try s.apply(.thingRemove(panelId: "panel_a", switchId: "mod_a2", thingId: "pt_tv"))
+        #expect(s.panels[0].switches[1].things.isEmpty)
     }
 
     @Test func floorsAndSiteName() throws {
@@ -256,13 +256,13 @@ struct OpTests {
         #expect(s.floors.map(\.name) == ["Basement", "Upstairs"])
     }
 
-    @Test func moduleUpdateAndRemove() throws {
+    @Test func switchUpdateAndRemove() throws {
         var s = base()
-        try s.apply(.moduleUpdate(panelId: "panel_a", moduleId: "mod_a1", patch: ModulePatch(units: 2)))
-        #expect(s.panels[0].modules[0].units == 2)
-        try s.apply(.moduleRemove(panelId: "panel_a", moduleIds: ["mod_a1"]))
-        #expect(s.panels[0].modules.map(\.code) == ["A2"])
-        #expect(SiteOp.moduleRemove(panelId: "", moduleIds: []).type == "module.remove")
+        try s.apply(.switchUpdate(panelId: "panel_a", switchId: "mod_a1", patch: SwitchPatch(slots: 2)))
+        #expect(s.panels[0].switches[0].slots == 2)
+        try s.apply(.switchRemove(panelId: "panel_a", switchIds: ["mod_a1"]))
+        #expect(s.panels[0].switches.map(\.code) == ["A2"])
+        #expect(SiteOp.switchRemove(panelId: "", switchIds: []).type == "switch.remove")
     }
 
     @Test func suggestionsComeFromTheUsersOwnNames() {

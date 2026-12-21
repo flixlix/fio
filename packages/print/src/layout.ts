@@ -1,7 +1,7 @@
 import { layoutPanel } from "@workspace/core"
 import type { Panel } from "@workspace/core"
 
-export const moduleWidthMm = 17.5
+export const switchWidthMm = 17.5
 export const stripHeightMm = 14
 export const printableWidthMm = 270
 
@@ -44,10 +44,10 @@ function splitToWidth(cells: StripCell[]): StripCell[][] {
 export function panelStrips(panel: Panel): Strip[] {
   return layoutPanel(panel).flatMap((row) =>
     splitToWidth(
-      row.modules.map((placed) => ({
-        code: placed.module.code,
-        label: placed.module.label,
-        widthMm: placed.span * moduleWidthMm,
+      row.switches.map((placed) => ({
+        code: placed.sw.code,
+        label: placed.sw.label,
+        widthMm: placed.span * switchWidthMm,
       }))
     ).map((cells, index) => ({
       panelName: panel.name,

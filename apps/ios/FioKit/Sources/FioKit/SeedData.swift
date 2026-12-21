@@ -8,121 +8,121 @@ public enum SeedData {
 
     public static var home: Site {
         var sequence = 0
-        func points(_ list: [(String, String, PointKind)]) -> [Point] {
+        func things(_ list: [(String, String, ThingKind)]) -> [Thing] {
             list.map { room, name, kind in
                 sequence += 1
-                return Point(id: "pt_seed" + String(format: "%03d", sequence), roomId: "room_\(room)", name: name, kind: kind)
+                return Thing(id: "pt_seed" + String(format: "%03d", sequence), roomId: "room_\(room)", name: name, kind: kind)
             }
         }
-        func module(
+        func sw(
             _ code: String,
             _ row: Int,
-            _ type: ModuleType,
+            _ type: SwitchType,
             _ rating: String,
             _ label: String,
             _ rcd: String?,
-            _ list: [(String, String, PointKind)] = [],
-            units: Int? = nil
-        ) -> Module {
-            Module(
+            _ list: [(String, String, ThingKind)] = [],
+            slots: Int? = nil
+        ) -> Switch {
+            Switch(
                 id: "mod_\(code.lowercased())",
                 code: code,
                 type: type,
                 rating: rating,
                 label: label,
                 row: row,
-                units: units ?? (type == .rcd ? 2 : type == .main ? 3 : 1),
+                slots: slots ?? (type == .rcd ? 2 : type == .main ? 3 : 1),
                 rcdId: rcd.map { "mod_\($0.lowercased())" },
-                points: points(list)
+                things: things(list)
             )
         }
         func port(_ n: Int, _ room: String?, _ jack: String, _ device: String, _ poe: Bool = false) -> Port {
             Port(n: n, roomId: room.map { "room_\($0)" }, jack: jack, device: device, poe: poe)
         }
 
-        let modules = [
-            module("Q1", 1, .main, "63 A", "Main switch", nil),
-            module("SPD", 1, .other, "Type 2", "Surge protection", nil, units: 1),
-            module("FI1", 1, .rcd, "40 A 30 mA", "RCD ground floor", nil),
-            module("F1", 1, .breaker, "B16", "Kitchen sockets", "FI1", [
+        let switches = [
+            sw("Q1", 1, .main, "63 A", "Main switch", nil),
+            sw("SPD", 1, .other, "Type 2", "Surge protection", nil, slots: 1),
+            sw("FI1", 1, .rcd, "40 A 30 mA", "RCD ground floor", nil),
+            sw("F1", 1, .breaker, "B16", "Kitchen sockets", "FI1", [
                 ("kitchen", "Counter sockets left", .socket),
                 ("kitchen", "Counter sockets right", .socket),
                 ("kitchen", "Coffee machine", .appliance)
             ]),
-            module("F2", 1, .breaker, "B16", "Dishwasher", "FI1", [
+            sw("F2", 1, .breaker, "B16", "Dishwasher", "FI1", [
                 ("kitchen", "Dishwasher", .appliance)
             ]),
-            module("F3", 1, .breaker, "3×B16", "Cooktop", "FI1", [
+            sw("F3", 1, .breaker, "3×B16", "Cooktop", "FI1", [
                 ("kitchen", "Induction cooktop", .appliance)
-            ], units: 3),
-            module("F4", 1, .breaker, "B16", "Oven", "FI1", [
+            ], slots: 3),
+            sw("F4", 1, .breaker, "B16", "Oven", "FI1", [
                 ("kitchen", "Oven", .appliance)
             ]),
-            module("FI2", 2, .rcd, "40 A 30 mA", "RCD first floor & basement", nil),
-            module("F5", 2, .breaker, "B10", "Ground floor lights", "FI1", [
+            sw("FI2", 2, .rcd, "40 A 30 mA", "RCD first floor & basement", nil),
+            sw("F5", 2, .breaker, "B10", "Ground floor lights", "FI1", [
                 ("hall", "Ceiling light", .light),
                 ("kitchen", "Ceiling spots", .light),
                 ("living", "Ceiling light", .light),
                 ("dining", "Pendant over table", .light),
                 ("wc", "Mirror light", .light)
             ]),
-            module("F6", 2, .breaker, "B16", "Living & dining sockets", "FI1", [
+            sw("F6", 2, .breaker, "B16", "Living & dining sockets", "FI1", [
                 ("living", "TV wall sockets", .socket),
                 ("living", "Sofa sockets", .socket),
                 ("dining", "Sockets", .socket),
                 ("hall", "Sockets", .socket)
             ]),
-            module("F7", 2, .breaker, "B16", "Terrace", "FI1", [
+            sw("F7", 2, .breaker, "B16", "Terrace", "FI1", [
                 ("terrace", "Outdoor socket", .socket),
                 ("terrace", "Wall lights", .light)
             ]),
-            module("F8", 2, .breaker, "B10", "First floor lights", "FI2", [
+            sw("F8", 2, .breaker, "B10", "First floor lights", "FI2", [
                 ("landing", "Ceiling light", .light),
                 ("bedroom", "Ceiling light", .light),
                 ("kids", "Ceiling light", .light),
                 ("office", "Ceiling light", .light)
             ]),
-            module("F9", 2, .breaker, "B16", "Bedroom & kids' sockets", "FI2", [
+            sw("F9", 2, .breaker, "B16", "Bedroom & kids' sockets", "FI2", [
                 ("bedroom", "Bedside sockets", .socket),
                 ("kids", "Sockets", .socket)
             ]),
-            module("F10", 2, .breaker, "B16", "Bathroom", "FI2", [
+            sw("F10", 2, .breaker, "B16", "Bathroom", "FI2", [
                 ("bath", "Mirror light", .light),
                 ("bath", "Ceiling spots", .light),
                 ("bath", "Sockets by the sink", .socket),
                 ("bath", "Towel heater", .appliance)
             ]),
-            module("F11", 2, .breaker, "B16", "Office", "FI2", [
+            sw("F11", 2, .breaker, "B16", "Office", "FI2", [
                 ("office", "Desk sockets", .socket),
                 ("office", "Printer", .appliance)
             ]),
-            module("F12", 3, .breaker, "B16", "Washing machine", "FI2", [
+            sw("F12", 3, .breaker, "B16", "Washing machine", "FI2", [
                 ("laundry", "Washing machine", .appliance)
             ]),
-            module("F13", 3, .breaker, "B16", "Dryer", "FI2", [
+            sw("F13", 3, .breaker, "B16", "Dryer", "FI2", [
                 ("laundry", "Dryer", .appliance)
             ]),
-            module("F14", 3, .breaker, "B10", "Basement lights", "FI2", [
+            sw("F14", 3, .breaker, "B10", "Basement lights", "FI2", [
                 ("utility", "Ceiling light", .light),
                 ("laundry", "Ceiling light", .light),
                 ("workshop", "Strip lights", .light)
             ]),
-            module("F15", 3, .breaker, "B16", "Workshop sockets", "FI2", [
+            sw("F15", 3, .breaker, "B16", "Workshop sockets", "FI2", [
                 ("workshop", "Workbench sockets", .socket),
                 ("workshop", "Freezer", .appliance)
             ]),
-            module("F16", 3, .breaker, "B16", "Heating", nil, [
+            sw("F16", 3, .breaker, "B16", "Heating", nil, [
                 ("utility", "Heat pump controller", .appliance),
                 ("utility", "Circulation pump", .appliance)
             ]),
-            module("F17", 3, .breaker, "B16", "Network cabinet", nil, [
+            sw("F17", 3, .breaker, "B16", "Network cabinet", nil, [
                 ("utility", "Network cabinet sockets", .socket)
             ]),
-            module("F18", 3, .breaker, "B6", "Doorbell & smoke detectors", nil, [
+            sw("F18", 3, .breaker, "B6", "Doorbell & smoke detectors", nil, [
                 ("hall", "Doorbell transformer", .appliance),
                 ("landing", "Smoke detector base", .appliance)
             ]),
-            module("F19", 3, .breaker, "B16", "Spare", "FI2")
+            sw("F19", 3, .breaker, "B16", "Spare", "FI2")
         ]
 
         return Site(
@@ -152,7 +152,7 @@ public enum SeedData {
                 ])
             ],
             panels: [
-                Panel(id: "panel_main", name: "Main panel", roomId: "room_utility", rowCount: 3, unitsPerRow: 12, modules: modules)
+                Panel(id: "panel_main", name: "Main panel", roomId: "room_utility", rowCount: 3, slotsPerRow: 12, switches: switches)
             ],
             cabinets: [
                 Cabinet(id: "cab_main", name: "Network cabinet", roomId: "room_utility", portCount: 24, ports: [
@@ -187,15 +187,15 @@ public enum SeedData {
                 ])
             ],
             panels: [
-                Panel(id: "panel_garden", name: "Sub-panel", roomId: "room_gh_storage", rowCount: 1, unitsPerRow: 8, modules: [
-                    Module(id: "mod_gh_fi1", code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "RCD", row: 1, units: 2, rcdId: nil, points: []),
-                    Module(id: "mod_gh_f1", code: "F1", type: .breaker, rating: "B16", label: "Workshop sockets", row: 1, units: 1, rcdId: "mod_gh_fi1", points: [
-                        Point(id: "pt_gh001", roomId: "room_gh_workshop", name: "Workbench sockets", kind: .socket),
-                        Point(id: "pt_gh002", roomId: "room_gh_workshop", name: "Table saw", kind: .appliance)
+                Panel(id: "panel_garden", name: "Sub-panel", roomId: "room_gh_storage", rowCount: 1, slotsPerRow: 8, switches: [
+                    Switch(id: "mod_gh_fi1", code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "RCD", row: 1, slots: 2, rcdId: nil, things: []),
+                    Switch(id: "mod_gh_f1", code: "F1", type: .breaker, rating: "B16", label: "Workshop sockets", row: 1, slots: 1, rcdId: "mod_gh_fi1", things: [
+                        Thing(id: "pt_gh001", roomId: "room_gh_workshop", name: "Workbench sockets", kind: .socket),
+                        Thing(id: "pt_gh002", roomId: "room_gh_workshop", name: "Table saw", kind: .appliance)
                     ]),
-                    Module(id: "mod_gh_f2", code: "F2", type: .breaker, rating: "B10", label: "Lights", row: 1, units: 1, rcdId: "mod_gh_fi1", points: [
-                        Point(id: "pt_gh003", roomId: "room_gh_workshop", name: "Ceiling light", kind: .light),
-                        Point(id: "pt_gh004", roomId: "room_gh_storage", name: "Ceiling light", kind: .light)
+                    Switch(id: "mod_gh_f2", code: "F2", type: .breaker, rating: "B10", label: "Lights", row: 1, slots: 1, rcdId: "mod_gh_fi1", things: [
+                        Thing(id: "pt_gh003", roomId: "room_gh_workshop", name: "Ceiling light", kind: .light),
+                        Thing(id: "pt_gh004", roomId: "room_gh_storage", name: "Ceiling light", kind: .light)
                     ])
                 ])
             ],

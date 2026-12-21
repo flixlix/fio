@@ -22,16 +22,16 @@ private struct WayMenu: ViewModifier {
 }
 
 struct NextSwitchView: View {
-    let requested: ModuleRef?
+    let requested: SwitchRef?
 
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
-    @State private var picked: ModuleRef?
+    @State private var picked: SwitchRef?
     @State private var usedRequest = false
     @State private var panelID: String?
     @State private var picking = false
 
-    private var target: ModuleRef? {
+    private var target: SwitchRef? {
         if let picked { return picked }
         if let requested, !usedRequest { return requested }
         return editor.progress.nextSwitch(preferring: panelID)
@@ -43,7 +43,7 @@ struct NextSwitchView: View {
         let mapped = progress.mappedCount()
         let ref = target
         let panel = ref.flatMap { editor.site.panel(id: $0.panelId) }
-        let module = ref.flatMap { editor.site.module($0) }
+        let sw = ref.flatMap { editor.site.sw($0) }
         let finishedPanel = panelChange(to: ref)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -54,19 +54,19 @@ struct NextSwitchView: View {
                 )
                 if let finishedPanel, let panel {
                     DoneCard(title: "\(finishedPanel.name) is done", text: "Next is \(panel.name). Go to that panel and keep going.")
-                } else if let panel, let module {
+                } else if let panel, let sw {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Next up").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
-                        Text("Switch off \(module.code)").fioHeading(.largeTitle)
-                        Text(Position.describe(module, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
+                        Text("Switch off \(sw.code)").fioHeading(.largeTitle)
+                        Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                     }
                     RowStrip(
                         panel: panel,
-                        row: module.row,
-                        state: { $0.id == module.id ? .off : editor.state(of: $0) },
-                        focus: module.id
+                        row: sw.row,
+                        state: { $0.id == sw.id ? .off : editor.state(of: $0) },
+                        focus: sw.id
                     )
-                    StepCard(steps: ["Flip \(module.code) down", "Walk around and note what went dead"])
+                    StepCard(steps: ["Flip \(sw.code) down", "Walk around and note what went dead"])
                 } else {
                     DoneCard(title: "Every switch is mapped", text: "Each switch has been switched off and checked. See what’s left, or close.")
                 }
@@ -81,8 +81,8 @@ struct NextSwitchView: View {
         .flowBottomBar {
             if finishedPanel != nil, let ref {
                 PrimaryButton("Go on with \(panel?.name ?? "the next panel")") { panelID = ref.panelId }
-            } else if let ref, let module {
-                PrimaryButton("\(module.code) is off, start walking") {
+            } else if let ref, let sw {
+                PrimaryButton("\(sw.code) is off, start walking") {
                     usedRequest = true
                     picked = nil
                     panelID = ref.panelId
@@ -101,7 +101,7 @@ struct NextSwitchView: View {
         }
     }
 
-    private func panelChange(to ref: ModuleRef?) -> Panel? {
+    private func panelChange(to ref: SwitchRef?) -> Panel? {
         guard let ref, let panelID, ref.panelId != panelID, picked == nil else { return nil }
         guard let previous = editor.site.panel(id: panelID), editor.progress.totalCount(in: previous) > 0 else { return nil }
         return previous
@@ -126,13 +126,13 @@ private struct DoneCard: View {
 
 private struct PickSwitchSheet: View {
     let site: Site
-    let state: (Module) -> SwitchState
-    let onPick: (ModuleRef) -> Void
+    let state: (Switch) -> SwitchState
+    let onPick: (SwitchRef) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var selection: ModuleRef?
+    @State private var selection: SwitchRef?
 
-    init(site: Site, current: ModuleRef?, state: @escaping (Module) -> SwitchState, onPick: @escaping (ModuleRef) -> Void) {
+    init(site: Site, current: SwitchRef?, state: @escaping (Switch) -> SwitchState, onPick: @escaping (SwitchRef) -> Void) {
         self.site = site
         self.state = state
         self.onPick = onPick
@@ -144,8 +144,8 @@ private struct PickSwitchSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     SwitchPicker(site: site, selection: $selection, state: state)
-                    if let selection, let module = site.module(selection), let panel = site.panel(id: selection.panelId) {
-                        Text("\(module.code) · \(Position.words(module, in: panel))")
+                    if let selection, let sw = site.sw(selection), let panel = site.panel(id: selection.panelId) {
+                        Text("\(sw.code) · \(Position.words(sw, in: panel))")
                             .font(.fio(.subheadline, .semibold))
                     }
                 }
@@ -173,25 +173,25 @@ private struct PickSwitchSheet: View {
 }
 
 struct WalkView: View {
-    let ref: ModuleRef
+    let ref: SwitchRef
 
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
     @State private var name = ""
-    @State private var kind: PointKind?
+    @State private var kind: ThingKind?
     @State private var moveAsk: MoveAsk?
-    @State private var roomFor: Point?
+    @State private var roomFor: Thing?
     @FocusState private var nameFocused: Bool
 
     private struct MoveAsk: Identifiable {
-        var point: Point
-        var from: ModuleRef
+        var thing: Thing
+        var from: SwitchRef
         var code: String
-        var id: String { point.id }
+        var id: String { thing.id }
     }
 
-    private var module: Module? { editor.site.module(ref) }
-    private var code: String { module?.code ?? "" }
+    private var sw: Switch? { editor.site.sw(ref) }
+    private var code: String { sw?.code ?? "" }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var pendingMatch: PendingThing? {
@@ -204,7 +204,7 @@ struct WalkView: View {
     }
 
     var body: some View {
-        let points = module?.points ?? []
+        let things = sw?.things ?? []
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
@@ -255,17 +255,17 @@ struct WalkView: View {
                 }
             }
 
-            if !points.isEmpty {
+            if !things.isEmpty {
                 Section {
-                    ForEach(points) { point in
+                    ForEach(things) { thing in
                         Button {
-                            roomFor = point
+                            roomFor = thing
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioAccent).font(.title3)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(point.name)
-                                    Text(meta(point)).font(.fio(.footnote)).foregroundStyle(.secondary)
+                                    Text(thing.name)
+                                    Text(meta(thing)).font(.fio(.footnote)).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
@@ -274,11 +274,11 @@ struct WalkView: View {
                         .tint(.primary)
                     }
                     .onDelete { offsets in
-                        let ids = offsets.map { points[$0].id }
-                        editor.perform(ids.map { SiteOp.pointRemove(panelId: ref.panelId, moduleId: ref.moduleId, pointId: $0) })
+                        let ids = offsets.map { things[$0].id }
+                        editor.perform(ids.map { SiteOp.thingRemove(panelId: ref.panelId, switchId: ref.switchId, thingId: $0) })
                     }
                 } header: {
-                    Text("Dead on \(code) · \(points.count)")
+                    Text("Dead on \(code) · \(things.count)")
                 } footer: {
                     Text("Tap a thing to add its room. Room is optional. Swipe left to remove one.")
                 }
@@ -288,41 +288,41 @@ struct WalkView: View {
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
         .flowBottomBar {
-            PrimaryButton(points.isEmpty ? "Nothing went dead, switch \(code) back on" : "Done with \(code), switch it back on") {
+            PrimaryButton(things.isEmpty ? "Nothing went dead, switch \(code) back on" : "Done with \(code), switch it back on") {
                 editor.markChecked(ref)
                 navigator.pop()
             }
         }
         .confirmationDialog(
-            moveAsk.map { "\($0.point.name) is on \($0.code) now" } ?? "",
+            moveAsk.map { "\($0.thing.name) is on \($0.code) now" } ?? "",
             isPresented: Binding(get: { moveAsk != nil }, set: { if !$0 { moveAsk = nil } }),
             titleVisibility: .visible,
             presenting: moveAsk
         ) { ask in
             Button("Move it to \(code)") {
-                if editor.move(pointID: ask.point.id, from: ask.from, to: ref) { name = "" }
+                if editor.move(thingID: ask.thing.id, from: ask.from, to: ref) { name = "" }
             }
-            Button("Add another “\(ask.point.name)”") { addNew() }
+            Button("Add another “\(ask.thing.name)”") { addNew() }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("If it went dead on \(code), it’s fed from here, not from the switch it was on.")
         }
-        .sheet(item: $roomFor) { point in
+        .sheet(item: $roomFor) { thing in
             RoomPicker(
                 site: editor.site,
-                current: point.roomId,
-                onPick: { setRoom($0, of: point) },
-                onAdd: { setRoom(editor.addRoom(named: $0), of: point) }
+                current: thing.roomId,
+                onPick: { setRoom($0, of: thing) },
+                onAdd: { setRoom(editor.addRoom(named: $0), of: thing) }
             )
         }
     }
 
-    private func meta(_ point: Point) -> String {
-        [point.kind.title, editor.site.room(id: point.roomId)?.name].compactMap { $0 }.joined(separator: " · ")
+    private func meta(_ thing: Thing) -> String {
+        [thing.kind.title, editor.site.room(id: thing.roomId)?.name].compactMap { $0 }.joined(separator: " · ")
     }
 
-    private func setRoom(_ roomID: String?, of point: Point) {
-        editor.perform(.pointUpdate(panelId: ref.panelId, moduleId: ref.moduleId, pointId: point.id, patch: PointPatch(roomId: .some(roomID))))
+    private func setRoom(_ roomID: String?, of thing: Thing) {
+        editor.perform(.thingUpdate(panelId: ref.panelId, switchId: ref.switchId, thingId: thing.id, patch: ThingPatch(roomId: .some(roomID))))
     }
 
     private func add() {
@@ -332,13 +332,13 @@ struct WalkView: View {
             return
         }
         guard kind != nil else { return }
-        if let found = editor.progress.owner(ofPointNamed: trimmed) {
-            let (owner, point) = found
-            if owner.moduleId == ref.moduleId {
+        if let found = editor.progress.owner(ofThingNamed: trimmed) {
+            let (owner, thing) = found
+            if owner.switchId == ref.switchId {
                 name = ""
                 return
             }
-            moveAsk = MoveAsk(point: point, from: owner, code: editor.site.module(owner)?.code ?? "another switch")
+            moveAsk = MoveAsk(thing: thing, from: owner, code: editor.site.sw(owner)?.code ?? "another switch")
             return
         }
         addNew()
@@ -346,8 +346,8 @@ struct WalkView: View {
 
     private func addNew() {
         guard let kind, !trimmed.isEmpty else { return }
-        let point = Point(id: FioID.make("pt"), roomId: nil, name: trimmed, kind: kind)
-        if editor.perform(.pointAdd(panelId: ref.panelId, moduleId: ref.moduleId, points: [point])) {
+        let thing = Thing(id: FioID.make("pt"), roomId: nil, name: trimmed, kind: kind)
+        if editor.perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) {
             name = ""
             nameFocused = false
         }
@@ -441,9 +441,9 @@ struct NameThingView: View {
 
     @State private var thingID: String
     @State private var name: String
-    @State private var kind: PointKind?
+    @State private var kind: ThingKind?
     @State private var roomID: String?
-    @State private var hunch: ModuleRef?
+    @State private var hunch: SwitchRef?
     @State private var showsHunch = false
     @State private var choosingRoom = false
 
@@ -492,8 +492,8 @@ struct NameThingView: View {
                 DisclosureGroup(isExpanded: $showsHunch) {
                     VStack(alignment: .leading, spacing: 12) {
                         SwitchPicker(site: editor.site, selection: $hunch, state: { editor.state(of: $0) })
-                        if let hunch, let module = editor.site.module(hunch), let panel = editor.site.panel(id: hunch.panelId) {
-                            Text("Start with \(module.code) · \(Position.words(module, in: panel))")
+                        if let hunch, let sw = editor.site.sw(hunch), let panel = editor.site.panel(id: hunch.panelId) {
+                            Text("Start with \(sw.code) · \(Position.words(sw, in: panel))")
                                 .font(.fio(.subheadline, .semibold))
                         }
                     }
@@ -533,25 +533,25 @@ struct NameThingView: View {
 
 struct FlipView: View {
     let thing: PendingThing
-    let hunch: ModuleRef?
+    let hunch: SwitchRef?
 
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
-    @State private var order: [ModuleRef] = []
+    @State private var order: [SwitchRef] = []
     @State private var attempt = 0
     @State private var outcome: Outcome?
 
     private enum Outcome: Equatable {
-        case found(ModuleRef)
-        case bigSwitch(ModuleRef)
+        case found(SwitchRef)
+        case bigSwitch(SwitchRef)
         case notFound
     }
 
-    private var current: ModuleRef? { attempt < order.count ? order[attempt] : nil }
+    private var current: SwitchRef? { attempt < order.count ? order[attempt] : nil }
 
     var body: some View {
         let ref = current
-        let module = ref.flatMap { editor.site.module($0) }
+        let sw = ref.flatMap { editor.site.sw($0) }
         let panel = ref.flatMap { editor.site.panel(id: $0.panelId) }
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -562,26 +562,26 @@ struct FlipView: View {
                 )
                 switch outcome {
                 case .found(let found):
-                    let code = editor.site.module(found)?.code ?? ""
+                    let code = editor.site.sw(found)?.code ?? ""
                     OutcomeCard(symbol: "checkmark.circle.fill", title: "Found it", text: "\(code) feeds “\(thing.name)”. Switch \(code) back on.")
                 case .bigSwitch(let found):
-                    let code = editor.site.module(found)?.code ?? ""
+                    let code = editor.site.sw(found)?.code ?? ""
                     OutcomeCard(symbol: "exclamationmark.circle.fill", title: "\(code) switches off a lot at once", text: "It’s a bigger switch that protects others, so it isn’t the answer. Switch \(code) back on. “\(thing.name)” stays on your list.")
                 case .notFound:
                     OutcomeCard(symbol: "questionmark.circle.fill", title: "No switch turned it off", text: "“\(thing.name)” stays on your list, so you can try again later. It may be on another panel, or have no power.")
                 case nil:
-                    if let module, let panel {
+                    if let sw, let panel {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Switch off \(module.code)").fioHeading(.largeTitle)
-                            Text(Position.describe(module, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
+                            Text("Switch off \(sw.code)").fioHeading(.largeTitle)
+                            Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                         }
                         RowStrip(
                             panel: panel,
-                            row: module.row,
-                            state: { $0.id == module.id ? .off : .dimmed },
-                            focus: module.id
+                            row: sw.row,
+                            state: { $0.id == sw.id ? .off : .dimmed },
+                            focus: sw.id
                         )
-                        StepCard(steps: ["Flip \(module.code) down", "Check “\(thing.name)”"])
+                        StepCard(steps: ["Flip \(sw.code) down", "Check “\(thing.name)”"])
                         Text("Is “\(thing.name)” off now?").fioHeading(.title2)
                     }
                 }
@@ -604,10 +604,10 @@ struct FlipView: View {
                 }
                 SecondaryButton("See what’s left") { navigator.push(.review) }
             case nil:
-                PrimaryButton("Yes, it’s off") { yes(ref, module) }
+                PrimaryButton("Yes, it’s off") { yes(ref, sw) }
                 SecondaryButton("No, still on", action: no)
-                if let module {
-                    Text("If it’s still on, switch \(module.code) back on and fio shows the next one.")
+                if let sw {
+                    Text("If it’s still on, switch \(sw.code) back on and fio shows the next one.")
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -622,9 +622,9 @@ struct FlipView: View {
         }
     }
 
-    private func yes(_ ref: ModuleRef?, _ module: Module?) {
-        guard let ref, let module else { return }
-        guard module.type.isMappable else {
+    private func yes(_ ref: SwitchRef?, _ sw: Switch?) {
+        guard let ref, let sw else { return }
+        guard sw.type.isMappable else {
             outcome = .bigSwitch(ref)
             return
         }

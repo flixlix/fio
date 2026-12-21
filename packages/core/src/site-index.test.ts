@@ -4,7 +4,7 @@ import { createMockAssistant } from "./ask"
 import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
-import type { PointView } from "./site-index"
+import type { ThingView } from "./site-index"
 import {
   entriesForRoom,
   protectsRange,
@@ -34,13 +34,13 @@ async function answer(site: Site, question: string) {
   return text
 }
 
-function isKitchenSocket(point: PointView) {
-  return point.room === "Kitchen" && point.kind === "socket"
+function isKitchenSocket(thing: ThingView) {
+  return thing.room === "Kitchen" && thing.kind === "socket"
 }
 
 function kitchenSocketBreaker(site: Site) {
   return must(
-    buildSiteIndex(site).breakers.find((m) => m.points.some(isKitchenSocket))
+    buildSiteIndex(site).breakers.find((m) => m.things.some(isKitchenSocket))
   )
 }
 
@@ -53,8 +53,8 @@ function siteWithSecondBathroom() {
   const groundHasBath = must(ground).rooms.some((r) => r.id === bath.id)
   const other = must(groundHasBath ? first : ground)
   other.rooms.push({ id: "room_bath2", name: "Bathroom" })
-  const f1 = must(site.panels[0]?.modules.find((m) => m.code === "F1"))
-  f1.points.push({
+  const f1 = must(site.panels[0]?.switches.find((m) => m.code === "F1"))
+  f1.things.push({
     id: "pt_bath2",
     roomId: "room_bath2",
     name: "Mirror light",
@@ -72,9 +72,9 @@ describe("site index building", () => {
     expect(fi2.protects).toContain(f10)
   })
 
-  it("resolves point rooms by id", () => {
+  it("resolves thing rooms by id", () => {
     const index = buildSiteIndex(createSeedSite())
-    const rooms = must(index.byKey.get("F10")).points.map((p) => p.room)
+    const rooms = must(index.byKey.get("F10")).things.map((p) => p.room)
     expect(new Set(rooms)).toStrictEqual(new Set(["Bathroom"]))
   })
 
@@ -87,16 +87,16 @@ describe("site index building", () => {
     )
     expect(new Set(baths.map((r) => r.slug)).size).toBe(2)
     const second = entriesForRoom(index, "room_bath2")
-    expect(second.map((e) => e.module?.code)).toStrictEqual(["F1"])
+    expect(second.map((e) => e.sw?.code)).toStrictEqual(["F1"])
     const first = entriesForRoom(index, bathId)
-    expect(first.map((e) => e.module?.code)).not.toContain("F1")
+    expect(first.map((e) => e.sw?.code)).not.toContain("F1")
   })
 
   it("gives a duplicate code in one panel the next free key", () => {
     const site = createSeedSite()
     const panel = must(site.panels[0])
-    const f1 = must(panel.modules.find((m) => m.code === "F1"))
-    panel.modules.push({ ...structuredClone(f1), id: "mod_f1_dup" })
+    const f1 = must(panel.switches.find((m) => m.code === "F1"))
+    panel.switches.push({ ...structuredClone(f1), id: "mod_f1_dup" })
     const index = buildSiteIndex(site)
     expect(index.byKey.get("F1~2")?.id).toBe("mod_f1_dup")
     expect([...index.byKey.keys()]).not.toContain("F1~1")
@@ -115,7 +115,7 @@ describe("site index building", () => {
 describe("item lookup", () => {
   const index = buildSiteIndex(createSeedSite())
 
-  it("finds modules case-insensitively", () => {
+  it("finds switches case-insensitively", () => {
     expect(resolveItem(index, "fi1")?.key).toBe("FI1")
   })
 

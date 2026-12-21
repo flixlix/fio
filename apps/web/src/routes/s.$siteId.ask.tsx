@@ -93,7 +93,7 @@ function Composer({
         </InputGroupAddon>
       </InputGroup>
       <p className="text-center text-xs text-muted-foreground">
-        Always check a circuit is dead with a voltage tester.
+        Always check the wires are dead with a voltage tester.
       </p>
     </form>
   )

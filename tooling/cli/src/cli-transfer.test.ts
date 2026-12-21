@@ -57,7 +57,7 @@ describe("fio transfer", () => {
   it("prints schemas", async () => {
     const { run, data, code } = harness()
     const ops = await run(["schema", "ops"])
-    expect(ops.out).toContain("module.update: panelId, moduleId, patch")
+    expect(ops.out).toContain("switch.update: panelId, switchId, patch")
     await expect(data(["schema", "scenario"])).resolves.toHaveProperty(
       "properties.panels"
     )

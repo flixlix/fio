@@ -7,21 +7,21 @@ Domain model and data access for fio. No UI and no backend.
 A `Site` is one document that holds everything about a home:
 
 - `floors[]` → `rooms[]`, each with a stable `id`
-- `panels[]`: an electrical panel with `rowCount`, `unitsPerRow` and `modules[]`
-  - `module`: `code` (F1, FI1, Q1), `type` (`breaker` | `rcd` | `main` | `other`), `rating`, `label`, `row`, `units`, `rcdId` (the upstream RCD in the same panel) and `points[]`
-  - `point`: `name`, `kind` (`light` | `socket` | `appliance`), `roomId`
-  - Module order within a row is array order; `layoutPanel()` derives DIN slots from `units`
+- `panels[]`: an electrical panel with `rowCount`, `slotsPerRow` and `switches[]`
+  - `switch`: `code` (F1, FI1, Q1), `type` (`breaker` | `rcd` | `main` | `other`), `rating`, `label`, `row`, `slots`, `rcdId` (the upstream RCD in the same panel) and `things[]`
+  - `thing`: `name`, `kind` (`light` | `socket` | `appliance`), `roomId`
+  - Switch order within a row is array order; `layoutPanel()` derives DIN slots from `slots`
 - `cabinets[]`: a network cabinet with `portCount` and sparse `ports[]` (`n`, `roomId`, `jack`, `device`, `poe`)
 
 Schemas are zod (`siteSchema` and friends); types are inferred from them.
 
 ## Editing
 
-Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchema` / `opsSchema` validate ops from untrusted clients. Each op type has its handler in `ops-site.ts`, `ops-panel.ts` or `ops-points.ts`;, which returns a new site and throws `OpError` on bad references. The editor, undo history and AI proposals all use ops. Builders in `actions.ts` create ops with fresh ids (`addModulesOp`, `duplicateModuleOp`, `newSite`, …). `expandCodes("F1-F20, FI1 FI2")` handles bulk entry.
+Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchema` / `opsSchema` validate ops from untrusted clients. Each op type has its handler in `ops-site.ts`, `ops-panel.ts` or `ops-things.ts`;, which returns a new site and throws `OpError` on bad references. The editor, undo history and AI proposals all use ops. Builders in `actions.ts` create ops with fresh ids (`addSwitchesOp`, `duplicateSwitchOp`, `newSite`, …). `expandCodes("F1-F20, FI1 FI2")` handles bulk entry.
 
 ## Reading
 
-`layoutPanel`, `roomIndex`, `listPoints`, `listPorts`, `breakersUnder` and `siteStats` in `derive.ts`; `siteIssues` in `issues.ts`.
+`layoutPanel`, `roomIndex`, `listThings`, `listPorts`, `breakersUnder` and `siteStats` in `derive.ts`; `siteIssues` in `issues.ts`.
 
 ## Storage
 
@@ -33,7 +33,7 @@ Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchem
 
 ## Import and export
 
-`exportSite(site)` writes `{ "format": "fio.site", "site": … }`. `importSite(text)` reads that, a bare site, or the prototype's `{ site, modules, ports }` export.
+`exportSite(site)` writes `{ "format": "fio.site", "site": … }`. `importSite(text)` reads that, a bare site, or the prototype's `{ site, switches, ports }` export.
 
 ## AI
 

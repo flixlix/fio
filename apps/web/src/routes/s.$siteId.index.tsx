@@ -112,8 +112,8 @@ function TopAnswer({
   need: Need | null
 }) {
   const { item } = result
-  if (item.type === "module" && item.module.type === "breaker") {
-    return <AnswerCard module={item.module} result={result} need={need} />
+  if (item.type === "sw" && item.sw.type === "breaker") {
+    return <AnswerCard sw={item.sw} result={result} need={need} />
   }
   return <ResultCard result={result} />
 }
@@ -124,7 +124,7 @@ function itemLabel(item: SiteItem) {
       ? item.port.device
       : `Patch port ${item.n}`
   }
-  return item.module.label === "" ? item.module.code : item.module.label
+  return item.sw.label === "" ? item.sw.code : item.sw.label
 }
 
 function AlsoFound({ results }: { results: SearchResult[] }) {
@@ -142,7 +142,7 @@ function AlsoFound({ results }: { results: SearchResult[] }) {
               className="flex min-h-14 items-center gap-3 px-4 py-2 outline-none hover:bg-muted focus-visible:bg-muted"
             >
               <CodeBadge
-                code={item.type === "port" ? `P${item.n}` : item.module.code}
+                code={item.type === "port" ? `P${item.n}` : item.sw.code}
                 tone={itemTone(item)}
                 size="sm"
               />

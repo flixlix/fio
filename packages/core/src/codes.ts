@@ -1,4 +1,4 @@
-import type { ModuleType } from "./schema"
+import type { SwitchType } from "./schema"
 
 const rangePattern =
   /^(?<prefix>[A-Za-zÄÖÜäöü]*)(?<start>\d+)\s*(?:-|–|—|\.\.|to)\s*(?<endPrefix>[A-Za-zÄÖÜäöü]*)(?<end>\d+)$/u
@@ -48,7 +48,7 @@ export function expandNumbers(input: string): number[] {
     .filter((n) => Number.isInteger(n) && n > 0)
 }
 
-export function guessModuleType(code: string): ModuleType {
+export function guessSwitchType(code: string): SwitchType {
   const c = code.trim().toUpperCase()
   if (/^(?:FI|RCD|RCCB|FID|RCBO)/u.test(c)) return "rcd"
   if (/^(?:Q|HS|MAIN|SLS|HAS)\d*$/u.test(c)) return "main"
@@ -56,25 +56,25 @@ export function guessModuleType(code: string): ModuleType {
   return "breaker"
 }
 
-const units: Record<ModuleType, number> = {
+const slots: Record<SwitchType, number> = {
   breaker: 1,
   rcd: 2,
   main: 3,
   other: 1,
 }
 
-export function defaultUnits(type: ModuleType): number {
-  return units[type]
+export function defaultSlots(type: SwitchType): number {
+  return slots[type]
 }
 
-const ratings: Record<ModuleType, string> = {
+const ratings: Record<SwitchType, string> = {
   breaker: "B16",
   rcd: "40 A 30 mA",
   main: "63 A",
   other: "",
 }
 
-export function defaultRating(type: ModuleType): string {
+export function defaultRating(type: SwitchType): string {
   return ratings[type]
 }
 

@@ -1,11 +1,11 @@
-import { CircuitEditor } from "@/components/editor/circuit-editor"
+import { BreakerEditor } from "@/components/editor/breaker-editor"
 import { DataCard } from "@/components/editor/data-card"
 import { DescribeBox } from "@/components/editor/describe-card"
 import type { EditSearch, Tab } from "@/components/editor/edit-page-tabs"
 import {
   cabinetProps,
-  moduleProps,
   panelProps,
+  switchProps,
 } from "@/components/editor/editor-search"
 import { NetworkEditor } from "@/components/editor/network-editor"
 import { PanelEditor } from "@/components/editor/panel-editor"
@@ -47,8 +47,8 @@ function PanelPane({ tab, search, setSearch }: PaneProps) {
       <PanelEditor
         {...panelProps(search)}
         onPanelChange={onPanelChange}
-        onEditCircuit={(module) => {
-          setSearch({ tab: "circuits", module }, false)
+        onEditBreaker={(sw) => {
+          setSearch({ tab: "breakers", switch: sw }, false)
         }}
       />
     )
@@ -57,14 +57,14 @@ function PanelPane({ tab, search, setSearch }: PaneProps) {
     return <RcdEditor {...panelProps(search)} onPanelChange={onPanelChange} />
   }
   return (
-    <CircuitEditor
+    <BreakerEditor
       {...panelProps(search)}
-      {...moduleProps(search)}
+      {...switchProps(search)}
       onPanelChange={(panel) => {
-        setSearch({ panel, module: null })
+        setSearch({ panel, switch: null })
       }}
-      onModuleChange={(module) => {
-        setSearch({ module })
+      onSwitchChange={(sw) => {
+        setSearch({ switch: sw })
       }}
     />
   )

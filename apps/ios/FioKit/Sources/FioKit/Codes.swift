@@ -23,7 +23,7 @@ public enum Codes {
         a.compare(b, options: [.numeric, .caseInsensitive, .diacriticInsensitive])
     }
 
-    public static func defaultUnits(_ type: ModuleType) -> Int {
+    public static func defaultSlots(_ type: SwitchType) -> Int {
         switch type {
         case .breaker: 1
         case .rcd: 2
@@ -32,7 +32,7 @@ public enum Codes {
         }
     }
 
-    public static func defaultRating(_ type: ModuleType) -> String {
+    public static func defaultRating(_ type: SwitchType) -> String {
         switch type {
         case .breaker: "B16"
         case .rcd: "40 A 30 mA"

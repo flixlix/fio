@@ -1,24 +1,24 @@
 import * as React from "react"
 import { layoutPanel } from "@workspace/core"
-import type { Module, Panel } from "@workspace/core"
+import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { hasContent } from "@workspace/ui/lib/nodes"
 import { cssVars } from "@workspace/ui/lib/css-vars"
 import { cn } from "@workspace/ui/lib/utils"
 
-const typeLabels: Record<Module["type"], string> = {
+const typeLabels: Record<Switch["type"], string> = {
   breaker: "breaker",
   rcd: "RCD",
   main: "main switch",
   other: "other",
 }
 
-function tileLabel(module: Module) {
-  const extras = [module.rating, module.label].filter((part) => part !== "")
-  return [module.code, typeLabels[module.type], ...extras].join(", ")
+function tileLabel(sw: Switch) {
+  const extras = [sw.rating, sw.label].filter((part) => part !== "")
+  return [sw.code, typeLabels[sw.type], ...extras].join(", ")
 }
 
-const leverTone: Record<Module["type"], string> = {
+const leverTone: Record<Switch["type"], string> = {
   breaker: "bg-foreground/80",
   rcd: "bg-primary",
   main: "bg-destructive",
@@ -28,13 +28,13 @@ const leverTone: Record<Module["type"], string> = {
 export type PanelBoardProps = {
   panel: Panel
   selectedId?: string | null
-  onActivate: (module: Module) => void
+  onActivate: (sw: Switch) => void
   onTileKeyDown?: (
     event: React.KeyboardEvent<HTMLButtonElement>,
-    module: Module
+    sw: Switch
   ) => void
-  renderTileBadge?: (module: Module) => React.ReactNode
-  dimmed?: (module: Module) => boolean
+  renderTileBadge?: (sw: Switch) => React.ReactNode
+  dimmed?: (sw: Switch) => boolean
   renderRowFooter?: (row: number) => React.ReactNode
   renderRowAction?: (row: number) => React.ReactNode
   ariaLabel?: string
@@ -63,7 +63,7 @@ export function PanelBoard({
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="font-medium text-foreground">Row {row.row}</span>
             <span className="tabular-nums">
-              {row.usedUnits}/{panel.unitsPerRow} units
+              {row.usedSlots}/{panel.slotsPerRow} slots
             </span>
             {row.overflow && <Badge variant="destructive">Too wide</Badge>}
             <span className="ms-auto">{renderRowAction?.(row.row)}</span>
@@ -75,28 +75,28 @@ export function PanelBoard({
             />
             <ul
               className="relative grid min-h-20 grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1 sm:min-h-28"
-              style={cssVars({ "--cols": panel.unitsPerRow })}
+              style={cssVars({ "--cols": panel.slotsPerRow })}
               aria-label={`Row ${row.row}`}
             >
-              {row.modules.map(({ module }) => (
+              {row.switches.map(({ sw }) => (
                 <li
-                  key={module.id}
+                  key={sw.id}
                   className="col-span-(--u) flex"
                   style={cssVars({
-                    "--u": Math.min(module.units, panel.unitsPerRow),
+                    "--u": Math.min(sw.slots, panel.slotsPerRow),
                   })}
                 >
-                  <ModuleTile
-                    module={module}
-                    selected={module.id === selectedId}
-                    dimmed={dimmed?.(module) ?? false}
-                    badge={renderTileBadge?.(module)}
+                  <SwitchTile
+                    sw={sw}
+                    selected={sw.id === selectedId}
+                    dimmed={dimmed?.(sw) ?? false}
+                    badge={renderTileBadge?.(sw)}
                     onActivate={onActivate}
                     onKeyDown={onTileKeyDown}
                   />
                 </li>
               ))}
-              {row.modules.length === 0 && (
+              {row.switches.length === 0 && (
                 <li className="col-span-full flex min-h-20 items-center justify-center rounded-xl border border-dashed border-foreground/15 text-xs text-muted-foreground sm:min-h-28">
                   Empty row
                 </li>
@@ -110,35 +110,35 @@ export function PanelBoard({
   )
 }
 
-function ModuleTile({
-  module,
+function SwitchTile({
+  sw,
   selected,
   dimmed,
   badge,
   onActivate,
   onKeyDown,
 }: {
-  module: Module
+  sw: Switch
   selected: boolean
   dimmed: boolean
   badge: React.ReactNode
-  onActivate: (m: Module) => void
+  onActivate: (m: Switch) => void
   onKeyDown:
-    | ((e: React.KeyboardEvent<HTMLButtonElement>, m: Module) => void)
+    | ((e: React.KeyboardEvent<HTMLButtonElement>, m: Switch) => void)
     | undefined
 }) {
   return (
     <button
       type="button"
-      data-module-id={module.id}
+      data-switch-id={sw.id}
       data-selected={selected ? true : null}
       aria-pressed={selected}
-      aria-label={tileLabel(module)}
+      aria-label={tileLabel(sw)}
       onClick={() => {
-        onActivate(module)
+        onActivate(sw)
       }}
       onKeyDown={(e) => {
-        onKeyDown?.(e, module)
+        onKeyDown?.(e, sw)
       }}
       className={cn(
         "group/tile relative flex h-20 w-full flex-col items-center gap-1 overflow-hidden rounded-lg border border-foreground/10 bg-background px-0 pt-1.5 pb-1 text-center shadow-xs transition-[box-shadow,opacity,transform] outline-none select-none hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-[0.97] sm:h-28 data-selected:border-primary data-selected:ring-2 data-selected:ring-primary",
@@ -146,17 +146,17 @@ function ModuleTile({
       )}
     >
       <span className="max-w-full truncate text-[11px] font-semibold tracking-tight tabular-nums sm:text-xs">
-        {module.code}
+        {sw.code}
       </span>
       <span
         aria-hidden
         className={cn(
           "h-5 w-2 shrink-0 rounded-sm sm:h-6 sm:w-2.5",
-          leverTone[module.type]
+          leverTone[sw.type]
         )}
       />
       <span className="hidden px-0.5 text-[10px] leading-tight text-muted-foreground sm:line-clamp-3">
-        {module.label}
+        {sw.label}
       </span>
       {hasContent(badge) && (
         <span className="mt-auto flex max-w-full justify-center">{badge}</span>

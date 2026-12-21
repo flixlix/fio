@@ -54,7 +54,7 @@ export const create: Command = {
   usage: "fio create <name> [--id <id>] [--no-panel] [--no-cabinet]",
   description: [
     "Creates a site the way the setup flow does (core newSite) and saves it to the target.",
-    "Prints the new site id. Use `fio apply` to add floors, modules and ports.",
+    "Prints the new site id. Use `fio apply` to add floors, switches and ports.",
   ],
   options: {
     id: {

@@ -1,34 +1,32 @@
 import * as React from "react"
-import { guessPointKind, newPoint } from "@workspace/core"
-import type { Module, Panel, PointKind } from "@workspace/core"
+import { guessThingKind, newThing } from "@workspace/core"
+import type { Panel, Switch, ThingKind } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import { RiAddLine } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
-import { KindToggle } from "./circuit-editor-point"
+import { KindToggle } from "./breaker-editor-thing"
 import { splitList } from "./fields-text"
 import { RoomPicker } from "./room-picker"
 
-function lastRoom(module: Module) {
-  return module.points.at(-1)?.roomId ?? null
+function lastRoom(sw: Switch) {
+  return sw.things.at(-1)?.roomId ?? null
 }
 
-function useDraft(module: Module) {
+function useDraft(sw: Switch) {
   const [name, setName] = React.useState("")
-  const [kind, setKind] = React.useState<PointKind>("socket")
+  const [kind, setKind] = React.useState<ThingKind>("socket")
   const [kindTouched, setKindTouched] = React.useState(false)
-  const [roomId, setRoomId] = React.useState<string | null>(() =>
-    lastRoom(module)
-  )
+  const [roomId, setRoomId] = React.useState<string | null>(() => lastRoom(sw))
   const kindFor = (n: string, many: boolean) =>
-    many || !kindTouched ? guessPointKind(n) : kind
+    many || !kindTouched ? guessThingKind(n) : kind
   const typeName = (value: string) => {
     setName(value)
-    if (!kindTouched && value.trim() !== "") setKind(guessPointKind(value))
+    if (!kindTouched && value.trim() !== "") setKind(guessThingKind(value))
   }
-  const handleKindChange = (k: PointKind) => {
+  const handleKindChange = (k: ThingKind) => {
     setKind(k)
     setKindTouched(true)
   }
@@ -48,23 +46,23 @@ function useDraft(module: Module) {
   }
 }
 
-export function AddPoint({ panel, module }: { panel: Panel; module: Module }) {
+export function AddThing({ panel, sw }: { panel: Panel; sw: Switch }) {
   const { run } = useEditor()
-  const draft = useDraft(module)
+  const draft = useDraft(sw)
   const inputRef = React.useRef<HTMLInputElement>(null)
 
   const submit = () => {
     const names = splitList(draft.name)
     if (names.length === 0) return
     const many = names.length > 1
-    const points = names.map((n) =>
-      newPoint(n, draft.kindFor(n, many), draft.roomId)
+    const things = names.map((n) =>
+      newThing(n, draft.kindFor(n, many), draft.roomId)
     )
     const added = run({
-      type: "point.add",
+      type: "thing.add",
       panelId: panel.id,
-      moduleId: module.id,
-      points,
+      switchId: sw.id,
+      things,
     })
     if (added) {
       draft.reset()
