@@ -1,32 +1,28 @@
-import { RiArrowRightLine } from "@remixicon/react"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { appUrl } from "@/lib/hosts"
 
+const PILL = "h-12 rounded-full px-6 text-base"
+
 export function LandingActions({ className = "" }: { className?: string }) {
   return (
-    <div
-      className={cn(
-        "flex w-full flex-col gap-3 sm:w-auto sm:flex-row",
-        className
-      )}
-    >
+    <div className={cn("flex flex-wrap justify-center gap-2.5", className)}>
       <a
         href={appUrl("/setup")}
-        className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-base")}
+        className={cn(buttonVariants({ size: "lg" }), PILL)}
       >
         Map your panel
-        <RiArrowRightLine data-icon="inline-end" />
       </a>
       <a
         href={appUrl("/s/demo")}
         className={cn(
           buttonVariants({ variant: "outline", size: "lg" }),
-          "h-12 px-6 text-base"
+          PILL,
+          "bg-background"
         )}
       >
-        Try the demo
+        See a mapped home
       </a>
     </div>
   )

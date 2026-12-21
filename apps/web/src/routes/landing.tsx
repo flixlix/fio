@@ -15,7 +15,7 @@ const description =
 export const Route = createFileRoute("/landing")({
   head: () => ({
     meta: [
-      { title: "fio · Know which switch, before you reach the panel" },
+      { title: "fio · Your panel, searchable" },
       { name: "description", content: description },
       { property: "og:description", content: description },
     ],
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/landing")({
 
 function Landing() {
   return (
-    <div id="top" className="min-h-svh scroll-smooth">
+    <div id="top" className="min-h-svh scroll-smooth bg-muted/40">
       <LandingNav />
       <main>
         <LandingHero />

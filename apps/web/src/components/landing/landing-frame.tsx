@@ -2,12 +2,11 @@ import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { BrandMark } from "@/components/brand-mark"
-import { LandingActions } from "@/components/landing/landing-actions"
 import { appUrl } from "@/lib/hosts"
 
 export function LandingNav() {
   return (
-    <header className="sticky top-0 z-20 border-b bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="pt-[env(safe-area-inset-top)]">
       <nav
         aria-label="Main"
         className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 lg:px-8"
@@ -18,24 +17,22 @@ export function LandingNav() {
         >
           <BrandMark alt="fio" className="h-6 w-auto" />
         </a>
-        <div className="hidden gap-6 text-sm text-muted-foreground md:flex">
-          <a href="#how-it-works" className="hover:text-foreground">
-            How it works
-          </a>
-          <a href="#features" className="hover:text-foreground">
-            Features
-          </a>
-        </div>
         <div className="ml-auto flex items-center gap-2">
           <a
             href={appUrl("/sign-in")}
-            className={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3")}
+            className={cn(
+              buttonVariants({ variant: "ghost" }),
+              "h-10 rounded-full px-3 text-muted-foreground"
+            )}
           >
             Sign in
           </a>
           <a
             href={appUrl("/setup")}
-            className={cn(buttonVariants(), "h-10 px-4")}
+            className={cn(
+              buttonVariants(),
+              "h-10 rounded-full bg-foreground px-4 text-background hover:bg-foreground/85"
+            )}
           >
             Get started
           </a>
@@ -47,19 +44,25 @@ export function LandingNav() {
 
 export function LandingCta() {
   return (
-    <section aria-labelledby="cta-title" className="border-t bg-muted/40">
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-5 py-24 text-center lg:py-32">
-        <h2
-          id="cta-title"
-          className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl"
-        >
-          Map it once. Never flip the wrong switch again.
-        </h2>
-        <p className="max-w-md text-lg text-muted-foreground">
-          Start on your phone in front of the panel. No account needed.
-        </p>
-        <LandingActions className="justify-center" />
-      </div>
+    <section
+      aria-labelledby="cta-title"
+      className="flex flex-col items-center gap-7 px-5 pt-6 pb-32 text-center lg:pb-36"
+    >
+      <h2
+        id="cta-title"
+        className="text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-6xl"
+      >
+        Go label your panel.
+      </h2>
+      <a
+        href={appUrl("/setup")}
+        className={cn(
+          buttonVariants({ size: "lg" }),
+          "h-13 rounded-full px-7 text-base"
+        )}
+      >
+        Map your panel
+      </a>
     </section>
   )
 }
