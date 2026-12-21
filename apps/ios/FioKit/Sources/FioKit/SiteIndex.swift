@@ -5,13 +5,13 @@ public enum Feed: Hashable, Sendable {
     case port(cabinetID: String, n: Int)
 }
 
-public enum EntryKind: String, Hashable, Sendable, CaseIterable {
+enum EntryKind: String, Hashable, Sendable, CaseIterable {
     case light
     case socket
     case appliance
     case data
 
-    public init(_ kind: PointKind) {
+    init(_ kind: PointKind) {
         switch kind {
         case .light: self = .light
         case .socket: self = .socket
@@ -144,20 +144,20 @@ public struct SiteIndex: Sendable {
                 let ref = point.roomId.flatMap { rooms[$0] }
                 let kind = EntryKind(point.kind)
                 let text = [ref?.room.name ?? "", point.name, ref?.floor.name ?? "", kind.searchWords, module.code, module.label, module.rating]
-                entries.append(SiteIndex.entry(roomId: point.roomId, room: ref?.room.name ?? "", name: point.name, kind: kind, feed: .module(module.id), pointID: point.id, text: text))
+                entries.append(SiteIndex.entry(roomId: point.roomId, room: ref?.room.name ?? "", name: point.name, feed: .module(module.id), pointID: point.id, text: text))
             }
         }
         for cabinet in site.cabinets {
             for port in cabinet.ports.sorted(by: { $0.n < $1.n }) where port.roomId != nil || !port.jack.isEmpty || !port.device.isEmpty {
                 let ref = port.roomId.flatMap { rooms[$0] }
                 let text = [ref?.room.name ?? "", port.jack, ref?.floor.name ?? "", EntryKind.data.searchWords, "p\(port.n)", port.device, port.poe ? "poe" : ""]
-                entries.append(SiteIndex.entry(roomId: port.roomId, room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack, kind: .data, feed: .port(cabinetID: cabinet.id, n: port.n), pointID: nil, text: text))
+                entries.append(SiteIndex.entry(roomId: port.roomId, room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack, feed: .port(cabinetID: cabinet.id, n: port.n), pointID: nil, text: text))
             }
         }
         self.entries = entries
     }
 
-    private static func entry(roomId: String?, room: String, name: String, kind: EntryKind, feed: Feed, pointID: String?, text: [String]) -> Entry {
+    private static func entry(roomId: String?, room: String, name: String, feed: Feed, pointID: String?, text: [String]) -> Entry {
         let words = FioText.words(text.joined(separator: " "))
         return Entry(roomId: roomId, room: room, name: name, feed: feed, pointID: pointID, haystack: words.joined(separator: " "), words: Set(words))
     }
