@@ -3,11 +3,37 @@ import { readFileSync, writeFileSync } from "node:fs"
 import pixelmatch from "pixelmatch"
 import { PNG } from "pngjs"
 
+export type Box = { top: number; bottom: number }
+
 export type DiffResult = {
   changed: boolean
   ratio: number
   pixels: number
   sizeChanged: boolean
+  rows: Box | null
+}
+
+const channels = 4
+const full = 255
+
+function changedRows(diff: PNG): Box | null {
+  const rowBytes = diff.width * channels
+  const marked = (offset: number) =>
+    diff.data[offset] === full &&
+    diff.data[offset + 1] === 0 &&
+    diff.data[offset + 2] === 0
+  const rowChanged = (y: number) => {
+    for (let x = 0; x < rowBytes; x += channels) {
+      if (marked(y * rowBytes + x)) return true
+    }
+    return false
+  }
+  const rows = Array.from({ length: diff.height }, (_, y) => y).filter((y) =>
+    rowChanged(y)
+  )
+  const top = rows.at(0) ?? null
+  const bottom = rows.at(-1) ?? null
+  return top === null || bottom === null ? null : { top, bottom }
 }
 
 function padded(image: PNG, width: number, height: number) {
@@ -40,5 +66,6 @@ export function diffImages(
   const sizeChanged = a.width !== b.width || a.height !== b.height
   const changed = sizeChanged || ratio > options.tolerance
   if (changed) writeFileSync(options.out, PNG.sync.write(diff))
-  return { changed, ratio, pixels, sizeChanged }
+  const rows = changed ? changedRows(diff) : null
+  return { changed, ratio, pixels, sizeChanged, rows }
 }

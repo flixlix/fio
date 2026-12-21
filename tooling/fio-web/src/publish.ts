@@ -4,6 +4,7 @@ import path from "node:path"
 import { env } from "node:process"
 
 import { sh } from "./app"
+import { cropPair } from "./crop"
 import { pool } from "./util"
 import type { Screen } from "./verdict"
 
@@ -54,7 +55,7 @@ async function upload(root: string, store: Store, file: string) {
     file,
     `${store.endpoint}/${name}`,
   ])
-  return [file, `${store.publicUrl}/${name}`] as const
+  return `${store.publicUrl}/${name}`
 }
 
 export async function publishEvidence(
@@ -64,12 +65,16 @@ export async function publishEvidence(
 ): Promise<Published> {
   const store = openStore(options.scratch)
   try {
-    const pngs = screens.flatMap((s) =>
-      s.before ? [s.before.file, s.after.file] : [s.after.file]
-    )
-    const links = await pool(pngs, uploads, async (file) => {
-      const link = await upload(root, store, file)
-      return link
+    const pairs = screens.flatMap((s) => {
+      const cropped = cropPair(s)
+      const after: [string, string] = [s.after.file, cropped.after]
+      return s.before !== null && cropped.before !== null
+        ? [[s.before.file, cropped.before] as [string, string], after]
+        : [after]
+    })
+    const links = await pool(pairs, uploads, async ([file, cropped]) => {
+      const url = await upload(root, store, cropped)
+      return [file, url] as const
     })
     return new Map(links)
   } finally {

@@ -12,7 +12,7 @@ import { runSide } from "./capture"
 import { appEnv, startDatabase } from "./database"
 import type { LocalDatabase } from "./database"
 import { publishEvidence } from "./publish"
-import { evidence, writeReport } from "./report"
+import { evidence, mainScreens, writeReport } from "./report"
 import type { Range } from "./report"
 import type { Flow, SideResult, Variant } from "./types"
 import { inSequence } from "./util"
@@ -180,7 +180,7 @@ async function published(
   range: Range,
   options: SessionOptions
 ) {
-  const links = await publishEvidence(root, verdict.changed, {
+  const links = await publishEvidence(root, mainScreens(verdict.changed), {
     scratch: options.out,
   })
   return evidence(verdict, range, (file) => links.get(file) ?? file)

@@ -131,7 +131,7 @@ describe("verdict", () => {
     expect(result.fresh.flows).toBe(1)
   })
 
-  it("shows the biggest changes and collapses the rest", () => {
+  it("shows the biggest changes and lists the rest", () => {
     const before = side("before", [
       shot("a", png("d1.png", 0)),
       shot("b", png("e1.png", 0)),
@@ -154,15 +154,7 @@ describe("verdict", () => {
         "| phone /s/x/c | ![](f1.png) | ![](f2.png) |",
         "| phone /s/x/b | ![](e1.png) | ![](e2.png) |",
         "",
-        "<details>",
-        "<summary>2 more changed screens</summary>",
-        "",
-        "| | Before | After |",
-        "| --- | --- | --- |",
-        "| phone /s/x/a | ![](d1.png) | ![](d2.png) |",
-        "| phone dark /s/x/c | ![](g1.png) | ![](g2.png) |",
-        "",
-        "</details>",
+        "Also changed (2 screens): phone /s/x/a, phone dark /s/x/c",
         "",
         "console 0 · requests 0 · overflow 0 · layout shift 0 · a11y 0 · links 0 · 0 screens unchanged",
       ].join("\n")
