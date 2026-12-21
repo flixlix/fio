@@ -2,7 +2,8 @@ import * as React from "react"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { BrandMark } from "@/components/brand-mark"
-import { useMediaQuery } from "@/lib/hooks"
+import { useMediaQuery, usePageVisible } from "@/lib/hooks"
+import { RISE } from "@/lib/motion"
 
 const TIPS = [
   {
@@ -24,11 +25,17 @@ const TIPS = [
 ]
 
 export function HomeIntro() {
-  const [index, setIndex] = React.useState(0)
+  const [shown, setShown] = React.useState({ index: 0, prev: -1 })
+  const { index, prev } = shown
   const still = useMediaQuery("(prefers-reduced-motion: reduce)")
+  const visible = usePageVisible()
+
+  const show = React.useCallback((i: number) => {
+    setShown((s) => (s.index === i ? s : { index: i, prev: s.index }))
+  }, [])
 
   const advance = React.useCallback(() => {
-    setIndex((i) => (i + 1) % TIPS.length)
+    setShown((s) => ({ index: (s.index + 1) % TIPS.length, prev: s.index }))
   }, [])
 
   return (
@@ -38,34 +45,37 @@ export function HomeIntro() {
       <section
         aria-roledescription="carousel"
         aria-label="Tips"
-        className="group/tips flex max-w-md flex-col gap-6 lg:my-auto"
+        className={cn(
+          RISE,
+          "group/tips flex max-w-md flex-col gap-6 lg:my-auto"
+        )}
       >
         <div className="grid">
           {TIPS.map((tip, i) => (
             <p
               key={tip.lead}
               aria-hidden={i !== index}
-              data-active={i === index}
-              className="col-start-1 row-start-1 text-2xl leading-snug font-semibold tracking-tight text-balance transition-[opacity,translate,filter] duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] data-[active=false]:pointer-events-none data-[active=false]:translate-y-1.5 data-[active=false]:opacity-0 data-[active=false]:blur-[2px] lg:text-3xl"
+              data-tip={tipState(i, index, prev)}
+              className="col-start-1 row-start-1 text-2xl leading-snug font-semibold tracking-tight text-balance transition-[opacity,translate,filter] ease-[cubic-bezier(0.23,1,0.32,1)] data-[tip=leaving]:pointer-events-none data-[tip=leaving]:-translate-y-2 data-[tip=leaving]:opacity-0 data-[tip=leaving]:blur-[2px] data-[tip=leaving]:duration-200 data-[tip=shown]:delay-100 data-[tip=shown]:duration-500 data-[tip=waiting]:pointer-events-none data-[tip=waiting]:translate-y-2 data-[tip=waiting]:opacity-0 data-[tip=waiting]:blur-[2px] data-[tip=waiting]:duration-0 lg:text-3xl"
             >
               {tip.lead}{" "}
               <span className="text-muted-foreground">{tip.rest}</span>
             </p>
           ))}
         </div>
-        <div className="-mx-1 flex">
+        <div className="-mx-2 flex">
           {TIPS.map((tip, i) => (
             <button
               key={tip.lead}
               type="button"
               aria-label={`Tip ${String(i + 1)} of ${String(TIPS.length)}`}
               aria-current={i === index}
-              className="group flex h-6 w-9 items-center px-1 outline-none"
+              className="group flex size-11 items-center px-2 outline-none"
               onClick={() => {
-                setIndex(i)
+                show(i)
               }}
             >
-              <span className="h-0.5 w-full overflow-hidden rounded-full bg-foreground/15 group-hover:bg-foreground/25 group-focus-visible:ring-2 group-focus-visible:ring-ring/50">
+              <span className="h-0.5 w-full overflow-hidden rounded-full bg-foreground/15 transition-colors duration-150 ease-out group-hover:bg-foreground/30 group-focus-visible:ring-2 group-focus-visible:ring-ring/50">
                 <span
                   className={cn(
                     "block h-full origin-left rounded-full bg-foreground/70",
@@ -75,7 +85,8 @@ export function HomeIntro() {
                       (still
                         ? "scale-x-100"
                         : "animate-[fio-tip-fill_7s_linear_both]"),
-                    "group-focus-within/tips:[animation-play-state:paused] group-hover/tips:[animation-play-state:paused]"
+                    "group-focus-within/tips:[animation-play-state:paused] group-hover/tips:[animation-play-state:paused]",
+                    !visible && "[animation-play-state:paused]"
                   )}
                   onAnimationEnd={advance}
                 />
@@ -86,4 +97,10 @@ export function HomeIntro() {
       </section>
     </div>
   )
+}
+
+function tipState(i: number, index: number, prev: number) {
+  if (i === index) return "shown"
+  if (i === prev) return "leaving"
+  return "waiting"
 }
