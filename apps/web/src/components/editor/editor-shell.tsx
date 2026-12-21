@@ -14,7 +14,7 @@ import {
 
 import { useEditor } from "@/lib/editor"
 import type { SaveState } from "@/lib/editor"
-import { isEditableTarget, isMod } from "@/lib/hooks"
+import { useUndoKeys } from "@/components/editor/use-undo-keys"
 
 const saveLabels = {
   saved: { Icon: RiCheckLine, text: "Saved" },
@@ -22,27 +22,7 @@ const saveLabels = {
   error: { Icon: RiErrorWarningLine, text: "Not saved" },
 } as const
 
-function useUndoKeys(undo: () => void, redo: () => void) {
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!isMod(e) || isEditableTarget(e.target)) return
-      const key = e.key.toLowerCase()
-      if (key === "z" && !e.shiftKey) {
-        e.preventDefault()
-        undo()
-      } else if ((key === "z" && e.shiftKey) || key === "y") {
-        e.preventDefault()
-        redo()
-      }
-    }
-    globalThis.addEventListener("keydown", onKey)
-    return () => {
-      globalThis.removeEventListener("keydown", onKey)
-    }
-  }, [undo, redo])
-}
-
-function HistoryButtons() {
+export function HistoryButtons() {
   const { canUndo, canRedo, undo, redo } = useEditor()
   return (
     <div className="flex items-center">
@@ -124,7 +104,7 @@ export function EditorShell({
   )
 }
 
-function SaveIndicator({ state }: { state: SaveState }) {
+export function SaveIndicator({ state }: { state: SaveState }) {
   const { Icon, text } = saveLabels[state]
   return (
     <output

@@ -1,5 +1,5 @@
-import { siteIssues, siteStats } from "@workspace/core"
-import type { Issue, Site } from "@workspace/core"
+import { exportSite, siteIssues } from "@workspace/core"
+import type { Issue } from "@workspace/core"
 import {
   Alert,
   AlertDescription,
@@ -8,21 +8,15 @@ import {
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
-import {
   RiCheckboxCircleLine,
   RiDownload2Line,
   RiErrorWarningLine,
 } from "@remixicon/react"
-
 import { useEditor } from "@/lib/editor"
-import { downloadSite } from "@/lib/hooks"
+import { downloadText } from "@/lib/hooks"
 import { hasText } from "@/lib/search-params"
+import { exportFilename } from "@/components/editor/data-card-filename"
+import { StatTiles } from "./review-stats"
 
 export type IssueTarget =
   | { step: "panel"; panelId?: string }
@@ -38,72 +32,23 @@ const breakerCodes = new Set<Issue["code"]>([
   "missing-room",
 ])
 
+function panelOf(issue: Issue) {
+  return typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
+}
+
+function switchOf(issue: Issue) {
+  return typeof issue.switchId === "string" ? { switchId: issue.switchId } : {}
+}
+
 function targetOf(issue: Issue): IssueTarget {
-  const panel =
-    typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
   if (hasText(issue.cabinetId)) {
     return { step: "network", cabinetId: issue.cabinetId ?? "" }
   }
-  if (issue.code === "bad-rcd") return { step: "rcd", ...panel }
+  if (issue.code === "bad-rcd") return { step: "rcd", ...panelOf(issue) }
   if (breakerCodes.has(issue.code)) {
-    return {
-      step: "breakers",
-      ...panel,
-      ...(typeof issue.switchId === "string" && { switchId: issue.switchId }),
-    }
+    return { step: "breakers", ...panelOf(issue), ...switchOf(issue) }
   }
-  return { step: "panel", ...panel }
-}
-
-function statTiles(stats: ReturnType<typeof siteStats>) {
-  return [
-    {
-      label: "Breakers",
-      value: stats.breakers,
-      sub: `${stats.breakersWithThings} described`,
-    },
-    {
-      label: "RCDs",
-      value: stats.rcds,
-      sub: `${stats.breakersWithRcd} breakers behind one`,
-    },
-    {
-      label: "Things",
-      value: stats.things,
-      sub: "lights, sockets, appliances",
-    },
-    {
-      label: "Ports",
-      value: stats.portsInUse,
-      sub: `of ${stats.ports} in use`,
-    },
-    {
-      label: "Rooms",
-      value: stats.rooms,
-      sub: `on ${stats.floors} floor${stats.floors === 1 ? "" : "s"}`,
-    },
-  ]
-}
-
-function StatTiles({ site }: { site: Site }) {
-  const tiles = statTiles(siteStats(site))
-  return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {tiles.map((t) => (
-        <li key={t.label}>
-          <Card size="sm" className="h-full">
-            <CardHeader>
-              <CardDescription>{t.label}</CardDescription>
-              <CardTitle className="text-2xl tabular-nums">{t.value}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              {t.sub}
-            </CardContent>
-          </Card>
-        </li>
-      ))}
-    </ul>
-  )
+  return { step: "panel", ...panelOf(issue) }
 }
 
 function IssueRow({
@@ -199,7 +144,7 @@ export function Review({ onFix }: { onFix: (target: IssueTarget) => void }) {
         variant="outline"
         className="self-start"
         onClick={() => {
-          downloadSite(site)
+          downloadText(exportFilename(site.name), exportSite(site))
         }}
       >
         <RiDownload2Line data-icon="inline-start" />

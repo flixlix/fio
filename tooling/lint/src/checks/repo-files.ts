@@ -2,9 +2,8 @@ import { createHash } from "node:crypto"
 import path from "node:path"
 
 import { objectField, parseJsonObject } from "./json.ts"
+import { forbiddenPaths, secretPatterns, swiftRules } from "./repo-rules.ts"
 import type { Finding, RepoFile } from "./types.ts"
-
-type Rule = readonly [RegExp, string]
 
 type Context = {
   readonly brandHashes: ReadonlyMap<string, { hash: string; path: string }>
@@ -14,58 +13,7 @@ type Context = {
 const kilobyte = 1024
 const maxKilobytes = 300
 const binaryProbeBytes = 8000
-
-const forbiddenPaths: readonly Rule[] = [
-  [
-    /^\.agents\//u,
-    "Agent skills stay out of git. Remove .agents/ from the index (git rm -r --cached .agents).",
-  ],
-  [
-    /^\.claude\/(?!skills\/pr\/)/u,
-    "Agent settings stay out of git. Remove .claude/ from the index (git rm -r --cached .claude).",
-  ],
-  [
-    /(?:^|\/)skills-lock\.json$/u,
-    "skills-lock.json stays out of git. Remove it from the index.",
-  ],
-  [
-    /(?:^|\/)\.env(?:\.(?!example$)[\w.-]+)?$/u,
-    "Env files hold secrets. Remove it from the index and keep it local; commit a .env.example instead.",
-  ],
-  [
-    /satoshi/iu,
-    "Satoshi's licence doesn't allow committing it. Use Geist (OFL) instead.",
-  ],
-]
-
-const secretPatterns: readonly Rule[] = [
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/u, "private key"],
-  [/\bAKIA[0-9A-Z]{16}\b/u, "AWS access key"],
-  [/\bgh[opsru]_[A-Za-z0-9]{36,}\b/u, "GitHub token"],
-  [/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/u, "Slack token"],
-  [/\bsk-(?:ant-|proj-)?[\w-]{24,}\b/u, "API secret key"],
-  [/\bAIza[\w-]{35}\b/u, "Google API key"],
-]
-
-const swiftRules: readonly Rule[] = [
-  [/\btry!/u, "Avoid try!. Use do/catch or try? and handle the failure."],
-  [
-    /[\w)\]]\s+as!\s/u,
-    "Avoid as!. Use as? with a guard so a bad value can't crash the app.",
-  ],
-  [
-    /(?:^|[^\w.])print\(/u,
-    "Remove print(). Use Logger from os if the message must stay.",
-  ],
-  [
-    /\b(?:fatalError|preconditionFailure)\(/u,
-    "Avoid crashing on purpose. Return an error or a fallback.",
-  ],
-  [
-    /\b(?:UI|NS)?Color\((?:white|red|hue):/u,
-    "Raw colour. Use a named colour from the asset catalog or the app's theme.",
-  ],
-]
+const maxSwiftLines = 200
 
 const fontFile = /\.(?:ttf|otf|woff2?|eot)$/iu
 const allowedFont = /^Geist(?:Mono)?[-\w]*\.(?:ttf|otf|woff2?)$/u
@@ -155,10 +103,26 @@ function secretFindings(file: RepoFile, text: string): Finding[] {
   })
 }
 
+function swiftLengthFindings(file: RepoFile, text: string): Finding[] {
+  const lines = text.split("\n").filter((line) => line.trim() !== "").length
+  return lines > maxSwiftLines
+    ? [
+        {
+          file: file.path,
+          message: `File has ${String(lines)} non-blank lines (limit ${String(maxSwiftLines)}). Split it into smaller files.`,
+        },
+      ]
+    : []
+}
+
 function swiftFindings(file: RepoFile, text: string): Finding[] {
   if (!file.path.endsWith(".swift")) {
     return []
   }
+  return [...swiftLengthFindings(file, text), ...swiftLineFindings(file, text)]
+}
+
+function swiftLineFindings(file: RepoFile, text: string): Finding[] {
   return text
     .split("\n")
     .flatMap((line, index) =>

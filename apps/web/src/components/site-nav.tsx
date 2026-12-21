@@ -1,8 +1,8 @@
 import { RiSearchLine } from "@remixicon/react"
 import { Link } from "@tanstack/react-router"
-import { Button, buttonVariants } from "@workspace/ui/components/button"
+import { Button } from "@workspace/ui/components/button"
 import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
-import { cn } from "@workspace/ui/lib/utils"
+import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 
 import { SITE_TABS } from "@/components/site-tabs"
 import { useSite } from "@/lib/site-context"
@@ -36,48 +36,21 @@ export function BottomTabs() {
 export function MobileHeader() {
   const { index } = useSite()
   return (
-    <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 bg-background/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-lg lg:hidden">
-      <Link to="/" className="text-sm font-semibold tracking-tight">
-        fio
-      </Link>
-      <span className="truncate text-sm text-muted-foreground">
-        {index.name}
-      </span>
+    <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 bg-background/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-lg lg:hidden">
+      <SidebarTrigger className="-ml-2" />
+      <span className="truncate text-sm font-medium">{index.name}</span>
     </header>
   )
 }
 
-const desktopTab = cn(
-  buttonVariants({ variant: "ghost", size: "lg" }),
-  "text-muted-foreground data-[status=active]:bg-muted data-[status=active]:text-foreground"
-)
-
 export function DesktopHeader() {
-  const { params, index, openPalette } = useSite()
+  const { index, openPalette } = useSite()
   return (
-    <header className="sticky top-0 z-20 hidden h-16 items-center gap-6 border-b bg-background/90 px-6 backdrop-blur-lg lg:flex">
-      <div className="flex min-w-0 items-baseline gap-3">
-        <Link to="/" className="font-semibold tracking-tight">
-          fio
-        </Link>
-        <span className="truncate text-sm text-muted-foreground">
-          {index.name}
-        </span>
-      </div>
-      <nav aria-label="Sections" className="flex items-center gap-1">
-        {SITE_TABS.map(({ to, label, icon: Icon, activeOptions }) => (
-          <Link
-            key={to}
-            to={to}
-            params={params}
-            activeOptions={activeOptions}
-            className={desktopTab}
-          >
-            <Icon data-icon="inline-start" />
-            {label}
-          </Link>
-        ))}
-      </nav>
+    <header className="sticky top-0 z-20 hidden h-16 items-center gap-3 border-b bg-background/90 px-6 backdrop-blur-lg lg:flex">
+      <SidebarTrigger className="-ml-2" />
+      <span className="min-w-0 truncate text-sm text-muted-foreground">
+        {index.name}
+      </span>
       <Button
         variant="outline"
         size="lg"

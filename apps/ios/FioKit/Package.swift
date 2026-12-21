@@ -9,6 +9,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "FioKit"),
-        .testTarget(name: "FioKitTests", dependencies: ["FioKit"])
+        .testTarget(name: "FioKitTests", dependencies: ["FioKit"]),
     ]
 )

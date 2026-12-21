@@ -56,7 +56,7 @@ console 0 · requests 0 · overflow 0 · layout shift 0 · a11y 0 · 14 screens 
 
 ## Summary visuals
 
-Choose the smallest one that makes the point:
+Choose the smallest one that makes the thing:
 
 ```diff
  <SitePage>

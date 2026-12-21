@@ -2,8 +2,8 @@ import * as React from "react"
 import { layoutPanel } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
-import { hasContent } from "@workspace/ui/lib/nodes"
 import { cssVars } from "@workspace/ui/lib/css-vars"
+import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 
 const typeLabels: Record<Switch["type"], string> = {
@@ -18,94 +18,110 @@ function tileLabel(sw: Switch) {
   return [sw.code, typeLabels[sw.type], ...extras].join(", ")
 }
 
-const leverTone: Record<Switch["type"], string> = {
-  breaker: "bg-foreground/80",
-  rcd: "bg-primary",
-  main: "bg-destructive",
-  other: "bg-muted-foreground/60",
-}
+type TileKeyDown = (
+  event: React.KeyboardEvent<HTMLButtonElement>,
+  sw: Switch
+) => void
 
 export type PanelBoardProps = {
   panel: Panel
   selectedId?: string | null
   onActivate: (sw: Switch) => void
-  onTileKeyDown?: (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    sw: Switch
-  ) => void
+  onTileKeyDown?: TileKeyDown
   renderTileBadge?: (sw: Switch) => React.ReactNode
   dimmed?: (sw: Switch) => boolean
+  related?: (sw: Switch) => boolean
   renderRowFooter?: (row: number) => React.ReactNode
-  renderRowAction?: (row: number) => React.ReactNode
   ariaLabel?: string
 }
 
-export function PanelBoard({
-  panel,
-  selectedId,
-  onActivate,
-  onTileKeyDown,
-  renderTileBadge,
-  dimmed,
-  renderRowFooter,
-  renderRowAction,
-  ariaLabel,
-}: PanelBoardProps) {
+type RowLayout = ReturnType<typeof layoutPanel>[number]
+
+function FreeSpace({ free }: { free: number }) {
+  if (free <= 0) return null
+  return (
+    <li
+      aria-hidden
+      className="col-span-(--free) col-end-[-1] flex items-center justify-center text-xs text-muted-foreground"
+      style={cssVars({ "--free": free })}
+    >
+      {free} free
+    </li>
+  )
+}
+
+function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
+  const { panel, selectedId, dimmed, related, renderTileBadge } = props
+  const free = panel.slotsPerRow - row.usedSlots
+  return (
+    <div data-panel-row className="flex flex-col gap-2">
+      <div className="flex items-stretch gap-2">
+        <span
+          aria-hidden
+          className="flex w-4 shrink-0 items-center justify-center text-xs text-muted-foreground tabular-nums"
+        >
+          {row.row}
+        </span>
+        <ul
+          className="grid min-h-14 min-w-0 flex-1 grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1.5 sm:min-h-24"
+          style={cssVars({ "--cols": panel.slotsPerRow })}
+          aria-label={`Row ${row.row}`}
+        >
+          {row.switches.map(({ sw }) => (
+            <li
+              key={sw.id}
+              className="col-span-(--u) flex"
+              style={cssVars({
+                "--u": Math.min(sw.slots, panel.slotsPerRow),
+              })}
+            >
+              <SwitchTile
+                sw={sw}
+                selected={sw.id === selectedId}
+                dimmed={dimmed?.(sw) ?? false}
+                related={related?.(sw) ?? false}
+                badge={renderTileBadge?.(sw)}
+                onActivate={props.onActivate}
+                onKeyDown={props.onTileKeyDown}
+              />
+            </li>
+          ))}
+          {row.switches.length === 0 ? (
+            <li className="col-span-full flex items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
+              Empty row
+            </li>
+          ) : (
+            <FreeSpace free={free} />
+          )}
+        </ul>
+      </div>
+      {row.overflow && (
+        <Badge variant="destructive" className="ms-6">
+          Row {row.row} is too wide
+        </Badge>
+      )}
+      {hasContent(props.renderRowFooter?.(row.row)) && (
+        <div className="ps-6">{props.renderRowFooter?.(row.row)}</div>
+      )}
+    </div>
+  )
+}
+
+export function PanelBoard(props: PanelBoardProps) {
+  const { panel, ariaLabel } = props
   const rows = layoutPanel(panel)
   return (
-    <div
-      data-panel-board
-      aria-label={ariaLabel ?? panel.name}
-      className="flex flex-col gap-3 rounded-3xl bg-muted p-3 sm:p-4"
-    >
-      {rows.map((row) => (
-        <div key={row.row} data-panel-row className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">Row {row.row}</span>
-            <span className="tabular-nums">
-              {row.usedSlots}/{panel.slotsPerRow} slots
-            </span>
-            {row.overflow && <Badge variant="destructive">Too wide</Badge>}
-            <span className="ms-auto">{renderRowAction?.(row.row)}</span>
-          </div>
-          <div className="relative">
-            <div
-              aria-hidden
-              className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-foreground/10"
-            />
-            <ul
-              className="relative grid min-h-20 grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1 sm:min-h-28"
-              style={cssVars({ "--cols": panel.slotsPerRow })}
-              aria-label={`Row ${row.row}`}
-            >
-              {row.switches.map(({ sw }) => (
-                <li
-                  key={sw.id}
-                  className="col-span-(--u) flex"
-                  style={cssVars({
-                    "--u": Math.min(sw.slots, panel.slotsPerRow),
-                  })}
-                >
-                  <SwitchTile
-                    sw={sw}
-                    selected={sw.id === selectedId}
-                    dimmed={dimmed?.(sw) ?? false}
-                    badge={renderTileBadge?.(sw)}
-                    onActivate={onActivate}
-                    onKeyDown={onTileKeyDown}
-                  />
-                </li>
-              ))}
-              {row.switches.length === 0 && (
-                <li className="col-span-full flex min-h-20 items-center justify-center rounded-xl border border-dashed border-foreground/15 text-xs text-muted-foreground sm:min-h-28">
-                  Empty row
-                </li>
-              )}
-            </ul>
-          </div>
-          {renderRowFooter?.(row.row)}
-        </div>
-      ))}
+    <div className="[scrollbar-width:none] overflow-x-auto overscroll-x-contain">
+      <div
+        data-panel-board
+        aria-label={ariaLabel ?? panel.name}
+        className="flex min-w-[calc(var(--cols)*4.25rem)] flex-col gap-3 rounded-2xl border bg-muted/40 p-3"
+        style={cssVars({ "--cols": panel.slotsPerRow })}
+      >
+        {rows.map((row) => (
+          <BoardRow key={row.row} row={row} props={props} />
+        ))}
+      </div>
     </div>
   )
 }
@@ -114,6 +130,7 @@ function SwitchTile({
   sw,
   selected,
   dimmed,
+  related,
   badge,
   onActivate,
   onKeyDown,
@@ -121,17 +138,17 @@ function SwitchTile({
   sw: Switch
   selected: boolean
   dimmed: boolean
+  related: boolean
   badge: React.ReactNode
   onActivate: (m: Switch) => void
-  onKeyDown:
-    | ((e: React.KeyboardEvent<HTMLButtonElement>, m: Switch) => void)
-    | undefined
+  onKeyDown: TileKeyDown | undefined
 }) {
   return (
     <button
       type="button"
       data-switch-id={sw.id}
       data-selected={selected ? true : null}
+      data-related={related ? true : null}
       aria-pressed={selected}
       aria-label={tileLabel(sw)}
       onClick={() => {
@@ -141,26 +158,18 @@ function SwitchTile({
         onKeyDown?.(e, sw)
       }}
       className={cn(
-        "group/tile relative flex h-20 w-full flex-col items-center gap-1 overflow-hidden rounded-lg border border-foreground/10 bg-background px-0 pt-1.5 pb-1 text-center shadow-xs transition-[box-shadow,opacity,transform] outline-none select-none hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-[0.97] sm:h-28 data-selected:border-primary data-selected:ring-2 data-selected:ring-primary",
-        dimmed && "opacity-45"
+        "flex w-full min-w-0 flex-col items-start gap-1 overflow-hidden rounded-lg border bg-card px-2 py-2.5 text-left text-card-foreground transition-[background-color,border-color,transform] duration-150 ease-out outline-none select-none hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none",
+        "data-related:bg-muted data-selected:border-primary data-selected:bg-card data-selected:shadow-[inset_0_0_0_1px_var(--color-primary)]",
+        dimmed && "text-muted-foreground"
       )}
     >
-      <span className="max-w-full truncate text-[11px] font-semibold tracking-tight tabular-nums sm:text-xs">
+      <span className="max-w-full truncate text-sm font-semibold tracking-tight tabular-nums">
         {sw.code}
       </span>
-      <span
-        aria-hidden
-        className={cn(
-          "h-5 w-2 shrink-0 rounded-sm sm:h-6 sm:w-2.5",
-          leverTone[sw.type]
-        )}
-      />
-      <span className="hidden px-0.5 text-[10px] leading-tight text-muted-foreground sm:line-clamp-3">
+      <span className="line-clamp-3 hidden text-[11px] leading-snug hyphens-auto text-muted-foreground sm:block">
         {sw.label}
       </span>
-      {hasContent(badge) && (
-        <span className="mt-auto flex max-w-full justify-center">{badge}</span>
-      )}
+      {hasContent(badge) && <span className="mt-auto flex">{badge}</span>}
     </button>
   )
 }

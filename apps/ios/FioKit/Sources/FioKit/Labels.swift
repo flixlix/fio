@@ -50,7 +50,9 @@ public struct LabelSheet: Sendable {
             let cells = switches.map { sw in
                 let text = text(for: sw)
                 let slots = max(1, sw.slots)
-                return LabelCell(switchId: sw.id, code: sw.code, text: text, slots: slots, isLong: text.count > charactersPerSlot * slots)
+                return LabelCell(
+                    switchId: sw.id, code: sw.code, text: text, slots: slots,
+                    isLong: text.count > charactersPerSlot * slots)
             }
             return split(cells).enumerated().map { part, cells in
                 LabelStrip(panelId: panel.id, panelName: panel.name, row: offset + 1, part: part + 1, cells: cells)
@@ -80,7 +82,8 @@ public struct LabelSheet: Sendable {
     public var longCodes: [String] { cells.filter(\.isLong).map(\.code) }
 
     public var unnamedCodes: [String] {
-        site.panels.flatMap(\.switches).filter { $0.type == .breaker && $0.label.isEmpty && $0.things.isEmpty }.map(\.code)
+        site.panels.flatMap(\.switches).filter { $0.type == .breaker && $0.label.isEmpty && $0.things.isEmpty }.map(
+            \.code)
     }
 
     public func strips(inPanel panelId: String, row: Int) -> [LabelStrip] {

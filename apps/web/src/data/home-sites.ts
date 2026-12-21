@@ -1,7 +1,7 @@
-import { siteStats } from "@workspace/core"
+import { DEMO_SITE_ID, siteStats } from "@workspace/core"
 import type { SiteStats, SiteSummary } from "@workspace/core"
 
-import { DEMO_SITE_ID, readSite } from "@/data/reader"
+import { readSite } from "@/data/reader"
 
 export type HomeSite = {
   id: string

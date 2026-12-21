@@ -12,9 +12,11 @@ struct DINRailLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? CGFloat(columns) * 32
         let slot = slotWidth(for: width)
-        let height = subviews.map { subview in
-            subview.sizeThatFits(ProposedViewSize(width: slot * CGFloat(subview[SwitchSlots.self]), height: nil)).height
-        }.max() ?? 0
+        let height =
+            subviews.map { subview in
+                subview.sizeThatFits(ProposedViewSize(width: slot * CGFloat(subview[SwitchSlots.self]), height: nil))
+                    .height
+            }.max() ?? 0
         return CGSize(width: width, height: height)
     }
 
@@ -24,7 +26,8 @@ struct DINRailLayout: Layout {
         for subview in subviews {
             let slots = CGFloat(max(1, subview[SwitchSlots.self]))
             let width = slot * slots + spacing * (slots - 1)
-            subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            subview.place(
+                at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
             x += width + spacing
         }
     }
@@ -68,8 +71,12 @@ struct PatchPanelGrid: View {
             isHighlighted: highlighted == n
         )
         if let onTap {
-            Button { onTap(n) } label: { tile }
-                .buttonStyle(PressableStyle())
+            Button {
+                onTap(n)
+            } label: {
+                tile
+            }
+            .buttonStyle(PressableStyle())
         } else {
             tile
         }

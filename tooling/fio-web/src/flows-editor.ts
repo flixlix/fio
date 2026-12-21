@@ -1,0 +1,90 @@
+import { readFileSync } from "node:fs"
+
+import type { Page } from "playwright-core"
+
+import type { Flow } from "./types"
+import { site } from "./flow-paths"
+
+const pdfMagic = "%PDF-"
+
+async function openSection(page: Page, name: string) {
+  const sections = page.getByRole("navigation", { name: "Site sections" })
+  if (!(await sections.isVisible())) {
+    await page.getByRole("button", { name: "Toggle sidebar" }).click()
+  }
+  await sections.getByRole("link", { name }).click()
+  await page.getByRole("heading", { level: 1, name }).waitFor()
+}
+
+export const editorFlows: readonly Flow[] = [
+  {
+    name: "setup",
+    summary: "Start a new site in the setup flow",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit("/setup")
+      await capture("setup")
+      await page
+        .getByRole("textbox", { name: "What do you call this place?" })
+        .fill("Probe flat")
+      await page.getByRole("button", { name: "Start setup" }).click()
+      await page.waitForURL(/\/setup\/site_/u)
+      await capture("setup-started")
+    },
+  },
+  {
+    name: "edit-breaker",
+    summary: "Open the editor, go to Breakers and relabel a breaker",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`/edit/${site}`)
+      await capture("edit")
+      await openSection(page, "Breakers")
+      await capture("edit-breakers")
+      const label = page.getByRole("textbox", { name: "Label" })
+      await label.fill("Garden office")
+      await label.blur()
+      await page.getByRole("status").filter({ hasText: "Saved" }).waitFor()
+      await capture("edit-relabelled")
+    },
+  },
+  {
+    name: "edit-rooms",
+    summary:
+      "Add a room named like one on another floor, and one already on this floor",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`/edit/${site}?tab=rooms`)
+      const add = page.getByRole("textbox", {
+        name: "Add rooms to Ground floor",
+      })
+      await add.fill("Office, Kitchen")
+      await add.press("Enter")
+      await page.getByRole("list", { name: "Rooms on Ground floor" }).waitFor()
+      await capture("edit-rooms-added")
+    },
+  },
+  {
+    name: "labels",
+    summary: "Open the editor's Data tab and download the labels PDF",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`/edit/${site}?tab=data`)
+      await capture("data")
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Download labels" }).click(),
+      ])
+      const file = await download.path()
+      const header = readFileSync(file).subarray(0, pdfMagic.length)
+      if (download.suggestedFilename() !== "Lindenweg 12 labels.pdf") {
+        throw new Error(`Unexpected file ${download.suggestedFilename()}`)
+      }
+      if (header.toString("latin1") !== pdfMagic) {
+        throw new Error("The download is not a PDF")
+      }
+      await page.getByRole("button", { name: "Download labels" }).waitFor()
+      await capture("labels-downloaded")
+    },
+  },
+]

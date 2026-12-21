@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import FioKit
 
 struct SeedDataTests {
@@ -60,14 +61,14 @@ struct SiteFileTests {
 
     @Test func readsABareSiteFromTheWebApp() throws {
         let json = """
-        {"schemaVersion":1,"id":"site_x","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z",
-         "floors":[{"id":"floor_a","name":"Ground floor","rooms":[{"id":"room_k","name":"Kitchen"}]}],
-         "panels":[{"id":"panel_a","name":"Main panel","roomId":null,"rowCount":1,"slotsPerRow":12,"switches":[
-           {"id":"sw_a","code":"FI1","type":"rcd","rating":"40 A 30 mA","label":"","row":1,"slots":2,"rcdId":null,"things":[]},
-           {"id":"sw_b","code":"F1","type":"breaker","rating":"B16","label":"Kitchen","row":1,"slots":1,"rcdId":"sw_a",
-            "things":[{"id":"thing_a","roomId":"room_k","name":"Sockets","kind":"socket"}]}]}],
-         "cabinets":[{"id":"cab_a","name":"Cabinet","roomId":null,"portCount":8,"ports":[{"n":3,"roomId":"room_k","jack":"Counter","device":"","poe":false}]}]}
-        """
+            {"schemaVersion":1,"id":"site_x","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z",
+             "floors":[{"id":"floor_a","name":"Ground floor","rooms":[{"id":"room_k","name":"Kitchen"}]}],
+             "panels":[{"id":"panel_a","name":"Main panel","roomId":null,"rowCount":1,"slotsPerRow":12,"switches":[
+               {"id":"sw_a","code":"FI1","type":"rcd","rating":"40 A 30 mA","label":"","row":1,"slots":2,"rcdId":null,"things":[]},
+               {"id":"sw_b","code":"F1","type":"breaker","rating":"B16","label":"Kitchen","row":1,"slots":1,"rcdId":"sw_a",
+                "things":[{"id":"thing_a","roomId":"room_k","name":"Sockets","kind":"socket"}]}]}],
+             "cabinets":[{"id":"cab_a","name":"Cabinet","roomId":null,"portCount":8,"ports":[{"n":3,"roomId":"room_k","jack":"Counter","device":"","poe":false}]}]}
+            """
         let index = SiteIndex(try SiteFile.import(Data(json.utf8)))
         #expect(index.rcd(protecting: index.sw(id: "sw_b")!)?.code == "FI1")
         #expect(index.port(cabinetID: "cab_a", n: 3)?.jack == "Counter")
@@ -75,7 +76,8 @@ struct SiteFileTests {
     }
 
     @Test func versionDefaultsToZeroAndRoundTrips() throws {
-        let json = #"{"schemaVersion":1,"id":"s","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z","floors":[],"panels":[],"cabinets":[]}"#
+        let json =
+            #"{"schemaVersion":1,"id":"s","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z","floors":[],"panels":[],"cabinets":[]}"#
         #expect(try SiteFile.import(Data(json.utf8)).version == 0)
         var site = SeedData.gardenHouse
         site.version = 7
@@ -134,11 +136,20 @@ struct SiteIndexTests {
     }
 
     @Test func targetsResolveFromKeys() {
-        guard case .sw(let sw) = index.target(forKey: "F4") else { Issue.record("F4 not found"); return }
+        guard case .sw(let sw) = index.target(forKey: "F4") else {
+            Issue.record("F4 not found")
+            return
+        }
         #expect(sw.label == "Oven")
-        guard case .port("cab_main", 9, let port) = index.target(forKey: "p9") else { Issue.record("p9 not found"); return }
+        guard case .port("cab_main", 9, let port) = index.target(forKey: "p9") else {
+            Issue.record("p9 not found")
+            return
+        }
         #expect(port?.poe == true)
-        guard case .port("cab_main", 20, nil) = index.target(forKey: "p20") else { Issue.record("spare port not found"); return }
+        guard case .port("cab_main", 20, nil) = index.target(forKey: "p20") else {
+            Issue.record("spare port not found")
+            return
+        }
         #expect(index.target(forKey: "p25") == nil)
         #expect(index.target(forKey: "x9") == nil)
     }
@@ -151,12 +162,17 @@ struct MultiPanelTests {
         second.id = "panel_attic"
         second.name = "Attic panel"
         second.switches = [
-            Switch(id: "sw_attic_f1", code: "F1", type: .breaker, rating: "B16", label: "Attic", row: 1, slots: 1, rcdId: "sw_gh_fi1", things: [])
+            Switch(
+                id: "sw_attic_f1", code: "F1", type: .breaker, rating: "B16", label: "Attic", row: 1, slots: 1,
+                rcdId: "sw_gh_fi1", things: [])
         ]
         site.panels.append(second)
-        site.cabinets.append(Cabinet(id: "cab_attic", name: "Attic switch", roomId: nil, portCount: 8, ports: [
-            Port(n: 2, roomId: "room_gh_storage", jack: "Wall", device: "Camera", poe: true)
-        ]))
+        site.cabinets.append(
+            Cabinet(
+                id: "cab_attic", name: "Attic switch", roomId: nil, portCount: 8,
+                ports: [
+                    Port(n: 2, roomId: "room_gh_storage", jack: "Wall", device: "Camera", poe: true)
+                ]))
         return SiteIndex(site)
     }()
 
@@ -180,180 +196,11 @@ struct MultiPanelTests {
     @Test func secondCabinetPortsHaveTheirOwnKeys() {
         #expect(index.key(forPort: 2, cabinetID: "cab_attic") == "cab-attic-p2")
         #expect(index.key(forPort: 1, cabinetID: "cab_garden") == "p1")
-        guard case .port("cab_attic", 2, let port) = index.target(forKey: "cab-attic-p2") else { Issue.record("attic port not found"); return }
+        guard case .port("cab_attic", 2, let port) = index.target(forKey: "cab-attic-p2") else {
+            Issue.record("attic port not found")
+            return
+        }
         #expect(port?.device == "Camera")
         #expect(index.search("camera").map(\.feed) == [.port(cabinetID: "cab_attic", n: 2)])
-    }
-}
-
-struct SearchTests {
-    let index = SiteIndex(SeedData.home)
-
-    @Test func emptyQueryHasNoResults() {
-        #expect(index.search("  ").isEmpty)
-    }
-
-    @Test func findsBreakerForALight() {
-        let results = index.search("bathroom mirror light")
-        #expect(results.map(\.feed) == [.sw("sw_f10")])
-        #expect(results.first?.matches.map(\.name) == ["Mirror light"])
-    }
-
-    @Test func groupsMatchesByBreaker() {
-        let results = index.search("kitchen socket")
-        #expect(results.map(\.feed) == [.sw("sw_f1")])
-        #expect(results.first?.matches.map(\.name) == ["Counter sockets left", "Counter sockets right", "Coffee machine"])
-    }
-
-    @Test func ignoresCaseAndDiacritics() {
-        #expect(index.search("KÏTCHEN Oven").first?.feed == .sw("sw_f4"))
-    }
-
-    @Test func codeTokensMatchWholeWords() {
-        let results = index.search("F1")
-        #expect(results.first?.feed == .sw("sw_f1"))
-        #expect(results.first?.isDirect == true)
-        #expect(!results.contains { $0.feed == .sw("sw_f15") })
-    }
-
-    @Test func directHitOnRCD() {
-        let results = index.search("FI2")
-        #expect(results.first?.feed == .sw("sw_fi2"))
-        #expect(results.first?.isDirect == true)
-    }
-
-    @Test func findsPortsByDevice() {
-        let feeds = index.search("doorbell").map(\.feed)
-        #expect(feeds.contains(.port(cabinetID: "cab_main", n: 12)))
-        #expect(feeds.contains(.sw("sw_f18")))
-    }
-
-    @Test func findsPoEPorts() {
-        let feeds = index.search("poe").map(\.feed)
-        #expect(feeds == [3, 9, 11, 12].map { .port(cabinetID: "cab_main", n: $0) })
-    }
-
-    @Test func noMatch() {
-        #expect(index.search("sauna").isEmpty)
-    }
-}
-
-struct AnswerTests {
-    let index = SiteIndex(SeedData.home)
-
-    @Test func whichBreakerIsTheKitchenLight() {
-        let answers = index.answer(question: "Which breaker is the kitchen light?")
-        #expect(answers.map(\.breaker.code) == ["F5"])
-        #expect(answers.first?.rcd?.code == "FI1")
-        #expect(answers.first?.matches.map(\.name) == ["Ceiling spots"])
-    }
-
-    @Test func fallsBackToBestPartialMatch() {
-        let answers = index.answer(question: "what do I switch off for the dishwasher drain")
-        #expect(answers.map(\.breaker.code) == ["F2"])
-    }
-
-    @Test func nothingForStopWordsOnly() {
-        #expect(index.answer(question: "which breaker is it?").isEmpty)
-    }
-}
-
-struct DeepLinkTests {
-    @Test func parsesCustomScheme() {
-        #expect(DeepLink.parse("fio://site/site_seed") == DeepLink(site: "site_seed"))
-        #expect(DeepLink.parse("fio://site/site_seed/F7") == DeepLink(site: "site_seed", key: "f7"))
-    }
-
-    @Test func parsesUniversalLinks() {
-        #expect(DeepLink.parse("https://fio.app/s/site_seed") == DeepLink(site: "site_seed"))
-        #expect(DeepLink.parse("https://www.fio.app/s/site_seed/p8") == DeepLink(site: "site_seed", key: "p8"))
-        #expect(DeepLink.parse("https://fio.app/s/site_seed#fi1") == DeepLink(site: "site_seed", key: "fi1"))
-    }
-
-    @Test func rejectsForeignLinks() {
-        #expect(DeepLink.parse("https://example.com/s/site_seed") == nil)
-        #expect(DeepLink.parse("https://fio.app/about") == nil)
-        #expect(DeepLink.parse("mailto:someone@fio.app") == nil)
-        #expect(DeepLink.parse("not a url") == nil)
-    }
-
-    @Test func roundTrips() {
-        let link = DeepLink(site: "garden-house", key: "f2")
-        #expect(DeepLink.parse(link.universalURL) == link)
-        #expect(DeepLink.parse(link.appURL) == link)
-        #expect(link.universalURL.absoluteString == "https://fio.app/s/garden-house/f2")
-        #expect(link.appURL.absoluteString == "fio://site/garden-house/f2")
-    }
-}
-
-struct LabelParserTests {
-    @Test func parsesBreakerLabel() {
-        #expect(LabelParser.parseLine("F17 B16 Garage sockets: workbench, freezer")
-            == .sw(code: "F17", type: .breaker, rating: "B16", label: "Garage sockets: workbench, freezer"))
-    }
-
-    @Test func parsesTableRow() {
-        #expect(LabelParser.parseLine("F3 | B16 | Dishwasher")
-            == .sw(code: "F3", type: .breaker, rating: "B16", label: "Dishwasher"))
-    }
-
-    @Test func parsesRCDAndMain() {
-        #expect(LabelParser.parseLine("FI1 40A 30mA ground floor")
-            == .sw(code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "ground floor"))
-        #expect(LabelParser.parseLine("Q1 3x63A Main switch")
-            == .sw(code: "Q1", type: .main, rating: "3×63 A", label: "Main switch"))
-    }
-
-    @Test func parsesPorts() {
-        #expect(LabelParser.parseLine("Port 15 garage workbench, PoE camera")
-            == .port(n: 15, text: "garage workbench, PoE camera", poe: true))
-        #expect(LabelParser.parseLine("P4 Office desk") == .port(n: 4, text: "Office desk", poe: false))
-    }
-
-    @Test func skipsNoise() {
-        let parsed = LabelParser.parse("Code | Rating | Label\nF1 B16 Kitchen\n\nhello world\nP2 Hallway")
-        #expect(parsed.count == 2)
-    }
-}
-
-
-struct SpokenAnswerTests {
-    let index = SiteIndex(SeedData.home)
-
-    @Test func singleBreaker() {
-        let text = index.spokenAnswer(index.answer(question: "which breaker is the dishwasher"))
-        #expect(text == "Switch off F2 (Dishwasher), top row, 3rd from the right. If you can't find it, FI1 cuts it too.")
-    }
-
-    @Test func ambiguousQuestionListsOptions() {
-        let text = index.spokenAnswer(index.answer(question: "mirror light"))
-        #expect(text == "It could be F5 for the Guest WC mirror light or F10 for the Bathroom mirror light.")
-    }
-
-    @Test func nothingFound() {
-        #expect(index.spokenAnswer([]) == "I couldn't find that in Lindenweg 12.")
-    }
-}
-
-struct RepositoryTests {
-    @Test func listsNewestFirstAndLoads() async throws {
-        let repository = InMemorySiteRepository.sample
-        let sites = try await repository.list()
-        #expect(sites.map(\.id) == [SeedData.homeID, SeedData.gardenHouseID])
-        #expect(try await repository.get(SeedData.homeID)?.name == "Lindenweg 12")
-        #expect(try await repository.get("nope") == nil)
-    }
-
-    @Test func saveStampsAndRemoveDeletes() async throws {
-        let repository = InMemorySiteRepository(SeedData.sites, now: { Date(timeIntervalSince1970: 1_800_000_000) })
-        var site = SeedData.gardenHouse
-        site.name = "Shed"
-        let saved = try await repository.save(site)
-        #expect(saved.updatedAt == "2027-01-15T08:00:00.000Z")
-        #expect(saved.version == 1)
-        #expect(try await repository.save(site).version == 2)
-        #expect(try await repository.list().first?.name == "Shed")
-        try await repository.remove(SeedData.gardenHouseID)
-        #expect(try await repository.list().map(\.id) == [SeedData.homeID])
     }
 }

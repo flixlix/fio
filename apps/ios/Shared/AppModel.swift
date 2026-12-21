@@ -188,7 +188,8 @@ final class AppModel {
 
     func mappingState(for site: SiteID) -> MappingState {
         guard let data = defaults.data(forKey: StorageKeys.mapping(site)),
-              let state = try? JSONDecoder().decode(MappingState.self, from: data) else { return MappingState() }
+            let state = try? JSONDecoder().decode(MappingState.self, from: data)
+        else { return MappingState() }
         return state
     }
 

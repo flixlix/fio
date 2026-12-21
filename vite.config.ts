@@ -50,7 +50,7 @@ export default defineConfig({
 
       complexity: ["error", { max: 10 }],
       "max-depth": ["error", { max: 3 }],
-      "max-lines": ["error", { max: 300, skipBlankLines: true }],
+      "max-lines": ["error", { max: 200, skipBlankLines: true }],
       "max-lines-per-function": [
         "error",
         { IIFEs: true, max: 80, skipBlankLines: true },
@@ -158,6 +158,7 @@ export default defineConfig({
           "no-magic-numbers": "off",
           "vitest/require-hook": "off",
           "vitest/prefer-to-be-truthy": "off",
+          "vitest/prefer-to-be-falsy": "off",
         },
       },
       {
@@ -189,6 +190,13 @@ export default defineConfig({
         files: ["packages/ui/src/components/**"],
         rules: {
           "react/only-export-components": "off",
+          "max-lines": "off",
+        },
+      },
+      {
+        files: ["vite.config.ts"],
+        rules: {
+          "max-lines": "off",
         },
       },
       {

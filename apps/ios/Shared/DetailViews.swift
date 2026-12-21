@@ -12,7 +12,8 @@ struct RouteDestination: View {
         case .need(let need): NeedView(need: need)
         case .things(let need, let roomID): ThingsView(need: need, roomID: roomID)
         case .wholeRoom(let need, let roomID): WholeRoomView(need: need, roomID: roomID)
-        case .answer(let need, let switchID, let thingIDs): AnswerView(need: need, switchID: switchID, thingIDs: thingIDs)
+        case .answer(let need, let switchID, let thingIDs):
+            AnswerView(need: need, switchID: switchID, thingIDs: thingIDs)
         }
     }
 }
@@ -83,7 +84,10 @@ struct PortDetailView: View {
 
     private func callout(_ port: Port?) -> String {
         guard let port else { return "Spare. Nothing is recorded for this port." }
-        if port.poe { return "Powered over the cable (PoE). Unplugging port \(port.n) switches the \(port.deviceText.lowercased()) off." }
+        if port.poe {
+            return
+                "Powered over the cable (PoE). Unplugging port \(port.n) switches the \(port.deviceText.lowercased()) off."
+        }
         if !port.device.isEmpty { return "Data only. No breaker involved." }
         return "Wired, but nothing is plugged in at the wall."
     }
@@ -97,15 +101,18 @@ struct RoomDetailView: View {
             if let contents = index.contents(ofRoom: roomID) {
                 List {
                     if contents.isEmpty {
-                        ContentUnavailableView("Nothing recorded in \(contents.room.name)", systemImage: "square.dashed")
-                            .listRowBackground(Color.clear)
+                        ContentUnavailableView(
+                            "Nothing recorded in \(contents.room.name)", systemImage: "square.dashed"
+                        )
+                        .listRowBackground(Color.clear)
                     }
                     ForEach(contents.breakers) { breaker in
                         Section {
                             NavigationLink(value: Route.sw(breaker.sw.id)) {
                                 HStack(spacing: 12) {
                                     CodeBadge(sw: breaker.sw, size: .small)
-                                    Text(index.title(of: breaker.sw)).font(.fio(.subheadline)).foregroundStyle(.secondary)
+                                    Text(index.title(of: breaker.sw)).font(.fio(.subheadline)).foregroundStyle(
+                                        .secondary)
                                 }
                             }
                             ForEach(breaker.things) { thing in
