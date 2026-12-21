@@ -46,7 +46,13 @@ struct SignInSections: View {
                 }
             }
         }
-        .onAppear { focused = true }
+        .onAppear {
+            email = account.session?.email ?? email
+            focused = true
+        }
+        if account.isSignedIn {
+            Section { SignOutButton() }
+        }
     }
 
     @ViewBuilder private func codeSection(_ address: String) -> some View {

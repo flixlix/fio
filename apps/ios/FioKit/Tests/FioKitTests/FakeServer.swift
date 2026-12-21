@@ -12,11 +12,17 @@ actor FakeServer: HTTPTransport {
 
     var sites: [SiteID: Site] = [:]
     var online = true
+    var accepts = true
+    var busy = false
     var codesSent: [String] = []
 
     init(_ sites: [Site] = []) {
         self.sites = Dictionary(sites.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
     }
+
+    func setAccepts(_ value: Bool) { accepts = value }
+
+    func setBusy(_ value: Bool) { busy = value }
 
     func setOnline(_ value: Bool) { online = value }
 
@@ -26,7 +32,8 @@ actor FakeServer: HTTPTransport {
         let parts = url.path.split(separator: "/").map(String.init)
         let method = request.httpMethod ?? "GET"
         if parts.starts(with: ["api", "auth"]) { return try auth(Array(parts.dropFirst(2)), request, url) }
-        guard request.value(forHTTPHeaderField: "authorization") == "Bearer \(Self.token)" else {
+        if busy { return reply(url, 429, ["error": "Too many requests"]) }
+        guard accepts, request.value(forHTTPHeaderField: "authorization") == "Bearer \(Self.token)" else {
             return reply(url, 401, ["error": "Sign in first"])
         }
         return try sitesRoute(method, Array(parts.dropFirst(3)), request, url)

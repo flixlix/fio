@@ -11,6 +11,7 @@ public enum FioAPIError: Error, Equatable, Sendable {
 
     public static let notFound = 404
     public static let conflict = 409
+    static let tooManyRequests = 429
 }
 
 extension FioAPIError: LocalizedError {

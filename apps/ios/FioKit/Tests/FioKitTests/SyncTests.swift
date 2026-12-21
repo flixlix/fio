@@ -90,6 +90,38 @@ struct SyncedSiteRepositoryTests {
         #expect(await repository.status() == SyncStatus(waiting: 1, signedOut: true))
     }
 
+    @Test func signingInAgainResumesSyncing() async throws {
+        let server = FakeServer()
+        let directory = temporaryDirectory()
+        await server.setAccepts(false)
+        let repository = SyncedSiteRepository(api: api(server), directory: directory)
+        _ = try await repository.save(SeedData.home)
+        #expect(try await repository.list().map(\.id) == [SeedData.homeID])
+        #expect(await repository.status() == SyncStatus(waiting: 1, signedOut: true))
+        await server.setAccepts(true)
+        _ = try await repository.list()
+        #expect(await repository.status() == SyncStatus())
+        #expect(await server.sites[SeedData.homeID] != nil)
+    }
+
+    @Test func anEndedSessionIsNoticedWithoutEdits() async throws {
+        let server = FakeServer([SeedData.home])
+        let repository = SyncedSiteRepository(api: api(server), directory: temporaryDirectory())
+        _ = try await repository.get(SeedData.homeID)
+        await server.setAccepts(false)
+        #expect(try await repository.list().map(\.id) == [SeedData.homeID])
+        #expect(try await repository.get(SeedData.homeID) != nil)
+        #expect(await repository.status().signedOut)
+    }
+
+    @Test func aBusyServerKeepsTheEditWaiting() async throws {
+        let server = FakeServer()
+        await server.setBusy(true)
+        let repository = SyncedSiteRepository(api: api(server), directory: temporaryDirectory())
+        _ = try await repository.save(SeedData.home)
+        #expect(await repository.status().waiting == 1)
+    }
+
     @Test func forgettingClearsTheDevicesCopy() async throws {
         let server = FakeServer()
         await server.setOnline(false)

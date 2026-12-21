@@ -8,7 +8,7 @@ struct AccountView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let session = account.session, account.step == .email, !account.status.signedOut {
+                if let session = account.session, !account.needsSignIn {
                     SignedInSections(session: session)
                 } else {
                     SignInSections()
@@ -23,7 +23,7 @@ struct AccountView: View {
             }
             .disabled(account.isWorking)
         }
-        .onAppear { account.problem = account.status.signedOut ? account.problem : nil }
+        .onAppear { account.problem = account.needsSignIn ? account.problem : nil }
     }
 }
 
@@ -54,12 +54,7 @@ private struct SignedInSections: View {
             ProblemText(text: account.status.problem ?? account.problem)
         }
         Section {
-            Button("Sign out") {
-                Task {
-                    await account.signOut(model: model)
-                    dismiss()
-                }
-            }
+            SignOutButton()
         } footer: {
             Text("Your sites stay in your account and leave this phone.")
         }

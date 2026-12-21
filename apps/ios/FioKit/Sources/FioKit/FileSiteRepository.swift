@@ -14,6 +14,10 @@ public actor FileSiteRepository: SiteRepository {
     }
 
     public func get(_ id: SiteID) async throws -> Site? {
+        try read(id)
+    }
+
+    private func read(_ id: SiteID) throws -> Site? {
         let url = file(for: id)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         return try JSONDecoder().decode(Site.self, from: Data(contentsOf: url))
@@ -21,7 +25,7 @@ public actor FileSiteRepository: SiteRepository {
 
     public func save(_ site: Site) async throws -> Site {
         var saved = site
-        saved.version = max(try await get(site.id)?.version ?? 0, site.version) + 1
+        saved.version = max(try read(site.id)?.version ?? 0, site.version) + 1
         saved.updatedAt = now().formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
         try write(saved)
         return saved
@@ -36,6 +40,12 @@ public actor FileSiteRepository: SiteRepository {
     public func write(_ site: Site) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try JSONEncoder().encode(site).write(to: file(for: site.id), options: .atomic)
+    }
+
+    func replace(_ expected: Site, with site: Site) async throws -> Bool {
+        guard try read(expected.id) == expected else { return false }
+        try write(site)
+        return true
     }
 
     public func removeAll() throws {

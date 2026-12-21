@@ -39,7 +39,7 @@ public actor SyncedSiteRepository: SiteRepository {
         await flush()
         do {
             let remote = try await api.listSites()
-            current.offline = false
+            connected()
             let known = Set(remote.map(\.id))
             for cached in try await cache.list() where !known.contains(cached.id) && !outbox.contains(cached.id) {
                 try await cache.remove(cached.id)
@@ -48,6 +48,9 @@ public actor SyncedSiteRepository: SiteRepository {
             return (remote + waiting).sorted { $0.updatedAt > $1.updatedAt }
         } catch FioAPIError.offline {
             current.offline = true
+            return try await cache.list()
+        } catch FioAPIError.signedOut {
+            current.signedOut = true
             return try await cache.list()
         }
     }
@@ -59,11 +62,14 @@ public actor SyncedSiteRepository: SiteRepository {
                 try await cache.remove(id)
                 return nil
             }
-            current.offline = false
+            connected()
             if !outbox.contains(id) { try await cache.write(remote) }
             return try await cache.get(id)
         } catch FioAPIError.offline {
             current.offline = true
+            return try await cache.get(id)
+        } catch FioAPIError.signedOut {
+            current.signedOut = true
             return try await cache.get(id)
         }
     }
@@ -113,23 +119,28 @@ public actor SyncedSiteRepository: SiteRepository {
             }
             do {
                 let stored = try await upload(site)
-                current.offline = false
+                connected()
                 current.problem = nil
-                if try await cache.get(id) == site {
-                    try await cache.write(stored)
-                    dequeue(id)
-                }
+                dequeue(id)
+                if try await !cache.replace(site, with: stored) { enqueue(id) }
             } catch FioAPIError.offline {
                 current.offline = true
                 return
             } catch FioAPIError.signedOut {
                 current.signedOut = true
                 return
+            } catch FioAPIError.server(let status, _, _) where status == FioAPIError.tooManyRequests {
+                return
             } catch {
                 current.problem = "Couldn’t sync \(site.name): \(error.localizedDescription)"
                 dequeue(id)
             }
         }
+    }
+
+    private func connected() {
+        current.offline = false
+        current.signedOut = false
     }
 
     private func upload(_ site: Site) async throws -> Site {

@@ -19,6 +19,8 @@ final class Account {
     var problem: String?
     var notice: String?
     var isShowing = false
+    private(set) var needsSignIn = false
+    private var isAdopting = false
 
     let api: FioAPI
     let local: FileSiteRepository
@@ -46,6 +48,10 @@ final class Account {
             problem = "Type your email address."
             return
         }
+        if let session, session.email.lowercased() != address {
+            problem = "This phone is signed in as \(session.email). Sign out first to use another account."
+            return
+        }
         await working {
             try await api.sendCode(to: address)
             step = .code(address)
@@ -60,29 +66,36 @@ final class Account {
             SessionKeychain.write(session)
             self.session = session
             step = .email
-            if let synced {
-                await synced.flush()
-            } else {
-                let synced = SyncedSiteRepository(api: api, directory: accountDirectory)
-                self.synced = synced
-                let report = try await SiteAdoption.adopt(from: local, into: api)
-                notice = Self.describe(report)
+            needsSignIn = false
+            if synced == nil {
+                synced = SyncedSiteRepository(api: api, directory: accountDirectory)
+                await adoptLocalSites()
+                await model.use(repository)
             }
-            await model.use(repository)
             await refresh(model: model)
         }
     }
 
     func refresh(model: AppModel) async {
         guard let synced else { return }
+        await adoptLocalSites()
         await synced.flush()
         await model.reloadSites()
         status = await synced.status()
-        if status.signedOut { problem = "Your sign-in has ended. Sign in again to keep syncing." }
+        if status.signedOut {
+            needsSignIn = true
+            problem = "Your sign-in has ended. Sign in again to keep syncing."
+        }
+    }
+
+    func unsyncedSites() async -> Int {
+        guard let synced else { return 0 }
+        await synced.flush()
+        status = await synced.status()
+        return status.waiting
     }
 
     func signOut(model: AppModel) async {
-        if let synced { await synced.flush() }
         try? await api.signOut()
         await leave(model: model)
     }
@@ -94,13 +107,21 @@ final class Account {
                 try await api.deleteAccount()
                 deleted = true
             } catch FioAPIError.server(_, let code, _) where code == "SESSION_EXPIRED" {
-                step = .email
+                needsSignIn = true
                 problem = "To delete your account, sign in again first."
                 return
             }
         }
         if deleted { await leave(model: model) }
         return deleted
+    }
+
+    private func adoptLocalSites() async {
+        guard !isAdopting else { return }
+        isAdopting = true
+        defer { isAdopting = false }
+        guard let report = try? await SiteAdoption.adopt(from: local, into: api) else { return }
+        if let text = Self.describe(report) { notice = text }
     }
 
     private func leave(model: AppModel) async {
@@ -110,6 +131,8 @@ final class Account {
         session = nil
         status = SyncStatus()
         step = .email
+        needsSignIn = false
+        problem = nil
         notice = nil
         await model.use(local)
     }
@@ -132,7 +155,12 @@ final class Account {
     }
 
     static func describe(_ report: AdoptReport) -> String? {
-        if report.offline { return "fio couldn’t reach your account. Sites on this phone stay here for now." }
+        if report.offline {
+            return "fio couldn’t reach your account. Sites on this phone move there once you’re back online."
+        }
+        if report.sites.contains(.kept) {
+            return "Some sites couldn’t move to your account. They’re still on this phone and show when you sign out."
+        }
         let moved = report.sites.filter { $0 != .kept }.count
         switch moved {
         case 0: return nil
