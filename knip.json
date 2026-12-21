@@ -17,7 +17,7 @@
       "entry": ["src/bin.ts"]
     },
     "tooling/lint": {
-      "entry": ["src/check.ts"]
+      "entry": ["src/check.ts", "src/release-notes.ts"]
     }
   }
 }

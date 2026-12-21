@@ -7,7 +7,16 @@
   "linked": [],
   "format": false,
   "updateInternalDependencies": "patch",
-  "privatePackages": { "version": true, "tag": false },
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  },
   "commit": false,
-  "changelog": "@changesets/cli/changelog"
+  "changelog": [
+    "@changesets/changelog-github",
+    {
+      "repo": "flixlix/fio",
+      "template": "\n\n- {summary} {ref}"
+    }
+  ]
 }
