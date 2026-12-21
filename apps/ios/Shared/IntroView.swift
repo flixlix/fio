@@ -2,6 +2,7 @@ import SwiftUI
 
 struct IntroView: View {
     let onReady: () -> Void
+    let onExample: () -> Void
 
     @State private var page = 0
 
@@ -38,6 +39,10 @@ struct IntroView: View {
                 }
                 .contentTransition(.opacity)
                 .animation(.fioSettle, value: isLast)
+                Button("Try with example data", action: onExample)
+                    .font(.fio(.subheadline, .medium))
+                    .foregroundStyle(Color.fioAccent)
+                    .frame(minHeight: 44)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 8)

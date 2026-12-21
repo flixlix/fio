@@ -58,7 +58,7 @@ enum Flow: Hashable, Identifiable {
 }
 
 enum AppDependencies {
-    static let repository: any SiteRepository = InMemorySiteRepository.sample
+    static let repository: any SiteRepository = InMemorySiteRepository()
 }
 
 @MainActor
