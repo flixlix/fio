@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { panelSearchShape } from "@/components/editor/editor-search"
 
-export const tabs = [
+const tabs = [
   "describe",
   "rooms",
   "panel",

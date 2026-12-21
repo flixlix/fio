@@ -37,6 +37,15 @@ async function createShareLink(page: Page, name: string): Promise<string> {
 
 const pdfMagic = "%PDF-"
 
+async function openSection(page: Page, name: string) {
+  const sections = page.getByRole("navigation", { name: "Edit sections" })
+  if (!(await sections.isVisible())) {
+    await page.getByRole("button", { name: "Toggle sidebar" }).click()
+  }
+  await sections.getByRole("link", { name }).click()
+  await page.getByRole("heading", { level: 1, name }).waitFor()
+}
+
 function addLocalSite({ from, name }: { from: string; name: string }) {
   const storage = globalThis.localStorage
   const source: unknown = JSON.parse(
@@ -159,7 +168,7 @@ export const flows: readonly Flow[] = [
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}`)
       await capture("edit")
-      await page.getByRole("tab", { name: "Circuits" }).click()
+      await openSection(page, "Circuits")
       await capture("edit-circuits")
       const label = page.getByRole("textbox", { name: "Label" })
       await label.fill("Garden office")
@@ -212,7 +221,7 @@ export const flows: readonly Flow[] = [
       await page.getByRole("searchbox").waitFor()
       await capture("synced-site")
       await visit(`/edit/${site}`)
-      await page.getByRole("tab", { name: "Circuits" }).waitFor()
+      await page.getByRole("heading", { level: 1, name: "Describe" }).waitFor()
       await capture("synced-edit")
     },
   },
