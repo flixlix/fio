@@ -25,14 +25,19 @@ export async function runEmailBatch(
   batch: MessageBatch<EmailJob>,
   env: WorkerEnv
 ): Promise<void> {
+  const failures: unknown[] = []
   await Promise.all(
     batch.messages.map(async (message) => {
       try {
         await sendEmail(message.body, env)
         message.ack()
-      } catch {
+      } catch (error) {
+        failures.push(error)
         message.retry()
       }
     })
   )
+  if (failures.length > 0) {
+    throw new AggregateError(failures, "Some emails were not sent")
+  }
 }
