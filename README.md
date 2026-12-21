@@ -38,7 +38,7 @@ pnpm dev
 
 ## Deploy
 
-Production runs at https://usefio.app: the domain is registered at Vercel, its DNS is the Cloudflare zone `usefio.app`, and the Workers serve it as custom domains declared in `cloudflare.config.ts`. The database is the Neon project `fio` in Frankfurt.
+Production runs at https://fio.how: the domain is registered at Vercel, its DNS is the Cloudflare zone `fio.how`, and the Workers serve it as custom domains declared in `cloudflare.config.ts`. The database is the Neon project `fio` in Frankfurt.
 
 `.github/workflows/ci.yml`:
 
@@ -51,8 +51,8 @@ Production runs at https://usefio.app: the domain is registered at Vercel, its D
 - Previews upload to a separate Worker, `fio-preview`, so a production deploy never inherits a preview's secrets. `FIO_DEPLOY_TARGET=preview` switches `cloudflare.config.ts` to it: its own queue (`fio-email-preview`, no consumer, so previews never send email) and bucket (`fio-preview-backups`), and no cron.
 - Each preview version carries its own secrets: the Neon branch URL, a fresh `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` set to `https://pr-<N>-fio-preview.<subdomain>.workers.dev` (so sign-in and passkeys work there) and email and password sign-up on.
 - Repository settings → Secrets and variables → Actions: secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `NEON_API_KEY`, variable `NEON_PROJECT_ID`.
-- Landing page: `apps/landing` is a static, prerendered page on its own Worker, `fio-landing`, at `usefio.app`. Paths that are not files redirect (307) to the same path on `app.usefio.app`. The app Worker `fio` serves `app.usefio.app` with `BETTER_AUTH_URL=https://app.usefio.app`; passkeys use `usefio.app` as their RP ID. Locally: `pnpm --filter landing dev` (port 3001); `VITE_APP_ORIGIN` points its links at another app.
-- The old hosts `fio.luca-felix.com` and `app.fio.luca-felix.com` still reach Cloudflare through Cloudflare for SaaS on the `ciborro.casa` zone, where a redirect rule sends them (301) to the same path on `usefio.app` and `app.usefio.app`, so printed QR codes and share links keep working.
+- Landing page: `apps/landing` is a static, prerendered page on its own Worker, `fio-landing`, at `fio.how`. Paths that are not files redirect (307) to the same path on `app.fio.how`. The app Worker `fio` serves `app.fio.how` with `BETTER_AUTH_URL=https://app.fio.how`; passkeys use `fio.how` as their RP ID. Locally: `pnpm --filter landing dev` (port 3001); `VITE_APP_ORIGIN` points its links at another app.
+- The old hosts `fio.luca-felix.com` and `app.fio.luca-felix.com` still reach Cloudflare through Cloudflare for SaaS on the `ciborro.casa` zone, where a redirect rule sends them (301) to the same path on `fio.how` and `app.fio.how`, so printed QR codes and share links keep working.
 
 ## Database
 

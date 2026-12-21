@@ -7,13 +7,13 @@ export default defineConfig({
     entrypoint: "src/worker.ts",
     workersDev: false,
     previewUrls: false,
-    domains: ["usefio.app"],
+    domains: ["fio.how"],
     assets: {
       htmlHandling: "drop-trailing-slash",
       notFoundHandling: "none",
     },
     env: {
-      APP_ORIGIN: bindings.text("https://app.usefio.app"),
+      APP_ORIGIN: bindings.text("https://app.fio.how"),
     },
   },
 })

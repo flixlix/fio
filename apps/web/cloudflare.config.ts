@@ -7,7 +7,7 @@ const production = {
   backups: "fio-backups",
   email: "fio-email",
   previewUrls: false,
-  domains: ["app.usefio.app"],
+  domains: ["app.fio.how"],
   triggers: [
     triggers.scheduled({
       schedule: "17 3 * * *",

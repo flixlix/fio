@@ -20,7 +20,7 @@ import Testing
 
     @Test func switchLinkOpensTheAnswer() async {
         let m = make()
-        await m.open(URL(string: "https://app.usefio.app/s/site_garden/f2")!)
+        await m.open(URL(string: "https://app.fio.how/s/site_garden/f2")!)
         #expect(m.siteID == SeedData.gardenHouseID)
         #expect(m.tab == .find)
         #expect(m.findPath == [.sw("sw_gh_f2")])
@@ -35,7 +35,7 @@ import Testing
 
     @Test func clipUsesFindStack() async {
         let m = make(single: true)
-        await m.open(URL(string: "https://app.usefio.app/s/site_seed#fi1")!)
+        await m.open(URL(string: "https://app.fio.how/s/site_seed#fi1")!)
         #expect(m.tab == .find)
         #expect(m.findPath == [.sw("sw_fi1")])
     }
@@ -50,7 +50,7 @@ import Testing
     @Test func shareLinks() async {
         let m = make()
         await m.start()
-        #expect(m.link(for: .sw("sw_fi2"))?.universalURL.absoluteString == "https://app.usefio.app/s/site_seed/fi2")
+        #expect(m.link(for: .sw("sw_fi2"))?.universalURL.absoluteString == "https://app.fio.how/s/site_seed/fi2")
         #expect(m.link(for: .port(cabinetID: "cab_main", n: 3))?.key == "p3")
     }
 
