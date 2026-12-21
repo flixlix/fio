@@ -53,7 +53,7 @@ public struct SiteIndex: Sendable {
                 ]
                 entries.append(
                     SiteIndex.entry(
-                        roomId: thing.roomId, room: ref?.room.name ?? "", name: thing.name, feed: .sw(sw.id),
+                        room: ref?.room.name ?? "", name: thing.name, feed: .sw(sw.id),
                         thingID: thing.id, text: text))
             }
         }
@@ -67,19 +67,17 @@ public struct SiteIndex: Sendable {
                 ]
                 entries.append(
                     SiteIndex.entry(
-                        roomId: port.roomId, room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack,
+                        room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack,
                         feed: .port(cabinetID: cabinet.id, n: port.n), thingID: nil, text: text))
             }
         }
         self.entries = entries
     }
 
-    private static func entry(roomId: String?, room: String, name: String, feed: Feed, thingID: String?, text: [String])
-        -> Entry
-    {
+    private static func entry(room: String, name: String, feed: Feed, thingID: String?, text: [String]) -> Entry {
         let words = FioText.words(text.joined(separator: " "))
         return Entry(
-            roomId: roomId, room: room, name: name, feed: feed, thingID: thingID,
+            room: room, name: name, feed: feed, thingID: thingID,
             haystack: words.joined(separator: " "), words: Set(words))
     }
 
