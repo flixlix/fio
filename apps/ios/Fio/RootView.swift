@@ -50,6 +50,7 @@ struct RootView: View {
                 .environment(model)
                 .environment(account)
                 .font(.fio(.body))
+                .presentationDetents([.medium, .large])
         }
         .fullScreenCover(item: $model.flow) { flow in
             FlowView(flow: flow)

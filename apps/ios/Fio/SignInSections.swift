@@ -28,12 +28,17 @@ struct SignInSections: View {
                 .focused($focused)
                 .onSubmit(send)
             Button(action: send) {
-                HStack {
-                    Text("Email me a code").font(.fio(.body, .medium))
-                    Spacer()
-                    if account.isWorking { ProgressView() }
+                HStack(spacing: 8) {
+                    if account.isWorking { ProgressView().tint(Color.fioAccentInk) }
+                    Text("Email me a code").font(.fio(.body, .medium)).foregroundStyle(Color.fioAccentInk)
                 }
+                .frame(maxWidth: .infinity)
             }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(.fioAccent)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
             .disabled(email.trimmingCharacters(in: .whitespaces).isEmpty)
         } header: {
             Text("Keep your sites in your fio account. They sync with fio on the web and your other devices.")
@@ -63,12 +68,17 @@ struct SignInSections: View {
                     if code.filter(\.isNumber).count == codeLength { verify() }
                 }
             Button(action: verify) {
-                HStack {
-                    Text("Sign in").font(.fio(.body, .medium))
-                    Spacer()
-                    if account.isWorking { ProgressView() }
+                HStack(spacing: 8) {
+                    if account.isWorking { ProgressView().tint(Color.fioAccentInk) }
+                    Text("Sign in").font(.fio(.body, .medium)).foregroundStyle(Color.fioAccentInk)
                 }
+                .frame(maxWidth: .infinity)
             }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(.fioAccent)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
             .disabled(code.filter(\.isNumber).count != codeLength)
             Button("Use another email") {
                 code = ""

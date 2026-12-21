@@ -122,6 +122,8 @@ final class Account {
             try await action()
         } catch FioAPIError.server(_, let code, _) where code == "INVALID_OTP" || code == "OTP_EXPIRED" {
             problem = "That code didn’t work. Check the latest email from fio, or send a new code."
+        } catch FioAPIError.server(let status, _, _) where status == FioAPIError.notFound {
+            problem = "Signing in from the app isn’t available yet. Try again later."
         } catch FioAPIError.server(_, let code, _) where code == "TOO_MANY_ATTEMPTS" {
             problem = "Too many tries. Send a new code."
         } catch {
