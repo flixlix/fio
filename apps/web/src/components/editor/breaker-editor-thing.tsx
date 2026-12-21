@@ -21,7 +21,7 @@ import {
 import { RiMore2Line } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
-import { circuitsOf, kindIcon } from "./breaker-editor-kinds"
+import { breakersOf, kindIcon } from "./breaker-editor-kinds"
 import { CommitInput } from "./fields"
 import { RoomPicker } from "./room-picker"
 
@@ -74,7 +74,7 @@ export function KindToggle({
 
 function MoveToBreaker({ panel, sw, thing }: Omit<ThingProps, "index">) {
   const { run } = useEditor()
-  const others = circuitsOf(panel).filter((m) => m.id !== sw.id)
+  const others = breakersOf(panel).filter((m) => m.id !== sw.id)
   if (others.length === 0) return null
   return (
     <DropdownMenuSub>

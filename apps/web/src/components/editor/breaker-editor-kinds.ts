@@ -7,7 +7,7 @@ export const kindIcon: Record<ThingKind, typeof RiLightbulbLine> = {
   appliance: RiFridgeLine,
 }
 
-export function circuitsOf(panel: Panel) {
+export function breakersOf(panel: Panel) {
   return panel.switches.filter(
     (m) => m.type === "breaker" || m.type === "other"
   )

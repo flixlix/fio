@@ -60,7 +60,7 @@ public struct PendingThing: Codable, Hashable, Identifiable, Sendable {
     public var kind: ThingKind
     public var roomId: String?
 
-    public init(id: String = FioID.make("pt"), name: String, kind: ThingKind, roomId: String? = nil) {
+    public init(id: String = FioID.make("thing"), name: String, kind: ThingKind, roomId: String? = nil) {
         self.id = id
         self.name = name
         self.kind = kind
@@ -205,7 +205,7 @@ public struct RowFill: Sendable {
 
     public func make(_ type: SwitchType, row: Int, code: String? = nil) -> Switch {
         Switch(
-            id: FioID.make("mod"),
+            id: FioID.make("sw"),
             code: code ?? nextCode,
             type: type,
             rating: Codes.defaultRating(type),

@@ -70,7 +70,7 @@ export function newSwitch(
 ): Switch {
   const type: SwitchType = overrides.type ?? guessSwitchType(code)
   return {
-    id: createId("mod"),
+    id: createId("sw"),
     code: code.trim(),
     type,
     rating: defaultRating(type),
@@ -88,7 +88,7 @@ export function newThing(
   kind: ThingKind,
   roomId: string | null = null
 ): Thing {
-  return { id: createId("pt"), name: name.trim(), kind, roomId }
+  return { id: createId("thing"), name: name.trim(), kind, roomId }
 }
 
 export function addSwitchesOp(
@@ -149,9 +149,9 @@ export function duplicateSwitchOp(panel: Panel, switchId: string): Op | null {
   }
   const copy: Switch = {
     ...structuredClone(source),
-    id: createId("mod"),
+    id: createId("sw"),
     code,
-    things: source.things.map((p) => ({ ...p, id: createId("pt") })),
+    things: source.things.map((p) => ({ ...p, id: createId("thing") })),
   }
   return {
     type: "switch.add",

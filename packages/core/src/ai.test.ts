@@ -19,7 +19,7 @@ describe("mock AI editor", () => {
       ["Compressor", "appliance", "room_workshop"],
       ["Bench lights", "light", "room_workshop"],
     ])
-    expect(f19.rcdId).toBe("mod_fi1")
+    expect(f19.rcdId).toBe("sw_fi1")
   })
 
   it("labels a fresh breaker from its things", () => {

@@ -55,7 +55,7 @@ function siteWithSecondBathroom() {
   other.rooms.push({ id: "room_bath2", name: "Bathroom" })
   const f1 = must(site.panels[0]?.switches.find((m) => m.code === "F1"))
   f1.things.push({
-    id: "pt_bath2",
+    id: "thing_bath2",
     roomId: "room_bath2",
     name: "Mirror light",
     kind: "light",
@@ -96,9 +96,9 @@ describe("site index building", () => {
     const site = createSeedSite()
     const panel = must(site.panels[0])
     const f1 = must(panel.switches.find((m) => m.code === "F1"))
-    panel.switches.push({ ...structuredClone(f1), id: "mod_f1_dup" })
+    panel.switches.push({ ...structuredClone(f1), id: "sw_f1_dup" })
     const index = buildSiteIndex(site)
-    expect(index.byKey.get("F1~2")?.id).toBe("mod_f1_dup")
+    expect(index.byKey.get("F1~2")?.id).toBe("sw_f1_dup")
     expect([...index.byKey.keys()]).not.toContain("F1~1")
   })
 

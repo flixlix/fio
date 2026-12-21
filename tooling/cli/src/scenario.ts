@@ -86,7 +86,7 @@ function switchThings(context: Context, spec: SwitchObject): Thing[] {
     id: claim(
       context,
       thing.id ?? null,
-      `pt_${slug(`${spec.code} ${thing.name}`)}`
+      `thing_${slug(`${spec.code} ${thing.name}`)}`
     ),
     name: thing.name,
     kind: thing.kind,
@@ -115,7 +115,7 @@ function buildSwitch(
   const base = newSwitch(spec.code, row, switchOverrides(spec))
   const sw: Switch = {
     ...base,
-    id: claim(context, spec.id ?? null, `mod_${slug(spec.code)}`),
+    id: claim(context, spec.id ?? null, `sw_${slug(spec.code)}`),
     things: switchThings(context, spec),
   }
   return { sw, rcd: spec.rcd ?? null }

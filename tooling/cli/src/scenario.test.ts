@@ -42,8 +42,8 @@ describe("scenarios", () => {
       "F6",
     ])
     expect(panel?.switches.find((m) => m.code === "F1")).toMatchObject({
-      id: "mod_f1",
-      rcdId: "mod_fi1",
+      id: "sw_f1",
+      rcdId: "sw_fi1",
     })
   })
 

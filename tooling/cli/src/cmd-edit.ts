@@ -142,7 +142,7 @@ export const apply: Command = {
   },
   examples: [
     `fio apply site_seed '{"type":"site.rename","name":"Home"}'`,
-    `fio apply site_seed '[{"type":"switch.update","panelId":"panel_main","switchId":"mod_f7","patch":{"label":"Kitchen"}}]'`,
+    `fio apply site_seed '[{"type":"switch.update","panelId":"panel_main","switchId":"sw_f7","patch":{"label":"Kitchen"}}]'`,
     "cat ops.json | fio apply last --dry-run --json",
   ],
   args: { min: 1, max: 2 },

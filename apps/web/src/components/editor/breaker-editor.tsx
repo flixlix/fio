@@ -23,7 +23,7 @@ import {
 
 import { isEditableTarget } from "@/lib/hooks"
 import { BreakerCard } from "./breaker-editor-card"
-import { breakerName, circuitsOf } from "./breaker-editor-kinds"
+import { breakerName, breakersOf } from "./breaker-editor-kinds"
 import { usePanel } from "./panel-editor-hooks"
 import { PanelSwitcher } from "./panel-editor-switcher"
 
@@ -238,7 +238,7 @@ export function BreakerEditor({
 }) {
   const panel = usePanel(panelId)
   const breakers = React.useMemo(
-    () => (panel ? circuitsOf(panel) : []),
+    () => (panel ? breakersOf(panel) : []),
     [panel]
   )
   const current = pickCurrent(breakers, switchId)

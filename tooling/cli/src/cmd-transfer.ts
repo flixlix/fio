@@ -32,7 +32,7 @@ export const seed: Command = {
   description: [
     'Without --scenario it saves core\'s seed site (id site_seed, "Lindenweg 12": 3 floors, 14 rooms, 2 RCDs, 19 breakers, 14 of 24 ports in use).',
     "A scenario is JSON or YAML that describes floors, panels and cabinets by name; see `fio schema scenario` and tooling/cli/scenarios/.",
-    "Ids in scenarios are derived from names (room_kitchen, mod_f1), so seeding the same scenario twice gives the same ids. Seeding an existing id overwrites it.",
+    "Ids in scenarios are derived from names (room_kitchen, sw_f1), so seeding the same scenario twice gives the same ids. Seeding an existing id overwrites it.",
   ],
   options: {
     scenario: {
@@ -66,8 +66,7 @@ export const seed: Command = {
 
 export const importCommand: Command = {
   name: "import",
-  summary:
-    "Import a site from a fio export, a bare site document or a prototype export",
+  summary: "Import a site from a fio export or a bare site document",
   usage: "fio import <file|->",
   description: [
     "Reads the file (or stdin with -), validates it with core importSite and saves it, keeping its id.",

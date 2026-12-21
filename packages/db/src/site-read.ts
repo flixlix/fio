@@ -1,4 +1,4 @@
-import { SiteNotFoundError, parseSite, upgradeOps } from "@workspace/core"
+import { SiteNotFoundError, parseSite } from "@workspace/core"
 import type { Site, SiteSummary } from "@workspace/core"
 import { and, desc, eq } from "drizzle-orm"
 import type { Database } from "./client"
@@ -86,6 +86,5 @@ export async function siteHistory(db: Database, siteId: string, limit: number) {
     .where(eq(siteOps.siteId, siteId))
     .orderBy(desc(siteOps.version))
     .limit(limit)
-  for (const row of rows) row.ops = upgradeOps(row.ops)
   return rows
 }
