@@ -29,6 +29,10 @@ export type AuthOptions = {
 
 const appName = "fio"
 
+export function passkeyRpId(baseURL: string): string {
+  return new URL(baseURL).hostname.replace(/^app\./u, "")
+}
+
 function socialProviders(settings: AuthSettings) {
   return {
     ...(settings.google && { google: settings.google }),
@@ -85,7 +89,7 @@ export function createAuth(options: AuthOptions) {
     plugins: [
       bearer(),
       emailStatus(),
-      passkey({ rpName: appName }),
+      passkey({ rpName: appName, rpID: passkeyRpId(settings.baseURL) }),
       magicLink({
         sendMagicLink: async ({ email, url }) => {
           await options.sendEmail({
