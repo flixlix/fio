@@ -29,6 +29,14 @@ async function setup(env: Record<string, string> = {}) {
   return { auth, outbox, db }
 }
 
+function native(path: string, body: unknown) {
+  return new Request(`${baseURL}/api/auth${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  })
+}
+
 function post(path: string, body: unknown) {
   return new Request(`${baseURL}/api/auth${path}`, {
     method: "POST",
@@ -86,6 +94,30 @@ describe("auth", { timeout: pgliteAndScryptTimeout }, () => {
     expect(response.status).toBe(200)
     expect(outbox).toHaveLength(1)
     expect(outbox[0]?.text).toContain("/api/auth/magic-link/verify")
+  })
+
+  it("signs a native app in with an emailed code and a bearer token", async () => {
+    const { auth, outbox } = await setup()
+    const sent = await auth.handler(
+      native("/email-otp/send-verification-otp", {
+        email: "phone@example.com",
+        type: "sign-in",
+      })
+    )
+    expect(sent.status).toBe(200)
+    const [email] = outbox
+    const code = String(String(email?.text).split("\n\n")[2])
+    expect(code).toMatch(/^\d{6}$/u)
+    expect(email?.subject).toBe(`${code} is your fio code`)
+    const signIn = await auth.handler(
+      native("/sign-in/email-otp", { email: "phone@example.com", otp: code })
+    )
+    expect(signIn.status).toBe(200)
+    const token = String(signIn.headers.get("set-auth-token"))
+    const session = await auth.api.getSession({
+      headers: new Headers({ authorization: `Bearer ${token}` }),
+    })
+    expect(session?.user.email).toBe("phone@example.com")
   })
 
   it("tells whether an email has an account and nothing more", async () => {

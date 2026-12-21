@@ -67,6 +67,12 @@ A site with no panels opens setup. The very first one starts with a three-step i
 
 "Checked, nothing attached" and things named but not found yet live on the device (`MappingState`, per site in `UserDefaults`) until the model has a place for them.
 
+## Account and sync
+
+Sites live on the phone (`FileSiteRepository`, JSON files in Application Support) until you sign in. **Sign in to sync** in the site menu asks for an email, sends a 6-digit code (better-auth email OTP) and signs in with it, so it works without universal links or passkeys. The session token goes to the Keychain and every request sends it as `Authorization: Bearer`.
+
+On sign-in, sites on the phone move into the account (`SiteAdoption`, the same rules as the web: a site already there is skipped, one with the same id but other content is kept as "… (from this device)"). Signed in, `SyncedSiteRepository` reads from `https://app.fio.how/api/v1`, keeps a copy of each site on the phone and saves the whole site, last write wins like the web's save. Edits made offline wait in an outbox and upload when the app is back online or comes to the front. Signing out or deleting the account clears the account's copy from the phone.
+
 ## Links and QR codes
 
 The same URL works everywhere: in the QR code printed on the cabinet, as a universal link, as the App Clip invocation URL and on the web.

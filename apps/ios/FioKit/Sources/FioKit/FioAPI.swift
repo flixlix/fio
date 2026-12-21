@@ -1,0 +1,164 @@
+import Foundation
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+public enum FioAPIError: Error, Equatable, Sendable {
+    case offline
+    case signedOut
+    case server(status: Int, code: String?, message: String)
+
+    public static let notFound = 404
+    public static let conflict = 409
+}
+
+extension FioAPIError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .offline: "fio can’t be reached right now."
+        case .signedOut: "You’re signed out."
+        case .server(_, _, let message): message
+        }
+    }
+}
+
+public struct AuthSession: Codable, Hashable, Sendable {
+    public var token: String
+    public var email: String
+    public var name: String
+
+    public init(token: String, email: String, name: String) {
+        self.token = token
+        self.email = email
+        self.name = name
+    }
+}
+
+public struct FioAPI: Sendable {
+    public static let production = URL(string: "https://\(DeepLink.universalHost)")!
+
+    let baseURL: URL
+    let transport: any HTTPTransport
+    let token: @Sendable () async -> String?
+
+    public init(
+        baseURL: URL = FioAPI.production,
+        transport: any HTTPTransport = URLSessionTransport(),
+        token: @escaping @Sendable () async -> String? = { nil }
+    ) {
+        self.baseURL = baseURL
+        self.transport = transport
+        self.token = token
+    }
+
+    public func sendCode(to email: String) async throws {
+        _ = try await call(
+            "POST", "/api/auth/email-otp/send-verification-otp", body: ["email": email, "type": "sign-in"])
+    }
+
+    public func signIn(email: String, code: String) async throws -> AuthSession {
+        let (data, response) = try await call(
+            "POST", "/api/auth/sign-in/email-otp", body: ["email": email, "otp": code])
+        let body = try JSONDecoder().decode(SignInBody.self, from: data)
+        let token = response.value(forHTTPHeaderField: "set-auth-token") ?? body.token
+        return AuthSession(token: token, email: body.user.email, name: body.user.name)
+    }
+
+    public func signOut() async throws {
+        _ = try await call("POST", "/api/auth/sign-out", body: [String: String]())
+    }
+
+    public func deleteAccount() async throws {
+        _ = try await call("POST", "/api/auth/delete-user", body: [String: String]())
+    }
+
+    public func listSites() async throws -> [SiteSummary] {
+        let (data, _) = try await call("GET", "/api/v1/sites")
+        return try JSONDecoder().decode([SiteSummary].self, from: data)
+    }
+
+    public func getSite(_ id: SiteID) async throws -> Site? {
+        do {
+            let (data, _) = try await call("GET", "/api/v1/sites/\(escape(id))")
+            return try JSONDecoder().decode(Site.self, from: data)
+        } catch FioAPIError.server(let status, _, _) where status == FioAPIError.notFound {
+            return nil
+        }
+    }
+
+    public func createSite(_ site: Site) async throws -> Site {
+        let (data, _) = try await call("POST", "/api/v1/sites", body: site)
+        return try JSONDecoder().decode(Site.self, from: data)
+    }
+
+    public func replaceSite(_ site: Site) async throws -> Site {
+        let (data, _) = try await call("PUT", "/api/v1/sites/\(escape(site.id))", body: site)
+        return try JSONDecoder().decode(Site.self, from: data)
+    }
+
+    public func deleteSite(_ id: SiteID) async throws {
+        _ = try await call("DELETE", "/api/v1/sites/\(escape(id))")
+    }
+
+    private func escape(_ id: SiteID) -> String {
+        id.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_"))) ?? id
+    }
+
+    private func call(_ method: String, _ path: String) async throws -> (Data, HTTPURLResponse) {
+        try await call(method, path, data: nil)
+    }
+
+    private func call(_ method: String, _ path: String, body: some Encodable) async throws -> (Data, HTTPURLResponse) {
+        try await call(method, path, data: JSONEncoder().encode(body))
+    }
+
+    private func call(_ method: String, _ path: String, data: Data?) async throws -> (Data, HTTPURLResponse) {
+        guard let url = URL(string: path, relativeTo: baseURL) else { throw FioAPIError.offline }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.setValue("application/json", forHTTPHeaderField: "accept")
+        if let data {
+            request.httpBody = data
+            request.setValue("application/json", forHTTPHeaderField: "content-type")
+        }
+        if let token = await token() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
+        }
+        let result: (Data, HTTPURLResponse)
+        do {
+            result = try await transport.send(request)
+        } catch {
+            throw FioAPIError.offline
+        }
+        try check(result)
+        return result
+    }
+
+    private func check(_ result: (Data, HTTPURLResponse)) throws {
+        let (data, response) = result
+        let status = response.statusCode
+        if (200..<300).contains(status) { return }
+        if status >= 500 { throw FioAPIError.offline }
+        if status == 401 { throw FioAPIError.signedOut }
+        let body = try? JSONDecoder().decode(ErrorBody.self, from: data)
+        let message = body?.error ?? body?.message ?? HTTPURLResponse.localizedString(forStatusCode: status)
+        throw FioAPIError.server(status: status, code: body?.code, message: message)
+    }
+}
+
+private struct SignInBody: Decodable {
+    struct User: Decodable {
+        var email: String
+        var name: String
+    }
+
+    var token: String
+    var user: User
+}
+
+private struct ErrorBody: Decodable {
+    var error: String?
+    var message: String?
+    var code: String?
+}

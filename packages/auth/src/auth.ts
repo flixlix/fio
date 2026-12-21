@@ -12,7 +12,7 @@ import type { Database } from "@workspace/db"
 import { brandedEmail } from "@workspace/brand/email"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { bearer, magicLink } from "better-auth/plugins"
+import { bearer, emailOTP, magicLink } from "better-auth/plugins"
 import { emailStatus } from "./email-status"
 import type { AuthSettings } from "./settings"
 
@@ -30,6 +30,8 @@ export type AuthOptions = {
 }
 
 const appName = "fio"
+const codeLength = 6
+const codeLifetimeSeconds = 600
 
 export function passkeyRpId(baseURL: string): string {
   return new URL(baseURL).hostname.replace(/^app\./u, "")
@@ -48,6 +50,30 @@ function socialProviders(settings: AuthSettings) {
       },
     }),
   }
+}
+
+function emailCode(options: AuthOptions) {
+  return emailOTP({
+    otpLength: codeLength,
+    expiresIn: codeLifetimeSeconds,
+    sendVerificationOTP: async ({ email, otp }) => {
+      await options.sendEmail({
+        to: email,
+        ...brandedEmail(
+          {
+            subject: `${otp} is your fio code`,
+            heading: "Your sign-in code",
+            paragraphs: [
+              "Type this code in the fio app to sign in. It works once and expires in 10 minutes.",
+            ],
+            code: otp,
+            note: "If you didn't ask to sign in, you can ignore this email.",
+          },
+          options.settings.baseURL
+        ),
+      })
+    },
+  })
 }
 
 export function createAuth(options: AuthOptions) {
@@ -100,6 +126,7 @@ export function createAuth(options: AuthOptions) {
       bearer(),
       emailStatus(),
       passkey({ rpName: appName, rpID: passkeyRpId(settings.baseURL) }),
+      emailCode(options),
       magicLink({
         sendMagicLink: async ({ email, url }) => {
           await options.sendEmail({
