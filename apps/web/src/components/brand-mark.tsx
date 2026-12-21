@@ -3,11 +3,11 @@ import { useId } from "react"
 import {
   colors,
   lockups,
+  pair,
   paths,
   tileRadius,
   tileSize,
   unlitOpacity,
-  wordmarkViewBox,
 } from "@workspace/brand/mark"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -44,15 +44,29 @@ export function BrandGlyph({ className = "" }: { className?: string }) {
   )
 }
 
-export function BrandWordmark({ className = "" }: { className?: string }) {
+export function NetworkGlyph({ className = "" }: { className?: string }) {
+  const clip = useId()
   return (
     <svg
-      role="img"
-      aria-label="fio"
-      viewBox={wordmarkViewBox}
-      className={cn("text-primary", className)}
+      aria-hidden
+      viewBox={`0 0 ${tileSize} ${tileSize}`}
+      className={className}
     >
-      <path fill="currentColor" d={paths.word} />
+      <clipPath id={clip}>
+        <rect width={tileSize} height={tileSize} rx={tileRadius} />
+      </clipPath>
+      <g clipPath={`url(#${clip})`}>
+        <rect width={tileSize} height={tileSize} fill={colors.primary} />
+        <g
+          fill="none"
+          stroke="#fff"
+          strokeLinecap="round"
+          strokeWidth={pair.stroke}
+        >
+          <path strokeOpacity={unlitOpacity.onPrimary} d={pair.unlit} />
+          <path d={pair.live} />
+        </g>
+      </g>
     </svg>
   )
 }

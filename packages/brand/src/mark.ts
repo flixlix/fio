@@ -42,6 +42,13 @@ export const paths = {
   word: "M56 200A12 12 0 0 0 80 200V112H100A12 12 0 0 0 100 88H80V56A18 18 0 0 1 98 38H104A12 12 0 0 0 104 14H98A42 42 0 0 0 56 56V88H40A12 12 0 0 0 40 112H56ZM130 100A12 12 0 0 1 154 100V200A12 12 0 0 1 130 200ZM127 50A15 15 0 0 1 157 50A15 15 0 0 1 127 50ZM172 150A62 62 0 0 1 296 150A62 62 0 0 1 172 150ZM196 150A38 38 0 0 0 272 150A38 38 0 0 0 196 150Z",
 }
 
+export const pair = {
+  stroke: 20,
+  live: "M58 -10V32C58 86 122 94 122 148V190",
+  unlit:
+    "M122 -10V32C122 47.6 116.7 59.4 109.1 69.5M70.9 110.5C63.3 120.6 58 132.4 58 148V190",
+}
+
 const tileBody = (id: string) =>
   `<clipPath id="${id}"><rect width="${tileSize}" height="${tileSize}" rx="${tileRadius}"/></clipPath>` +
   `<g clip-path="url(#${id})"><rect width="${tileSize}" height="${tileSize}" fill="${colors.primary}"/>` +

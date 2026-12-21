@@ -13,6 +13,7 @@ const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
 ]
 
 const crawlLimit = 60
+const sidebarWidth = 1024
 
 function localPaths() {
   return [...globalThis.document.querySelectorAll("a[href]")]
@@ -92,6 +93,33 @@ export const viewerFlows: readonly Flow[] = [
       await box.press("Enter")
       await page.getByText("Check with a voltage tester").waitFor()
       await capture("ask-answer")
+    },
+  },
+  {
+    name: "switch-side",
+    summary: "Switch the sidebar from the electrical panel to the network",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`${viewer}/panel`)
+      const trigger = page
+        .getByRole("button", { name: /Electrical panel/u })
+        .filter({ visible: true })
+      if ((page.viewportSize()?.width ?? 0) < sidebarWidth) {
+        await page
+          .getByRole("button", { name: "Toggle sidebar" })
+          .filter({ visible: true })
+          .first()
+          .click()
+      }
+      await trigger.click()
+      const network = page.getByRole("menuitemradio", {
+        name: "Network cabinet",
+      })
+      await network.waitFor()
+      await capture("switch-side-menu")
+      await network.click()
+      await page.waitForURL(/\/ports/u)
+      await capture("switch-side-network")
     },
   },
   {
