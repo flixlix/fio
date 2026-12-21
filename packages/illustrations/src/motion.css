@@ -1,0 +1,213 @@
+.art:not([data-play="still"]) {
+  --art-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --art-move: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.art:not([data-play="still"])
+  :is(
+    .art-draw,
+    .art-fade,
+    .art-pop,
+    .art-lever-off,
+    .art-lever-reset,
+    .art-drop,
+    .art-stick,
+    .art-stamp,
+    .art-door
+  ) {
+  animation: 400ms var(--art-ease) 500ms both;
+}
+.art:not([data-play="still"]) .art-draw {
+  animation: art-draw 700ms var(--art-move) 500ms both;
+}
+.art:not([data-play="still"]) .art-fade {
+  animation-name: art-fade;
+}
+.art:not([data-play="still"]) .art-pop {
+  animation-name: art-pop;
+}
+.art:not([data-play="still"]) .art-late {
+  animation-delay: 1100ms;
+}
+.art:not([data-play="still"]) .art-type {
+  animation: art-type 500ms steps(12) 200ms both;
+}
+.art:not([data-play="still"]) .art-scan {
+  animation: art-scan 1200ms var(--art-move) 300ms both;
+}
+.art:not([data-play="still"]) .art-lever-off {
+  animation-name: art-off;
+  animation-duration: 160ms;
+  animation-delay: 700ms;
+}
+.art:not([data-play="still"]) .art-lever-reset {
+  animation-name: art-reset;
+  animation-duration: 160ms;
+  animation-delay: 1600ms;
+}
+.art:not([data-play="still"]) .art-beam {
+  animation: art-light 120ms ease-out 760ms both;
+}
+.art:not([data-play="still"]) .art-bulb {
+  animation: art-bulb 120ms ease-out 760ms both;
+}
+.art:not([data-play="still"]) .art-dead {
+  animation: art-live 200ms ease-out 760ms both;
+}
+.art:not([data-play="still"]) .art-drop {
+  animation-name: art-drop;
+}
+.art:not([data-play="still"]) .art-stick {
+  animation-name: art-stick;
+}
+.art:not([data-play="still"]) .art-stamp {
+  animation-name: art-stamp;
+  animation-duration: 250ms;
+  animation-delay: 1000ms;
+}
+.art:not([data-play="still"]) .art-shut {
+  animation: art-shut 250ms ease-in 500ms both;
+}
+.art:not([data-play="still"]) .art-door {
+  animation-name: art-door;
+  animation-delay: 750ms;
+}
+.art:not([data-play="still"]) .art-label-live text {
+  animation: art-ink 200ms ease-out 1100ms both;
+}
+.art:not([data-play="still"]) .art-lever-reset .art-live {
+  animation: art-knob 200ms ease-out 1100ms both;
+}
+
+.art[data-play="ready"] * {
+  animation-play-state: paused !important;
+}
+
+.art :is(.art-pop, .art-stamp) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.art-stick {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.art-door {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.art-shut {
+  transform: scaleX(0);
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+
+@keyframes art-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+}
+@keyframes art-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes art-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes art-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes art-scan {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(86px);
+  }
+}
+@keyframes art-off {
+  from {
+    transform: none;
+  }
+}
+@keyframes art-reset {
+  from {
+    transform: translateY(19px);
+  }
+}
+@keyframes art-light {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes art-bulb {
+  from {
+    fill: #fff;
+  }
+}
+@keyframes art-live {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes art-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@keyframes art-stick {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(2deg);
+  }
+}
+@keyframes art-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@keyframes art-shut {
+  from {
+    transform: none;
+  }
+}
+@keyframes art-door {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes art-ink {
+  from {
+    fill: var(--art-ink);
+  }
+}
+@keyframes art-knob {
+  from {
+    fill: var(--art-knob);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art:not([data-play="still"]) * {
+    animation: none !important;
+  }
+}

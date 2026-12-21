@@ -1,0 +1,202 @@
+@import "./palette.css";
+@import "./motion.css";
+
+.art-ground {
+  fill: var(--art-ground);
+}
+.art-cover {
+  fill: var(--art-cover);
+}
+.art-edge {
+  fill: var(--art-edge);
+}
+.art-recess {
+  fill: var(--art-recess);
+}
+.art-metal {
+  fill: var(--art-metal);
+}
+.art-body {
+  fill: var(--art-body);
+  stroke: var(--art-seam);
+}
+.art-face {
+  fill: var(--art-face);
+}
+.art-hole {
+  fill: var(--art-hole);
+}
+.art-knob {
+  fill: var(--art-knob);
+}
+.art-paper {
+  fill: var(--art-paper);
+}
+.art-ink {
+  fill: var(--art-ink);
+}
+.art-live {
+  fill: var(--art-live);
+}
+.art-shade {
+  fill: var(--art-shade);
+}
+.art-bezel {
+  fill: var(--art-bezel);
+}
+.art-screen {
+  fill: var(--art-screen);
+}
+.art-cell {
+  fill: var(--art-cell);
+}
+.art-beam {
+  fill: var(--art-beam);
+  opacity: 0;
+}
+.art-bulb {
+  fill: var(--art-bulb-off);
+}
+.art-lampshade {
+  fill: var(--art-knob);
+}
+.art-socket {
+  fill: var(--art-socket);
+}
+.art-clip {
+  fill: var(--art-metal);
+}
+.art-cable-fill {
+  fill: var(--art-cable);
+}
+
+.art-seam {
+  fill: none;
+  stroke: var(--art-seam);
+}
+.art-slot {
+  stroke: var(--art-soft);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.art-grip {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.art-pins {
+  stroke: #d8b25c;
+  stroke-width: 1.5;
+}
+.art-hinge {
+  fill: none;
+  stroke: var(--art-metal);
+  stroke-width: 4;
+}
+.art-dead {
+  opacity: 0.32;
+}
+.art-dot {
+  fill: var(--art-live);
+  stroke: var(--art-paper);
+  stroke-width: 3;
+}
+.art-ring {
+  fill: none;
+  stroke: var(--art-live);
+  stroke-width: 4;
+}
+.art-plus {
+  stroke: var(--art-live);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.art-cable {
+  fill: none;
+  stroke: var(--art-cable);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.art-finder {
+  fill: none;
+  stroke: var(--art-ink);
+}
+.art-lens {
+  fill: none;
+  stroke: var(--art-soft);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.art-target {
+  fill: none;
+  stroke: var(--art-live);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.art-wire,
+.art-wire-shade {
+  fill: none;
+  stroke: var(--art-live);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.art-wire-shade {
+  stroke: var(--art-shade);
+}
+
+.art text {
+  font-family: "Geist Variable", Geist, sans-serif;
+}
+.art-code {
+  fill: var(--art-soft);
+  font-size: 7.5px;
+}
+.art-name {
+  fill: var(--art-ink);
+  font-size: 9px;
+  font-weight: 600;
+}
+.art-label-live text {
+  fill: var(--art-on-live);
+}
+.art-number {
+  fill: var(--art-soft);
+  font-size: 10px;
+  font-weight: 500;
+  text-anchor: middle;
+}
+.art-query {
+  fill: var(--art-ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+.art-title {
+  fill: var(--art-knob);
+  font-size: 12px;
+  font-weight: 600;
+}
+.art-caption {
+  fill: var(--art-ink);
+  font-size: 9px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.art-lift {
+  filter: drop-shadow(0 6px 10px var(--art-lift));
+}
+.art-lift-low {
+  filter: drop-shadow(0 2px 3px var(--art-lift));
+}
+
+.art-draw {
+  stroke-dasharray: 1;
+}
+.art-lever-off {
+  transform: translateY(19px);
+}
+.art-scan {
+  opacity: 0;
+}

@@ -1,3 +1,5 @@
+@import "@workspace/illustrations/styles.css";
+
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -48,22 +50,5 @@ select {
   }
   to {
     transform: scaleX(1);
-  }
-}
-
-@keyframes fio-scan {
-  0% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(76px);
   }
 }
