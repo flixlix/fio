@@ -15,14 +15,15 @@ describe(siteBlob, () => {
   })
 
   it("stays inside the avatar box", () => {
-    for (let i = 0; i < 200; i++) {
-      for (const [n] of siteBlob(`site_${i}`).path.matchAll(
-        /-?\d+(?:\.\d+)?/gu
-      )) {
-        expect(Number(n)).toBeGreaterThanOrEqual(0)
-        expect(Number(n)).toBeLessThanOrEqual(SITE_BLOB_SIZE)
-      }
-    }
+    const paths = Array.from(
+      { length: 200 },
+      (_, i) => siteBlob(`site_${i}`).path
+    ).join(" ")
+    const numbers = [...paths.matchAll(/-?\d+(?:\.\d+)?/gu)].map(([n]) =>
+      Number(n)
+    )
+    expect(Math.min(...numbers)).toBeGreaterThanOrEqual(0)
+    expect(Math.max(...numbers)).toBeLessThanOrEqual(SITE_BLOB_SIZE)
   })
 
   it("turns the gradient to a whole degree", () => {
