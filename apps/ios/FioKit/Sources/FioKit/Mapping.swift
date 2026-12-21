@@ -165,9 +165,10 @@ public struct Mapping: Sendable {
         for panel in site.panels {
             for module in switches(in: panel) where module.points.isEmpty {
                 let ref = ModuleRef(panelId: panel.id, moduleId: module.id)
-                items.append(state.checked.contains(module.id)
-                    ? .nothingAttached(ref, code: module.code)
-                    : .notChecked(ref, code: module.code))
+                items.append(
+                    state.checked.contains(module.id)
+                        ? .nothingAttached(ref, code: module.code)
+                        : .notChecked(ref, code: module.code))
             }
         }
         return items + state.pending.map(Open.thingWithoutSwitch)
@@ -263,7 +264,9 @@ extension Site {
 }
 
 public enum Suggest {
-    public static func matches(_ query: String, in names: [String], excluding: [String] = [], limit: Int = 5) -> [String] {
+    public static func matches(_ query: String, in names: [String], excluding: [String] = [], limit: Int = 5)
+        -> [String]
+    {
         let q = FioText.normalize(query.trimmingCharacters(in: .whitespacesAndNewlines))
         let skip = Set(excluding.map(FioText.normalize))
         let pool = names.filter { !skip.contains(FioText.normalize($0)) }

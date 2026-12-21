@@ -39,16 +39,21 @@ private struct LabelsContent: View {
         let sheet = sheet
         List {
             Section {
-                LeadText("One A4 sheet of strips: cut along the lines and stick each strip under its row. A second page holds the QR code and the full table for the panel door.")
+                LeadText(
+                    "One A4 sheet of strips: cut along the lines and stick each strip under its row. A second page holds the QR code and the full table for the panel door."
+                )
             }
             if let record = model.printRecord(for: site.id), site.version > record.version {
                 Section {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(plural(site.version - record.version, "change")) since you printed").font(.fio(.body, .semibold))
-                            Text("Printed \(record.date.formatted(date: .abbreviated, time: .omitted)). Print again so the labels match the panel.")
-                                .font(.fio(.subheadline))
-                                .foregroundStyle(.secondary)
+                            Text("\(plural(site.version - record.version, "change")) since you printed").font(
+                                .fio(.body, .semibold))
+                            Text(
+                                "Printed \(record.date.formatted(date: .abbreviated, time: .omitted)). Print again so the labels match the panel."
+                            )
+                            .font(.fio(.subheadline))
+                            .foregroundStyle(.secondary)
                         }
                     } icon: {
                         Image(systemName: "clock.arrow.circlepath").foregroundStyle(Color.fioOff)
@@ -63,13 +68,17 @@ private struct LabelsContent: View {
             let long = sheet.longCodes
             if !long.isEmpty {
                 Section {
-                    Label("\(Lookup.join(long)) \(long.count == 1 ? "has a long label" : "have long labels") and \(long.count == 1 ? "prints" : "print") smaller.", systemImage: "textformat.size.smaller")
+                    Label(
+                        "\(Lookup.join(long)) \(long.count == 1 ? "has a long label" : "have long labels") and \(long.count == 1 ? "prints" : "print") smaller.",
+                        systemImage: "textformat.size.smaller")
                 }
             }
             let unnamed = sheet.unnamedCodes
             if !unnamed.isEmpty {
                 Section {
-                    Label("\(Lookup.join(unnamed)) \(unnamed.count == 1 ? "has" : "have") nothing on \(unnamed.count == 1 ? "it" : "them") yet, so \(unnamed.count == 1 ? "it prints" : "they print") with the code only.", systemImage: "questionmark.square.dashed")
+                    Label(
+                        "\(Lookup.join(unnamed)) \(unnamed.count == 1 ? "has" : "have") nothing on \(unnamed.count == 1 ? "it" : "them") yet, so \(unnamed.count == 1 ? "it prints" : "they print") with the code only.",
+                        systemImage: "questionmark.square.dashed")
                     Button("Map \(unnamed.count == 1 ? "it" : "them") first") { mapFirst() }
                 }
             }
@@ -206,7 +215,11 @@ struct StripPreview: View {
                 .foregroundStyle(Color.black)
             }
             .scrollDisabled(!scrolls)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                width = $0
+            }
             if scrolls {
                 Label("Swipe the strip for the rest of the row", systemImage: "arrow.left.and.right")
                     .font(.fio(.footnote))

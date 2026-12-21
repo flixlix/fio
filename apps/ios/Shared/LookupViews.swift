@@ -102,7 +102,10 @@ private struct PickRoomView: View {
         }
         .navigationTitle(need.question)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: need == .off ? "Kitchen, oven, hall light…" : "Bathroom mirror light…")
+        .searchable(
+            text: $query, placement: .navigationBarDrawer(displayMode: .always),
+            prompt: need == .off ? "Kitchen, oven, hall light…" : "Bathroom mirror light…"
+        )
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
     }
@@ -119,10 +122,13 @@ private struct PickRoomView: View {
                     NavigationLink(value: Route.things(need, roomID: contents.room.id)) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(contents.room.name).font(.fio(.body, .medium))
-                            Text(Lookup.join(contents.circuits.flatMap(\.points).prefix(3).map(\.name)) + (contents.circuits.flatMap(\.points).count > 3 ? "…" : ""))
-                                .font(.fio(.footnote))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                            Text(
+                                Lookup.join(contents.circuits.flatMap(\.points).prefix(3).map(\.name))
+                                    + (contents.circuits.flatMap(\.points).count > 3 ? "…" : "")
+                            )
+                            .font(.fio(.footnote))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                         }
                     }
                 }
@@ -139,7 +145,9 @@ private struct PickRoomView: View {
                 }
             }
         }
-        let loose = index.breakers.flatMap { module in module.points.filter { index.room(id: $0.roomId) == nil }.map { (module, $0) } }
+        let loose = index.breakers.flatMap { module in
+            module.points.filter { index.room(id: $0.roomId) == nil }.map { (module, $0) }
+        }
         if !loose.isEmpty {
             Section("Not in a room") {
                 ForEach(loose, id: \.1.id) { module, point in
@@ -212,8 +220,15 @@ private struct MatchRow: View {
                 HStack(spacing: 12) {
                     CodeBadge(module: module, size: .small)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(result.matches.isEmpty ? index.title(of: module) : Lookup.join(result.matches.map { [$0.room, $0.name].filter { !$0.isEmpty }.joined(separator: " · ") }))
-                            .lineLimit(2)
+                        Text(
+                            result.matches.isEmpty
+                                ? index.title(of: module)
+                                : Lookup.join(
+                                    result.matches.map {
+                                        [$0.room, $0.name].filter { !$0.isEmpty }.joined(separator: " · ")
+                                    })
+                        )
+                        .lineLimit(2)
                         Text(index.location(of: module)).font(.fio(.footnote)).foregroundStyle(.secondary)
                     }
                 }
@@ -261,7 +276,10 @@ struct ThingsView: View {
                     if contents.circuits.count > 1 {
                         Section {
                             NavigationLink(value: Route.wholeRoom(need, roomID: roomID)) {
-                                Label(need == .off ? "Everything in \(contents.room.name) went off" : "The whole room, like drilling a wall", systemImage: "square.dashed")
+                                Label(
+                                    need == .off
+                                        ? "Everything in \(contents.room.name) went off"
+                                        : "The whole room, like drilling a wall", systemImage: "square.dashed")
                             }
                         }
                     }
@@ -309,15 +327,27 @@ private struct SeveralSwitchesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(need == .off ? "Check these \(breakers.count) switches" : "Switch off \(Lookup.join(breakers.map(\.code)))")
-                        .fioHeading(.title)
-                    Text(need == .off ? "\(room.name) is fed by \(breakers.count) switches. One of them is probably down." : "\(room.name) is fed by \(breakers.count) switches. Switch off all of them.")
-                        .font(.fio(.body))
-                        .foregroundStyle(.secondary)
+                    Text(
+                        need == .off
+                            ? "Check these \(breakers.count) switches"
+                            : "Switch off \(Lookup.join(breakers.map(\.code)))"
+                    )
+                    .fioHeading(.title)
+                    Text(
+                        need == .off
+                            ? "\(room.name) is fed by \(breakers.count) switches. One of them is probably down."
+                            : "\(room.name) is fed by \(breakers.count) switches. Switch off all of them."
+                    )
+                    .font(.fio(.body))
+                    .foregroundStyle(.secondary)
                 }
                 ForEach(breakers) { module in
                     if let panel = index.panel(of: module) {
-                        NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: module.points.filter { $0.roomId == room.id }.map(\.id))) {
+                        NavigationLink(
+                            value: Route.answer(
+                                need, moduleID: module.id,
+                                pointIDs: module.points.filter { $0.roomId == room.id }.map(\.id))
+                        ) {
                             VStack(alignment: .leading, spacing: 10) {
                                 HStack(spacing: 12) {
                                     CodeBadge(module: module)
@@ -328,13 +358,19 @@ private struct SeveralSwitchesView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer(minLength: 0)
-                                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                                        .foregroundStyle(.tertiary)
                                 }
-                                RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id, height: 44)
-                                    .allowsHitTesting(false)
+                                RowStrip(
+                                    panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo },
+                                    focus: module.id, height: 44
+                                )
+                                .allowsHitTesting(false)
                             }
                             .padding(16)
-                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(
+                                Color(.secondarySystemGroupedBackground),
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         .buttonStyle(.plain)
                     }
@@ -429,9 +465,11 @@ struct AnswerCard: View {
             }
             if let panel {
                 VStack(alignment: .leading, spacing: 8) {
-                    RowStrip(panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+                    RowStrip(
+                        panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id
+                    )
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                     Text("\(Position.stepper(module.row, of: max(1, panel.rowCount))) · \(panel.name)")
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
@@ -441,14 +479,19 @@ struct AnswerCard: View {
             switch module.type {
             case .breaker:
                 if !pointIDs.isEmpty {
-                    AlsoCutsCard(others: others, index: index, title: need == .off ? "Also on \(module.code)" : "This also turns off")
+                    AlsoCutsCard(
+                        others: others, index: index,
+                        title: need == .off ? "Also on \(module.code)" : "This also turns off")
                 }
                 if need == .off, let rcd, let panel {
                     RcdCheckCard(module: module, rcd: rcd, panel: panel, index: index)
                 }
             case .rcd:
                 if need == .job {
-                    AlsoCutsCard(others: index.breakers(protectedBy: module).flatMap(\.points).filter { !pointIDs.contains($0.id) }, index: index)
+                    AlsoCutsCard(
+                        others: index.breakers(protectedBy: module).flatMap(\.points).filter {
+                            !pointIDs.contains($0.id)
+                        }, index: index)
                 } else {
                     RcdResetCard(rcd: module, index: index, expanded: need == .off)
                 }
@@ -489,7 +532,9 @@ struct AnswerCard: View {
     private var meta: String? {
         var parts: [String] = []
         if !module.rating.isEmpty { parts.append(module.rating) }
-        if module.type == .breaker, let rcd = index.rcd(protecting: module), need != .off { parts.append("behind \(rcd.code)") }
+        if module.type == .breaker, let rcd = index.rcd(protecting: module), need != .off {
+            parts.append("behind \(rcd.code)")
+        }
         return parts.isEmpty || need != .code ? nil : parts.joined(separator: " · ")
     }
 
@@ -541,9 +586,11 @@ struct RcdCheckCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Is \(module.code) still up?").font(.fio(.body, .semibold))
-            Text("Then look at \(rcd.code), \(Position.nextTo(rcd, from: module, in: panel)). If \(rcd.code) is down, it cut \(index.range(of: rcd)) together.")
-                .font(.fio(.callout))
-                .foregroundStyle(.secondary)
+            Text(
+                "Then look at \(rcd.code), \(Position.nextTo(rcd, from: module, in: panel)). If \(rcd.code) is down, it cut \(index.range(of: rcd)) together."
+            )
+            .font(.fio(.callout))
+            .foregroundStyle(.secondary)
             ResetSteps(rcd: rcd, expanded: false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -596,7 +643,7 @@ private struct ResetSteps: View {
         [
             "Switch off or unplug what you used last.",
             "Push \(rcd.code) all the way up.",
-            "If it drops again straight away, leave it down and call an electrician."
+            "If it drops again straight away, leave it down and call an electrician.",
         ]
     }
 }
@@ -608,7 +655,9 @@ struct FeedsList: View {
     var body: some View {
         switch module.type {
         case .breaker:
-            let roomIDs = module.points.map(\.roomId).reduce(into: [String?]()) { if !$0.contains($1) { $0.append($1) } }
+            let roomIDs = module.points.map(\.roomId).reduce(into: [String?]()) {
+                if !$0.contains($1) { $0.append($1) }
+            }
             if !module.points.isEmpty {
                 GroupBox {
                     VStack(alignment: .leading, spacing: 14) {
@@ -635,7 +684,9 @@ struct FeedsList: View {
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                     }
                     .padding(14)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(
+                        Color(.secondarySystemGroupedBackground),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
@@ -650,7 +701,8 @@ struct FeedsList: View {
                                     CodeBadge(module: breaker, size: .small)
                                     Text(Lookup.feeds(breaker)).foregroundStyle(.primary).lineLimit(1)
                                     Spacer(minLength: 0)
-                                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                                        .foregroundStyle(.tertiary)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -736,7 +788,9 @@ struct RowBrowser: View {
                 } else {
                     VStack(spacing: 0) {
                         ForEach(modules) { module in
-                            Button { onPick(module) } label: {
+                            Button {
+                                onPick(module)
+                            } label: {
                                 HStack(spacing: 12) {
                                     CodeBadge(module: module, size: .small)
                                     VStack(alignment: .leading, spacing: 1) {
@@ -746,7 +800,8 @@ struct RowBrowser: View {
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer(minLength: 0)
-                                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                                        .foregroundStyle(.tertiary)
                                 }
                                 .padding(.vertical, 10)
                                 .padding(.horizontal, 14)
@@ -758,7 +813,9 @@ struct RowBrowser: View {
                             }
                         }
                     }
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(
+                        Color(.secondarySystemGroupedBackground),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
             }
         }

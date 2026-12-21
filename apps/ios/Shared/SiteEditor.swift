@@ -100,7 +100,8 @@ final class SiteEditor {
     func move(pointID: String, from source: ModuleRef, to target: ModuleRef) -> Bool {
         if source.panelId == target.panelId {
             let count = site.module(target)?.points.count ?? 0
-            return perform(.pointMove(panelId: target.panelId, pointId: pointID, toModuleId: target.moduleId, index: count))
+            return perform(
+                .pointMove(panelId: target.panelId, pointId: pointID, toModuleId: target.moduleId, index: count))
         }
         guard let point = site.module(source)?.points.first(where: { $0.id == pointID }) else { return false }
         return perform([

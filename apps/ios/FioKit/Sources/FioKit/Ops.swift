@@ -21,7 +21,9 @@ public struct ModulePatch: Hashable, Sendable {
     public var label: String?
     public var units: Int?
 
-    public init(code: String? = nil, type: ModuleType? = nil, rating: String? = nil, label: String? = nil, units: Int? = nil) {
+    public init(
+        code: String? = nil, type: ModuleType? = nil, rating: String? = nil, label: String? = nil, units: Int? = nil
+    ) {
         self.code = code
         self.type = type
         self.rating = rating
@@ -130,7 +132,9 @@ extension Site {
             panels[p].modules[m].points.append(contentsOf: points)
         case .pointUpdate(let panelId, let moduleId, let pointId, let patch):
             let (p, m) = try moduleIndex(panelId, moduleId)
-            guard let i = panels[p].modules[m].points.firstIndex(where: { $0.id == pointId }) else { throw OpError("Point \(pointId) not found") }
+            guard let i = panels[p].modules[m].points.firstIndex(where: { $0.id == pointId }) else {
+                throw OpError("Point \(pointId) not found")
+            }
             if let roomId = patch.roomId { try checkRoomRef(roomId) }
             if let name = patch.name { panels[p].modules[m].points[i].name = name }
             if let kind = patch.kind { panels[p].modules[m].points[i].kind = kind }
@@ -172,7 +176,9 @@ extension Site {
 
     private func moduleIndex(_ panelId: String, _ moduleId: String) throws -> (Int, Int) {
         let p = try panelIndex(panelId)
-        guard let m = panels[p].modules.firstIndex(where: { $0.id == moduleId }) else { throw OpError("Module \(moduleId) not found") }
+        guard let m = panels[p].modules.firstIndex(where: { $0.id == moduleId }) else {
+            throw OpError("Module \(moduleId) not found")
+        }
         return (p, m)
     }
 
@@ -215,7 +221,9 @@ extension Site {
         }
         var at = panels[p].modules.count
         if let afterId, !afterId.isEmpty {
-            guard let i = panels[p].modules.firstIndex(where: { $0.id == afterId }) else { throw OpError("Module \(afterId) not found") }
+            guard let i = panels[p].modules.firstIndex(where: { $0.id == afterId }) else {
+                throw OpError("Module \(afterId) not found")
+            }
             at = i + 1
         }
         panels[p].modules.insert(contentsOf: modules, at: at)

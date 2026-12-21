@@ -18,7 +18,9 @@ struct StartView: View {
     var body: some View {
         Form {
             Section {
-                LeadText("Describe the panel in about 2 minutes. Then switch the switches off one at a time and note what goes dark.")
+                LeadText(
+                    "Describe the panel in about 2 minutes. Then switch the switches off one at a time and note what goes dark."
+                )
             }
             Section("Home") {
                 TextField("Name of your home", text: $home)
@@ -93,7 +95,8 @@ struct StartView: View {
             id = panelID
             ops.append(.panelUpdate(panelId: id, patch: PanelPatch(name: trimmedPanel, roomId: .some(roomID))))
         } else {
-            let panel = Panel(id: FioID.make("panel"), name: trimmedPanel, roomId: roomID, rowCount: 3, unitsPerRow: 12, modules: [])
+            let panel = Panel(
+                id: FioID.make("panel"), name: trimmedPanel, roomId: roomID, rowCount: 3, unitsPerRow: 12, modules: [])
             id = panel.id
             ops.append(.panelAdd(panel: panel))
         }
@@ -116,7 +119,9 @@ struct PanelSizeView: View {
     var body: some View {
         Form {
             Section {
-                LeadText("Count the rows of devices, then the slots in one row. A normal breaker is one slot wide (17.5 mm).")
+                LeadText(
+                    "Count the rows of devices, then the slots in one row. A normal breaker is one slot wide (17.5 mm)."
+                )
             }
             Section {
                 Stepper(value: $rows, in: 1...12) {
@@ -149,7 +154,8 @@ struct PanelSizeView: View {
     }
 
     private func next() {
-        guard editor.perform(.panelUpdate(panelId: panelID, patch: PanelPatch(rowCount: rows, unitsPerRow: slots))) else { return }
+        guard editor.perform(.panelUpdate(panelId: panelID, patch: PanelPatch(rowCount: rows, unitsPerRow: slots)))
+        else { return }
         navigator.push(.fill(panelID: panelID, row: 1))
     }
 }
@@ -235,10 +241,14 @@ struct FillRowView: View {
                         range: fill.allowedUnits(for: selected),
                         rowIsFull: free == 0,
                         onUnits: { units in
-                            editor.perform(.moduleUpdate(panelId: panelID, moduleId: selected.id, patch: ModulePatch(units: units)))
+                            editor.perform(
+                                .moduleUpdate(panelId: panelID, moduleId: selected.id, patch: ModulePatch(units: units))
+                            )
                         },
                         onRemove: {
-                            if editor.perform(.moduleRemove(panelId: panelID, moduleIds: [selected.id])) { selectedID = nil }
+                            if editor.perform(.moduleRemove(panelId: panelID, moduleIds: [selected.id])) {
+                                selectedID = nil
+                            }
                         }
                     )
                 }
@@ -282,9 +292,11 @@ struct FillRowView: View {
     }
 
     private func fillTitle(_ fill: RowFill) -> String {
-        let codes = Codes.nextCodes(fill.panel.modules.map(\.code), prefix: fill.letter, count: fill.freeUnits(inRow: row))
+        let codes = Codes.nextCodes(
+            fill.panel.modules.map(\.code), prefix: fill.letter, count: fill.freeUnits(inRow: row))
         guard let first = codes.first, let last = codes.last else { return "Fill the rest with breakers" }
-        return first == last ? "Fill the rest with a breaker (\(first))" : "Fill the rest with breakers (\(first)–\(last))"
+        return first == last
+            ? "Fill the rest with a breaker (\(first))" : "Fill the rest with breakers (\(first)–\(last))"
     }
 }
 
@@ -305,7 +317,9 @@ private struct PaletteTile: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(
+                Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
             .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(.plain)
@@ -356,7 +370,9 @@ private struct WidthCard: View {
             .buttonStyle(.borderless)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(
+            Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+        )
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.fioAccent, lineWidth: 2)
         }
@@ -374,7 +390,9 @@ struct RoomsSetupView: View {
     var body: some View {
         Form {
             Section {
-                LeadText("Which rooms are there? Only rooms with lights, sockets or appliances. Type to search, or add your own name. You can skip this.")
+                LeadText(
+                    "Which rooms are there? Only rooms with lights, sockets or appliances. Type to search, or add your own name. You can skip this."
+                )
             }
             ForEach(editor.site.floors) { floor in
                 Section {
@@ -419,7 +437,10 @@ struct RoomsSetupView: View {
         .flowBottomBar {
             PrimaryButton("Start mapping") { navigator.push(.choose) }
         }
-        .alert("Rename floor", isPresented: Binding(get: { renamingFloorID != nil }, set: { if !$0 { renamingFloorID = nil } })) {
+        .alert(
+            "Rename floor",
+            isPresented: Binding(get: { renamingFloorID != nil }, set: { if !$0 { renamingFloorID = nil } })
+        ) {
             TextField("Name", text: $floorName)
             Button("Save") {
                 let name = floorName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -432,7 +453,9 @@ struct RoomsSetupView: View {
             TextField("Name", text: $floorName)
             Button("Add") {
                 let name = floorName.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !name.isEmpty { editor.perform(.floorAdd(floor: Floor(id: FioID.make("floor"), name: name, rooms: []))) }
+                if !name.isEmpty {
+                    editor.perform(.floorAdd(floor: Floor(id: FioID.make("floor"), name: name, rooms: [])))
+                }
             }
             Button("Cancel", role: .cancel) {}
         }
@@ -456,7 +479,9 @@ struct ChooseWayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if mapped > 0 {
-                    ProgressHeader(title: "\(mapped) of \(total) switches mapped", detail: "\(total - mapped) to go", value: Double(mapped) / Double(max(1, total)))
+                    ProgressHeader(
+                        title: "\(mapped) of \(total) switches mapped", detail: "\(total - mapped) to go",
+                        value: Double(mapped) / Double(max(1, total)))
                 } else if let panel = editor.site.panels.last {
                     Text("\(panel.name) is ready").font(.fio(.subheadline, .medium)).foregroundStyle(.secondary)
                 }
@@ -470,7 +495,8 @@ struct ChooseWayView: View {
                 } else {
                     WayCard(
                         title: "Start at the panel",
-                        text: "Switch one switch off, walk around and note everything that went dark. Then the next one.",
+                        text:
+                            "Switch one switch off, walk around and note everything that went dark. Then the next one.",
                         tag: "Best for the whole home · easier with two",
                         symbol: "square.grid.3x2"
                     ) { navigator.push(.nextSwitch(nil)) }
@@ -524,7 +550,8 @@ private struct WayCard: View {
             .multilineTextAlignment(.leading)
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(
+                Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
     }

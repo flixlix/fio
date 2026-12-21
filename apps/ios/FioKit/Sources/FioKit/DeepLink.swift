@@ -20,7 +20,8 @@ public struct DeepLink: Hashable, Sendable {
 
     public static func parse(_ url: URL) -> DeepLink? {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              let scheme = components.scheme?.lowercased() else { return nil }
+            let scheme = components.scheme?.lowercased()
+        else { return nil }
 
         var segments = components.path.split(separator: "/").map(String.init)
         switch scheme {

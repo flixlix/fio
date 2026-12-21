@@ -128,7 +128,11 @@ struct RowStrip: View {
             .onChange(of: row) { reveal(proxy) }
         }
         .frame(height: height)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
+        }
         .background(Color.fioCell)
         .clipShape(shape)
         .overlay { shape.strokeBorder(Color(.separator), lineWidth: 0.5) }
@@ -144,8 +148,10 @@ struct RowStrip: View {
             Button {
                 taps += 1
                 onTap(module)
-            } label: { tile }
-                .buttonStyle(PressableStyle())
+            } label: {
+                tile
+            }
+            .buttonStyle(PressableStyle())
         } else {
             tile
         }
@@ -274,7 +280,8 @@ struct StepCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(
+            Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -296,7 +303,9 @@ struct SearchOrAddField: View {
             .submitLabel(.done)
             .onSubmit(submit)
         ForEach(matches, id: \.self) { name in
-            Button { pick(name) } label: {
+            Button {
+                pick(name)
+            } label: {
                 HStack {
                     Text(name)
                     Spacer()
@@ -308,7 +317,9 @@ struct SearchOrAddField: View {
             .tint(.primary)
         }
         if !query.isEmpty, !Suggest.isExact(query, in: matches) {
-            Button { pick(query) } label: {
+            Button {
+                pick(query)
+            } label: {
                 Label(addLabel(query), systemImage: "plus")
             }
         }
@@ -366,7 +377,9 @@ struct RoomPicker: View {
                     }
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search or add a room")
+            .searchable(
+                text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search or add a room"
+            )
             .onSubmit(of: .search, submit)
             .navigationTitle("Room")
             .navigationBarTitleDisplayMode(.inline)
@@ -473,7 +486,9 @@ struct PrimaryButton: View {
         Button(action: action) {
             Text(title).font(.fio(.body, .semibold))
         }
-        .buttonStyle(FilledButtonStyle(fill: isEnabled ? tint : Color(.systemGray5), ink: isEnabled ? ink : Color(.secondaryLabel)))
+        .buttonStyle(
+            FilledButtonStyle(
+                fill: isEnabled ? tint : Color(.systemGray5), ink: isEnabled ? ink : Color(.secondaryLabel)))
     }
 }
 

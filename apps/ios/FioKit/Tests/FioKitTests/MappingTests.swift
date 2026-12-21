@@ -1,9 +1,13 @@
 import Foundation
 import Testing
+
 @testable import FioKit
 
-func module(_ code: String, _ type: ModuleType = .breaker, row: Int, units: Int? = nil, points: [Point] = []) -> Module {
-    Module(id: "mod_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row, units: units ?? Codes.defaultUnits(type), rcdId: nil, points: points)
+func module(_ code: String, _ type: ModuleType = .breaker, row: Int, units: Int? = nil, points: [Point] = []) -> Module
+{
+    Module(
+        id: "mod_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row,
+        units: units ?? Codes.defaultUnits(type), rcdId: nil, points: points)
 }
 
 func point(_ name: String, _ kind: PointKind = .light) -> Point {
@@ -64,7 +68,10 @@ struct CodeTests {
 
 struct PositionTests {
     @Test func ordinals() {
-        #expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 111].map(Position.ordinal) == ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "111th"])
+        #expect(
+            [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 111].map(Position.ordinal) == [
+                "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "111th",
+            ])
     }
 
     @Test func oneRowHasNoRowName() {
@@ -73,7 +80,9 @@ struct PositionTests {
     }
 
     @Test func threeRowsUseTopMiddleBottom() {
-        let p = panel(rows: 3, [module("A1", .main, row: 1), module("A10", .rcd, row: 2), module("A11", row: 2), module("A20", row: 3)])
+        let p = panel(
+            rows: 3,
+            [module("A1", .main, row: 1), module("A10", .rcd, row: 2), module("A11", row: 2), module("A20", row: 3)])
         #expect(Position.describe(p.modules[0], in: p) == "Top row, the 1st switch from the left.")
         #expect(Position.describe(p.modules[2], in: p) == "Middle row, the 2nd switch from the left.")
         #expect(Position.short(p.modules[2], in: p) == "middle row, 2nd from the left")
@@ -92,7 +101,8 @@ struct PositionTests {
     }
 
     @Test func countsModulesNotSlots() {
-        let p = panel(rows: 1, width: 24, [module("A1", .main, row: 1), module("A2", .rcd, row: 1), module("A3", row: 1)])
+        let p = panel(
+            rows: 1, width: 24, [module("A1", .main, row: 1), module("A2", .rcd, row: 1), module("A3", row: 1)])
         #expect(Position.describe(p.modules[2], in: p) == "The 3rd switch from the left.")
     }
 
@@ -104,14 +114,16 @@ struct PositionTests {
 }
 
 struct MappingTests {
-    let p = panel(rows: 2, [
-        module("A1", .main, row: 1),
-        module("A2", .rcd, row: 1),
-        module("A3", row: 1, points: [point("Hall light")]),
-        module("A4", row: 1),
-        module("A5", .other, row: 1),
-        module("A6", row: 2),
-    ])
+    let p = panel(
+        rows: 2,
+        [
+            module("A1", .main, row: 1),
+            module("A2", .rcd, row: 1),
+            module("A3", row: 1, points: [point("Hall light")]),
+            module("A4", row: 1),
+            module("A5", .other, row: 1),
+            module("A6", row: 2),
+        ])
 
     @Test func nextSwitchSkipsMainRCDAndMapped() {
         let m = Mapping(site: site([p]), state: MappingState())
@@ -138,7 +150,9 @@ struct MappingTests {
 
     @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenMainAndRCDs() {
         let m = Mapping(site: site([p]), state: MappingState(checked: ["mod_a5"]))
-        let codes = m.flipOrder(hunch: ModuleRef(panelId: "panel_a", moduleId: "mod_a6")).compactMap { m.site.module($0)?.code }
+        let codes = m.flipOrder(hunch: ModuleRef(panelId: "panel_a", moduleId: "mod_a6")).compactMap {
+            m.site.module($0)?.code
+        }
         #expect(codes == ["A6", "A4", "A3", "A5", "A1", "A2"])
         let noHunch = m.flipOrder().compactMap { m.site.module($0)?.code }
         #expect(noHunch == ["A4", "A6", "A3", "A5", "A1", "A2"])
@@ -153,12 +167,13 @@ struct MappingTests {
     @Test func openItems() {
         let thing = PendingThing(id: "pt_tv", name: "Socket behind the TV", kind: .socket)
         let m = Mapping(site: site([p]), state: MappingState(checked: ["mod_a4"], pending: [thing]))
-        #expect(m.open == [
-            .nothingAttached(ModuleRef(panelId: "panel_a", moduleId: "mod_a4"), code: "A4"),
-            .notChecked(ModuleRef(panelId: "panel_a", moduleId: "mod_a5"), code: "A5"),
-            .notChecked(ModuleRef(panelId: "panel_a", moduleId: "mod_a6"), code: "A6"),
-            .thingWithoutSwitch(thing),
-        ])
+        #expect(
+            m.open == [
+                .nothingAttached(ModuleRef(panelId: "panel_a", moduleId: "mod_a4"), code: "A4"),
+                .notChecked(ModuleRef(panelId: "panel_a", moduleId: "mod_a5"), code: "A5"),
+                .notChecked(ModuleRef(panelId: "panel_a", moduleId: "mod_a6"), code: "A6"),
+                .thingWithoutSwitch(thing),
+            ])
     }
 
     @Test func stateRoundTrips() throws {
@@ -179,7 +194,8 @@ struct RowFillTests {
     }
 
     @Test func fillTheRestUsesEveryFreeSlot() {
-        let fill = RowFill(panel: panel(rows: 3, [module("A1", .main, row: 1), module("A2", .rcd, row: 1)]), letter: "A")
+        let fill = RowFill(
+            panel: panel(rows: 3, [module("A1", .main, row: 1), module("A2", .rcd, row: 1)]), letter: "A")
         #expect(fill.fillRest(row: 1).map(\.code) == ["A3", "A4", "A5", "A6", "A7", "A8", "A9"])
         #expect(fill.fillRest(row: 2).count == 12)
     }
@@ -239,7 +255,8 @@ struct OpTests {
         try s.apply(.pointMove(panelId: "panel_a", pointId: "pt_tv", toModuleId: "mod_a2", index: 0))
         #expect(s.panels[0].modules[0].points.isEmpty)
         #expect(s.panels[0].modules[1].points.map(\.name) == ["TV"])
-        try s.apply(.pointUpdate(panelId: "panel_a", moduleId: "mod_a2", pointId: "pt_tv", patch: PointPatch(kind: .appliance)))
+        try s.apply(
+            .pointUpdate(panelId: "panel_a", moduleId: "mod_a2", pointId: "pt_tv", patch: PointPatch(kind: .appliance)))
         #expect(s.panels[0].modules[1].points[0].kind == .appliance)
         try s.apply(.pointRemove(panelId: "panel_a", moduleId: "mod_a2", pointId: "pt_tv"))
         #expect(s.panels[0].modules[1].points.isEmpty)
