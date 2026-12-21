@@ -11,16 +11,6 @@ import type { RemixiconComponentType } from "@remixicon/react"
 
 import type { Tab } from "@/components/editor/edit-page-tabs"
 
-export const editOrder: Tab[] = [
-  "describe",
-  "panel",
-  "breakers",
-  "rcd",
-  "rooms",
-  "network",
-  "data",
-]
-
 export const editIcons: Record<Tab, RemixiconComponentType> = {
   describe: RiChat3Line,
   rooms: RiHome4Line,

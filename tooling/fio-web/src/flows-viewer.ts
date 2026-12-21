@@ -95,6 +95,27 @@ export const viewerFlows: readonly Flow[] = [
     },
   },
   {
+    name: "switch-side",
+    summary: "Switch the sidebar from the electrical panel to the network",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`${viewer}/panel`)
+      const sections = page.getByRole("navigation", { name: "Site sections" })
+      if (!(await sections.isVisible())) {
+        await page.getByRole("button", { name: "Toggle sidebar" }).click()
+      }
+      await sections.getByRole("button", { name: /Electrical panel/u }).click()
+      const network = page.getByRole("menuitemradio", {
+        name: "Network cabinet",
+      })
+      await network.waitFor()
+      await capture("switch-side-menu")
+      await network.click()
+      await page.waitForURL(/\/ports/u)
+      await capture("switch-side-network")
+    },
+  },
+  {
     name: "crawl",
     summary: "Every page reachable by links from / (phone, light)",
     variants: "phone-light",

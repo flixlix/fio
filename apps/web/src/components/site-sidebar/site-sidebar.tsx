@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Link } from "@tanstack/react-router"
+import { Link, useLocation } from "@tanstack/react-router"
 import { RiBookOpenLine } from "@remixicon/react"
 import { Sidebar, SidebarRail } from "@workspace/ui/components/sidebar"
 import {
@@ -7,40 +7,16 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
 } from "@workspace/ui/components/sidebar-menu"
 
-import { BrandGlyph, BrandWordmark } from "@/components/brand-mark"
 import type { Tab } from "@/components/editor/edit-page-tabs"
-import { editOrder } from "@/components/site-sidebar/items"
 import { EditItem, NavItem, ViewItem } from "@/components/site-sidebar/links"
 import type { LinkProps } from "@/components/site-sidebar/links"
-import { SITE_TABS } from "@/components/site-tabs"
+import { SideSwitcher } from "@/components/site-sidebar/side-switcher"
+import { sideOf, sides } from "@/components/site-sidebar/sides"
 
 const setupSearch = { step: "site" } as const
-
-function SidebarBrand({ siteName }: { siteName: string }) {
-  return (
-    <SidebarHeader>
-      <div className="flex h-12 min-w-0 items-center gap-2 px-2 group-data-[collapsible=icon]:px-0">
-        <Link
-          to="/"
-          aria-label="All sites"
-          className="flex size-8 shrink-0 items-center justify-center rounded-xl ring-sidebar-ring outline-hidden hover:bg-sidebar-accent focus-visible:ring-3"
-        >
-          <BrandGlyph className="size-6" />
-        </Link>
-        <div className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
-          <BrandWordmark className="h-3.5 w-auto self-start" />
-          <span className="truncate text-xs text-sidebar-foreground/70">
-            {siteName}
-          </span>
-        </div>
-      </div>
-    </SidebarHeader>
-  )
-}
 
 function SetupItem({ params }: { params: { siteId: string } }) {
   const render = React.useCallback(
@@ -69,14 +45,22 @@ export function SiteSidebar({
   editTab: Tab | null
 }) {
   const params = React.useMemo(() => ({ siteId }), [siteId])
+  const pathname = useLocation({ select: (l) => l.pathname })
+  const side = sideOf(pathname, editTab)
+  const { views, edits } = sides[side]
   return (
     <Sidebar label="Site sections" collapsible="icon">
-      <SidebarBrand siteName={siteName} />
+      <SideSwitcher
+        siteId={siteId}
+        siteName={siteName}
+        side={side}
+        editing={editTab !== null}
+      />
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Look up</SidebarGroupLabel>
           <SidebarMenu>
-            {SITE_TABS.map((tab) => (
+            {views.map((tab) => (
               <ViewItem key={tab.to} params={params} tab={tab} />
             ))}
           </SidebarMenu>
@@ -85,7 +69,7 @@ export function SiteSidebar({
           <SidebarGroup>
             <SidebarGroupLabel>Edit</SidebarGroupLabel>
             <SidebarMenu>
-              {editOrder.map((tab) => (
+              {edits.map((tab) => (
                 <EditItem
                   key={tab}
                   params={params}
