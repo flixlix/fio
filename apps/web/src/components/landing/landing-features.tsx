@@ -26,7 +26,7 @@ export function LandingFeatures() {
                 "h-11 rounded-lg border border-background/20",
                 SPARE.has(port) && "border-dashed",
                 port === LIT &&
-                  "landing-glow border-primary shadow-[0_0_20px_color-mix(in_oklch,var(--color-primary)_45%,transparent)]"
+                  "border-primary shadow-[0_0_20px_color-mix(in_oklch,var(--color-primary)_45%,transparent)]"
               )}
             />
           ))}

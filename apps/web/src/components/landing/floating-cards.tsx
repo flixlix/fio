@@ -4,11 +4,6 @@ import type { ReactNode } from "react"
 
 import { QrMark } from "@/components/landing/qr-mark"
 import { appUrl } from "@/lib/hosts"
-import { RISE, riseDelay } from "@/lib/motion"
-
-const FIRST = 2
-const SECOND = 3
-const THIRD = 4
 
 const CARD =
   "landing-float rounded-2xl border bg-card p-4 text-left shadow-[0_20px_40px_-20px_rgb(0_0_0/0.18)]"
@@ -19,11 +14,11 @@ function Floater({
   children,
 }: {
   at: string
-  delay: number
+  delay: string
   children: ReactNode
 }) {
   return (
-    <div className={cn("absolute", RISE, riseDelay(delay), at)}>{children}</div>
+    <div className={cn("landing-enter absolute", delay, at)}>{children}</div>
   )
 }
 
@@ -51,7 +46,7 @@ function PrintedStrip() {
 function LeftCards() {
   return (
     <>
-      <Floater at="top-10 left-[2%] xl:left-[6%]" delay={FIRST}>
+      <Floater at="top-10 left-[2%] xl:left-[6%]" delay="[--enter-delay:600ms]">
         <div className={cn(CARD, "w-64 -rotate-4 [--float-duration:8s]")}>
           <p className="mb-2 text-xs text-muted-foreground">
             Row 1 strip, printed
@@ -59,7 +54,10 @@ function LeftCards() {
           <PrintedStrip />
         </div>
       </Floater>
-      <Floater at="top-72 left-[7%] xl:left-[11%]" delay={SECOND}>
+      <Floater
+        at="top-72 left-[7%] xl:left-[11%]"
+        delay="[--enter-delay:760ms]"
+      >
         <div
           className={cn(
             CARD,
@@ -72,7 +70,10 @@ function LeftCards() {
           </span>
         </div>
       </Floater>
-      <Floater at="top-[29rem] left-0 xl:left-[3%]" delay={THIRD}>
+      <Floater
+        at="top-[29rem] left-0 xl:left-[3%]"
+        delay="[--enter-delay:920ms]"
+      >
         <div className="landing-float -rotate-2 rounded-full bg-foreground px-4 py-3 text-sm text-background shadow-[0_20px_40px_-20px_rgb(0_0_0/0.4)] [--float-delay:-4s] [--float-duration:6s]">
           A5 is off. Tap what went dark.
         </div>
@@ -84,7 +85,10 @@ function LeftCards() {
 function RightCards() {
   return (
     <>
-      <Floater at="top-14 right-[2%] xl:right-[6%]" delay={FIRST}>
+      <Floater
+        at="top-14 right-[2%] xl:right-[6%]"
+        delay="[--enter-delay:680ms]"
+      >
         <div
           className={cn(
             CARD,
@@ -98,7 +102,10 @@ function RightCards() {
           </span>
         </div>
       </Floater>
-      <Floater at="top-72 right-[7%] xl:right-[10%]" delay={SECOND}>
+      <Floater
+        at="top-72 right-[7%] xl:right-[10%]"
+        delay="[--enter-delay:840ms]"
+      >
         <div
           className={cn(
             CARD,
@@ -116,7 +123,10 @@ function RightCards() {
           </span>
         </div>
       </Floater>
-      <Floater at="top-[28rem] right-0 xl:right-[3%]" delay={THIRD}>
+      <Floater
+        at="top-[28rem] right-0 xl:right-[3%]"
+        delay="[--enter-delay:1000ms]"
+      >
         <div
           className={cn(
             CARD,

@@ -62,7 +62,7 @@ export function LandingCta() {
         href={appUrl("/setup")}
         className={cn(
           buttonVariants({ size: "lg" }),
-          "h-13 rounded-full px-7 text-base"
+          "h-13 rounded-full px-7 text-base transition-[translate,scale,background-color] duration-150 ease-out active:scale-[0.97]"
         )}
       >
         Map your panel

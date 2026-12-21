@@ -24,30 +24,34 @@ function StatusBar() {
 }
 
 const ROWS = ["Top row", "Bottom row"] as const
+const CELL_PX = 32
+const GAP_PX = 4
+
+const OUTLINES = new Map(
+  ROWS.flatMap((row, rowIndex) =>
+    SLOTS.map((slot) => [
+      `${row}:${slot}`,
+      {
+        translate: `calc(${slot} * (100% + ${GAP_PX}px)) ${rowIndex * (CELL_PX + GAP_PX)}px`,
+      },
+    ])
+  )
+)
 
 function PanelRows({ row, slot }: { row: string; slot: number }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="relative flex flex-col gap-1">
       {ROWS.map((name) => (
-        <RowStrip key={name} slot={name === row ? slot : -1} />
+        <div key={name} className="flex gap-1">
+          {SLOTS.map((cell) => (
+            <span key={cell} className="h-8 flex-1 rounded-md border" />
+          ))}
+        </div>
       ))}
-    </div>
-  )
-}
-
-function RowStrip({ slot }: { slot: number }) {
-  return (
-    <div className="flex gap-1">
-      {SLOTS.map((cell) => (
-        <span
-          key={cell}
-          className={cn(
-            "h-8 flex-1 rounded-md border transition-[border-color,box-shadow] duration-300",
-            cell === slot &&
-              "border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]"
-          )}
-        />
-      ))}
+      <span
+        style={OUTLINES.get(`${row}:${slot}`)}
+        className="absolute top-0 left-0 h-8 w-[calc((100%-36px)/10)] rounded-md shadow-[inset_0_0_0_2px_var(--color-primary)] transition-[translate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+      />
     </div>
   )
 }

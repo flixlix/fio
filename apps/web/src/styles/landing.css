@@ -1,3 +1,10 @@
+@keyframes landing-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--enter-y, 12px);
+  }
+}
+
 @keyframes landing-float {
   0%,
   100% {
@@ -22,14 +29,39 @@
   }
 }
 
-@keyframes landing-glow {
+@keyframes landing-pick {
   0%,
+  15% {
+    border-color: var(--color-border);
+    color: var(--color-foreground);
+  }
+  20%,
+  90% {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+  95%,
   100% {
-    opacity: 0.55;
+    border-color: var(--color-border);
+    color: var(--color-foreground);
   }
-  50% {
-    opacity: 1;
+}
+
+@keyframes landing-press {
+  0%,
+  60%,
+  68%,
+  100% {
+    scale: 1;
   }
+  63% {
+    scale: 0.97;
+  }
+}
+
+.landing-enter {
+  animation: landing-enter var(--enter-duration, 500ms)
+    cubic-bezier(0.23, 1, 0.32, 1) var(--enter-delay, 0ms) both;
 }
 
 .landing-float {
@@ -38,25 +70,41 @@
 }
 
 .landing-fill {
-  animation: landing-fill 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.6s both;
+  animation: landing-fill 1.2s cubic-bezier(0.23, 1, 0.32, 1) 1.2s both;
 }
 
-.landing-glow {
-  animation: landing-glow 2.4s ease-in-out infinite;
+.landing-pick {
+  animation: landing-pick 4s cubic-bezier(0.23, 1, 0.32, 1)
+    var(--pick-delay, 0s) infinite both;
+}
+
+.landing-press {
+  animation: landing-press 4s ease-out infinite;
 }
 
 @supports (animation-timeline: view()) {
   .landing-reveal {
     animation: landing-reveal linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 28%;
+    animation-range: entry var(--reveal-start, 0%) cover
+      calc(28% + var(--reveal-start, 0%));
+  }
+
+  .landing-stagger > :nth-child(2) {
+    --reveal-start: 4%;
+  }
+
+  .landing-stagger > :nth-child(3) {
+    --reveal-start: 8%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .landing-enter,
   .landing-float,
-  .landing-glow,
   .landing-fill,
+  .landing-pick,
+  .landing-press,
   .landing-reveal {
     animation: none !important;
   }

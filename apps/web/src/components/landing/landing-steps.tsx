@@ -36,15 +36,19 @@ function WalkSketch() {
     <>
       <span className="text-sm text-muted-foreground">A5 is off</span>
       <span className="flex flex-wrap gap-1.5">
-        <span className={`${CHIP} border-[1.5px] border-primary text-primary`}>
+        <span
+          className={`${CHIP} landing-pick border-[1.5px] border-primary text-primary`}
+        >
           Oven
         </span>
-        <span className={`${CHIP} border-[1.5px] border-primary text-primary`}>
+        <span
+          className={`${CHIP} landing-pick border-[1.5px] border-primary text-primary [--pick-delay:0.6s]`}
+        >
           Hob
         </span>
         <span className={`${CHIP} border`}>Kitchen light</span>
       </span>
-      <span className="mt-auto grid h-10 place-items-center rounded-xl bg-foreground text-sm text-background">
+      <span className="landing-press mt-auto grid h-10 place-items-center rounded-xl bg-foreground text-sm text-background">
         Next switch
       </span>
     </>
@@ -118,7 +122,7 @@ export function LandingSteps() {
           Three steps.{" "}
           <span className="text-muted-foreground">You only do them once.</span>
         </h2>
-        <ol className="grid gap-5 md:grid-cols-3">
+        <ol className="landing-stagger grid gap-5 md:grid-cols-3">
           <Step title="Draw it." text="Rows and switches, by tapping.">
             <DrawSketch />
           </Step>

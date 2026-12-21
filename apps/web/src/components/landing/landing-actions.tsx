@@ -3,7 +3,8 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { appUrl } from "@/lib/hosts"
 
-const PILL = "h-12 rounded-full px-6 text-base"
+const PILL =
+  "h-12 rounded-full px-6 text-base transition-[translate,scale,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]"
 
 export function LandingActions({ className = "" }: { className?: string }) {
   return (
