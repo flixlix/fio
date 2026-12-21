@@ -7,7 +7,7 @@
     "fio-web": "./bin/fio-web"
   },
   "scripts": {
-    "test": "vp test run"
+    "test": "vp test run --fsModuleCache=false"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.1",
