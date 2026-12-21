@@ -25,7 +25,7 @@ const STEPS = [
 export function HomeIntro() {
   return (
     <section className="flex flex-col gap-10 px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-10 lg:px-16 lg:py-14">
-      <BrandMark variant="lockup" alt="fio" className="h-6 w-auto self-start" />
+      <BrandMark alt="fio" className="h-6 w-auto self-start" />
       <div className="flex flex-col gap-8 lg:my-auto">
         <h1
           className={cn(

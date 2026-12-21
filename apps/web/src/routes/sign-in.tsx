@@ -17,7 +17,7 @@ function SignIn() {
           to="/"
           className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <BrandMark variant="lockup" alt="fio home" className="h-6 w-auto" />
+          <BrandMark alt="fio home" className="h-6 w-auto" />
         </Link>
       </div>
       <div className="flex flex-1 flex-col justify-center py-10">

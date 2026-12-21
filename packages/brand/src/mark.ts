@@ -46,12 +46,23 @@ export const markViewBox = (cut: Cut) => {
   return { x, y, size }
 }
 
+export const wireShapes = (cut: Cut = cuts.regular) => ({
+  path: "M13.5 28v14a9 9 0 0 0 9 9h17",
+  ring: { cx: 39.5, cy: 39.5, r: 11.5 },
+  dot: {
+    cx: wire.stemX,
+    cy: wire.stemTop - cut.stroke / 2 - wire.dotGap - cut.dot,
+    r: cut.dot,
+  },
+  stroke: cut.stroke,
+})
+
 export const wireBody = (tone: Tone, cut: Cut = cuts.regular) => {
-  const dotY = wire.stemTop - cut.stroke / 2 - wire.dotGap - cut.dot
+  const w = wireShapes(cut)
   return (
-    `<path d="M13.5 28v14a9 9 0 0 0 9 9h17" fill="none" stroke="${tone.ink}" stroke-width="${cut.stroke}" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<circle cx="39.5" cy="39.5" r="11.5" fill="none" stroke="${tone.ink}" stroke-width="${cut.stroke}"/>` +
-    `<circle cx="13.5" cy="${dotY}" r="${cut.dot}" fill="${tone.accent}"/>`
+    `<path d="${w.path}" fill="none" stroke="${tone.ink}" stroke-width="${w.stroke}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<circle cx="${w.ring.cx}" cy="${w.ring.cy}" r="${w.ring.r}" fill="none" stroke="${tone.ink}" stroke-width="${w.stroke}"/>` +
+    `<circle cx="${w.dot.cx}" cy="${w.dot.cy}" r="${w.dot.r}" fill="${tone.accent}"/>`
   )
 }
 
@@ -83,7 +94,7 @@ export const wordmark = (tone: Tone) =>
 
 export const lockupLayout = { markScale: 1.6, gap: 20, overshoot: 0.8 }
 
-export const lockup = (tone: Tone) => {
+export const lockupGeometry = () => {
   const { markScale, gap, overshoot } = lockupLayout
   const b = markBounds(cuts.regular)
   const markY = wordmarkPaths.baseline + overshoot - b.bottom * markScale
@@ -93,6 +104,12 @@ export const lockup = (tone: Tone) => {
   const markX = -b.left * markScale
   const wordX = (b.right - b.left) * markScale + gap
   const width = wordX + wordmarkPaths.width
+  return { markScale, markX, markY, wordX, top, width, height }
+}
+
+export const lockup = (tone: Tone) => {
+  const { markScale, markX, markY, wordX, top, width, height } =
+    lockupGeometry()
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${width} ${height}" fill="none">` +
     `<g transform="translate(${markX} ${markY}) scale(${markScale})">${wireBody(tone)}</g>` +
