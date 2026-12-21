@@ -1,6 +1,6 @@
 import * as React from "react"
 import { newFloor, newRoom } from "@workspace/core"
-import type { Op } from "@workspace/core"
+import type { Floor, Op } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
@@ -29,6 +29,29 @@ import { useEditor } from "@/lib/editor"
 const NONE = "__none"
 const NEW = "__new"
 
+function roomItems(floors: Floor[]) {
+  const counts = new Map<string, number>()
+  for (const r of floors.flatMap((f) => f.rooms)) {
+    const key = r.name.toLowerCase()
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  const labelOf = (name: string, floorName: string) =>
+    (counts.get(name.toLowerCase()) ?? 0) > 1 ? `${name} · ${floorName}` : name
+  return [
+    { value: NONE, label: "No room" },
+    ...floors.map((f) => ({
+      type: "group" as const,
+      label: f.name,
+      items: f.rooms.map((r) => ({
+        value: r.id,
+        label: labelOf(r.name, f.name),
+      })),
+    })),
+    { type: "separator" as const },
+    { value: NEW, label: "New room…" },
+  ]
+}
+
 export function RoomPicker({
   value,
   onChange,
@@ -46,19 +69,7 @@ export function RoomPicker({
 }) {
   const { site } = useEditor()
   const [creating, setCreating] = React.useState(false)
-  const items = React.useMemo(
-    () => [
-      { value: NONE, label: "No room" },
-      ...site.floors.map((f) => ({
-        type: "group" as const,
-        label: f.name,
-        items: f.rooms.map((r) => ({ value: r.id, label: r.name })),
-      })),
-      { type: "separator" as const },
-      { value: NEW, label: "New room…" },
-    ],
-    [site.floors]
-  )
+  const items = React.useMemo(() => roomItems(site.floors), [site.floors])
   return (
     <>
       <Select

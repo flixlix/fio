@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
-import { Field, FieldLabel } from "@workspace/ui/components/field"
+import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import {
   InputGroup,
@@ -63,6 +63,8 @@ export function CommitInput({
   )
 }
 
+export type QuickAddResult = { keep: string; error: string }
+
 export function QuickAdd({
   placeholder,
   label,
@@ -77,42 +79,67 @@ export function QuickAdd({
   id?: string
 }) {
   const [text, setText] = React.useState("")
+  const [error, setError] = React.useState<string | null>(null)
+  const errorId = React.useId()
   const submit = () => {
     if (!text.trim()) return
-    if (onSubmit(text) !== false) setText("")
+    const result = onSubmit(text)
+    if (isQuickAddResult(result)) {
+      setText(result.keep)
+      setError(result.error)
+      return
+    }
+    setError(null)
+    if (result !== false) setText("")
   }
+  const invalid =
+    error === null ? {} : { "aria-invalid": true, "aria-describedby": errorId }
   return (
-    <InputGroup className="h-10 sm:h-9">
-      <InputGroupInput
-        id={id}
-        aria-label={label}
-        placeholder={placeholder}
-        value={text}
-        enterKeyHint="done"
-        autoCapitalize="characters"
-        autoComplete="off"
-        spellCheck={false}
-        onChange={(e) => {
-          setText(e.target.value)
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault()
-            submit()
-          }
-        }}
-      />
-      <InputGroupAddon align="inline-end">
-        <InputGroupButton
-          variant="secondary"
-          disabled={!text.trim()}
-          onClick={submit}
-        >
-          {buttonLabel}
-          <RiCornerDownLeftLine data-icon="inline-end" />
-        </InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
+    <Field className="gap-1.5">
+      <InputGroup className="h-10 sm:h-9">
+        <InputGroupInput
+          id={id}
+          aria-label={label}
+          placeholder={placeholder}
+          value={text}
+          enterKeyHint="done"
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          {...invalid}
+          onChange={(e) => {
+            setText(e.target.value)
+            setError(null)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault()
+              submit()
+            }
+          }}
+        />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            variant="secondary"
+            disabled={!text.trim()}
+            onClick={submit}
+          >
+            {buttonLabel}
+            <RiCornerDownLeftLine data-icon="inline-end" />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      {error !== null && <FieldError id={errorId}>{error}</FieldError>}
+    </Field>
+  )
+}
+
+function isQuickAddResult(value: unknown): value is QuickAddResult {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "keep" in value &&
+    "error" in value
   )
 }
 
