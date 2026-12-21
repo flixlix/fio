@@ -27,6 +27,15 @@ function png(name: string, shade: number) {
   return file
 }
 
+function striped(name: string, rows: number) {
+  const image = new PNG({ width: 4, height: 4 })
+  image.data.fill(0)
+  image.data.fill(255, 0, rows * 4 * 4)
+  const file = path.join(dir, name)
+  writeFileSync(file, PNG.sync.write(image))
+  return file
+}
+
 function shot(
   screen: string,
   file: string,
@@ -40,6 +49,14 @@ function shot(
     path: `/s/x/${screen}`,
     file,
     findings: { ...clean, ...findings },
+  }
+}
+
+function dark(s: Shot): Shot {
+  return {
+    ...s,
+    id: s.id.replace("light", "dark"),
+    variant: { viewport: "phone", theme: "dark" },
   }
 }
 
@@ -112,5 +129,43 @@ describe("verdict", () => {
       options
     )
     expect(result.fresh.flows).toBe(1)
+  })
+
+  it("shows the biggest changes and collapses the rest", () => {
+    const before = side("before", [
+      shot("a", png("d1.png", 0)),
+      shot("b", png("e1.png", 0)),
+      shot("c", png("f1.png", 0)),
+      dark(shot("c", png("g1.png", 0))),
+    ])
+    const after = side("after", [
+      shot("a", striped("d2.png", 1)),
+      shot("b", striped("e2.png", 2)),
+      shot("c", striped("f2.png", 4)),
+      dark(shot("c", striped("g2.png", 4))),
+    ])
+    const result = judge(after, before, options)
+    expect(evidence(result, range, (file) => path.basename(file))).toBe(
+      [
+        "**fio-web: Accept** · `main@1111111..feat@2222222`",
+        "",
+        "| | Before | After |",
+        "| --- | --- | --- |",
+        "| phone /s/x/c | ![](f1.png) | ![](f2.png) |",
+        "| phone /s/x/b | ![](e1.png) | ![](e2.png) |",
+        "",
+        "<details>",
+        "<summary>2 more changed screens</summary>",
+        "",
+        "| | Before | After |",
+        "| --- | --- | --- |",
+        "| phone /s/x/a | ![](d1.png) | ![](d2.png) |",
+        "| phone dark /s/x/c | ![](g1.png) | ![](g2.png) |",
+        "",
+        "</details>",
+        "",
+        "console 0 · requests 0 · overflow 0 · layout shift 0 · a11y 0 · links 0 · 0 screens unchanged",
+      ].join("\n")
+    )
   })
 })

@@ -34,26 +34,62 @@ function rangeText(range: Range) {
     : `\`${range.base}..${range.head}\``
 }
 
+export const mainLimit = 2
+
+function weight(screen: Screen) {
+  return screen.diff?.ratio ?? 1
+}
+
+export function mainScreens(changed: readonly Screen[]) {
+  const ranked = changed.toSorted((a, b) => weight(b) - weight(a))
+  const seen = new Set<string>()
+  const main: Screen[] = []
+  for (const screen of ranked) {
+    const key = `${screen.after.variant.viewport} ${screen.after.path}`
+    if (main.length < mainLimit && !seen.has(key)) {
+      seen.add(key)
+      main.push(screen)
+    }
+  }
+  return main
+}
+
+function table(screens: readonly Screen[], link: ImageLink) {
+  return [
+    "| | Before | After |",
+    "| --- | --- | --- |",
+    ...screens.map(
+      (s) =>
+        `| ${rowLabel(s)} | ${s.before ? `![](${link(s.before.file)})` : "new"} | ![](${link(s.after.file)}) |`
+    ),
+  ]
+}
+
+function details(rest: readonly Screen[], link: ImageLink) {
+  if (rest.length === 0) return []
+  const noun = rest.length === 1 ? "screen" : "screens"
+  return [
+    "<details>",
+    `<summary>${String(rest.length)} more changed ${noun}</summary>`,
+    "",
+    ...table(rest, link),
+    "",
+    "</details>",
+    "",
+  ]
+}
+
 export function evidence(result: Verdict, range: Range, link: ImageLink) {
-  const table =
-    result.changed.length === 0
-      ? []
-      : [
-          "| | Before | After |",
-          "| --- | --- | --- |",
-          ...result.changed.map(
-            (s) =>
-              `| ${rowLabel(s)} | ${s.before ? `![](${link(s.before.file)})` : "new"} | ![](${link(s.after.file)}) |`
-          ),
-        ]
+  const main = mainScreens(result.changed)
+  const rest = result.changed.filter((s) => !main.includes(s))
   const problems = result.regressions.map(
     (r) => `- ${r.kind}: ${r.id}: ${r.detail}`
   )
   return [
     `**fio-web: ${result.verdict}** · ${rangeText(range)}`,
     "",
-    ...table,
-    ...(table.length > 0 ? [""] : []),
+    ...(main.length > 0 ? [...table(main, link), ""] : []),
+    ...details(rest, link),
     summaryLine(result, range.base !== null),
     ...(problems.length > 0 ? ["", ...problems] : []),
   ].join("\n")

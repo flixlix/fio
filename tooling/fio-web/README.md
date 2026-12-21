@@ -53,7 +53,7 @@ Only what the working tree adds:
 | links        | same-origin link answering ≥ 400           |
 | flows        | a step that fails (selector gone, timeout) |
 
-Changed pixels never refuse; they are the evidence.
+Changed pixels never refuse; they are the evidence. The report shows the two screens that changed most and folds the rest into a collapsed `<details>`.
 
 ## How
 
