@@ -43,7 +43,7 @@ function SiteMenu({
   const navigate = useNavigate()
   return (
     <DropdownMenu>
-      <DropdownMenuContextTrigger className="flex items-center pr-2">
+      <DropdownMenuContextTrigger className="relative flex items-center pr-2">
         {children}
         <DropdownMenuTrigger
           render={(props) => (
@@ -51,7 +51,7 @@ function SiteMenu({
               variant="ghost"
               size="icon"
               aria-label={`Manage ${site.name}`}
-              className="size-11 shrink-0 rounded-full"
+              className="relative z-10 size-11 shrink-0 rounded-full"
               {...props}
             >
               <RiMore2Line />

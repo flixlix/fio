@@ -20,7 +20,7 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
     <Link
       to="/s/$siteId"
       params={params}
-      className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-4 pl-4 outline-none focus-visible:bg-muted"
+      className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-4 pl-4 outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
     >
       <span
         aria-hidden
@@ -55,7 +55,7 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
       className={cn(
         RISE,
         riseDelay(FIRST_ROW + index),
-        "border-b transition-colors last:border-b-0 hover:bg-muted/60 has-data-open:bg-muted/60"
+        "relative border-b transition-colors last:border-b-0 hover:bg-muted/60 has-data-open:bg-muted/60"
       )}
     >
       {site.demo ? (
