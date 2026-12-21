@@ -15,6 +15,7 @@ import { Route as LandingRouteImport } from './routes/landing'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as EditIndexRouteImport } from './routes/edit/index'
 import { Route as EditSiteIdRouteImport } from './routes/edit/$siteId'
+import { Route as PrototypeLandingRouteImport } from './routes/prototype/landing'
 import { Route as SSiteIdRouteImport } from './routes/s.$siteId'
 import { Route as SetupIndexRouteImport } from './routes/setup/index'
 import { Route as SetupSiteIdRouteImport } from './routes/setup/$siteId'
@@ -55,6 +56,11 @@ const EditIndexRoute = EditIndexRouteImport.update({
 const EditSiteIdRoute = EditSiteIdRouteImport.update({
   id: '/edit/$siteId',
   path: '/edit/$siteId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrototypeLandingRoute = PrototypeLandingRouteImport.update({
+  id: '/prototype/landing',
+  path: '/prototype/landing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SSiteIdRoute = SSiteIdRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/landing': typeof LandingRoute
   '/sign-in': typeof SignInRoute
   '/edit/$siteId': typeof EditSiteIdRoute
+  '/prototype/landing': typeof PrototypeLandingRoute
   '/s/$siteId': typeof SSiteIdRouteWithChildren
   '/setup/$siteId': typeof SetupSiteIdRoute
   '/edit/': typeof EditIndexRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/landing': typeof LandingRoute
   '/sign-in': typeof SignInRoute
   '/edit/$siteId': typeof EditSiteIdRoute
+  '/prototype/landing': typeof PrototypeLandingRoute
   '/setup/$siteId': typeof SetupSiteIdRoute
   '/edit': typeof EditIndexRoute
   '/setup': typeof SetupIndexRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/landing': typeof LandingRoute
   '/sign-in': typeof SignInRoute
   '/edit/$siteId': typeof EditSiteIdRoute
+  '/prototype/landing': typeof PrototypeLandingRoute
   '/s/$siteId': typeof SSiteIdRouteWithChildren
   '/setup/$siteId': typeof SetupSiteIdRoute
   '/edit/': typeof EditIndexRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/sign-in'
     | '/edit/$siteId'
+    | '/prototype/landing'
     | '/s/$siteId'
     | '/setup/$siteId'
     | '/edit/'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/sign-in'
     | '/edit/$siteId'
+    | '/prototype/landing'
     | '/setup/$siteId'
     | '/edit'
     | '/setup'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/sign-in'
     | '/edit/$siteId'
+    | '/prototype/landing'
     | '/s/$siteId'
     | '/setup/$siteId'
     | '/edit/'
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   LandingRoute: typeof LandingRoute
   SignInRoute: typeof SignInRoute
   EditSiteIdRoute: typeof EditSiteIdRoute
+  PrototypeLandingRoute: typeof PrototypeLandingRoute
   SSiteIdRoute: typeof SSiteIdRouteWithChildren
   SetupSiteIdRoute: typeof SetupSiteIdRoute
   EditIndexRoute: typeof EditIndexRoute
@@ -283,6 +296,13 @@ declare module '@tanstack/react-router' {
       path: '/edit/$siteId'
       fullPath: '/edit/$siteId'
       preLoaderRoute: typeof EditSiteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prototype/landing': {
+      id: '/prototype/landing'
+      path: '/prototype/landing'
+      fullPath: '/prototype/landing'
+      preLoaderRoute: typeof PrototypeLandingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$siteId': {
@@ -396,6 +416,7 @@ const rootRouteChildren: RootRouteChildren = {
   LandingRoute: LandingRoute,
   SignInRoute: SignInRoute,
   EditSiteIdRoute: EditSiteIdRoute,
+  PrototypeLandingRoute: PrototypeLandingRoute,
   SSiteIdRoute: SSiteIdRouteWithChildren,
   SetupSiteIdRoute: SetupSiteIdRoute,
   EditIndexRoute: EditIndexRoute,
