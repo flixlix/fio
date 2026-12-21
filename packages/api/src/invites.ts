@@ -1,3 +1,4 @@
+import { brandedEmail } from "@workspace/brand/email"
 import {
   acceptInvite,
   findOpenInvite,
@@ -27,10 +28,21 @@ export async function sendInvite(
     createdBy: input.from.id,
   })
   const url = new URL(`/invite/${token}`, deps.publicUrl).toString()
+  const siteName = site?.name ?? "a site"
   await deps.sendEmail({
     to: input.email,
-    subject: `${input.from.name} invited you to edit ${site?.name ?? "a site"} on fio`,
-    text: `${input.from.name} invited you to edit ${site?.name ?? "a site"} on fio.\n\nOpen this link to accept:\n\n${url}\n\nIt expires in ${String(inviteDays)} days.`,
+    ...brandedEmail(
+      {
+        subject: `${input.from.name} invited you to edit ${siteName} on fio`,
+        heading: `${input.from.name} invited you to ${siteName}`,
+        paragraphs: [
+          `Accept to see and edit ${siteName} on fio: its electrical panel, network cabinet and labels.`,
+        ],
+        action: { label: "Accept invite", url },
+        note: `The invite expires in ${String(inviteDays)} days. If you don't know ${input.from.name}, you can ignore this email.`,
+      },
+      deps.publicUrl
+    ),
   })
 }
 

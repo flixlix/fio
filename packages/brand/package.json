@@ -13,6 +13,7 @@
     "typescript": "^6.0.2"
   },
   "exports": {
+    "./email": "./src/email.ts",
     "./mark": "./src/mark.ts",
     "./og": "./src/og.ts",
     "./logo/*": "./logo/*",

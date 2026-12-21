@@ -23,6 +23,7 @@ export async function sendEmail(job: EmailJob, env: WorkerEnv): Promise<void> {
       to: [job.to],
       subject: job.subject,
       text: job.text,
+      html: job.html,
     }),
   })
   if (!response.ok) throw new EmailNotSentError(response.status)

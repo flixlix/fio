@@ -4,9 +4,11 @@ import { Resvg } from "@resvg/resvg-js"
 import {
   appIcon,
   colors,
+  filledLogo,
   iconBackgrounds,
   tileMark,
 } from "@workspace/brand/mark"
+import { emailLogo } from "@workspace/brand/email"
 import { defaultOgImage, siteOgImage } from "@workspace/brand/og"
 
 import { ico } from "./encode.ts"
@@ -76,6 +78,15 @@ write(
     null,
     2
   )}\n`
+)
+
+write(
+  path.join(publicDir, emailLogo.light),
+  png(filledLogo(colors.primary, "e"), emailLogo.width * 3)
+)
+write(
+  path.join(publicDir, emailLogo.dark),
+  png(filledLogo(colors.primaryDark, "e"), emailLogo.width * 3)
 )
 
 write(path.join(publicDir, "og.png"), png(defaultOgImage(), 1200))
