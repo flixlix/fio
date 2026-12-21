@@ -50,7 +50,8 @@ struct OpTests {
         #expect(s.panels[0].switches[0].things.isEmpty)
         #expect(s.panels[0].switches[1].things.map(\.name) == ["TV"])
         try s.apply(
-            .thingUpdate(panelId: "panel_a", switchId: "sw_a2", thingId: "thing_tv", patch: ThingPatch(kind: .appliance)))
+            .thingUpdate(
+                panelId: "panel_a", switchId: "sw_a2", thingId: "thing_tv", patch: ThingPatch(kind: .appliance)))
         #expect(s.panels[0].switches[1].things[0].kind == .appliance)
         try s.apply(.thingRemove(panelId: "panel_a", switchId: "sw_a2", thingId: "thing_tv"))
         #expect(s.panels[0].switches[1].things.isEmpty)

@@ -3,8 +3,7 @@ import Testing
 
 @testable import FioKit
 
-func sw(_ code: String, _ type: SwitchType = .breaker, row: Int, slots: Int? = nil, things: [Thing] = []) -> Switch
-{
+func sw(_ code: String, _ type: SwitchType = .breaker, row: Int, slots: Int? = nil, things: [Thing] = []) -> Switch {
     Switch(
         id: "sw_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row,
         slots: slots ?? Codes.defaultSlots(type), rcdId: nil, things: things)

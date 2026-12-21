@@ -26,16 +26,20 @@ extension SeedData {
                             row: 1, slots: 1, rcdId: "sw_gh_fi1",
                             things: [
                                 Thing(
-                                    id: "thing_gh001", roomId: "room_gh_workshop", name: "Workbench sockets", kind: .socket
+                                    id: "thing_gh001", roomId: "room_gh_workshop", name: "Workbench sockets",
+                                    kind: .socket
                                 ),
-                                Thing(id: "thing_gh002", roomId: "room_gh_workshop", name: "Table saw", kind: .appliance),
+                                Thing(
+                                    id: "thing_gh002", roomId: "room_gh_workshop", name: "Table saw", kind: .appliance),
                             ]),
                         Switch(
                             id: "sw_gh_f2", code: "F2", type: .breaker, rating: "B10", label: "Lights", row: 1,
                             slots: 1, rcdId: "sw_gh_fi1",
                             things: [
-                                Thing(id: "thing_gh003", roomId: "room_gh_workshop", name: "Ceiling light", kind: .light),
-                                Thing(id: "thing_gh004", roomId: "room_gh_storage", name: "Ceiling light", kind: .light),
+                                Thing(
+                                    id: "thing_gh003", roomId: "room_gh_workshop", name: "Ceiling light", kind: .light),
+                                Thing(
+                                    id: "thing_gh004", roomId: "room_gh_storage", name: "Ceiling light", kind: .light),
                             ]),
                     ])
             ],

@@ -154,8 +154,7 @@ private struct PickSwitchSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     SwitchPicker(site: site, selection: $selection, state: state)
-                    if let selection, let sw = site.sw(selection), let panel = site.panel(id: selection.panelId)
-                    {
+                    if let selection, let sw = site.sw(selection), let panel = site.panel(id: selection.panelId) {
                         Text("\(sw.code) · \(Position.words(sw, in: panel))")
                             .font(.fio(.subheadline, .semibold))
                     }
