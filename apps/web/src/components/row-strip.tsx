@@ -1,13 +1,6 @@
-import type { ModuleType, PanelIndex } from "@workspace/core"
+import type { PanelIndex } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useLayoutEffect, useMemo, useRef } from "react"
-
-const LEVER: Record<ModuleType, string> = {
-  breaker: "bg-foreground/70",
-  rcd: "bg-foreground/70",
-  main: "bg-destructive",
-  other: "bg-muted-foreground/40",
-}
 
 const UNIT = "1.5rem"
 const SCROLLS_AFTER = 12
@@ -53,7 +46,7 @@ export function RowStrip({
       </figcaption>
       <ul
         ref={list}
-        className="relative grid [scrollbar-width:none] gap-0.5 overflow-x-auto overscroll-x-contain rounded-2xl bg-muted p-2"
+        className="relative grid [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-2xl border bg-card shadow-xs"
         style={style}
       >
         {modules.map((m) => (
@@ -61,7 +54,6 @@ export function RowStrip({
             key={m.id}
             itemKey={m.key}
             code={m.code}
-            type={m.type}
             units={m.units}
             active={m.key === activeKey}
           />
@@ -74,13 +66,11 @@ export function RowStrip({
 function StripCell({
   itemKey,
   code,
-  type,
   units,
   active,
 }: {
   itemKey: string
   code: string
-  type: ModuleType
   units: number
   active: boolean
 }) {
@@ -91,18 +81,19 @@ function StripCell({
       aria-current={active}
       style={style}
       className={cn(
-        "flex h-16 flex-col items-center gap-1.5 rounded-lg border bg-card pt-2 text-muted-foreground",
-        active &&
-          "z-10 border-primary bg-primary/10 text-foreground ring-3 ring-primary/40"
+        "relative flex h-14 items-center justify-center border-r text-foreground/70 last:border-r-0",
+        active && "z-10 font-semibold text-foreground"
       )}
     >
-      <span className="text-[11px] font-semibold tabular-nums">{code}</span>
-      <span
-        className={cn(
-          "h-5 w-2.5 rounded-sm",
-          active ? "bg-primary" : LEVER[type]
-        )}
-      />
+      {active && (
+        <span
+          aria-hidden
+          className="absolute inset-0 animate-in rounded-lg ring-2 ring-primary duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] animation-delay-150 fill-mode-both zoom-in-95 fade-in ring-inset"
+        />
+      )}
+      <span className="relative text-xs font-semibold tabular-nums">
+        {code}
+      </span>
     </li>
   )
 }

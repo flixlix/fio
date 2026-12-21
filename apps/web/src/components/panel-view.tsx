@@ -1,23 +1,17 @@
-import type { ModuleType, PanelIndex, PanelModule } from "@workspace/core"
+import type { PanelIndex, PanelModule } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 import type { KeyboardEvent } from "react"
 
 import { ItemLink } from "@/components/item-link"
 
-const LEVER: Record<ModuleType, string> = {
-  breaker: "bg-foreground/80",
-  rcd: "bg-primary",
-  main: "bg-destructive",
-  other: "bg-muted-foreground/40",
-}
-
 const CELL = cn(
-  "relative flex flex-col items-center rounded-xl border bg-card text-card-foreground outline-none",
-  "data-[selected=true]:z-10 data-[selected=true]:border-primary data-[selected=true]:ring-3 data-[selected=true]:ring-primary/40",
-  "data-[related=true]:border-dashed data-[related=true]:border-primary",
-  "data-[dimmed=true]:text-muted-foreground data-[dimmed=true]:*:nth-2:opacity-40"
+  "flex min-w-0 flex-col rounded-lg border bg-card text-card-foreground transition-[background-color,border-color,transform] duration-150 ease-out outline-none",
+  "data-[related=true]:bg-muted",
+  "data-[selected=true]:border-primary data-[selected=true]:bg-card data-[selected=true]:shadow-[inset_0_0_0_1px_var(--color-primary)] data-[selected=true]:hover:bg-card"
 )
+
+const UNIT_MIN = "4.25rem"
 
 const NAV_KEYS = new Set([
   "ArrowLeft",
@@ -32,7 +26,6 @@ function highlightSets(panel: PanelIndex, selectedKey: string) {
   const key = selectedKey.toUpperCase()
   const selected = panel.modules.find((m) => m.key === key)
   const related = new Set<string>()
-  if (selected?.upstream) related.add(selected.upstream.key)
   for (const m of selected?.protects ?? []) related.add(m.key)
   return { selected: selected?.key ?? "", related }
 }
@@ -92,24 +85,42 @@ export function PanelView({
     () => ({ gridTemplateColumns: `repeat(${panel.cols}, minmax(0, 1fr))` }),
     [panel.cols]
   )
+  const widthStyle = useMemo(
+    () => (mini ? {} : { minWidth: `calc(${panel.cols} * ${UNIT_MIN})` }),
+    [panel.cols, mini]
+  )
 
   return (
     <div
       aria-hidden={mini}
       className={cn(
-        "rounded-3xl bg-muted p-3",
-        mini && "pointer-events-none p-2",
+        "[scrollbar-width:none] overflow-x-auto overscroll-x-contain",
+        mini && "pointer-events-none",
         className
       )}
     >
-      <div data-panel="" className="flex flex-col gap-3">
+      <div
+        data-panel=""
+        className={cn(
+          "flex flex-col",
+          mini ? "gap-1" : "gap-2 rounded-2xl border bg-muted/40 p-3"
+        )}
+        style={widthStyle}
+      >
         {panel.rows.map(({ row, modules }) => (
-          <div key={row} className="flex flex-col gap-1">
+          <div key={row} className="flex items-stretch gap-2">
             {!mini && (
-              <span className="px-1 text-xs text-foreground/70">Row {row}</span>
+              <span
+                aria-hidden
+                className="flex w-4 shrink-0 items-center justify-center text-xs text-muted-foreground tabular-nums"
+              >
+                {row}
+              </span>
             )}
-            <div className="relative grid gap-0.5 sm:gap-1" style={gridStyle}>
-              <div className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded-sm bg-border" />
+            <div
+              className={cn("grid min-w-0 flex-1", mini ? "gap-1" : "gap-1.5")}
+              style={gridStyle}
+            >
               {modules.map((m) => (
                 <ModuleCell
                   key={m.id}
@@ -117,18 +128,36 @@ export function PanelView({
                   mini={mini}
                   selected={selected === m.key}
                   related={related.has(m.key)}
-                  dimmed={
-                    mini &&
-                    selected !== "" &&
-                    selected !== m.key &&
-                    !related.has(m.key)
-                  }
                 />
               ))}
+              <FreeSpace cols={panel.cols} modules={modules} mini={mini} />
             </div>
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+function FreeSpace({
+  cols,
+  modules,
+  mini,
+}: {
+  cols: number
+  modules: PanelModule[]
+  mini: boolean
+}) {
+  const used = modules.reduce((n, m) => n + m.units, 0)
+  const free = cols - used
+  const style = useMemo(() => ({ gridColumn: `span ${free} / -1` }), [free])
+  if (free <= 0) return null
+  return (
+    <div
+      className="flex items-center justify-center text-xs text-muted-foreground"
+      style={style}
+    >
+      {!mini && `${free} free`}
     </div>
   )
 }
@@ -144,21 +173,14 @@ function ModuleFace({
     <>
       <span
         className={cn(
-          "font-semibold tabular-nums",
-          mini ? "text-[10px] sm:text-[11px]" : "text-[11px] sm:text-xs"
+          "font-semibold tracking-tight tabular-nums",
+          mini ? "text-[11px]" : "text-sm"
         )}
       >
         {m.code}
       </span>
-      <span
-        className={cn(
-          "rounded-sm",
-          mini ? "h-4 w-2.5" : "h-6 w-3.5",
-          LEVER[m.type]
-        )}
-      />
       {!mini && (
-        <span className="line-clamp-3 hidden text-center text-[11px] leading-tight text-muted-foreground lg:block">
+        <span className="line-clamp-3 hidden text-[11px] leading-snug hyphens-auto text-muted-foreground in-data-[related=true]:text-foreground/80 sm:block">
           {m.label}
         </span>
       )}
@@ -171,25 +193,22 @@ function ModuleCell({
   mini,
   selected,
   related,
-  dimmed,
 }: {
   module: PanelModule
   mini: boolean
   selected: boolean
   related: boolean
-  dimmed: boolean
 }) {
   const style = useMemo(() => ({ gridColumn: `span ${m.units}` }), [m.units])
   const dataState = {
     "data-selected": selected,
     "data-related": related,
-    "data-dimmed": dimmed,
   }
 
   if (mini) {
     return (
       <div
-        className={cn(CELL, "h-12 gap-1 pt-1.5")}
+        className={cn(CELL, "h-9 items-center justify-center rounded-md")}
         style={style}
         {...dataState}
       >
@@ -201,6 +220,7 @@ function ModuleCell({
   return (
     <ItemLink
       itemKey={m.key}
+      title={m.label}
       aria-label={m.label === "" ? m.code : `${m.code}, ${m.label}`}
       aria-current={selected}
       data-module=""
@@ -209,7 +229,7 @@ function ModuleCell({
       data-col={m.slot}
       className={cn(
         CELL,
-        "h-24 gap-2 pt-2 pb-1.5 transition-transform hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] sm:px-1 lg:h-32"
+        "min-h-14 gap-1 px-2 py-2.5 hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] sm:min-h-24"
       )}
       style={style}
       {...dataState}

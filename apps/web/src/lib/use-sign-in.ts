@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router"
+import type { EmailStatus } from "@workspace/auth"
 import * as React from "react"
 
 import { authClient } from "@/lib/auth-client"
@@ -69,5 +70,18 @@ export function useSignIn() {
     await finish()
   }, [finish])
 
-  return { status, withPassword, withLink, withPasskey }
+  const checkEmail = React.useCallback(
+    async (email: string): Promise<EmailStatus | null> => {
+      setStatus({ kind: "busy" })
+      const { data } = await authClient.$fetch<EmailStatus>("/email-status", {
+        method: "POST",
+        body: { email },
+      })
+      setStatus({ kind: "idle" })
+      return data
+    },
+    []
+  )
+
+  return { status, withPassword, withLink, withPasskey, checkEmail }
 }

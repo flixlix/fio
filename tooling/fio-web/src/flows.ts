@@ -14,7 +14,7 @@ const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
   ["panel", `${viewer}/panel`, null],
   ["ports", `${viewer}/ports`, null],
   ["rooms", `${viewer}/rooms`, null],
-  ["breaker-f7", `${viewer}/b/F7`, /Switch off F7/u],
+  ["breaker-f7", `${viewer}/b/F7`, /Switching F7 off/u],
   ["port-3", `${viewer}/p/3`, /Powered over the cable/u],
   ["room-kitchen", `${viewer}/r/kitchen`, null],
 ]

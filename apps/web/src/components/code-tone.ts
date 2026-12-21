@@ -8,11 +8,11 @@ export const codeBadgeVariants = cva(
   {
     variants: {
       tone: {
-        breaker: "bg-primary text-primary-foreground",
-        rcd: "bg-background text-foreground ring-2 ring-primary ring-inset",
-        main: "bg-destructive text-background",
-        other: "bg-secondary text-secondary-foreground",
-        port: "bg-foreground text-background",
+        breaker: "bg-muted text-foreground",
+        rcd: "bg-muted text-foreground",
+        main: "bg-muted text-foreground",
+        other: "bg-muted text-foreground",
+        port: "bg-muted text-foreground",
       },
       size: {
         sm: "h-7 min-w-9 rounded-lg px-1.5 text-xs",

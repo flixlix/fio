@@ -1,18 +1,19 @@
 import type { ElementType } from "react"
 
-import { CodeBadge } from "@/components/code-badge"
-import { itemTone } from "@/components/code-tone"
 import { ItemActions } from "@/components/item-actions"
 import { ModuleBody, PortBody } from "@/components/item-bodies"
 import { PanelView } from "@/components/panel-view"
 import { PatchView } from "@/components/patch-view"
 import {
+  capitalize,
   indexCabinetOf,
   indexPanelOf,
   itemCode,
   locationOf,
+  positionInWords,
 } from "@workspace/core"
 import type { PanelModule, SiteIndex, SiteItem } from "@workspace/core"
+import { useOnDrawingPage } from "@/lib/drawing-page"
 import { useSite } from "@/lib/site-context"
 
 type PortItem = Extract<SiteItem, { type: "port" }>
@@ -44,21 +45,22 @@ function portHeading(index: SiteIndex, item: PortItem) {
 }
 
 function moduleHeading(index: SiteIndex, m: PanelModule) {
-  const panelName =
-    index.panels.length > 1 ? (indexPanelOf(index, m)?.panel.name ?? "") : ""
+  const panel = indexPanelOf(index, m)
+  const panelName = index.panels.length > 1 ? (panel?.panel.name ?? "") : ""
   return {
-    title: m.label === "" ? m.code : m.label,
+    title: m.label,
     meta: joinMeta([
       panelName,
+      panel ? capitalize(positionInWords(panel, m)) : locationOf(m),
       m.rating,
-      locationOf(m),
-      m.upstream ? `on ${m.upstream.code}` : "",
     ]),
   }
 }
 
 function ItemDrawing({ item }: { item: SiteItem }) {
   const { index } = useSite()
+  const onPage = useOnDrawingPage(item)
+  if (onPage) return null
   if (item.type === "module") {
     const panel = indexPanelOf(index, item.module)
     return panel && <PanelView panel={panel} selectedKey={item.key} mini />
@@ -82,14 +84,16 @@ export function ItemDetails({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4 pr-10">
-        <CodeBadge code={itemCode(item)} tone={itemTone(item)} size="lg" />
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <Title className="text-xl leading-tight font-semibold tracking-tight text-balance">
-            {heading.title}
-          </Title>
-          <p className="text-sm text-muted-foreground">{heading.meta}</p>
-        </div>
+      <div className="flex min-w-0 flex-col gap-1 pr-10">
+        <p className="text-sm text-muted-foreground">{heading.meta}</p>
+        <Title className="flex flex-wrap items-baseline gap-x-2.5 text-xl leading-tight font-semibold tracking-tight text-balance">
+          <span className="tabular-nums">{itemCode(item)}</span>
+          {heading.title !== "" && (
+            <span className="font-medium text-foreground/80">
+              {heading.title}
+            </span>
+          )}
+        </Title>
       </div>
       <ItemDrawing item={item} />
       {item.type === "module" ? (
