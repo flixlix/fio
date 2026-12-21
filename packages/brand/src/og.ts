@@ -79,7 +79,7 @@ const frame = (content: string) => {
     y: logo.y,
     height: logo.height,
   })
-  const markSvg = wireBody({ ink: mark.ink, accent: colors.copper })
+  const markSvg = wireBody({ ink: mark.ink, accent: colors.sky })
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect width="${width}" height="${height}" fill="${colors.paper}"/>`,

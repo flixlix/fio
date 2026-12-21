@@ -4,7 +4,7 @@ The fio identity: logo sources, app icons and Open Graph templates.
 
 ## The mark
 
-“Fio” is Portuguese and Italian for wire. The mark is one cable that leaves a terminal (the copper dot), runs down the stem of an **i**, turns along the bottom and closes into the loop of an **o**. The wordmark is Geist Medium, outlined, with the dot of the i set in copper.
+“Fio” is Portuguese and Italian for wire. The mark is one cable that leaves a terminal (the sky dot), runs down the stem of an **i**, turns along the bottom and closes into the loop of an **o**. The wordmark is Geist Medium, outlined, with the dot of the i set in sky, the app's primary colour.
 
 | File                     | Use                                                                 |
 | ------------------------ | ------------------------------------------------------------------- |
@@ -19,15 +19,14 @@ Do not redraw, stretch, outline or recolour the mark beyond these files. Keep cl
 
 ## Colour
 
-| Token        | Hex       | Role                                                                |
-| ------------ | --------- | ------------------------------------------------------------------- |
-| Copper       | `#c8622d` | The dot, on light backgrounds. Brand only, never for UI             |
-| Copper light | `#e0874f` | The dot, on dark backgrounds                                        |
-| Ink          | `#0a0a0a` | The wire and wordmark (neutral 950)                                 |
-| Paper        | `#fafafa` | Light surfaces and the wire on dark (neutral 50)                    |
-| Indigo       | `#432dd7` | UI primary from the shadcn theme (indigo 700); not part of the logo |
+| Token     | Hex       | Role                                                            |
+| --------- | --------- | --------------------------------------------------------------- |
+| Sky       | `#0069a8` | The dot on light backgrounds; also the UI primary (sky 700)     |
+| Sky light | `#00bcff` | The dot on dark backgrounds; also the dark UI primary (sky 400) |
+| Ink       | `#0a0a0a` | The wire and wordmark (neutral 950)                             |
+| Paper     | `#fafafa` | Light surfaces and the wire on dark (neutral 50)                |
 
-The app keeps the shadcn neutral theme with indigo for actions, links and focus. Copper appears only in the logo, the app icon and marketing images, so it never competes with interactive elements.
+The app uses the shadcn neutral theme with sky for actions, links and focus. The logo's dot uses the same sky, so the mark, the app icon and the interface share one accent.
 
 ## Type
 
@@ -41,7 +40,7 @@ Labels print black on white, often on 1-bit thermal printers. Use `logomark-smal
 
 The iOS app reads its icons from `ios/`:
 
-- `AppIcon-1024.png`: the default icon, ink wire and copper dot on white
+- `AppIcon-1024.png`: the default icon, ink wire and sky dot on white
 - `AppIcon-1024-dark.png`: the dark appearance, light wire on a transparent background (iOS adds its dark backdrop)
 - `AppIcon-1024-tinted.png`: the tinted appearance, grayscale on black
 

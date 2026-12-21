@@ -144,7 +144,7 @@ const faviconBody = wireBody(
 )
   .replaceAll('stroke="var(--i)"', 'class="i"')
   .replaceAll('fill="var(--d)"', 'class="d"')
-const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${small.x} ${small.y} ${small.size} ${small.size}" fill="none"><style>.i{stroke:${colors.ink}}.d{fill:${colors.copper}}@media (prefers-color-scheme:dark){.i{stroke:${colors.paper}}.d{fill:${colors.copperLight}}}</style>${faviconBody}</svg>`
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${small.x} ${small.y} ${small.size} ${small.size}" fill="none"><style>.i{stroke:${colors.ink}}.d{fill:${colors.sky}}@media (prefers-color-scheme:dark){.i{stroke:${colors.paper}}.d{fill:${colors.skyLight}}}</style>${faviconBody}</svg>`
 write(path.join(publicDir, "favicon.svg"), faviconSvg)
 
 const icoSizes = [16, 32, 48]

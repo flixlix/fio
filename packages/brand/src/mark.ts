@@ -1,16 +1,15 @@
 export const colors = {
-  copper: "#c8622d",
-  copperLight: "#e0874f",
   ink: "#0a0a0a",
   paper: "#fafafa",
   sky: "#0069a8",
+  skyLight: "#00bcff",
 }
 
 export type Tone = { ink: string; accent: string }
 
 export const tones = {
-  light: { ink: colors.ink, accent: colors.copper },
-  dark: { ink: colors.paper, accent: colors.copperLight },
+  light: { ink: colors.ink, accent: colors.sky },
+  dark: { ink: colors.paper, accent: colors.skyLight },
   mono: { ink: "currentColor", accent: "currentColor" },
   black: { ink: "#000", accent: "#000" },
 } satisfies Record<string, Tone>
