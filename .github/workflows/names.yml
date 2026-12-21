@@ -1,0 +1,38 @@
+name: Names
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: names-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  names:
+    name: Conventional PR title and commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .nvmrc
+            tooling/lint/src
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: Check PR title and commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" \
+            --jq '.[] | select((.parents | length) == 1) | {label: "commit \(.sha[0:7])", message: .commit.message}' \
+            | jq -s --arg title "$PR_TITLE" '[{label: "PR title", message: $title}] + .' \
+            | node tooling/lint/src/names.ts check
