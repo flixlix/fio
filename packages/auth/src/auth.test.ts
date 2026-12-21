@@ -1,3 +1,5 @@
+import { newSite } from "@workspace/core"
+import { createSiteStore } from "@workspace/db"
 import { createTestDatabase } from "@workspace/db/testing"
 import { describe, expect, it } from "vite-plus/test"
 import { createAuth } from "./auth"
@@ -24,7 +26,7 @@ async function setup(env: Record<string, string> = {}) {
       outbox.push(email)
     },
   })
-  return { auth, outbox }
+  return { auth, outbox, db }
 }
 
 function post(path: string, body: unknown) {
@@ -126,5 +128,20 @@ describe("auth", { timeout: pgliteAndScryptTimeout }, () => {
       200, 200, 200, 200, 200, 429,
     ])
     await expect(check("203.0.113.8")).resolves.toBe(200)
+  })
+
+  it("deletes the account, its sessions and its lone sites", async () => {
+    const { auth, outbox, db } = await setup()
+    const signUp = await auth.handler(post("/sign-up/email", credentials))
+    const token = String(signUp.headers.get("set-auth-token"))
+    const headers = new Headers({ authorization: `Bearer ${token}` })
+    const session = await auth.api.getSession({ headers })
+    const userId = String(session?.user.id)
+    const store = createSiteStore(db)
+    const site = await store.create(newSite("Home"), userId)
+    await auth.api.deleteUser({ headers, body: {} })
+    await expect(auth.api.getSession({ headers })).resolves.toBeNull()
+    await expect(store.get(site.id)).resolves.toBeNull()
+    expect(outbox.at(-1)?.subject).toBe("Your fio account is deleted")
   })
 })

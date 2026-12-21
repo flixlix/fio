@@ -173,3 +173,35 @@ export function lastSiteId(): string | null {
     return null
   }
 }
+
+const accountKeyPrefix = "fio:remote"
+
+function clearAccountCache(): boolean {
+  try {
+    const storage = globalThis.localStorage
+    const keys = Array.from({ length: storage.length }, (_, i) =>
+      storage.key(i)
+    ).filter((key): key is string => key?.startsWith(accountKeyPrefix) === true)
+    for (const key of keys) storage.removeItem(key)
+    storage.removeItem(lastSiteKey)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function forgetAccount(): void {
+  remote = null
+  clearAccountCache()
+  setRepositoryMode("local")
+}
+
+export async function flushAccountEdits(): Promise<boolean> {
+  if (remote === null) return true
+  try {
+    await remote.flush()
+    return true
+  } catch {
+    return false
+  }
+}

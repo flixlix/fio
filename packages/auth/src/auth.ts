@@ -3,6 +3,7 @@ import {
   accounts,
   passkeys,
   rateLimits,
+  releaseAccountData,
   sessions,
   users,
   verifications,
@@ -63,6 +64,21 @@ export function createAuth(options: AuthOptions) {
       },
     }),
     emailAndPassword: { enabled: settings.emailPassword },
+    user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (user) => {
+          await releaseAccountData(options.db, user)
+        },
+        afterDelete: async (user) => {
+          await options.sendEmail({
+            to: user.email,
+            subject: "Your fio account is deleted",
+            text: "Your fio account and its data are deleted. Sites you shared with others stay with them.",
+          })
+        },
+      },
+    },
     rateLimit: { enabled: settings.rateLimit, storage: "database" },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     socialProviders: socialProviders(settings),
