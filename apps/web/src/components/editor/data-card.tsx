@@ -28,9 +28,8 @@ import {
   RiDownload2Line,
 } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
-import { downloadText } from "@/lib/hooks"
+import { downloadSite } from "@/lib/hooks"
 import { getRepository, repositoryMode } from "@/lib/repository"
-import { exportFilename } from "./data-card-filename"
 import { LabelsCard } from "./labels-card"
 import { ShareLinksCard } from "./share-links-card"
 import { ImportCard } from "./data-card-import"
@@ -57,7 +56,7 @@ function ExportCard({ site }: { site: Site }) {
       <CardContent className="flex flex-wrap gap-2">
         <Button
           onClick={() => {
-            downloadText(exportFilename(site.name), exportSite(site))
+            downloadSite(site)
           }}
         >
           <RiDownload2Line data-icon="inline-start" />

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { switchName } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   Select,
@@ -13,7 +14,6 @@ import {
   RiArrowRightSLine,
   RiCheckboxCircleFill,
 } from "@remixicon/react"
-import { breakerName } from "./breaker-editor-kinds"
 import type { NavProps } from "./breaker-editor"
 
 export function BreakerNav({
@@ -60,7 +60,7 @@ export function BreakerNav({
 
 function BreakerSelect({ breakers, current, onSwitchChange }: NavProps) {
   const items = React.useMemo(
-    () => breakers.map((m) => ({ value: m.id, label: breakerName(m) })),
+    () => breakers.map((m) => ({ value: m.id, label: switchName(m) })),
     [breakers]
   )
   return (
@@ -78,7 +78,7 @@ function BreakerSelect({ breakers, current, onSwitchChange }: NavProps) {
         <SelectGroup>
           {breakers.map((m) => (
             <SelectItem key={m.id} value={m.id}>
-              {breakerName(m)}
+              {switchName(m)}
             </SelectItem>
           ))}
         </SelectGroup>

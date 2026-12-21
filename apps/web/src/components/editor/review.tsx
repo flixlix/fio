@@ -1,4 +1,4 @@
-import { exportSite, siteIssues } from "@workspace/core"
+import { siteIssues } from "@workspace/core"
 import type { Issue } from "@workspace/core"
 import {
   Alert,
@@ -13,9 +13,8 @@ import {
   RiErrorWarningLine,
 } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
-import { downloadText } from "@/lib/hooks"
+import { downloadSite } from "@/lib/hooks"
 import { hasText } from "@/lib/search-params"
-import { exportFilename } from "@/components/editor/data-card-filename"
 import { StatTiles } from "./review-stats"
 
 export type IssueTarget =
@@ -32,23 +31,21 @@ const breakerCodes = new Set<Issue["code"]>([
   "missing-room",
 ])
 
-function panelOf(issue: Issue) {
-  return typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
-}
-
-function switchOf(issue: Issue) {
-  return typeof issue.switchId === "string" ? { switchId: issue.switchId } : {}
-}
-
 function targetOf(issue: Issue): IssueTarget {
+  const panel =
+    typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
   if (hasText(issue.cabinetId)) {
     return { step: "network", cabinetId: issue.cabinetId ?? "" }
   }
-  if (issue.code === "bad-rcd") return { step: "rcd", ...panelOf(issue) }
+  if (issue.code === "bad-rcd") return { step: "rcd", ...panel }
   if (breakerCodes.has(issue.code)) {
-    return { step: "breakers", ...panelOf(issue), ...switchOf(issue) }
+    return {
+      step: "breakers",
+      ...panel,
+      ...(typeof issue.switchId === "string" && { switchId: issue.switchId }),
+    }
   }
-  return { step: "panel", ...panelOf(issue) }
+  return { step: "panel", ...panel }
 }
 
 function IssueRow({
@@ -144,7 +141,7 @@ export function Review({ onFix }: { onFix: (target: IssueTarget) => void }) {
         variant="outline"
         className="self-start"
         onClick={() => {
-          downloadText(exportFilename(site.name), exportSite(site))
+          downloadSite(site)
         }}
       >
         <RiDownload2Line data-icon="inline-start" />

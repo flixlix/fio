@@ -34,10 +34,6 @@ function scopeOf({ panelId, cabinetId }: Scope) {
   }
 }
 
-function isAbort(error: unknown) {
-  return error instanceof Error && error.name === "AbortError"
-}
-
 async function ask(
   site: Site,
   text: string,
@@ -51,7 +47,7 @@ async function ask(
       ...scopeOf(scope),
     })
   } catch (error) {
-    return isAbort(error) ? null : failed
+    return error instanceof Error && error.name === "AbortError" ? null : failed
   }
 }
 
