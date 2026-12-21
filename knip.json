@@ -10,6 +10,9 @@
     "packages/db": {
       "entry": ["scripts/*.ts"]
     },
+    "packages/illustrations": {
+      "entry": ["scripts/generate.tsx"]
+    },
     "tooling/cli": {
       "entry": ["src/bin.ts"]
     },

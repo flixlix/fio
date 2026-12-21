@@ -3,14 +3,24 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
+  "scripts": {
+    "generate": "vp build --ssr scripts/generate.tsx --outDir node_modules/.illustrations && node node_modules/.illustrations/generate.js"
+  },
   "dependencies": {
     "react": "^19.3.1"
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@types/node": "^26",
     "@types/react": "^19",
-    "typescript": "^6.0.2"
+    "@types/react-dom": "^19",
+    "playwright-core": "1.63.0",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.2",
+    "vite-plus": "catalog:"
   },
   "imports": {
+    "#illustration": "./src/illustration.tsx",
     "#parts/*": "./src/parts/*.tsx"
   },
   "exports": {
