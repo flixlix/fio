@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 
+import { checkChangesets } from "./checks/changesets.ts"
 import { checkRepoFiles } from "./checks/repo-files.ts"
 import { checkSourceComments } from "./checks/source-comments.ts"
 import { checkTsconfigs } from "./checks/tsconfig.ts"
@@ -36,7 +37,11 @@ function format(label: string, finding: Finding): string {
 
 function run(): number {
   const files = repoFiles()
-  const errors = [...checkSourceComments(files), ...checkTsconfigs(files)]
+  const errors = [
+    ...checkSourceComments(files),
+    ...checkTsconfigs(files),
+    ...checkChangesets(files),
+  ]
   const warnings = checkRepoFiles(files)
   for (const finding of warnings) {
     process.stderr.write(format("warning", finding))
