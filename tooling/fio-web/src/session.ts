@@ -180,10 +180,7 @@ async function published(
   range: Range,
   options: SessionOptions
 ) {
-  const branch = await sh(root, "git", ["rev-parse", "--abbrev-ref", "HEAD"])
   const links = await publishEvidence(root, verdict.changed, {
-    branch,
-    head: range.head,
     scratch: options.out,
   })
   return evidence(verdict, range, (file) => links.get(file) ?? file)

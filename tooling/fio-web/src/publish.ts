@@ -7,29 +7,12 @@ import type { Screen } from "./verdict"
 
 export type Published = Map<string, string>
 
+const folder = ".evidence"
+
 async function repoSlug(root: string) {
   const url = await sh(root, "git", ["remote", "get-url", "origin"])
   const parts = url.replace(/\.git$/u, "").split(/[/:]/u)
   return parts.slice(-2).join("/")
-}
-
-async function parentCommit(root: string, ref: string) {
-  const fetched = await sh(root, "git", [
-    "fetch",
-    "--quiet",
-    "origin",
-    `refs/heads/${ref}`,
-  ])
-    .then(() => true)
-    .catch(() => false)
-  if (!fetched) return null
-  const sha = await sh(root, "git", [
-    "rev-parse",
-    "--verify",
-    "--quiet",
-    "FETCH_HEAD",
-  ])
-  return sha
 }
 
 function entries(screens: readonly Screen[]) {
@@ -45,58 +28,62 @@ function entries(screens: readonly Screen[]) {
 async function stage(
   root: string,
   files: readonly [string, string][],
-  env: Record<string, string>
+  { head, env }: { head: string; env: Record<string, string> }
 ) {
-  await exec({ cwd: root, command: "git", args: ["read-tree", "--empty"], env })
+  await exec({ cwd: root, command: "git", args: ["read-tree", head], env })
   await inSequence(files, async ([file, target]) => {
     const blob = await sh(root, "git", ["hash-object", "-w", file])
     const args = [
       "update-index",
       "--add",
       "--cacheinfo",
-      `100644,${blob},${target}`,
+      `100644,${blob},${folder}/${target}`,
     ]
     await exec({ cwd: root, command: "git", args, env })
   })
-  const tree = await exec({
-    cwd: root,
-    command: "git",
-    args: ["write-tree"],
-    env,
-  })
-  return tree
+  return exec({ cwd: root, command: "git", args: ["write-tree"], env })
+}
+
+async function commit(
+  root: string,
+  step: { tree: string; parent: string; message: string }
+) {
+  const args = ["commit-tree", step.tree, "-p", step.parent, "-m", step.message]
+  const sha = await sh(root, "git", args)
+  return sha
 }
 
 export async function publishEvidence(
   root: string,
   screens: readonly Screen[],
-  options: { branch: string; head: string; scratch: string }
+  options: { scratch: string }
 ): Promise<Published> {
-  const ref = `evidence/${options.branch}`
+  const head = await sh(root, "git", ["rev-parse", "--verify", "HEAD"])
   const index = path.join(options.scratch, "evidence.index")
   rmSync(index, { force: true })
   const files = entries(screens)
-  const tree = await stage(root, files, { GIT_INDEX_FILE: index })
-  const parent = await parentCommit(root, ref)
-  const message = `Evidence for ${options.branch} at ${options.head}`
-  const commit = await sh(root, "git", [
-    "commit-tree",
+  const tree = await stage(root, files, {
+    head,
+    env: { GIT_INDEX_FILE: index },
+  })
+  const added = await commit(root, {
     tree,
-    ...(parent === null ? [] : ["-p", parent]),
-    "-m",
-    message,
-  ])
-  await sh(root, "git", [
-    "push",
-    "--quiet",
-    "origin",
-    `${commit}:refs/heads/${ref}`,
-  ])
+    parent: head,
+    message: "chore: add screen evidence",
+  })
+  const original = await sh(root, "git", ["rev-parse", `${head}^{tree}`])
+  const dropped = await commit(root, {
+    tree: original,
+    parent: added,
+    message: "chore: drop screen evidence",
+  })
+  await sh(root, "git", ["update-ref", "HEAD", dropped, head])
+  await sh(root, "git", ["push", "--quiet", "origin", "HEAD"])
   const slug = await repoSlug(root)
   return new Map(
     files.map(([file, target]) => [
       file,
-      `https://github.com/${slug}/blob/${ref}/${target}?raw=true`,
+      `https://github.com/${slug}/blob/${added}/${folder}/${target}?raw=true`,
     ])
   )
 }

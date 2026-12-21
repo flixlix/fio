@@ -18,7 +18,8 @@ Options:
   --db                 Start local Postgres (PGlite, pnpm dev:db) per side, sign up a test user, put
                        site_seed on /api/v1, and run the signed-in flows (sign-in, synced)
   --tolerance <ratio>  Share of pixels that may differ before a screen counts as changed (default 0)
-  --publish            Push changed screens to the orphan branch evidence/<branch> and print image links
+  --publish            Commit changed screens to .evidence/ on this branch, drop them in a second
+                       commit, push both, and print image links to the first
   --out <dir>          Report folder (default .fio/web/runs/<time>)
   --json               Print the whole result as JSON
 
