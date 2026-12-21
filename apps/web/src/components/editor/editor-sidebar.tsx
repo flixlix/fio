@@ -1,7 +1,11 @@
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
 import { RiBookOpenLine, RiEyeLine } from "@remixicon/react"
-import { Sidebar, SidebarRail } from "@workspace/ui/components/sidebar"
+import {
+  Sidebar,
+  SidebarRail,
+  useSidebar,
+} from "@workspace/ui/components/sidebar"
 import {
   SidebarContent,
   SidebarFooter,
@@ -40,10 +44,18 @@ function useParams(siteId: string) {
   return React.useMemo(() => ({ siteId }), [siteId])
 }
 
+function useCloseOnPhone() {
+  const { setOpenMobile } = useSidebar()
+  return React.useCallback(() => {
+    setOpenMobile(false)
+  }, [setOpenMobile])
+}
+
 function TabItem({ siteId, current, tab }: NavProps & { tab: Tab }) {
   const Icon = tabIcons[tab]
   const label = tabLabels[tab]
   const params = useParams(siteId)
+  const close = useCloseOnPhone()
   const render = React.useCallback(
     (props: LinkProps) => (
       <Link
@@ -60,7 +72,7 @@ function TabItem({ siteId, current, tab }: NavProps & { tab: Tab }) {
   )
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton tooltip={label} render={render}>
+      <SidebarMenuButton tooltip={label} render={render} onClick={close}>
         <Icon aria-hidden />
         <span>{label}</span>
       </SidebarMenuButton>
