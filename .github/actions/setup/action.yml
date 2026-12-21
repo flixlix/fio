@@ -4,7 +4,7 @@ description: Install pnpm, Node and the workspace dependencies from the lockfile
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v4
+    - uses: pnpm/action-setup@v6
     - uses: actions/setup-node@v5
       with:
         node-version-file: .nvmrc
