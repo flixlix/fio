@@ -8,13 +8,7 @@ public enum AdoptOutcome: String, Hashable, Sendable {
 }
 
 public struct AdoptReport: Hashable, Sendable {
-    public struct Entry: Hashable, Sendable {
-        public var id: SiteID
-        public var name: String
-        public var outcome: AdoptOutcome
-    }
-
-    public var sites: [Entry] = []
+    public var sites: [AdoptOutcome] = []
     public var offline = false
 }
 
@@ -38,11 +32,11 @@ public enum SiteAdoption {
             } catch FioAPIError.signedOut {
                 throw FioAPIError.signedOut
             } catch is FioAPIError {
-                report.sites.append(.init(id: site.id, name: site.name, outcome: .kept))
+                report.sites.append(.kept)
                 continue
             }
             try await local.remove(site.id)
-            report.sites.append(.init(id: site.id, name: site.name, outcome: outcome))
+            report.sites.append(outcome)
         }
         return report
     }

@@ -108,7 +108,7 @@ struct SiteAdoptionTests {
         let server = FakeServer([SeedData.home])
         let local = InMemorySiteRepository([changed, SeedData.gardenHouse])
         let report = try await SiteAdoption.adopt(from: local, into: api(server), newID: { "site_copy" })
-        #expect(Set(report.sites.map(\.outcome)) == [.copied, .keptBoth])
+        #expect(Set(report.sites) == [.copied, .keptBoth])
         #expect(try await local.list().isEmpty)
         #expect(await server.sites["site_copy"]?.name == "Lindenweg 12, upstairs" + SiteAdoption.deviceSuffix)
         #expect(await server.sites[SeedData.gardenHouseID] != nil)
@@ -118,7 +118,7 @@ struct SiteAdoptionTests {
         let server = FakeServer([SeedData.home])
         let local = InMemorySiteRepository([SeedData.home])
         let report = try await SiteAdoption.adopt(from: local, into: api(server))
-        #expect(report.sites.map(\.outcome) == [.alreadySynced])
+        #expect(report.sites == [.alreadySynced])
         #expect(await server.sites.count == 1)
     }
 

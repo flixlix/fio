@@ -2,7 +2,6 @@ import FioKit
 import SwiftUI
 
 struct AccountView: View {
-    @Environment(AppModel.self) private var model
     @Environment(Account.self) private var account
     @Environment(\.dismiss) private var dismiss
 

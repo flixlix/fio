@@ -133,7 +133,7 @@ final class Account {
 
     static func describe(_ report: AdoptReport) -> String? {
         if report.offline { return "fio couldn’t reach your account. Sites on this phone stay here for now." }
-        let moved = report.sites.filter { $0.outcome != .kept }.count
+        let moved = report.sites.filter { $0 != .kept }.count
         switch moved {
         case 0: return nil
         case 1: return "Your site on this phone is now in your account."
