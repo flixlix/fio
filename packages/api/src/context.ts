@@ -13,6 +13,7 @@ export type ApiEmail = {
   to: string
   subject: string
   text: string
+  html: string
 }
 
 export type ApiDeps = {

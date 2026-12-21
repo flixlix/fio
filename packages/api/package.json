@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "^1.6.4",
+    "@workspace/brand": "workspace:*",
     "@workspace/core": "workspace:*",
     "@workspace/db": "workspace:*",
     "hono": "^4.13.27"

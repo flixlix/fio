@@ -4,6 +4,7 @@ export type EmailJob = {
   to: string
   subject: string
   text: string
+  html: string
 }
 
 export type WorkerEnv = {

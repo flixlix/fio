@@ -95,6 +95,18 @@ describe("share links", { timeout: pgliteTestTimeout }, () => {
 })
 
 describe("members", { timeout: pgliteTestTimeout }, () => {
+  it("sends the invite as a branded email", async () => {
+    const { call, site, outbox } = await withLink("full")
+    await call(alice, {
+      method: "POST",
+      path: `/sites/${site.id}/invites`,
+      body: { email: bob.email },
+    })
+    const token = inviteToken(outbox[0]?.text)
+    expect(outbox[0]?.html).toContain(`https://fio.test/invite/${token}`)
+    expect(outbox[0]?.html).toContain("https://fio.test/email/logo.png")
+  })
+
   it("invites an editor by email who can then edit", async () => {
     const { call, site, outbox } = await withLink("full")
     const invited = await call(alice, {

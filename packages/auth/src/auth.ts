@@ -9,6 +9,7 @@ import {
   verifications,
 } from "@workspace/db"
 import type { Database } from "@workspace/db"
+import { brandedEmail } from "@workspace/brand/email"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { bearer, magicLink } from "better-auth/plugins"
@@ -19,6 +20,7 @@ export type AuthEmail = {
   to: string
   subject: string
   text: string
+  html: string
 }
 
 export type AuthOptions = {
@@ -77,8 +79,16 @@ export function createAuth(options: AuthOptions) {
         afterDelete: async (user) => {
           await options.sendEmail({
             to: user.email,
-            subject: "Your fio account is deleted",
-            text: "Your fio account and its data are deleted. Sites you shared with others stay with them.",
+            ...brandedEmail(
+              {
+                subject: "Your fio account is deleted",
+                heading: "Your account is deleted",
+                paragraphs: [
+                  "Your fio account and its data are deleted. Sites you shared with others stay with them.",
+                ],
+              },
+              settings.baseURL
+            ),
           })
         },
       },
@@ -94,8 +104,18 @@ export function createAuth(options: AuthOptions) {
         sendMagicLink: async ({ email, url }) => {
           await options.sendEmail({
             to: email,
-            subject: "Sign in to fio",
-            text: `Open this link to sign in to fio:\n\n${url}\n\nIt expires in 5 minutes. If you didn't ask for it, ignore this email.`,
+            ...brandedEmail(
+              {
+                subject: "Sign in to fio",
+                heading: "Sign in to fio",
+                paragraphs: [
+                  "Use the button below to sign in. The link works once and expires in 5 minutes.",
+                ],
+                action: { label: "Sign in", url },
+                note: "If you didn't ask to sign in, you can ignore this email.",
+              },
+              settings.baseURL
+            ),
           })
         },
       }),
