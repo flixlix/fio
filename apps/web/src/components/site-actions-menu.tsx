@@ -12,7 +12,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { toast } from "@workspace/ui/components/toast"
 import {
   RiDeleteBinLine,
   RiExternalLinkLine,
@@ -110,10 +109,10 @@ export function SiteActionsMenu({
   const rename = async (name: string) => {
     try {
       await renameSite(getRepository(), site.id, name)
-      await onChanged()
     } catch (error) {
-      toast.error(siteActionError(error))
+      throw new Error(siteActionError(error), { cause: error })
     }
+    await onChanged()
   }
   const remove = async () => {
     await (access === "leave"
@@ -132,9 +131,7 @@ export function SiteActionsMenu({
         title="Rename site"
         label="Name"
         value={site.name}
-        onSubmit={(name) => {
-          void rename(name)
-        }}
+        onSubmit={rename}
       />
       <SiteRemoveDialog
         open={dialog === "remove"}
