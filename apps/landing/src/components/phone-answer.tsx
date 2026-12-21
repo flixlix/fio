@@ -6,7 +6,7 @@ import {
 } from "@remixicon/react"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { useDemoCycle } from "@/components/landing/use-demo-cycle"
+import { useDemoCycle } from "@/components/use-demo-cycle"
 
 const SLOTS = Array.from({ length: 10 }, (_, slot) => slot)
 

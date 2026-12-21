@@ -2,8 +2,8 @@ import { RiLinksLine } from "@remixicon/react"
 import { cn } from "@workspace/ui/lib/utils"
 import type { ReactNode } from "react"
 
-import { QrMark } from "@/components/landing/qr-mark"
-import { appUrl } from "@/lib/hosts"
+import { QrMark } from "@/components/qr-mark"
+import { appUrl } from "@/app-url"
 
 const CARD =
   "landing-float rounded-2xl border bg-card p-4 text-left shadow-[0_20px_40px_-20px_rgb(0_0_0/0.18)]"

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
-import { QrMark } from "@/components/landing/qr-mark"
-import { appUrl } from "@/lib/hosts"
+import { QrMark } from "@/components/qr-mark"
+import { appUrl } from "@/app-url"
 
 const TILE =
   "grid h-9 place-items-center rounded-md border text-[0.6875rem] text-muted-foreground"

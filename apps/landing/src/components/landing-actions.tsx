@@ -1,7 +1,7 @@
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { appUrl } from "@/lib/hosts"
+import { appUrl } from "@/app-url"
 
 const PILL =
   "h-12 rounded-full px-6 text-base transition-[translate,scale,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]"

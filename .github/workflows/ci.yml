@@ -272,10 +272,12 @@ jobs:
           echo "::add-mask::$url"
           DATABASE_URL="$url" pnpm --filter @workspace/db migrate
 
+      - name: Deploy landing page
+        working-directory: apps/landing
+        run: pnpm exec cf deploy --message "${{ github.sha }}"
+
       - name: Deploy Worker
         working-directory: apps/web
-        env:
-          VITE_LANDING_HOST: fio.luca-felix.com
         run: pnpm exec cf deploy --message "${{ github.sha }}"
 
       - name: Check production health

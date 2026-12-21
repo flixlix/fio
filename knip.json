@@ -18,6 +18,9 @@
     },
     "tooling/lint": {
       "entry": ["src/check.ts", "src/release-notes.ts"]
+    },
+    "apps/landing": {
+      "entry": ["src/prerender.tsx", "vite.prerender.config.ts"]
     }
   }
 }

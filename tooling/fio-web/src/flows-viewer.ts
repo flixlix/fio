@@ -39,15 +39,6 @@ async function crawl(
 
 export const viewerFlows: readonly Flow[] = [
   {
-    name: "landing",
-    summary: "Landing page",
-    variants: "all",
-    run: async ({ visit, capture }) => {
-      await visit("/landing")
-      await capture("landing")
-    },
-  },
-  {
     name: "home",
     summary: "Site list on /",
     variants: "all",
