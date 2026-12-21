@@ -23,7 +23,7 @@ import {
 import { RenameDialog } from "@/components/editor/rename-dialog"
 import { SiteRemoveDialog } from "@/components/site-remove-dialog"
 import { getRepository } from "@/lib/repository"
-import { leaveSite, siteActionError } from "@/lib/site-actions"
+import { removeSite, siteActionError } from "@/lib/site-actions"
 import type { SiteAccess } from "@/lib/site-actions"
 
 type Dialog = "rename" | "remove" | null
@@ -115,9 +115,7 @@ export function SiteActionsMenu({
     await onChanged()
   }
   const remove = async () => {
-    await (access === "leave"
-      ? leaveSite(site.id)
-      : getRepository().remove(site.id))
+    await removeSite(site.id, access)
     await onChanged()
   }
   return (

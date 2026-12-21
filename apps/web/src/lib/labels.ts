@@ -1,5 +1,7 @@
 import type { Site } from "@workspace/core"
 
+import { track } from "@/lib/analytics"
+
 export async function downloadLabels(
   site: Site,
   shareUrl: string | null
@@ -14,4 +16,5 @@ export async function downloadLabels(
   link.download = `${site.name} labels.pdf`
   link.click()
   URL.revokeObjectURL(url)
+  track("Labels downloaded", { qr: shareUrl === null ? "no" : "yes" })
 }

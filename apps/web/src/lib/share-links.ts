@@ -2,6 +2,8 @@ import { parseSite } from "@workspace/core"
 import type { Site } from "@workspace/core"
 import { z } from "zod"
 
+import { track } from "@/lib/analytics"
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -88,6 +90,7 @@ export async function revokeShareLink(
     { method: "DELETE", credentials: "same-origin" }
   )
   if (!response.ok) throw new Error(`Revoke failed: ${response.status}`)
+  track("Share link revoked", {})
 }
 
 export async function createLabelsShareLink(
@@ -103,6 +106,7 @@ export async function createLabelsShareLink(
     }),
   })
   if (!response.ok) throw new Error(`Share link failed: ${response.status}`)
+  track("Share link created", {})
   const body: unknown = await response.json()
   return urlOf(body)
 }

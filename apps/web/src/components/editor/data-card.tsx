@@ -20,8 +20,9 @@ import {
 import { SiteRemoveDialog } from "@/components/site-remove-dialog"
 import { useEditor } from "@/lib/editor"
 import { downloadSite } from "@/lib/hooks"
-import { getRepository, repositoryMode } from "@/lib/repository"
-import { leaveSite, useSiteAccess } from "@/lib/site-actions"
+import { track } from "@/lib/analytics"
+import { repositoryMode } from "@/lib/repository"
+import { removeSite, useSiteAccess } from "@/lib/site-actions"
 import { LabelsCard } from "./labels-card"
 import { ShareLinksCard } from "./share-links-card"
 import { ImportCard } from "./data-card-import"
@@ -29,6 +30,7 @@ import { ImportCard } from "./data-card-import"
 async function copySite(site: Site) {
   try {
     await navigator.clipboard.writeText(exportSite(site))
+    track("Site exported", { as: "copy" })
     toast.success("Copied")
   } catch {
     toast.error("Couldn't copy")
@@ -49,6 +51,7 @@ function ExportCard({ site }: { site: Site }) {
         <Button
           onClick={() => {
             downloadSite(site)
+            track("Site exported", { as: "file" })
           }}
         >
           <RiDownload2Line data-icon="inline-start" />
@@ -75,7 +78,7 @@ function DeleteCard({ site }: { site: Site }) {
   const [open, setOpen] = React.useState(false)
   const leaving = access === "leave"
   const remove = async () => {
-    await (leaving ? leaveSite(site.id) : getRepository().remove(site.id))
+    await removeSite(site.id, access)
     discard()
     await navigate({ to: "/" })
   }

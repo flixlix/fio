@@ -2,7 +2,7 @@ import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { BrandMark } from "@/components/brand-mark"
-import { appUrl } from "@/app-url"
+import { appUrl, clickEvent } from "@/app-url"
 
 export function LandingNav() {
   return (
@@ -20,6 +20,7 @@ export function LandingNav() {
         <div className="ml-auto flex items-center gap-2">
           <a
             href={appUrl("/sign-in")}
+            {...clickEvent("nav-sign-in")}
             className={cn(
               buttonVariants({ variant: "ghost" }),
               "h-10 rounded-full px-3 text-muted-foreground"
@@ -29,6 +30,7 @@ export function LandingNav() {
           </a>
           <a
             href={appUrl("/setup")}
+            {...clickEvent("nav-start")}
             className={cn(
               buttonVariants(),
               "h-10 rounded-full bg-foreground px-4 text-background hover:bg-foreground/85"
@@ -60,6 +62,7 @@ export function LandingCta() {
       </h2>
       <a
         href={appUrl("/setup")}
+        {...clickEvent("cta-start")}
         className={cn(
           buttonVariants({ size: "lg" }),
           "h-13 rounded-full px-7 text-base transition-[translate,scale,background-color] duration-150 ease-out active:scale-[0.97]"
@@ -72,11 +75,11 @@ export function LandingCta() {
 }
 
 const footerLinks = [
-  { path: "/s/demo", label: "Demo" },
-  { path: "/sign-in", label: "Sign in" },
-  { path: "/privacy", label: "Privacy" },
-  { path: "/legal", label: "Legal notice" },
-  { path: "/terms", label: "Terms" },
+  { path: "/s/demo", label: "Demo", event: "footer-demo" },
+  { path: "/sign-in", label: "Sign in", event: "footer-sign-in" },
+  { path: "/privacy", label: "Privacy", event: "footer-privacy" },
+  { path: "/legal", label: "Legal notice", event: "footer-legal" },
+  { path: "/terms", label: "Terms", event: "footer-terms" },
 ]
 
 export function LandingFooter() {
@@ -89,6 +92,7 @@ export function LandingFooter() {
             <a
               key={link.path}
               href={appUrl(link.path)}
+              {...clickEvent(link.event)}
               className="hover:text-foreground"
             >
               {link.label}

@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { track } from "@/lib/analytics"
 import { authClient } from "@/lib/auth-client"
 import { flushAccountEdits, forgetAccount } from "@/lib/repository"
 
@@ -26,6 +27,7 @@ export async function signOut(): Promise<void> {
   await flushAccountEdits()
   await authClient.signOut()
   forgetAccount()
+  track("Signed out", {})
 }
 
 export async function deleteAccount(): Promise<DeleteOutcome> {
@@ -34,5 +36,6 @@ export async function deleteAccount(): Promise<DeleteOutcome> {
     return error.code === "SESSION_EXPIRED" ? "sign-in-again" : "failed"
   }
   forgetAccount()
+  track("Account deleted", {})
   return "deleted"
 }

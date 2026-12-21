@@ -13,6 +13,7 @@ import { useMemo, useState } from "react"
 import { itemCode } from "@workspace/core"
 import type { SiteItem } from "@workspace/core"
 import { useOnDrawingPage } from "@/lib/drawing-page"
+import { track } from "@/lib/analytics"
 import { useSite } from "@/lib/site-context"
 
 const COPIED_MS = 1800
@@ -33,6 +34,9 @@ function CopyLink({ item }: { item: SiteItem }) {
     const url = `${globalThis.location.origin}${shortPath(siteId, item)}`
     try {
       await globalThis.navigator.clipboard.writeText(url)
+      track("Item link copied", {
+        item: item.type === "port" ? "port" : "breaker",
+      })
       setCopied(true)
       globalThis.setTimeout(() => {
         setCopied(false)
