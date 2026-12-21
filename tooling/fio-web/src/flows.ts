@@ -194,6 +194,7 @@ export const flows: readonly Flow[] = [
       await page.evaluate(addLocalSite, { from: site, name: "Garage" })
       await capture("sign-in")
       await page.getByLabel("Email").fill(account.email)
+      await page.getByRole("button", { name: "Continue" }).click()
       await page.getByLabel("Password").fill(account.password)
       await page.getByRole("button", { name: "Sign in", exact: true }).click()
       await page.getByText(`Synced as ${account.email}`).waitFor()
