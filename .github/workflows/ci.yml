@@ -9,8 +9,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
-  NODE_VERSION: 24
   NEON_DATABASE: fio
   NEON_ROLE: fio_owner
 
@@ -21,20 +24,52 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: ./.github/actions/setup
+
+      - name: Restore test results
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Install Chromium for the fio-web smoke test
-        run: pnpm --dir tooling/fio-web exec playwright-core install --with-deps chromium
+          path: node_modules/.vite/task-cache
+          key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-
+
       - run: pnpm check
-      - run: pnpm test
+
+      - name: Plan tests
+        id: plan
+        run: |
+          pnpm exec vp run --dry-run -r --cache test | tee "$RUNNER_TEMP/plan.txt"
+          if grep -F 'tooling/fio-web$' "$RUNNER_TEMP/plan.txt" | grep -q 'cache hit'; then
+            echo "browser=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "browser=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "playwright=$(pnpm --dir tooling/fio-web exec node -p 'require("playwright-core/package.json").version')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Chromium
+        if: steps.plan.outputs.browser == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.plan.outputs.playwright }}-shell
+
+      - name: Install Chromium for the fio-web smoke test
+        if: steps.plan.outputs.browser == 'true'
+        run: pnpm --dir tooling/fio-web exec playwright-core install --only-shell chromium
+
+      - name: Test
+        run: pnpm exec vp run -r --cache test
+
+      - name: Save test results
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules/.vite/task-cache
+          key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   preview:
     name: Preview
-    needs: check
     if: >-
       github.event_name == 'pull_request' &&
       github.event.action != 'closed' &&
@@ -54,12 +89,7 @@ jobs:
       PREVIEW_WORKER: fio-preview
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
 
       - name: Create Neon branch
         id: neon
@@ -194,12 +224,7 @@ jobs:
       NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
 
       - name: Migrate production database
         run: |
