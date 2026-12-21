@@ -11,6 +11,9 @@ import { RISE, riseDelay } from "@/lib/motion"
 
 const FIRST_ROW = 4
 
+const GRID =
+  "pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_70%_20%,color-mix(in_oklch,var(--color-primary)_7%,transparent),transparent),linear-gradient(to_right,color-mix(in_oklch,var(--color-foreground)_6%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-foreground)_6%,transparent)_1px,transparent_1px)] bg-[size:100%_100%,2.5rem_2.5rem,2.5rem_2.5rem] mask-[radial-gradient(ellipse_80%_70%_at_60%_40%,black,transparent)]"
+
 function SiteRow({ site, index }: { site: HomeSite; index: number }) {
   const params = useMemo(() => ({ siteId: site.id }), [site.id])
   const mapped = mappedLine(site.stats)
@@ -61,8 +64,9 @@ export function HomeSites({ sites }: { sites: HomeSite[] }) {
   return (
     <section
       aria-labelledby="your-sites"
-      className="flex flex-col bg-muted/60 px-5 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:justify-center lg:px-16"
+      className="relative isolate flex flex-col overflow-hidden bg-muted/60 px-5 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:justify-center lg:px-16"
     >
+      <div aria-hidden className={GRID} />
       <div className="mx-auto flex w-full max-w-md flex-col gap-4">
         <div
           className={cn(

@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "vp test run",
+    "test": "vp test run --fsModuleCache=false",
     "generate": "drizzle-kit generate",
     "dev:db": "node scripts/dev-server.ts",
     "migrate": "drizzle-kit migrate"
