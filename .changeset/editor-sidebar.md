@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-The editor lists its sections in a sidebar you can collapse, instead of tabs across the top.
+A sidebar lists every section of a site, and the editor shows the panel in the same plain look.

@@ -8,7 +8,7 @@ import { site } from "./flow-paths"
 const pdfMagic = "%PDF-"
 
 async function openSection(page: Page, name: string) {
-  const sections = page.getByRole("navigation", { name: "Edit sections" })
+  const sections = page.getByRole("navigation", { name: "Site sections" })
   if (!(await sections.isVisible())) {
     await page.getByRole("button", { name: "Toggle sidebar" }).click()
   }

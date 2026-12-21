@@ -14,7 +14,7 @@ import {
 import { cssVars } from "@workspace/ui/lib/css-vars"
 
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
-const MOBILE_QUERY = "(max-width: 767px)"
+const MOBILE_QUERY = "(max-width: 1023px)"
 
 const wrapperVars = cssVars({
   "--sidebar-width": "16rem",
@@ -163,7 +163,7 @@ function DesktopSidebar({
   return (
     <div
       className={cn(
-        "group peer relative hidden w-(--sidebar-width) shrink-0 overflow-hidden text-sidebar-foreground transition-[width] duration-200 ease-linear motion-reduce:transition-none md:block",
+        "group peer relative hidden w-(--sidebar-width) shrink-0 overflow-hidden text-sidebar-foreground transition-[width] duration-200 ease-linear motion-reduce:transition-none lg:block",
         "border-r bg-sidebar data-[collapsible=icon]:w-(--sidebar-width-icon) data-[collapsible=offcanvas]:w-0 data-[collapsible=offcanvas]:border-r-0"
       )}
       data-state={state}
