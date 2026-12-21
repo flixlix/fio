@@ -5,6 +5,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 
 import { AccountBar } from "@/components/account-bar"
+import { SiteAvatar } from "@/components/site-avatar"
 import { editedAgo, mappedLine } from "@/data/home-sites"
 import type { HomeSite } from "@/data/home-sites"
 import { RISE, riseDelay } from "@/lib/motion"
@@ -30,12 +31,7 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
         params={params}
         className="group flex min-h-16 items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted"
       >
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-foreground/80"
-        >
-          {site.name.slice(0, 1)}
-        </span>
+        <SiteAvatar siteId={site.id} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-2">
             <span className="truncate font-medium">{site.name}</span>
