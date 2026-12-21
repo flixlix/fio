@@ -7,6 +7,7 @@ import {
   tileRadius,
   tileSize,
   unlitOpacity,
+  wordmarkViewBox,
 } from "@workspace/brand/mark"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -39,6 +40,19 @@ export function BrandGlyph({ className = "" }: { className?: string }) {
       className={className}
     >
       <Tile />
+    </svg>
+  )
+}
+
+export function BrandWordmark({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      role="img"
+      aria-label="fio"
+      viewBox={wordmarkViewBox}
+      className={cn("text-primary", className)}
+    >
+      <path fill="currentColor" d={paths.word} />
     </svg>
   )
 }
