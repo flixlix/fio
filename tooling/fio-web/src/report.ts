@@ -34,13 +34,13 @@ function rangeText(range: Range) {
     : `\`${range.base}..${range.head}\``
 }
 
-export const mainLimit = 2
+const mainLimit = 2
 
 function weight(screen: Screen) {
   return screen.diff?.ratio ?? 1
 }
 
-export function mainScreens(changed: readonly Screen[]) {
+function mainScreens(changed: readonly Screen[]) {
   const ranked = changed.toSorted((a, b) => weight(b) - weight(a))
   const seen = new Set<string>()
   const main: Screen[] = []
