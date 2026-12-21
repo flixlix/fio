@@ -5,18 +5,29 @@ struct FlowView: View {
     let flow: Flow
 
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editor: SiteEditor?
     @State private var navigator = FlowNavigator()
+    @State private var introDone = false
+
+    private var showsIntro: Bool {
+        guard case .setup = flow, !introDone else { return false }
+        return model.sites.isEmpty
+    }
 
     var body: some View {
         Group {
-            if let editor {
+            if showsIntro {
+                IntroView { withAnimation(.fioSettle) { introDone = true } }
+                    .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
+            } else if let editor {
                 NavigationStack(path: $navigator.path) {
                     root
                         .navigationDestination(for: FlowStep.self) { destination($0) }
                 }
                 .environment(editor)
                 .environment(navigator)
+                .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
                 .alert("That didn’t work", isPresented: problemShown(editor)) {
                     Button("OK", role: .cancel) {}
                 } message: {
@@ -46,7 +57,7 @@ struct FlowView: View {
         case .size(let panelID): PanelSizeView(panelID: panelID)
         case .fill(let panelID, let row): FillRowView(panelID: panelID, row: row)
         case .rooms: RoomsSetupView()
-        case .choose: ChooseWayView()
+        case .choose: ChooseWayView(celebratesSetup: true)
         case .nextSwitch(let ref): NextSwitchView(requested: ref)
         case .walk(let ref): WalkView(ref: ref)
         case .name(let thing): NameThingView(prefill: thing)

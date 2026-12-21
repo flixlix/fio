@@ -168,6 +168,8 @@ private struct FilledButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(fill, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.fioPress, value: configuration.isPressed)
             .contentShape(Capsule())
     }
 }

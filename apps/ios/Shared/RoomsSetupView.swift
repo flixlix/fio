@@ -91,6 +91,8 @@ struct RoomsSetupView: View {
 }
 
 struct ChooseWayView: View {
+    var celebratesSetup = false
+
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
 
@@ -105,7 +107,7 @@ struct ChooseWayView: View {
                         title: "\(mapped) of \(total) switches mapped", detail: "\(total - mapped) to go",
                         value: Double(mapped) / Double(max(1, total)))
                 } else if let panel = editor.site.panels.last {
-                    Text("\(panel.name) is ready").font(.fio(.subheadline, .medium)).foregroundStyle(.secondary)
+                    ReadyNote(text: "\(panel.name) is ready", celebrates: celebratesSetup)
                 }
                 Text("How do you want to find out what each switch does?")
                     .fioHeading(.title2)
@@ -146,6 +148,20 @@ struct ChooseWayView: View {
     }
 }
 
+private struct ReadyNote: View {
+    let text: String
+    let celebrates: Bool
+
+    @State private var shown = false
+
+    var body: some View {
+        DoneNote(text: text, celebrates: shown)
+            .font(.fio(.subheadline, .medium))
+            .foregroundStyle(.secondary)
+            .onAppear { if celebrates { shown = true } }
+    }
+}
+
 private struct WayCard: View {
     let title: String
     let text: String
@@ -175,6 +191,6 @@ private struct WayCard: View {
             .background(
                 Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ShrinkOnPress())
     }
 }
