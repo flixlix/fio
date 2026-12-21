@@ -141,3 +141,14 @@ extension LabelsPDF {
         return y
     }
 }
+
+extension SiteIndex {
+    fileprivate func range(of rcd: Switch) -> String {
+        let codes = breakers(protectedBy: rcd).map(\.code)
+        switch codes.count {
+        case 0: return "its breakers"
+        case 1, 2: return codes.joined(separator: " and ")
+        default: return "\(codes.first!)–\(codes.last!)"
+        }
+    }
+}
