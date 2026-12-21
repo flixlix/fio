@@ -41,6 +41,15 @@ describe("changed files to flows", () => {
     ).toStrictEqual(["viewer", "find-breaker", "labels", "share-link", "crawl"])
   })
 
+  it("maps site menu files to the manage-sites flow", () => {
+    expect(
+      mapChanges([
+        "apps/web/src/components/site-actions-menu.tsx",
+        "apps/web/src/components/editor/data-card.tsx",
+      ]).flows
+    ).toStrictEqual(["home", "manage-sites", "labels", "share-link"])
+  })
+
   it("maps sign-in and account files to the signed-in flows", () => {
     expect(
       mapChanges(["apps/web/src/components/account-bar.tsx"]).flows

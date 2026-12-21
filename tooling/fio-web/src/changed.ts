@@ -29,7 +29,11 @@ const rules: readonly Rule[] = [
   {
     pattern:
       /^apps\/web\/src\/(?:lib\/share-links|components\/editor\/(?:share-links-card|labels-card|data-card))/u,
-    flows: ["labels", "share-link", "manage-sites"],
+    flows: ["labels", "share-link"],
+  },
+  {
+    pattern: /^apps\/web\/src\/components\/editor\/data-card\.tsx$/u,
+    flows: ["manage-sites"],
   },
   { pattern: /^packages\/print\//u, flows: ["labels"] },
   { pattern: /^apps\/web\/src\/lib\/labels\.ts$/u, flows: ["labels"] },
