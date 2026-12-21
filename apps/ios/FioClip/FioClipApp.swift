@@ -37,7 +37,10 @@ struct ClipRootView: View {
         .appStoreOverlay(isPresented: $showsAppOverlay) {
             SKOverlay.AppClipConfiguration(position: .bottom)
         }
-        .alert("Can't open that site", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+        .alert(
+            "Can't open that site",
+            isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })
+        ) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.notice ?? "")

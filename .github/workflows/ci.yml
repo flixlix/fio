@@ -54,7 +54,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.plan.outputs.playwright }}-shell
 
-      - name: Install Chromium for the fio-web smoke test
+      - name: Install Chromium for the fio-web flow tests
         if: steps.plan.outputs.browser == 'true'
         run: pnpm --dir tooling/fio-web exec playwright-core install --only-shell chromium
 

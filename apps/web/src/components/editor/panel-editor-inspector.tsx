@@ -11,8 +11,8 @@ import {
   RatingField,
   RcdField,
   TypeField,
-  WidthAndPosition,
 } from "./panel-editor-inspector-fields"
+import { WidthAndPosition } from "./panel-editor-position"
 
 type InspectorProps = {
   panel: Panel

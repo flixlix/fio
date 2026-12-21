@@ -59,3 +59,5 @@ const NEEDS = new Set<unknown>(["off", "job", "code"])
 export function isNeed(value: unknown): value is Need {
   return NEEDS.has(value)
 }
+
+export const SAFETY = "Check with a voltage tester before you touch any wires."

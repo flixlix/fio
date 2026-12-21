@@ -6,15 +6,16 @@ typealias Port = FioKit.Port
 
 extension Color {
     init(light: UInt32, dark: UInt32) {
-        self.init(uiColor: UIColor { traits in
-            let hex = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(
-                red: CGFloat((hex >> 16) & 0xFF) / 255,
-                green: CGFloat((hex >> 8) & 0xFF) / 255,
-                blue: CGFloat(hex & 0xFF) / 255,
-                alpha: 1
-            )
-        })
+        self.init(
+            uiColor: UIColor { traits in
+                let hex = traits.userInterfaceStyle == .dark ? dark : light
+                return UIColor(
+                    red: CGFloat((hex >> 16) & 0xFF) / 255,
+                    green: CGFloat((hex >> 8) & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255,
+                    alpha: 1
+                )
+            })
     }
 
     static let fioCell = Color(light: 0xFFFFFF, dark: 0x2C2C2E)
@@ -42,7 +43,6 @@ extension PointKind {
         }
     }
 }
-
 
 extension ModuleType {
     var title: String {
@@ -110,11 +110,12 @@ struct CodeBadge: View {
     }
 
     init(module: Module, size: Size = .regular) {
-        let style: Style = switch module.type {
-        case .breaker: .breaker
-        case .rcd: .rcd
-        case .main, .other: .neutral
-        }
+        let style: Style =
+            switch module.type {
+            case .breaker: .breaker
+            case .rcd: .rcd
+            case .main, .other: .neutral
+            }
         self.init(module.code, style: style, size: size)
     }
 
@@ -209,32 +210,5 @@ struct PointLabel: View {
             Image(systemName: symbol)
                 .foregroundStyle(emphasized ? Color.primary : Color.secondary)
         }
-    }
-}
-
-struct PortRow: View {
-    let item: CabinetPort
-    let index: SiteIndex
-
-    private var port: Port { item.port }
-
-    var body: some View {
-        HStack(spacing: 12) {
-            CodeBadge(port: port.n, size: .small)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(index.title(ofPort: port.n, cabinetID: item.cabinetID))
-                Text(port.poe ? "\(port.deviceText) · PoE" : port.deviceText)
-                    .font(.fio(.footnote))
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
-struct SafetyNote: View {
-    var body: some View {
-        Label("Always check a circuit is dead with a voltage tester before touching wires.", systemImage: "exclamationmark.triangle")
-            .font(.fio(.footnote))
-            .foregroundStyle(.secondary)
     }
 }
