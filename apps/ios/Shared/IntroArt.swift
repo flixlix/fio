@@ -90,8 +90,8 @@ private struct FindArt: View {
             .overlay(alignment: .trailing) {
                 Capsule().fill(ink).frame(width: 4, height: 22).padding(.trailing, 12)
             }
-            .rotation3DEffect(
-                .degrees(step >= 1 ? -72 : 0), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.6)
+            .scaleEffect(x: step >= 1 ? 0.14 : 1, anchor: .leading)
+            .offset(x: step >= 1 ? -18 : 0)
     }
 }
 
