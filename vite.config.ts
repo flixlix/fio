@@ -157,6 +157,7 @@ export default defineConfig({
           "no-magic-numbers": "off",
           "vitest/require-hook": "off",
           "vitest/prefer-to-be-truthy": "off",
+          "vitest/prefer-to-be-falsy": "off",
         },
       },
       {
