@@ -1,0 +1,31 @@
+{
+  "name": "landing",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vp dev --port 3001",
+    "build": "vp build --config vite.prerender.config.ts && node .prerender/prerender.js && vp build"
+  },
+  "dependencies": {
+    "@remixicon/react": "^4.9.0",
+    "@workspace/brand": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
+    "@tailwindcss/vite": "^4",
+    "@types/node": "^26",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "cf": "^1.2.0",
+    "typescript": "^6.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

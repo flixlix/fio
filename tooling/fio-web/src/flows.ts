@@ -5,7 +5,6 @@ import { viewerFlows } from "./flows-viewer"
 import type { Flow } from "./types"
 
 const order = [
-  "landing",
   "home",
   "manage-sites",
   "viewer",

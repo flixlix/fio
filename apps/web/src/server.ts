@@ -5,12 +5,9 @@ import type {
 } from "@cloudflare/workers-types/index.ts"
 import { withSentry } from "@sentry/cloudflare"
 import handler from "@tanstack/react-start/server-entry"
-import { hostRedirect } from "./lib/hosts"
 import type { EmailJob, WorkerEnv } from "./server/env"
 import { runEmailBatch, runScheduled } from "./server/jobs"
 import { routeRequest } from "./server/router"
-
-const temporary = 307
 
 const worker = {
   fetch: async (
@@ -18,8 +15,6 @@ const worker = {
     env: WorkerEnv,
     context: ExecutionContext
   ): Promise<Response> => {
-    const moved = hostRedirect(new URL(request.url))
-    if (moved !== null) return Response.redirect(moved, temporary)
     const routed = await routeRequest(request, {
       env,
       keepAlive: (work) => {

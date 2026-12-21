@@ -1,0 +1,4 @@
+.prerender/
+.cloudflare/
+.wrangler
+node_modules/

@@ -2,7 +2,7 @@ import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { BrandMark } from "@/components/brand-mark"
-import { appUrl } from "@/lib/hosts"
+import { appUrl } from "@/app-url"
 
 export function LandingNav() {
   return (

@@ -45,13 +45,13 @@ Production runs at https://fio.luca-felix.com: the Worker `fio` on Cloudflare, s
 | Event          | Jobs                                                                                                      |
 | -------------- | --------------------------------------------------------------------------------------------------------- |
 | Pull request   | `pnpm check` and `pnpm test`; then a Neon branch `pr-<N>`, migrated, and a preview version with a comment |
-| Push to `main` | `pnpm check` and `pnpm test`; migrate production Neon; `cf deploy`; check `/api/health`                   |
+| Push to `main` | `pnpm check` and `pnpm test`; migrate production Neon; `cf deploy` landing and app; check `/api/health`   |
 | PR closed      | Delete the Neon branch `pr-<N>`                                                                           |
 
 - Previews upload to a separate Worker, `fio-preview`, so a production deploy never inherits a preview's secrets. `FIO_DEPLOY_TARGET=preview` switches `cloudflare.config.ts` to it: its own queue (`fio-email-preview`, no consumer, so previews never send email) and bucket (`fio-preview-backups`), and no cron.
 - Each preview version carries its own secrets: the Neon branch URL, a fresh `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` set to `https://pr-<N>-fio-preview.<subdomain>.workers.dev` (so sign-in and passkeys work there) and email and password sign-up on.
 - Repository settings → Secrets and variables → Actions: secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `NEON_API_KEY`, variable `NEON_PROJECT_ID`.
-- Landing page: production builds with `VITE_LANDING_HOST=fio.luca-felix.com` (set in the deploy step of `ci.yml`), so `fio.luca-felix.com/` serves the landing page and every app path redirects to `app.fio.luca-felix.com`, which has its own custom hostname, Worker route and `BETTER_AUTH_URL`. Passkeys keep `fio.luca-felix.com` as their RP ID. Without the variable (previews, local) the landing page is at `/landing` and `/` is the app. Locally: `VITE_LANDING_HOST=localhost:3000 pnpm dev`, then the app is at http://app.localhost:3000.
+- Landing page: `apps/landing` is a static, prerendered page on its own Worker, `fio-landing`, at `fio.luca-felix.com`. Paths that are not files redirect (307) to the same path on `app.fio.luca-felix.com`, so old QR codes and share links keep working. The app Worker `fio` serves `app.fio.luca-felix.com`, with its own custom hostname, route and `BETTER_AUTH_URL`; passkeys keep `fio.luca-felix.com` as their RP ID. Locally: `pnpm --filter landing dev` (port 3001); `VITE_APP_ORIGIN` points its links at another app.
 - Routes and the custom hostname are managed in Cloudflare, not in the config; `cf deploy` leaves routes it does not declare in place.
 
 ## Database
