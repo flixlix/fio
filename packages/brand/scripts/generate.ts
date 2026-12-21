@@ -1,8 +1,15 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { Resvg } from "@resvg/resvg-js"
-import { appIcon, colors, iconBackgrounds } from "@workspace/brand/mark"
+import {
+  appIcon,
+  colors,
+  iconBackgrounds,
+  tileMark,
+} from "@workspace/brand/mark"
 import { defaultOgImage, siteOgImage } from "@workspace/brand/og"
+
+import { ico } from "./encode.ts"
 
 const root = path.join(import.meta.dirname, "..")
 const publicDir = path.join(root, "../../apps/web/public")
@@ -37,6 +44,12 @@ for (const [name, svg] of Object.entries(icons)) {
   write(path.join(root, `ios/${name}.svg`), svg)
   write(path.join(appIconDir, `${name}.png`), png(svg, 1024))
 }
+
+write(path.join(publicDir, "favicon.svg"), tileMark("f"))
+write(
+  path.join(publicDir, "favicon.ico"),
+  ico([16, 32, 48].map((size) => ({ size, data: png(tileMark("f"), size) })))
+)
 
 write(
   path.join(publicDir, "site.webmanifest"),

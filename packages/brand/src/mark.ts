@@ -42,18 +42,23 @@ export const paths = {
   word: "M56 200A12 12 0 0 0 80 200V112H100A12 12 0 0 0 100 88H80V56A18 18 0 0 1 98 38H104A12 12 0 0 0 104 14H98A42 42 0 0 0 56 56V88H40A12 12 0 0 0 40 112H56ZM130 100A12 12 0 0 1 154 100V200A12 12 0 0 1 130 200ZM127 50A15 15 0 0 1 157 50A15 15 0 0 1 127 50ZM172 150A62 62 0 0 1 296 150A62 62 0 0 1 172 150ZM196 150A38 38 0 0 0 272 150A38 38 0 0 0 196 150Z",
 }
 
+const tileBody = (id: string) =>
+  `<clipPath id="${id}"><rect width="${tileSize}" height="${tileSize}" rx="${tileRadius}"/></clipPath>` +
+  `<g clip-path="url(#${id})"><rect width="${tileSize}" height="${tileSize}" fill="${colors.primary}"/>` +
+  `<path fill="#fff" fill-opacity="${unlitOpacity.onPrimary}" d="${paths.tileUnlit}"/>` +
+  `<path fill="#fff" d="${paths.tileLive}"/></g>`
+
+export const tileMark = (id = "fio-tile") =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tileSize} ${tileSize}" role="img" aria-label="fio">${tileBody(id)}</svg>`
+
 export const filledLogo = (word: string, id = "fio-tile") => {
   const { filled } = lockups
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${filled.viewBox}" role="img" aria-label="fio">` +
-    `<clipPath id="${id}"><rect width="${tileSize}" height="${tileSize}" rx="${tileRadius}"/></clipPath>` +
-    `<g clip-path="url(#${id})"><rect width="${tileSize}" height="${tileSize}" fill="${colors.primary}"/>` +
-    `<path fill="#fff" fill-opacity="${unlitOpacity.onPrimary}" d="${paths.tileUnlit}"/>` +
-    `<path fill="#fff" d="${paths.tileLive}"/></g>` +
+    tileBody(id) +
     `<path fill="${word}" transform="${filled.word}" d="${paths.word}"/></svg>`
   )
 }
-
 export type IconBackground = string | readonly [top: string, bottom: string]
 
 const fill = (background: IconBackground) =>

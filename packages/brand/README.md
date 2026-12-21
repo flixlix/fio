@@ -68,7 +68,7 @@ All paths are filled outlines, with no strokes, masks or fonts. They live in `sr
 
 - **Clear space:** keep at least a quarter of the symbol's height free on every side.
 - **Smallest size on screen:** filled logo 24 px high, line logo 32 px high. Below that, use the symbol alone.
-- **Favicon:** `apps/web/public/favicon.svg` is a simplified drawing for 16 to 32 px. It drops the lower unlit wire and thickens the live one. Don't use it larger than 48 px.
+- **Favicon:** `apps/web/public/favicon.svg` and `favicon.ico` are the filled tile with both wires, generated from `src/mark.ts`.
 - **Print:** use `mono/logo-black.svg` when the symbol is at least 8 mm high. Below that, use `mono/logo-black-tiny.svg`, because the thin outlines may not print cleanly on a label printer.
 - **Label printers print black only.** Never send the 32% version to one.
 
@@ -106,7 +106,7 @@ Apple's guide: https://developer.apple.com/documentation/xcode/creating-your-app
 ## 8. In this repository
 
 - `pnpm --filter @workspace/brand generate` writes the Open Graph images (`apps/web/public/og.png`, `og/`), `apps/web/public/site.webmanifest` and the flat iOS icons in `apps/ios/.../AppIcon.appiconset` (light, dark and tinted) from `src/mark.ts`.
-- The favicons and manifest icons in `apps/web/public` (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) are copied from the brand delivery as they are.
+- The favicons are generated too. The touch and manifest icons in `apps/web/public` (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) are copied from the brand delivery as they are.
 - The web header uses `BrandMark` (`apps/web/src/components/brand-mark.tsx`): the filled logo, with the wordmark in the theme's `--primary` so it follows light and dark.
 - The Liquid Glass icon (section 7) is built in Icon Composer on a Mac; the flat PNGs cover older iOS versions until then.
 
