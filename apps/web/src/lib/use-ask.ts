@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react"
 import { createMockAssistant } from "@workspace/core"
 import type { AskMessage, SiteIndex } from "@workspace/core"
 
+import { track } from "@/lib/analytics"
+
 const assistant = createMockAssistant()
 
 const ids = { next: 0 }
@@ -49,6 +51,7 @@ export function useAsk(index: SiteIndex) {
       { id: answerId, role: "assistant", text: "" },
     ])
     setBusy(true)
+    track("Asked", {})
     try {
       for await (const chunk of assistant.ask({
         question: text,

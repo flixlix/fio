@@ -2,6 +2,7 @@ import * as React from "react"
 import { canDeleteSite } from "@workspace/core"
 import { ApiError, OfflineError } from "@workspace/client"
 
+import { track } from "@/lib/analytics"
 import { authClient } from "@/lib/auth-client"
 import {
   getRepository,
@@ -13,10 +14,20 @@ const forbidden = 403
 
 export type SiteAccess = "delete" | "leave"
 
-export async function leaveSite(siteId: string): Promise<void> {
+async function leaveSite(siteId: string): Promise<void> {
   const { data } = await authClient.getSession()
   if (!data) throw new Error("Sign in again to leave this site.")
   await remoteRepository().leave(siteId, data.user.id)
+}
+
+export async function removeSite(
+  siteId: string,
+  access: SiteAccess
+): Promise<void> {
+  await (access === "leave"
+    ? leaveSite(siteId)
+    : getRepository().remove(siteId))
+  track("Site removed", { how: access })
 }
 
 export function siteActionError(error: unknown): string {
