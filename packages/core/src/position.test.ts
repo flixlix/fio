@@ -42,7 +42,7 @@ describe("position in words", () => {
   })
 
   it("names rows for small panels and counts them for big ones", () => {
-    expect(rowInWords(1, 1)).toBe("the row")
+    expect(rowInWords(1, 1)).toBe("")
     expect(rowInWords(2, 2)).toBe("bottom row")
     expect(rowInWords(2, 3)).toBe("middle row")
     expect(rowInWords(5, 8)).toBe("row 5 of 8")

@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vite-plus/test"
+
+import { newPanel, newSite, newSwitch } from "./actions"
+import { answerFor } from "./ask"
+import { buildSiteIndex } from "./site-index"
+import { createSeedSite } from "./seed"
+
+const home = buildSiteIndex(createSeedSite())
+
+function emptyPanel() {
+  const site = newSite("Home", { panel: false, cabinet: false })
+  site.panels = [
+    {
+      ...newPanel(),
+      switches: [newSwitch("A1", 1), newSwitch("A2", 1, { label: "Spare" })],
+    },
+  ]
+  return buildSiteIndex(site)
+}
+
+describe(answerFor, () => {
+  it("says where a switch is in words", () => {
+    expect(answerFor(home, "F1")).toContain("top row, 4th from the left")
+  })
+
+  it("says so when nothing is recorded on a switch", () => {
+    expect(answerFor(emptyPanel(), "A1")).toContain(
+      "**A1** (far left): nothing recorded on it yet."
+    )
+  })
+
+  it("names a spare", () => {
+    expect(answerFor(emptyPanel(), "A2")).toContain("(far right): Spare.")
+  })
+})

@@ -2,7 +2,8 @@ import type { Site } from "./schema"
 
 import { buildSiteIndex } from "./site-index"
 import type { IndexEntry, PanelSwitch, SiteIndex } from "./site-index"
-import { locationOf, protectsRange, searchSite } from "./site-search"
+import { positionInWords } from "./position"
+import { indexPanelOf, protectsRange, searchSite } from "./site-search"
 import type { SearchResult, SiteItem } from "./site-search"
 import { lowerFirst, normalizeText } from "./text"
 
@@ -51,7 +52,8 @@ function answerRcds(index: SiteIndex) {
       const range = protectsRange(r, index)
       return `- ${r.code} (${r.label === "" ? "RCD" : r.label}) protects ${range === "" ? "no breakers yet" : range}`
     }),
-    "If one trips again right after you reset it, switch off the breakers behind it, reset the RCD, then switch them back on one at a time. The one that trips it is the faulty breaker.",
+    "If one is down, unplug what you used last and push it all the way up.",
+    "If it drops again, switch off the breakers behind it, push it up, then switch them on one by one. Leave the one that drops it off and call an electrician.",
   ].join("\n")
 }
 
@@ -59,8 +61,20 @@ function thingList(things: { room: string; name: string }[]) {
   return things.map((p) => `${p.room} ${lowerFirst(p.name)}`).join(", ")
 }
 
+function placeOf(m: PanelSwitch, index: SiteIndex) {
+  const panel = indexPanelOf(index, m)
+  return panel ? positionInWords(panel, m) : ""
+}
+
+function describeEmpty(m: PanelSwitch, where: string) {
+  const name = m.label === "" ? "nothing recorded on it yet" : m.label
+  return [`**${m.code}** (${where}): ${name}.`]
+}
+
 function describeBreaker(m: PanelSwitch, hits: IndexEntry[], index: SiteIndex) {
-  const where = `${m.label}, ${locationOf(m).toLowerCase()}`
+  const place = placeOf(m, index)
+  if (m.things.length === 0) return describeEmpty(m, place)
+  const where = [m.label, place].filter((part) => part !== "").join(", ")
   const others = m.things.filter(
     (p) => !hits.some((h) => h.room === p.room && h.name === p.name)
   )
@@ -88,7 +102,7 @@ function describeItem(item: SiteItem, hits: IndexEntry[], index: SiteIndex) {
     const m = item.sw
     if (m.type === "breaker") return describeBreaker(m, hits, index)
     const name = m.label === "" ? m.type : m.label
-    return [`${m.code} is the ${name}, at ${locationOf(m)}.`]
+    return [`${m.code} is the ${name}: ${placeOf(m, index)}.`]
   }
   const p = item.port
   if (!p) return [`${item.key} is spare. Nothing is recorded for it.`]

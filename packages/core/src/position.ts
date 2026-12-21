@@ -1,9 +1,10 @@
+import { capitalize } from "./ai-text"
 import type { PanelIndex, PanelSwitch } from "./site-types"
 
 export { capitalize } from "./ai-text"
 
 const SMALL_ROWS: Record<number, readonly string[]> = {
-  1: ["the row"],
+  1: [""],
   2: ["top row", "bottom row"],
   3: ["top row", "middle row", "bottom row"],
 }
@@ -55,7 +56,20 @@ export function placeInWords({ index, count }: RowPlace): string {
 
 export function positionInWords(panel: PanelIndex, sw: PanelSwitch): string {
   const place = rowPlace(panel, sw)
-  return `${rowInWords(place.row, place.rowCount)}, ${placeInWords(place)}`
+  return [rowInWords(place.row, place.rowCount), placeInWords(place)]
+    .filter((part) => part !== "")
+    .join(", ")
+}
+
+export function positionSentence(
+  panel: PanelIndex,
+  sw: PanelSwitch,
+  panelCount: number
+): string {
+  const where = positionInWords(panel, sw)
+  return panelCount > 1
+    ? `${panel.panel.name}, ${where}.`
+    : `${capitalize(where)}.`
 }
 
 export function nextTo(
@@ -72,7 +86,7 @@ export function nextTo(
   return `${steps} to the ${side}`
 }
 
-function joinWords(parts: readonly string[]): string {
+export function joinWords(parts: readonly string[]): string {
   if (parts.length <= 2) return parts.join(" and ")
   return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1) ?? ""}`
 }

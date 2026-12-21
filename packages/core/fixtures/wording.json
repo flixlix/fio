@@ -1,0 +1,2753 @@
+[
+  {
+    "site": {
+      "schemaVersion": 1,
+      "id": "site_seed",
+      "name": "Lindenweg 12",
+      "version": 0,
+      "updatedAt": "2026-12-01T09:00:00.000Z",
+      "floors": [
+        {
+          "id": "floor_basement",
+          "name": "Basement",
+          "rooms": [
+            {
+              "id": "room_utility",
+              "name": "Utility room"
+            },
+            {
+              "id": "room_laundry",
+              "name": "Laundry"
+            },
+            {
+              "id": "room_workshop",
+              "name": "Workshop"
+            }
+          ]
+        },
+        {
+          "id": "floor_ground",
+          "name": "Ground floor",
+          "rooms": [
+            {
+              "id": "room_hall",
+              "name": "Hall"
+            },
+            {
+              "id": "room_kitchen",
+              "name": "Kitchen"
+            },
+            {
+              "id": "room_living",
+              "name": "Living room"
+            },
+            {
+              "id": "room_dining",
+              "name": "Dining room"
+            },
+            {
+              "id": "room_wc",
+              "name": "Guest WC"
+            },
+            {
+              "id": "room_terrace",
+              "name": "Terrace"
+            }
+          ]
+        },
+        {
+          "id": "floor_first",
+          "name": "First floor",
+          "rooms": [
+            {
+              "id": "room_landing",
+              "name": "Landing"
+            },
+            {
+              "id": "room_bedroom",
+              "name": "Bedroom"
+            },
+            {
+              "id": "room_kids",
+              "name": "Kids' room"
+            },
+            {
+              "id": "room_bath",
+              "name": "Bathroom"
+            },
+            {
+              "id": "room_office",
+              "name": "Office"
+            }
+          ]
+        }
+      ],
+      "panels": [
+        {
+          "id": "panel_main",
+          "name": "Main panel",
+          "roomId": "room_utility",
+          "rowCount": 3,
+          "slotsPerRow": 12,
+          "switches": [
+            {
+              "id": "sw_q1",
+              "code": "Q1",
+              "type": "main",
+              "rating": "63 A",
+              "label": "Main switch",
+              "row": 1,
+              "slots": 3,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_spd",
+              "code": "SPD",
+              "type": "other",
+              "rating": "Type 2",
+              "label": "Surge protection",
+              "row": 1,
+              "slots": 1,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_fi1",
+              "code": "FI1",
+              "type": "rcd",
+              "rating": "40 A 30 mA",
+              "label": "RCD ground floor",
+              "row": 1,
+              "slots": 2,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_f1",
+              "code": "F1",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Kitchen sockets",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed001",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets left",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed002",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets right",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed003",
+                  "roomId": "room_kitchen",
+                  "name": "Coffee machine",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f2",
+              "code": "F2",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Dishwasher",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed004",
+                  "roomId": "room_kitchen",
+                  "name": "Dishwasher",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f3",
+              "code": "F3",
+              "type": "breaker",
+              "rating": "3×B16",
+              "label": "Cooktop",
+              "row": 1,
+              "slots": 3,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed005",
+                  "roomId": "room_kitchen",
+                  "name": "Induction cooktop",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f4",
+              "code": "F4",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Oven",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed006",
+                  "roomId": "room_kitchen",
+                  "name": "Oven",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_fi2",
+              "code": "FI2",
+              "type": "rcd",
+              "rating": "40 A 30 mA",
+              "label": "RCD first floor & basement",
+              "row": 2,
+              "slots": 2,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_f5",
+              "code": "F5",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "Ground floor lights",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed007",
+                  "roomId": "room_hall",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed008",
+                  "roomId": "room_kitchen",
+                  "name": "Ceiling spots",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed009",
+                  "roomId": "room_living",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed010",
+                  "roomId": "room_dining",
+                  "name": "Pendant over table",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed011",
+                  "roomId": "room_wc",
+                  "name": "Mirror light",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f6",
+              "code": "F6",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Living & dining sockets",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed012",
+                  "roomId": "room_living",
+                  "name": "TV wall sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed013",
+                  "roomId": "room_living",
+                  "name": "Sofa sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed014",
+                  "roomId": "room_dining",
+                  "name": "Sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed015",
+                  "roomId": "room_hall",
+                  "name": "Sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f7",
+              "code": "F7",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Terrace",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed016",
+                  "roomId": "room_terrace",
+                  "name": "Outdoor socket",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed017",
+                  "roomId": "room_terrace",
+                  "name": "Wall lights",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f8",
+              "code": "F8",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "First floor lights",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed018",
+                  "roomId": "room_landing",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed019",
+                  "roomId": "room_bedroom",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed020",
+                  "roomId": "room_kids",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed021",
+                  "roomId": "room_office",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f9",
+              "code": "F9",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Bedroom & kids' sockets",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed022",
+                  "roomId": "room_bedroom",
+                  "name": "Bedside sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed023",
+                  "roomId": "room_kids",
+                  "name": "Sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f10",
+              "code": "F10",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Bathroom",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed024",
+                  "roomId": "room_bath",
+                  "name": "Mirror light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed025",
+                  "roomId": "room_bath",
+                  "name": "Ceiling spots",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed026",
+                  "roomId": "room_bath",
+                  "name": "Sockets by the sink",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed027",
+                  "roomId": "room_bath",
+                  "name": "Towel heater",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f11",
+              "code": "F11",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Office",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed028",
+                  "roomId": "room_office",
+                  "name": "Desk sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed029",
+                  "roomId": "room_office",
+                  "name": "Printer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f12",
+              "code": "F12",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Washing machine",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed030",
+                  "roomId": "room_laundry",
+                  "name": "Washing machine",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f13",
+              "code": "F13",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Dryer",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed031",
+                  "roomId": "room_laundry",
+                  "name": "Dryer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f14",
+              "code": "F14",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "Basement lights",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed032",
+                  "roomId": "room_utility",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed033",
+                  "roomId": "room_laundry",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed034",
+                  "roomId": "room_workshop",
+                  "name": "Strip lights",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f15",
+              "code": "F15",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Workshop sockets",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed035",
+                  "roomId": "room_workshop",
+                  "name": "Workbench sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed036",
+                  "roomId": "room_workshop",
+                  "name": "Freezer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f16",
+              "code": "F16",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Heating",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed037",
+                  "roomId": "room_utility",
+                  "name": "Heat pump controller",
+                  "kind": "appliance"
+                },
+                {
+                  "id": "thing_seed038",
+                  "roomId": "room_utility",
+                  "name": "Circulation pump",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f17",
+              "code": "F17",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Network cabinet",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed039",
+                  "roomId": "room_utility",
+                  "name": "Network cabinet sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f18",
+              "code": "F18",
+              "type": "breaker",
+              "rating": "B6",
+              "label": "Doorbell & smoke detectors",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed040",
+                  "roomId": "room_hall",
+                  "name": "Doorbell transformer",
+                  "kind": "appliance"
+                },
+                {
+                  "id": "thing_seed041",
+                  "roomId": "room_landing",
+                  "name": "Smoke detector base",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f19",
+              "code": "F19",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Spare",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": []
+            }
+          ]
+        }
+      ],
+      "cabinets": [
+        {
+          "id": "cab_main",
+          "name": "Network cabinet",
+          "roomId": "room_utility",
+          "portCount": 24,
+          "ports": [
+            {
+              "n": 1,
+              "roomId": "room_living",
+              "jack": "TV wall left",
+              "device": "TV",
+              "poe": false
+            },
+            {
+              "n": 2,
+              "roomId": "room_living",
+              "jack": "TV wall right",
+              "device": "Game console",
+              "poe": false
+            },
+            {
+              "n": 3,
+              "roomId": "room_living",
+              "jack": "Ceiling",
+              "device": "Wi-Fi access point",
+              "poe": true
+            },
+            {
+              "n": 4,
+              "roomId": "room_office",
+              "jack": "Desk left",
+              "device": "Desktop PC",
+              "poe": false
+            },
+            {
+              "n": 5,
+              "roomId": "room_office",
+              "jack": "Desk right",
+              "device": "Docking station",
+              "poe": false
+            },
+            {
+              "n": 6,
+              "roomId": "room_office",
+              "jack": "Window",
+              "device": "Printer",
+              "poe": false
+            },
+            {
+              "n": 7,
+              "roomId": "room_bedroom",
+              "jack": "Bedside",
+              "device": "",
+              "poe": false
+            },
+            {
+              "n": 8,
+              "roomId": "room_kids",
+              "jack": "Desk",
+              "device": "Laptop dock",
+              "poe": false
+            },
+            {
+              "n": 9,
+              "roomId": "room_landing",
+              "jack": "Ceiling",
+              "device": "Wi-Fi access point",
+              "poe": true
+            },
+            {
+              "n": 10,
+              "roomId": "room_kitchen",
+              "jack": "Counter",
+              "device": "Smart speaker",
+              "poe": false
+            },
+            {
+              "n": 11,
+              "roomId": "room_terrace",
+              "jack": "Eaves",
+              "device": "Camera garden",
+              "poe": true
+            },
+            {
+              "n": 12,
+              "roomId": "room_hall",
+              "jack": "Front door",
+              "device": "Video doorbell",
+              "poe": true
+            },
+            {
+              "n": 13,
+              "roomId": "room_workshop",
+              "jack": "Workbench",
+              "device": "",
+              "poe": false
+            },
+            {
+              "n": 14,
+              "roomId": "room_utility",
+              "jack": "Heat pump",
+              "device": "Heat pump gateway",
+              "poe": false
+            }
+          ]
+        }
+      ]
+    },
+    "switches": [
+      {
+        "id": "sw_q1",
+        "position": "Top row, far left.",
+        "feeds": "Main switch",
+        "fromFirst": ""
+      },
+      {
+        "id": "sw_spd",
+        "position": "Top row, 2nd from the left.",
+        "feeds": "Surge protection",
+        "fromFirst": "right next to it on the right"
+      },
+      {
+        "id": "sw_fi1",
+        "position": "Top row, 3rd from the left.",
+        "feeds": "RCD ground floor",
+        "fromFirst": "2 to the right"
+      },
+      {
+        "id": "sw_f1",
+        "position": "Top row, 4th from the left.",
+        "feeds": "Kitchen sockets",
+        "fromFirst": "3 to the right"
+      },
+      {
+        "id": "sw_f2",
+        "position": "Top row, 3rd from the right.",
+        "feeds": "Dishwasher",
+        "fromFirst": "4 to the right"
+      },
+      {
+        "id": "sw_f3",
+        "position": "Top row, 2nd from the right.",
+        "feeds": "Cooktop",
+        "fromFirst": "5 to the right"
+      },
+      {
+        "id": "sw_f4",
+        "position": "Top row, far right.",
+        "feeds": "Oven",
+        "fromFirst": "6 to the right"
+      },
+      {
+        "id": "sw_fi2",
+        "position": "Middle row, far left.",
+        "feeds": "RCD first floor & basement",
+        "fromFirst": "middle row, far left"
+      },
+      {
+        "id": "sw_f5",
+        "position": "Middle row, 2nd from the left.",
+        "feeds": "Ground floor lights",
+        "fromFirst": "middle row, 2nd from the left"
+      },
+      {
+        "id": "sw_f6",
+        "position": "Middle row, 3rd from the left.",
+        "feeds": "Living & dining sockets",
+        "fromFirst": "middle row, 3rd from the left"
+      },
+      {
+        "id": "sw_f7",
+        "position": "Middle row, 4th from the left.",
+        "feeds": "Terrace",
+        "fromFirst": "middle row, 4th from the left"
+      },
+      {
+        "id": "sw_f8",
+        "position": "Middle row, 4th from the right.",
+        "feeds": "First floor lights",
+        "fromFirst": "middle row, 4th from the right"
+      },
+      {
+        "id": "sw_f9",
+        "position": "Middle row, 3rd from the right.",
+        "feeds": "Bedroom & kids' sockets",
+        "fromFirst": "middle row, 3rd from the right"
+      },
+      {
+        "id": "sw_f10",
+        "position": "Middle row, 2nd from the right.",
+        "feeds": "Bathroom",
+        "fromFirst": "middle row, 2nd from the right"
+      },
+      {
+        "id": "sw_f11",
+        "position": "Middle row, far right.",
+        "feeds": "Office",
+        "fromFirst": "middle row, far right"
+      },
+      {
+        "id": "sw_f12",
+        "position": "Bottom row, far left.",
+        "feeds": "Washing machine",
+        "fromFirst": "bottom row, far left"
+      },
+      {
+        "id": "sw_f13",
+        "position": "Bottom row, 2nd from the left.",
+        "feeds": "Dryer",
+        "fromFirst": "bottom row, 2nd from the left"
+      },
+      {
+        "id": "sw_f14",
+        "position": "Bottom row, 3rd from the left.",
+        "feeds": "Basement lights",
+        "fromFirst": "bottom row, 3rd from the left"
+      },
+      {
+        "id": "sw_f15",
+        "position": "Bottom row, 4th from the left.",
+        "feeds": "Workshop sockets",
+        "fromFirst": "bottom row, 4th from the left"
+      },
+      {
+        "id": "sw_f16",
+        "position": "Bottom row, 4th from the right.",
+        "feeds": "Heating",
+        "fromFirst": "bottom row, 4th from the right"
+      },
+      {
+        "id": "sw_f17",
+        "position": "Bottom row, 3rd from the right.",
+        "feeds": "Network cabinet",
+        "fromFirst": "bottom row, 3rd from the right"
+      },
+      {
+        "id": "sw_f18",
+        "position": "Bottom row, 2nd from the right.",
+        "feeds": "Doorbell & smoke detectors",
+        "fromFirst": "bottom row, 2nd from the right"
+      },
+      {
+        "id": "sw_f19",
+        "position": "Bottom row, far right.",
+        "feeds": "Spare",
+        "fromFirst": "bottom row, far right"
+      }
+    ]
+  },
+  {
+    "site": {
+      "schemaVersion": 1,
+      "id": "site_one_row",
+      "name": "Lindenweg 12",
+      "version": 0,
+      "updatedAt": "2026-12-01T09:00:00.000Z",
+      "floors": [
+        {
+          "id": "floor_basement",
+          "name": "Basement",
+          "rooms": [
+            {
+              "id": "room_utility",
+              "name": "Utility room"
+            },
+            {
+              "id": "room_laundry",
+              "name": "Laundry"
+            },
+            {
+              "id": "room_workshop",
+              "name": "Workshop"
+            }
+          ]
+        },
+        {
+          "id": "floor_ground",
+          "name": "Ground floor",
+          "rooms": [
+            {
+              "id": "room_hall",
+              "name": "Hall"
+            },
+            {
+              "id": "room_kitchen",
+              "name": "Kitchen"
+            },
+            {
+              "id": "room_living",
+              "name": "Living room"
+            },
+            {
+              "id": "room_dining",
+              "name": "Dining room"
+            },
+            {
+              "id": "room_wc",
+              "name": "Guest WC"
+            },
+            {
+              "id": "room_terrace",
+              "name": "Terrace"
+            }
+          ]
+        },
+        {
+          "id": "floor_first",
+          "name": "First floor",
+          "rooms": [
+            {
+              "id": "room_landing",
+              "name": "Landing"
+            },
+            {
+              "id": "room_bedroom",
+              "name": "Bedroom"
+            },
+            {
+              "id": "room_kids",
+              "name": "Kids' room"
+            },
+            {
+              "id": "room_bath",
+              "name": "Bathroom"
+            },
+            {
+              "id": "room_office",
+              "name": "Office"
+            }
+          ]
+        }
+      ],
+      "panels": [
+        {
+          "id": "panel_main",
+          "name": "Main panel",
+          "roomId": "room_utility",
+          "rowCount": 1,
+          "slotsPerRow": 12,
+          "switches": [
+            {
+              "id": "sw_q1",
+              "code": "Q1",
+              "type": "main",
+              "rating": "63 A",
+              "label": "Main switch",
+              "row": 1,
+              "slots": 3,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_spd",
+              "code": "SPD",
+              "type": "other",
+              "rating": "Type 2",
+              "label": "Surge protection",
+              "row": 1,
+              "slots": 1,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_fi1",
+              "code": "FI1",
+              "type": "rcd",
+              "rating": "40 A 30 mA",
+              "label": "RCD ground floor",
+              "row": 1,
+              "slots": 2,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_f1",
+              "code": "F1",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Kitchen sockets",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed001",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets left",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed002",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets right",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed003",
+                  "roomId": "room_kitchen",
+                  "name": "Coffee machine",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f2",
+              "code": "F2",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Dishwasher",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed004",
+                  "roomId": "room_kitchen",
+                  "name": "Dishwasher",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f3",
+              "code": "F3",
+              "type": "breaker",
+              "rating": "3×B16",
+              "label": "Cooktop",
+              "row": 1,
+              "slots": 3,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed005",
+                  "roomId": "room_kitchen",
+                  "name": "Induction cooktop",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f4",
+              "code": "F4",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Oven",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed006",
+                  "roomId": "room_kitchen",
+                  "name": "Oven",
+                  "kind": "appliance"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cabinets": [
+        {
+          "id": "cab_main",
+          "name": "Network cabinet",
+          "roomId": "room_utility",
+          "portCount": 24,
+          "ports": [
+            {
+              "n": 1,
+              "roomId": "room_living",
+              "jack": "TV wall left",
+              "device": "TV",
+              "poe": false
+            },
+            {
+              "n": 2,
+              "roomId": "room_living",
+              "jack": "TV wall right",
+              "device": "Game console",
+              "poe": false
+            },
+            {
+              "n": 3,
+              "roomId": "room_living",
+              "jack": "Ceiling",
+              "device": "Wi-Fi access point",
+              "poe": true
+            },
+            {
+              "n": 4,
+              "roomId": "room_office",
+              "jack": "Desk left",
+              "device": "Desktop PC",
+              "poe": false
+            },
+            {
+              "n": 5,
+              "roomId": "room_office",
+              "jack": "Desk right",
+              "device": "Docking station",
+              "poe": false
+            },
+            {
+              "n": 6,
+              "roomId": "room_office",
+              "jack": "Window",
+              "device": "Printer",
+              "poe": false
+            },
+            {
+              "n": 7,
+              "roomId": "room_bedroom",
+              "jack": "Bedside",
+              "device": "",
+              "poe": false
+            },
+            {
+              "n": 8,
+              "roomId": "room_kids",
+              "jack": "Desk",
+              "device": "Laptop dock",
+              "poe": false
+            },
+            {
+              "n": 9,
+              "roomId": "room_landing",
+              "jack": "Ceiling",
+              "device": "Wi-Fi access point",
+              "poe": true
+            },
+            {
+              "n": 10,
+              "roomId": "room_kitchen",
+              "jack": "Counter",
+              "device": "Smart speaker",
+              "poe": false
+            },
+            {
+              "n": 11,
+              "roomId": "room_terrace",
+              "jack": "Eaves",
+              "device": "Camera garden",
+              "poe": true
+            },
+            {
+              "n": 12,
+              "roomId": "room_hall",
+              "jack": "Front door",
+              "device": "Video doorbell",
+              "poe": true
+            },
+            {
+              "n": 13,
+              "roomId": "room_workshop",
+              "jack": "Workbench",
+              "device": "",
+              "poe": false
+            },
+            {
+              "n": 14,
+              "roomId": "room_utility",
+              "jack": "Heat pump",
+              "device": "Heat pump gateway",
+              "poe": false
+            }
+          ]
+        }
+      ]
+    },
+    "switches": [
+      {
+        "id": "sw_q1",
+        "position": "Far left.",
+        "feeds": "Main switch",
+        "fromFirst": ""
+      },
+      {
+        "id": "sw_spd",
+        "position": "2nd from the left.",
+        "feeds": "Surge protection",
+        "fromFirst": "right next to it on the right"
+      },
+      {
+        "id": "sw_fi1",
+        "position": "3rd from the left.",
+        "feeds": "RCD ground floor",
+        "fromFirst": "2 to the right"
+      },
+      {
+        "id": "sw_f1",
+        "position": "4th from the left.",
+        "feeds": "Kitchen sockets",
+        "fromFirst": "3 to the right"
+      },
+      {
+        "id": "sw_f2",
+        "position": "3rd from the right.",
+        "feeds": "Dishwasher",
+        "fromFirst": "4 to the right"
+      },
+      {
+        "id": "sw_f3",
+        "position": "2nd from the right.",
+        "feeds": "Cooktop",
+        "fromFirst": "5 to the right"
+      },
+      {
+        "id": "sw_f4",
+        "position": "Far right.",
+        "feeds": "Oven",
+        "fromFirst": "6 to the right"
+      }
+    ]
+  },
+  {
+    "site": {
+      "schemaVersion": 1,
+      "id": "site_two",
+      "name": "Lindenweg 12",
+      "version": 0,
+      "updatedAt": "2026-12-01T09:00:00.000Z",
+      "floors": [
+        {
+          "id": "floor_basement",
+          "name": "Basement",
+          "rooms": [
+            {
+              "id": "room_utility",
+              "name": "Utility room"
+            },
+            {
+              "id": "room_laundry",
+              "name": "Laundry"
+            },
+            {
+              "id": "room_workshop",
+              "name": "Workshop"
+            }
+          ]
+        },
+        {
+          "id": "floor_ground",
+          "name": "Ground floor",
+          "rooms": [
+            {
+              "id": "room_hall",
+              "name": "Hall"
+            },
+            {
+              "id": "room_kitchen",
+              "name": "Kitchen"
+            },
+            {
+              "id": "room_living",
+              "name": "Living room"
+            },
+            {
+              "id": "room_dining",
+              "name": "Dining room"
+            },
+            {
+              "id": "room_wc",
+              "name": "Guest WC"
+            },
+            {
+              "id": "room_terrace",
+              "name": "Terrace"
+            }
+          ]
+        },
+        {
+          "id": "floor_first",
+          "name": "First floor",
+          "rooms": [
+            {
+              "id": "room_landing",
+              "name": "Landing"
+            },
+            {
+              "id": "room_bedroom",
+              "name": "Bedroom"
+            },
+            {
+              "id": "room_kids",
+              "name": "Kids' room"
+            },
+            {
+              "id": "room_bath",
+              "name": "Bathroom"
+            },
+            {
+              "id": "room_office",
+              "name": "Office"
+            }
+          ]
+        }
+      ],
+      "panels": [
+        {
+          "id": "panel_main",
+          "name": "Main panel",
+          "roomId": "room_utility",
+          "rowCount": 3,
+          "slotsPerRow": 12,
+          "switches": [
+            {
+              "id": "sw_q1",
+              "code": "Q1",
+              "type": "main",
+              "rating": "63 A",
+              "label": "Main switch",
+              "row": 1,
+              "slots": 3,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_spd",
+              "code": "SPD",
+              "type": "other",
+              "rating": "Type 2",
+              "label": "Surge protection",
+              "row": 1,
+              "slots": 1,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_fi1",
+              "code": "FI1",
+              "type": "rcd",
+              "rating": "40 A 30 mA",
+              "label": "RCD ground floor",
+              "row": 1,
+              "slots": 2,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_f1",
+              "code": "F1",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Kitchen sockets",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed001",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets left",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed002",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets right",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed003",
+                  "roomId": "room_kitchen",
+                  "name": "Coffee machine",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f2",
+              "code": "F2",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Dishwasher",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed004",
+                  "roomId": "room_kitchen",
+                  "name": "Dishwasher",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f3",
+              "code": "F3",
+              "type": "breaker",
+              "rating": "3×B16",
+              "label": "Cooktop",
+              "row": 1,
+              "slots": 3,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed005",
+                  "roomId": "room_kitchen",
+                  "name": "Induction cooktop",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f4",
+              "code": "F4",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Oven",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed006",
+                  "roomId": "room_kitchen",
+                  "name": "Oven",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_fi2",
+              "code": "FI2",
+              "type": "rcd",
+              "rating": "40 A 30 mA",
+              "label": "RCD first floor & basement",
+              "row": 2,
+              "slots": 2,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_f5",
+              "code": "F5",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "Ground floor lights",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed007",
+                  "roomId": "room_hall",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed008",
+                  "roomId": "room_kitchen",
+                  "name": "Ceiling spots",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed009",
+                  "roomId": "room_living",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed010",
+                  "roomId": "room_dining",
+                  "name": "Pendant over table",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed011",
+                  "roomId": "room_wc",
+                  "name": "Mirror light",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f6",
+              "code": "F6",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Living & dining sockets",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed012",
+                  "roomId": "room_living",
+                  "name": "TV wall sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed013",
+                  "roomId": "room_living",
+                  "name": "Sofa sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed014",
+                  "roomId": "room_dining",
+                  "name": "Sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed015",
+                  "roomId": "room_hall",
+                  "name": "Sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f7",
+              "code": "F7",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Terrace",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed016",
+                  "roomId": "room_terrace",
+                  "name": "Outdoor socket",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed017",
+                  "roomId": "room_terrace",
+                  "name": "Wall lights",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f8",
+              "code": "F8",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "First floor lights",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed018",
+                  "roomId": "room_landing",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed019",
+                  "roomId": "room_bedroom",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed020",
+                  "roomId": "room_kids",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed021",
+                  "roomId": "room_office",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f9",
+              "code": "F9",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Bedroom & kids' sockets",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed022",
+                  "roomId": "room_bedroom",
+                  "name": "Bedside sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed023",
+                  "roomId": "room_kids",
+                  "name": "Sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f10",
+              "code": "F10",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Bathroom",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed024",
+                  "roomId": "room_bath",
+                  "name": "Mirror light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed025",
+                  "roomId": "room_bath",
+                  "name": "Ceiling spots",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed026",
+                  "roomId": "room_bath",
+                  "name": "Sockets by the sink",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed027",
+                  "roomId": "room_bath",
+                  "name": "Towel heater",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f11",
+              "code": "F11",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Office",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed028",
+                  "roomId": "room_office",
+                  "name": "Desk sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed029",
+                  "roomId": "room_office",
+                  "name": "Printer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f12",
+              "code": "F12",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Washing machine",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed030",
+                  "roomId": "room_laundry",
+                  "name": "Washing machine",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f13",
+              "code": "F13",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Dryer",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed031",
+                  "roomId": "room_laundry",
+                  "name": "Dryer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f14",
+              "code": "F14",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "Basement lights",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed032",
+                  "roomId": "room_utility",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed033",
+                  "roomId": "room_laundry",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed034",
+                  "roomId": "room_workshop",
+                  "name": "Strip lights",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f15",
+              "code": "F15",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Workshop sockets",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": [
+                {
+                  "id": "thing_seed035",
+                  "roomId": "room_workshop",
+                  "name": "Workbench sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed036",
+                  "roomId": "room_workshop",
+                  "name": "Freezer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f16",
+              "code": "F16",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Heating",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed037",
+                  "roomId": "room_utility",
+                  "name": "Heat pump controller",
+                  "kind": "appliance"
+                },
+                {
+                  "id": "thing_seed038",
+                  "roomId": "room_utility",
+                  "name": "Circulation pump",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f17",
+              "code": "F17",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Network cabinet",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed039",
+                  "roomId": "room_utility",
+                  "name": "Network cabinet sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f18",
+              "code": "F18",
+              "type": "breaker",
+              "rating": "B6",
+              "label": "Doorbell & smoke detectors",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed040",
+                  "roomId": "room_hall",
+                  "name": "Doorbell transformer",
+                  "kind": "appliance"
+                },
+                {
+                  "id": "thing_seed041",
+                  "roomId": "room_landing",
+                  "name": "Smoke detector base",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f19",
+              "code": "F19",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Spare",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2",
+              "things": []
+            }
+          ]
+        },
+        {
+          "id": "panel_garage",
+          "name": "Garage",
+          "roomId": "room_utility",
+          "rowCount": 5,
+          "slotsPerRow": 12,
+          "switches": [
+            {
+              "id": "sw_q1_garage",
+              "code": "Q1",
+              "type": "main",
+              "rating": "63 A",
+              "label": "",
+              "row": 1,
+              "slots": 3,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_spd_garage",
+              "code": "SPD",
+              "type": "other",
+              "rating": "Type 2",
+              "label": "",
+              "row": 1,
+              "slots": 1,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_fi1_garage",
+              "code": "FI1",
+              "type": "rcd",
+              "rating": "40 A 30 mA",
+              "label": "",
+              "row": 1,
+              "slots": 2,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_f1_garage",
+              "code": "F1",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1_garage",
+              "things": [
+                {
+                  "id": "thing_seed001_garage",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets left",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed002_garage",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets right",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed003_garage",
+                  "roomId": "room_kitchen",
+                  "name": "Coffee machine",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f2_garage",
+              "code": "F2",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1_garage",
+              "things": [
+                {
+                  "id": "thing_seed004_garage",
+                  "roomId": "room_kitchen",
+                  "name": "Dishwasher",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f3_garage",
+              "code": "F3",
+              "type": "breaker",
+              "rating": "3×B16",
+              "label": "",
+              "row": 1,
+              "slots": 3,
+              "rcdId": "sw_fi1_garage",
+              "things": [
+                {
+                  "id": "thing_seed005_garage",
+                  "roomId": "room_kitchen",
+                  "name": "Induction cooktop",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f4_garage",
+              "code": "F4",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1_garage",
+              "things": [
+                {
+                  "id": "thing_seed006_garage",
+                  "roomId": "room_kitchen",
+                  "name": "Oven",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_fi2_garage",
+              "code": "FI2",
+              "type": "rcd",
+              "rating": "40 A 30 mA",
+              "label": "",
+              "row": 2,
+              "slots": 2,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_f5_garage",
+              "code": "F5",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1_garage",
+              "things": [
+                {
+                  "id": "thing_seed007_garage",
+                  "roomId": "room_hall",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed008_garage",
+                  "roomId": "room_kitchen",
+                  "name": "Ceiling spots",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed009_garage",
+                  "roomId": "room_living",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed010_garage",
+                  "roomId": "room_dining",
+                  "name": "Pendant over table",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed011_garage",
+                  "roomId": "room_wc",
+                  "name": "Mirror light",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f6_garage",
+              "code": "F6",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1_garage",
+              "things": [
+                {
+                  "id": "thing_seed012_garage",
+                  "roomId": "room_living",
+                  "name": "TV wall sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed013_garage",
+                  "roomId": "room_living",
+                  "name": "Sofa sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed014_garage",
+                  "roomId": "room_dining",
+                  "name": "Sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed015_garage",
+                  "roomId": "room_hall",
+                  "name": "Sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f7_garage",
+              "code": "F7",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi1_garage",
+              "things": [
+                {
+                  "id": "thing_seed016_garage",
+                  "roomId": "room_terrace",
+                  "name": "Outdoor socket",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed017_garage",
+                  "roomId": "room_terrace",
+                  "name": "Wall lights",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f8_garage",
+              "code": "F8",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": [
+                {
+                  "id": "thing_seed018_garage",
+                  "roomId": "room_landing",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed019_garage",
+                  "roomId": "room_bedroom",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed020_garage",
+                  "roomId": "room_kids",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed021_garage",
+                  "roomId": "room_office",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f9_garage",
+              "code": "F9",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": [
+                {
+                  "id": "thing_seed022_garage",
+                  "roomId": "room_bedroom",
+                  "name": "Bedside sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed023_garage",
+                  "roomId": "room_kids",
+                  "name": "Sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f10_garage",
+              "code": "F10",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": [
+                {
+                  "id": "thing_seed024_garage",
+                  "roomId": "room_bath",
+                  "name": "Mirror light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed025_garage",
+                  "roomId": "room_bath",
+                  "name": "Ceiling spots",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed026_garage",
+                  "roomId": "room_bath",
+                  "name": "Sockets by the sink",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed027_garage",
+                  "roomId": "room_bath",
+                  "name": "Towel heater",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f11_garage",
+              "code": "F11",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 2,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": [
+                {
+                  "id": "thing_seed028_garage",
+                  "roomId": "room_office",
+                  "name": "Desk sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed029_garage",
+                  "roomId": "room_office",
+                  "name": "Printer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f12_garage",
+              "code": "F12",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": [
+                {
+                  "id": "thing_seed030_garage",
+                  "roomId": "room_laundry",
+                  "name": "Washing machine",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f13_garage",
+              "code": "F13",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": [
+                {
+                  "id": "thing_seed031_garage",
+                  "roomId": "room_laundry",
+                  "name": "Dryer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f14_garage",
+              "code": "F14",
+              "type": "breaker",
+              "rating": "B10",
+              "label": "",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": [
+                {
+                  "id": "thing_seed032_garage",
+                  "roomId": "room_utility",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed033_garage",
+                  "roomId": "room_laundry",
+                  "name": "Ceiling light",
+                  "kind": "light"
+                },
+                {
+                  "id": "thing_seed034_garage",
+                  "roomId": "room_workshop",
+                  "name": "Strip lights",
+                  "kind": "light"
+                }
+              ]
+            },
+            {
+              "id": "sw_f15_garage",
+              "code": "F15",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": [
+                {
+                  "id": "thing_seed035_garage",
+                  "roomId": "room_workshop",
+                  "name": "Workbench sockets",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed036_garage",
+                  "roomId": "room_workshop",
+                  "name": "Freezer",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f16_garage",
+              "code": "F16",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed037_garage",
+                  "roomId": "room_utility",
+                  "name": "Heat pump controller",
+                  "kind": "appliance"
+                },
+                {
+                  "id": "thing_seed038_garage",
+                  "roomId": "room_utility",
+                  "name": "Circulation pump",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f17_garage",
+              "code": "F17",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed039_garage",
+                  "roomId": "room_utility",
+                  "name": "Network cabinet sockets",
+                  "kind": "socket"
+                }
+              ]
+            },
+            {
+              "id": "sw_f18_garage",
+              "code": "F18",
+              "type": "breaker",
+              "rating": "B6",
+              "label": "",
+              "row": 3,
+              "slots": 1,
+              "rcdId": null,
+              "things": [
+                {
+                  "id": "thing_seed040_garage",
+                  "roomId": "room_hall",
+                  "name": "Doorbell transformer",
+                  "kind": "appliance"
+                },
+                {
+                  "id": "thing_seed041_garage",
+                  "roomId": "room_landing",
+                  "name": "Smoke detector base",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f19_garage",
+              "code": "F19",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "",
+              "row": 3,
+              "slots": 1,
+              "rcdId": "sw_fi2_garage",
+              "things": []
+            }
+          ]
+        }
+      ],
+      "cabinets": [
+        {
+          "id": "cab_main",
+          "name": "Network cabinet",
+          "roomId": "room_utility",
+          "portCount": 24,
+          "ports": [
+            {
+              "n": 1,
+              "roomId": "room_living",
+              "jack": "TV wall left",
+              "device": "TV",
+              "poe": false
+            },
+            {
+              "n": 2,
+              "roomId": "room_living",
+              "jack": "TV wall right",
+              "device": "Game console",
+              "poe": false
+            },
+            {
+              "n": 3,
+              "roomId": "room_living",
+              "jack": "Ceiling",
+              "device": "Wi-Fi access point",
+              "poe": true
+            },
+            {
+              "n": 4,
+              "roomId": "room_office",
+              "jack": "Desk left",
+              "device": "Desktop PC",
+              "poe": false
+            },
+            {
+              "n": 5,
+              "roomId": "room_office",
+              "jack": "Desk right",
+              "device": "Docking station",
+              "poe": false
+            },
+            {
+              "n": 6,
+              "roomId": "room_office",
+              "jack": "Window",
+              "device": "Printer",
+              "poe": false
+            },
+            {
+              "n": 7,
+              "roomId": "room_bedroom",
+              "jack": "Bedside",
+              "device": "",
+              "poe": false
+            },
+            {
+              "n": 8,
+              "roomId": "room_kids",
+              "jack": "Desk",
+              "device": "Laptop dock",
+              "poe": false
+            },
+            {
+              "n": 9,
+              "roomId": "room_landing",
+              "jack": "Ceiling",
+              "device": "Wi-Fi access point",
+              "poe": true
+            },
+            {
+              "n": 10,
+              "roomId": "room_kitchen",
+              "jack": "Counter",
+              "device": "Smart speaker",
+              "poe": false
+            },
+            {
+              "n": 11,
+              "roomId": "room_terrace",
+              "jack": "Eaves",
+              "device": "Camera garden",
+              "poe": true
+            },
+            {
+              "n": 12,
+              "roomId": "room_hall",
+              "jack": "Front door",
+              "device": "Video doorbell",
+              "poe": true
+            },
+            {
+              "n": 13,
+              "roomId": "room_workshop",
+              "jack": "Workbench",
+              "device": "",
+              "poe": false
+            },
+            {
+              "n": 14,
+              "roomId": "room_utility",
+              "jack": "Heat pump",
+              "device": "Heat pump gateway",
+              "poe": false
+            }
+          ]
+        }
+      ]
+    },
+    "switches": [
+      {
+        "id": "sw_q1",
+        "position": "Main panel, top row, far left.",
+        "feeds": "Main switch",
+        "fromFirst": ""
+      },
+      {
+        "id": "sw_spd",
+        "position": "Main panel, top row, 2nd from the left.",
+        "feeds": "Surge protection",
+        "fromFirst": "right next to it on the right"
+      },
+      {
+        "id": "sw_fi1",
+        "position": "Main panel, top row, 3rd from the left.",
+        "feeds": "RCD ground floor",
+        "fromFirst": "2 to the right"
+      },
+      {
+        "id": "sw_f1",
+        "position": "Main panel, top row, 4th from the left.",
+        "feeds": "Kitchen sockets",
+        "fromFirst": "3 to the right"
+      },
+      {
+        "id": "sw_f2",
+        "position": "Main panel, top row, 3rd from the right.",
+        "feeds": "Dishwasher",
+        "fromFirst": "4 to the right"
+      },
+      {
+        "id": "sw_f3",
+        "position": "Main panel, top row, 2nd from the right.",
+        "feeds": "Cooktop",
+        "fromFirst": "5 to the right"
+      },
+      {
+        "id": "sw_f4",
+        "position": "Main panel, top row, far right.",
+        "feeds": "Oven",
+        "fromFirst": "6 to the right"
+      },
+      {
+        "id": "sw_fi2",
+        "position": "Main panel, middle row, far left.",
+        "feeds": "RCD first floor & basement",
+        "fromFirst": "middle row, far left"
+      },
+      {
+        "id": "sw_f5",
+        "position": "Main panel, middle row, 2nd from the left.",
+        "feeds": "Ground floor lights",
+        "fromFirst": "middle row, 2nd from the left"
+      },
+      {
+        "id": "sw_f6",
+        "position": "Main panel, middle row, 3rd from the left.",
+        "feeds": "Living & dining sockets",
+        "fromFirst": "middle row, 3rd from the left"
+      },
+      {
+        "id": "sw_f7",
+        "position": "Main panel, middle row, 4th from the left.",
+        "feeds": "Terrace",
+        "fromFirst": "middle row, 4th from the left"
+      },
+      {
+        "id": "sw_f8",
+        "position": "Main panel, middle row, 4th from the right.",
+        "feeds": "First floor lights",
+        "fromFirst": "middle row, 4th from the right"
+      },
+      {
+        "id": "sw_f9",
+        "position": "Main panel, middle row, 3rd from the right.",
+        "feeds": "Bedroom & kids' sockets",
+        "fromFirst": "middle row, 3rd from the right"
+      },
+      {
+        "id": "sw_f10",
+        "position": "Main panel, middle row, 2nd from the right.",
+        "feeds": "Bathroom",
+        "fromFirst": "middle row, 2nd from the right"
+      },
+      {
+        "id": "sw_f11",
+        "position": "Main panel, middle row, far right.",
+        "feeds": "Office",
+        "fromFirst": "middle row, far right"
+      },
+      {
+        "id": "sw_f12",
+        "position": "Main panel, bottom row, far left.",
+        "feeds": "Washing machine",
+        "fromFirst": "bottom row, far left"
+      },
+      {
+        "id": "sw_f13",
+        "position": "Main panel, bottom row, 2nd from the left.",
+        "feeds": "Dryer",
+        "fromFirst": "bottom row, 2nd from the left"
+      },
+      {
+        "id": "sw_f14",
+        "position": "Main panel, bottom row, 3rd from the left.",
+        "feeds": "Basement lights",
+        "fromFirst": "bottom row, 3rd from the left"
+      },
+      {
+        "id": "sw_f15",
+        "position": "Main panel, bottom row, 4th from the left.",
+        "feeds": "Workshop sockets",
+        "fromFirst": "bottom row, 4th from the left"
+      },
+      {
+        "id": "sw_f16",
+        "position": "Main panel, bottom row, 4th from the right.",
+        "feeds": "Heating",
+        "fromFirst": "bottom row, 4th from the right"
+      },
+      {
+        "id": "sw_f17",
+        "position": "Main panel, bottom row, 3rd from the right.",
+        "feeds": "Network cabinet",
+        "fromFirst": "bottom row, 3rd from the right"
+      },
+      {
+        "id": "sw_f18",
+        "position": "Main panel, bottom row, 2nd from the right.",
+        "feeds": "Doorbell & smoke detectors",
+        "fromFirst": "bottom row, 2nd from the right"
+      },
+      {
+        "id": "sw_f19",
+        "position": "Main panel, bottom row, far right.",
+        "feeds": "Spare",
+        "fromFirst": "bottom row, far right"
+      },
+      {
+        "id": "sw_q1_garage",
+        "position": "Garage, row 1 of 5, far left.",
+        "feeds": "",
+        "fromFirst": ""
+      },
+      {
+        "id": "sw_spd_garage",
+        "position": "Garage, row 1 of 5, 2nd from the left.",
+        "feeds": "",
+        "fromFirst": "right next to it on the right"
+      },
+      {
+        "id": "sw_fi1_garage",
+        "position": "Garage, row 1 of 5, 3rd from the left.",
+        "feeds": "",
+        "fromFirst": "2 to the right"
+      },
+      {
+        "id": "sw_f1_garage",
+        "position": "Garage, row 1 of 5, 4th from the left.",
+        "feeds": "Counter sockets left, Counter sockets right and Coffee machine",
+        "fromFirst": "3 to the right"
+      },
+      {
+        "id": "sw_f2_garage",
+        "position": "Garage, row 1 of 5, 3rd from the right.",
+        "feeds": "Dishwasher",
+        "fromFirst": "4 to the right"
+      },
+      {
+        "id": "sw_f3_garage",
+        "position": "Garage, row 1 of 5, 2nd from the right.",
+        "feeds": "Induction cooktop",
+        "fromFirst": "5 to the right"
+      },
+      {
+        "id": "sw_f4_garage",
+        "position": "Garage, row 1 of 5, far right.",
+        "feeds": "Oven",
+        "fromFirst": "6 to the right"
+      },
+      {
+        "id": "sw_fi2_garage",
+        "position": "Garage, row 2 of 5, far left.",
+        "feeds": "",
+        "fromFirst": "row 2 of 5, far left"
+      },
+      {
+        "id": "sw_f5_garage",
+        "position": "Garage, row 2 of 5, 2nd from the left.",
+        "feeds": "Ceiling light, Ceiling spots and 3 more",
+        "fromFirst": "row 2 of 5, 2nd from the left"
+      },
+      {
+        "id": "sw_f6_garage",
+        "position": "Garage, row 2 of 5, 3rd from the left.",
+        "feeds": "TV wall sockets, Sofa sockets and 2 more",
+        "fromFirst": "row 2 of 5, 3rd from the left"
+      },
+      {
+        "id": "sw_f7_garage",
+        "position": "Garage, row 2 of 5, 4th from the left.",
+        "feeds": "Outdoor socket and Wall lights",
+        "fromFirst": "row 2 of 5, 4th from the left"
+      },
+      {
+        "id": "sw_f8_garage",
+        "position": "Garage, row 2 of 5, 4th from the right.",
+        "feeds": "Ceiling light, Ceiling light and 2 more",
+        "fromFirst": "row 2 of 5, 4th from the right"
+      },
+      {
+        "id": "sw_f9_garage",
+        "position": "Garage, row 2 of 5, 3rd from the right.",
+        "feeds": "Bedside sockets and Sockets",
+        "fromFirst": "row 2 of 5, 3rd from the right"
+      },
+      {
+        "id": "sw_f10_garage",
+        "position": "Garage, row 2 of 5, 2nd from the right.",
+        "feeds": "Mirror light, Ceiling spots and 2 more",
+        "fromFirst": "row 2 of 5, 2nd from the right"
+      },
+      {
+        "id": "sw_f11_garage",
+        "position": "Garage, row 2 of 5, far right.",
+        "feeds": "Desk sockets and Printer",
+        "fromFirst": "row 2 of 5, far right"
+      },
+      {
+        "id": "sw_f12_garage",
+        "position": "Garage, row 3 of 5, far left.",
+        "feeds": "Washing machine",
+        "fromFirst": "row 3 of 5, far left"
+      },
+      {
+        "id": "sw_f13_garage",
+        "position": "Garage, row 3 of 5, 2nd from the left.",
+        "feeds": "Dryer",
+        "fromFirst": "row 3 of 5, 2nd from the left"
+      },
+      {
+        "id": "sw_f14_garage",
+        "position": "Garage, row 3 of 5, 3rd from the left.",
+        "feeds": "Ceiling light, Ceiling light and Strip lights",
+        "fromFirst": "row 3 of 5, 3rd from the left"
+      },
+      {
+        "id": "sw_f15_garage",
+        "position": "Garage, row 3 of 5, 4th from the left.",
+        "feeds": "Workbench sockets and Freezer",
+        "fromFirst": "row 3 of 5, 4th from the left"
+      },
+      {
+        "id": "sw_f16_garage",
+        "position": "Garage, row 3 of 5, 4th from the right.",
+        "feeds": "Heat pump controller and Circulation pump",
+        "fromFirst": "row 3 of 5, 4th from the right"
+      },
+      {
+        "id": "sw_f17_garage",
+        "position": "Garage, row 3 of 5, 3rd from the right.",
+        "feeds": "Network cabinet sockets",
+        "fromFirst": "row 3 of 5, 3rd from the right"
+      },
+      {
+        "id": "sw_f18_garage",
+        "position": "Garage, row 3 of 5, 2nd from the right.",
+        "feeds": "Doorbell transformer and Smoke detector base",
+        "fromFirst": "row 3 of 5, 2nd from the right"
+      },
+      {
+        "id": "sw_f19_garage",
+        "position": "Garage, row 3 of 5, far right.",
+        "feeds": "",
+        "fromFirst": "row 3 of 5, far right"
+      }
+    ]
+  }
+]

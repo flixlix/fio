@@ -1,0 +1,19 @@
+import type { PanelIndex, PanelSwitch } from "./site-types"
+
+export const SPARE_LABEL = "Spare"
+
+export function unmappedSwitches(panel: PanelIndex): PanelSwitch[] {
+  return panel.switches.filter(
+    (sw) => sw.type === "breaker" && sw.things.length === 0 && sw.label === ""
+  )
+}
+
+export function nextUnmapped(
+  panel: PanelIndex,
+  from: PanelSwitch
+): PanelSwitch | null {
+  const at = (sw: PanelSwitch) => panel.switches.indexOf(sw)
+  const left = unmappedSwitches(panel).filter((sw) => sw.id !== from.id)
+  const start = panel.switches.findIndex((sw) => sw.id === from.id)
+  return left.find((sw) => at(sw) > start) ?? left[0] ?? null
+}
