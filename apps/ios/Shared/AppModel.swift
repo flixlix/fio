@@ -66,7 +66,7 @@ enum AppDependencies {
 final class AppModel {
     let repository: any SiteRepository
     let usesSingleStack: Bool
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
 
     var sites: [SiteSummary] = []
     var siteID: SiteID?
@@ -83,6 +83,8 @@ final class AppModel {
     var notice: String?
     var flow: Flow?
     var showsLabels = false
+    var showsSites = false
+    var siteProblem: String?
 
     init(repository: any SiteRepository, usesSingleStack: Bool = false, defaults: UserDefaults = .standard) {
         self.repository = repository
@@ -208,7 +210,7 @@ final class AppModel {
         defaults.set(data, forKey: StorageKeys.printed(site.id))
     }
 
-    private func resetNavigation() {
+    func resetNavigation() {
         findPath = []
         panelPath = []
         roomsPath = []

@@ -4,6 +4,7 @@ public protocol SiteRepository: Sendable {
     func list() async throws -> [SiteSummary]
     func get(_ id: SiteID) async throws -> Site?
     func save(_ site: Site) async throws -> Site
+    func remove(_ id: SiteID) async throws
 }
 
 public actor InMemorySiteRepository: SiteRepository {
