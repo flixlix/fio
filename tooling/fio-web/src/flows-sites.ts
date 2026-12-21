@@ -20,7 +20,9 @@ export const siteFlows: readonly Flow[] = [
       await openMenu(page, seedName)
       await capture("site-menu")
       await page.getByRole("menuitem", { name: "Rename" }).click()
-      await page.getByLabel("Name").fill(newName)
+      await page
+        .getByRole("textbox", { name: "Name", exact: true })
+        .fill(newName)
       await page.getByRole("button", { name: "Save" }).click()
       await page.getByRole("link", { name: new RegExp(newName, "u") }).waitFor()
       await capture("site-renamed")
