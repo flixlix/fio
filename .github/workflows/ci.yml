@@ -90,6 +90,18 @@ jobs:
           path: node_modules/.vite/task-cache
           key: vite-task-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+  gate:
+    name: Check and test
+    needs: [check, test]
+    if: always() && (github.event_name == 'push' || github.event.action != 'closed')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require lint and both test shards
+        env:
+          CHECK: ${{ needs.check.result }}
+          TEST: ${{ needs.test.result }}
+        run: test "$CHECK" = success && test "$TEST" = success
+
   preview:
     name: Preview
     if: >-
