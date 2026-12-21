@@ -14,7 +14,7 @@ pnpm fio-web changed --base origin/main --publish
 ```
 
 - **Refuse**: fix the cause and run it again. Never open or update a PR on a Refuse.
-- **Accept**: paste the evidence block it prints, as printed. It shows the one or two screens that changed most and folds the other changed screens into a collapsed `<details>`.
+- **Accept**: paste the evidence block it prints, as printed. It shows the one or two screens that changed most, cropped to the change, and lists the other changed screens by name. Images go to the R2 bucket `fio-evidence`, so `--publish` needs `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
 
 For any other change, the evidence is the test or command that failed before and passes now.
 
@@ -37,14 +37,7 @@ The PR title and every commit message use Conventional Commits: `type(scope): su
 | ---------- | -------- | -------- |
 | phone /s/x | ![](...) | ![](...) |
 
-<details>
-<summary>3 more changed screens</summary>
-
-|              | Before   | After    |
-| ------------ | -------- | -------- |
-| desktop /s/x | ![](...) | ![](...) |
-
-</details>
+Also changed (3 screens): desktop /s/x, phone dark /s/x, desktop dark /s/x
 
 console 0 · requests 0 · overflow 0 · layout shift 0 · a11y 0 · 14 screens unchanged
 
@@ -81,6 +74,6 @@ packages/db/
 
 - No preamble. Drop any sentence that a visual already says.
 - Evidence shows only the screens that changed; give the unchanged ones as a count.
-- At most two screenshots stay visible: the main change. Every other verification screenshot goes inside `<details>`, closed by default. The verdict and the summary line stay outside it.
+- At most two before/after pairs: the main change. Other changed screens are named, not shown.
 - One-way doors are migrations, data deletes, public URLs, auth and anything already shipped. Name it and say why.
 - Use the domain words from GLOSSARY.md: site, panel, switch, breaker, RCD, thing, cabinet, port, share link.
