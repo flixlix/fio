@@ -52,4 +52,19 @@ import Testing
         #expect(m.index == nil)
         #expect(m.showsSites == false)
     }
+
+    @Test func anEmptyAppStartsSetup() async {
+        let m = make([])
+        await m.start()
+        #expect(m.flow == .setup(nil))
+    }
+
+    @Test func tryingTheExampleOpensIt() async {
+        let m = make([])
+        await m.start()
+        await m.addExample()
+        #expect(m.sites.map(\.id) == [SeedData.homeID])
+        #expect(m.siteID == SeedData.homeID)
+        #expect(m.flow == nil)
+    }
 }

@@ -18,8 +18,11 @@ struct FlowView: View {
     var body: some View {
         Group {
             if showsIntro {
-                IntroView { withAnimation(.fioSettle) { introDone = true } }
-                    .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
+                IntroView(
+                    onReady: { withAnimation(.fioSettle) { introDone = true } },
+                    onExample: { Task { await model.addExample() } }
+                )
+                .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
             } else if let editor {
                 NavigationStack(path: $navigator.path) {
                     root
