@@ -35,14 +35,14 @@ function whereText(index: SiteIndex, panel: PanelIndex, m: PanelSwitch) {
     : `${capitalize(where)}.`
 }
 
-function alsoOff(m: PanelSwitch, result: SearchResult) {
-  return m.things.filter(
-    (p) => !result.hits.some((h) => h.room === p.room && h.name === p.name)
-  )
-}
-
 function AlsoOff({ m, result }: { m: PanelSwitch; result: SearchResult }) {
-  const others = useMemo(() => alsoOff(m, result), [m, result])
+  const others = useMemo(
+    () =>
+      m.things.filter(
+        (p) => !result.hits.some((h) => h.room === p.room && h.name === p.name)
+      ),
+    [m, result]
+  )
   if (result.hits.length === 0) return null
   if (others.length === 0) {
     return <p className="text-muted-foreground">Nothing else is on {m.code}.</p>

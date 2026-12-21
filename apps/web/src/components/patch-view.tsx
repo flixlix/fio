@@ -15,10 +15,6 @@ function isUsed(port: PortView | null) {
   return port !== null && (port.device !== "" || port.room !== "")
 }
 
-function portLabel(n: number, port: PortView | null) {
-  return port ? `Port ${n}, ${port.room} ${port.jack}` : `Port ${n}, spare`
-}
-
 function PortFace({
   n,
   port,
@@ -82,7 +78,9 @@ function PortCell({
   return (
     <ItemLink
       itemKey={key}
-      aria-label={portLabel(n, port)}
+      aria-label={
+        port ? `Port ${n}, ${port.room} ${port.jack}` : `Port ${n}, spare`
+      }
       aria-current={isSelected}
       className={cn(
         PORT,

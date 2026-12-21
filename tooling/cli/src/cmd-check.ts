@@ -76,17 +76,11 @@ export const validate: Command = {
   },
 }
 
-const schemas = {
-  ops: opsSchema,
-  site: siteSchema,
-  scenario: scenarioSchema,
-} as const
-
-type SchemaName = keyof typeof schemas
-
-function isSchemaName(name: string): name is SchemaName {
-  return Object.hasOwn(schemas, name)
-}
+const schemas = new Map<string, z.ZodType>([
+  ["ops", opsSchema],
+  ["site", siteSchema],
+  ["scenario", scenarioSchema],
+])
 
 const variantSchema = z.object({
   properties: z.record(
@@ -126,12 +120,13 @@ export const schema: Command = {
   run: async ({ args }) => {
     await Promise.resolve()
     const name = args[0] ?? ""
-    if (!isSchemaName(name)) {
+    const chosen = schemas.get(name)
+    if (!chosen) {
       throw usageError(`Unknown schema "${name}"`, [
         "Use ops, site or scenario.",
       ])
     }
-    const json = z.toJSONSchema(schemas[name], {
+    const json = z.toJSONSchema(chosen, {
       io: "input",
       unrepresentable: "any",
     })

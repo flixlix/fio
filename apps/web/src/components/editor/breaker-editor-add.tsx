@@ -11,15 +11,13 @@ import { KindToggle } from "./breaker-editor-thing"
 import { splitList } from "./fields-text"
 import { RoomPicker } from "./room-picker"
 
-function lastRoom(sw: Switch) {
-  return sw.things.at(-1)?.roomId ?? null
-}
-
 function useDraft(sw: Switch) {
   const [name, setName] = React.useState("")
   const [kind, setKind] = React.useState<ThingKind>("socket")
   const [kindTouched, setKindTouched] = React.useState(false)
-  const [roomId, setRoomId] = React.useState<string | null>(() => lastRoom(sw))
+  const [roomId, setRoomId] = React.useState<string | null>(
+    () => sw.things.at(-1)?.roomId ?? null
+  )
   const kindFor = (n: string, many: boolean) =>
     many || !kindTouched ? guessThingKind(n) : kind
   const typeName = (value: string) => {

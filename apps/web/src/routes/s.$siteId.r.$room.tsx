@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
+import { slugify } from "@workspace/core"
 import { useEffect } from "react"
-
-import { slugify } from "@/data/text"
 
 export const Route = createFileRoute("/s/$siteId/r/$room")({
   component: RoomLink,

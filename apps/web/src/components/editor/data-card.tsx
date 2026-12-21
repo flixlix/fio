@@ -38,20 +38,13 @@ import {
 } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
-import { downloadText } from "@/lib/hooks"
+import { downloadSite } from "@/lib/hooks"
 import { getRepository, repositoryMode } from "@/lib/repository"
 
-import { exportFilename } from "./data-card-filename"
 import { LabelsCard } from "./labels-card"
 import { ShareLinksCard } from "./share-links-card"
 
 const ERROR_DETAILS_SHOWN = 3
-
-function importMessage(error: unknown) {
-  return error instanceof ImportError
-    ? [error.message, ...error.details.slice(0, ERROR_DETAILS_SHOWN)].join(" ")
-    : "Couldn't read that file."
-}
 
 async function copySite(site: Site) {
   try {
@@ -75,7 +68,7 @@ function ExportCard({ site }: { site: Site }) {
       <CardContent className="flex flex-wrap gap-2">
         <Button
           onClick={() => {
-            downloadText(exportFilename(site.name), exportSite(site))
+            downloadSite(site)
           }}
         >
           <RiDownload2Line data-icon="inline-start" />
@@ -170,7 +163,14 @@ function ImportCard() {
       setError(null)
       setText("")
     } catch (error_) {
-      setError(importMessage(error_))
+      setError(
+        error_ instanceof ImportError
+          ? [
+              error_.message,
+              ...error_.details.slice(0, ERROR_DETAILS_SHOWN),
+            ].join(" ")
+          : "Couldn't read that file."
+      )
     }
   }
 

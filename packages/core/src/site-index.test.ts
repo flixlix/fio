@@ -4,7 +4,6 @@ import { createMockAssistant } from "./ask"
 import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
-import type { ThingView } from "./site-index"
 import {
   entriesForRoom,
   protectsRange,
@@ -32,16 +31,6 @@ async function answer(site: Site, question: string) {
     createMockAssistant().ask({ question, history: [], site })
   )
   return text
-}
-
-function isKitchenSocket(thing: ThingView) {
-  return thing.room === "Kitchen" && thing.kind === "socket"
-}
-
-function kitchenSocketBreaker(site: Site) {
-  return must(
-    buildSiteIndex(site).breakers.find((m) => m.things.some(isKitchenSocket))
-  )
 }
 
 function siteWithSecondBathroom() {
@@ -176,10 +165,11 @@ describe("mock assistant", () => {
   })
 
   it("names the breaker for the kitchen sockets", async () => {
-    const site = createSeedSite()
-    const breaker = kitchenSocketBreaker(site)
-    const text = await answer(site, "Which breaker for the kitchen sockets?")
-    expect(text).toContain(`Switch off **${breaker.code}**`)
+    const text = await answer(
+      createSeedSite(),
+      "Which breaker for the kitchen sockets?"
+    )
+    expect(text).toContain("Switch off **F1**")
   })
 
   it("lists PoE ports", async () => {

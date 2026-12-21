@@ -78,10 +78,6 @@ export function summaryOf(site: Site): SiteSummary {
   }
 }
 
-function byRecent(a: SiteSummary, b: SiteSummary) {
-  return b.updatedAt.localeCompare(a.updatedAt)
-}
-
 function tryApply(site: Site, ops: Op[]): Site | string {
   try {
     return applyOps(site, ops)
@@ -115,7 +111,9 @@ export function createRepository(
   return {
     list: async () => {
       await tick
-      return store.summaries().toSorted(byRecent)
+      return store
+        .summaries()
+        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     },
     get: async (id) => {
       await tick

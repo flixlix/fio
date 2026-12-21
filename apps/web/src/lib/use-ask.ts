@@ -7,21 +7,14 @@ const assistant = createMockAssistant()
 
 const ids = { next: 0 }
 
+function updateText(id: string, update: (text: string) => string) {
+  return (prev: AskMessage[]) =>
+    prev.map((m) => (m.id === id ? { ...m, text: update(m.text) } : m))
+}
+
 function newId() {
   ids.next += 1
   return `m${ids.next}`
-}
-
-function appendTo(id: string, chunk: string) {
-  return (prev: AskMessage[]) =>
-    prev.map((m) => (m.id === id ? { ...m, text: m.text + chunk } : m))
-}
-
-function markStopped(id: string) {
-  return (prev: AskMessage[]) =>
-    prev.map((m) =>
-      m.id === id && m.text === "" ? { ...m, text: "Stopped." } : m
-    )
 }
 
 export function useAsk(index: SiteIndex) {
@@ -63,10 +56,12 @@ export function useAsk(index: SiteIndex) {
         site: index.site,
         signal: current.signal,
       })) {
-        setMessages(appendTo(answerId, chunk))
+        setMessages(updateText(answerId, (said) => said + chunk))
       }
     } catch {
-      setMessages(markStopped(answerId))
+      setMessages(
+        updateText(answerId, (said) => (said === "" ? "Stopped." : said))
+      )
     } finally {
       setBusy(false)
       controller.current = null

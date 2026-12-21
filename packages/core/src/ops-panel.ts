@@ -1,3 +1,4 @@
+import { canSitBehindRcd } from "./derive"
 import {
   checkRoomRef,
   insert,
@@ -8,7 +9,7 @@ import {
 } from "./op-helpers"
 import { OpError } from "./op-types"
 import type { OpHandlers, OpOf } from "./op-types"
-import type { Panel, Switch } from "./schema"
+import type { Panel } from "./schema"
 
 type PanelOpType =
   | "panel.add"
@@ -70,10 +71,6 @@ function moveSwitch(panel: Panel, op: OpOf<"switch.move">) {
   m.row = row
   panel.switches.splice(slotIndex(panel, row, op.index), 0, m)
   sortSwitches(panel)
-}
-
-function canSitBehindRcd(m: Switch) {
-  return m.type === "breaker" || m.type === "other"
 }
 
 export const panelHandlers: OpHandlers<PanelOpType> = {

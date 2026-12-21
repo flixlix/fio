@@ -1,19 +1,17 @@
-export type JsonObject = Readonly<Record<string, unknown>>
+import { z } from "zod"
 
-function isJsonObject(value: unknown): value is JsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
+const jsonObject = z.record(z.string(), z.unknown()).readonly()
+
+export type JsonObject = z.infer<typeof jsonObject>
 
 export function parseJsonObject(text: string): JsonObject | null {
   try {
-    const value: unknown = JSON.parse(text)
-    return isJsonObject(value) ? value : null
+    return jsonObject.safeParse(JSON.parse(text)).data ?? null
   } catch {
     return null
   }
 }
 
 export function objectField(object: JsonObject, key: string): JsonObject {
-  const value = object[key]
-  return isJsonObject(value) ? value : {}
+  return jsonObject.safeParse(object[key]).data ?? {}
 }

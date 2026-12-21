@@ -47,10 +47,6 @@ function harness(): Harness {
   return { repo, sent, view, sync }
 }
 
-function sentTypes(sent: readonly ApplyOpsInput[]): string[][] {
-  return sent.map((input) => input.ops.map((op) => op.type))
-}
-
 function withLabel(site: Site, index: number, label: string): Site {
   const next = structuredClone(site)
   const sw = must(next.panels[0]?.switches[index])
@@ -84,7 +80,7 @@ describe("site sync", () => {
     const h = harness()
     h.view.site = withLabel(h.view.site, 3, "Shed")
     await h.sync.sync()
-    expect(sentTypes(h.sent)).toStrictEqual([["switch.update"]])
+    expect(h.sent).toMatchObject([{ ops: [{ type: "switch.update" }] }])
     expect(labelOf(await h.repo.get(h.view.site.id), 3)).toBe("Shed")
   })
 

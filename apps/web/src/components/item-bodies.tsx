@@ -8,13 +8,13 @@ import type { ReactNode } from "react"
 
 import { ItemLink } from "@/components/item-link"
 import { KindIcon } from "@/components/kind-icon"
+import { lowerFirst } from "@workspace/core"
 import type {
   PanelSwitch,
   PortView,
   SiteItem,
   ThingView,
 } from "@workspace/core"
-import { lowerFirst } from "@/data/text"
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

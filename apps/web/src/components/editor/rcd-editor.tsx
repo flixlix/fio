@@ -1,4 +1,5 @@
 import * as React from "react"
+import { canSitBehindRcd } from "@workspace/core"
 import type { Switch } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -30,15 +31,11 @@ function moveFocus(e: React.KeyboardEvent<HTMLButtonElement>) {
   }
 }
 
-function isAssignable(m: Switch) {
-  return m.type === "breaker" || m.type === "other"
-}
-
 function RcdBoard({ panel, activeRcd, tones }: RcdContext) {
   const { run } = useEditor()
   const activeId = activeRcd?.id ?? null
   const toggle = (m: Switch) => {
-    if (activeId === null || !isAssignable(m)) return
+    if (activeId === null || !canSitBehindRcd(m)) return
     run({
       type: "rcd.assign",
       panelId: panel.id,
@@ -92,7 +89,7 @@ export function RcdEditor({
   const ctx: RcdContext = {
     panel,
     rcds,
-    assignable: panel.switches.filter((m) => isAssignable(m)),
+    assignable: panel.switches.filter((m) => canSitBehindRcd(m)),
     activeRcd: rcds.find((r) => r.id === active) ?? rcds[0] ?? null,
     tones: rcdToneMap(panel),
   }

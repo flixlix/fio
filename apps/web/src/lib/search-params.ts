@@ -8,12 +8,6 @@ export function hasText(value?: string) {
   return (value ?? "") !== ""
 }
 
-function withoutNulls(values: object) {
-  return Object.fromEntries(
-    Object.entries(values).filter(([, value]) => (value ?? null) !== null)
-  )
-}
-
 function validEntries(schema: z.ZodObject, raw: Record<string, unknown>) {
   const loose = schema.partial()
   return Object.fromEntries(
@@ -33,5 +27,11 @@ export function patchSearch<S extends z.ZodObject>(
   prev: z.output<S>,
   patch: SearchPatch<z.output<S>>
 ): z.output<S> {
-  return schema.parse(withoutNulls({ ...prev, ...patch }))
+  return schema.parse(
+    Object.fromEntries(
+      Object.entries({ ...prev, ...patch }).filter(
+        ([, value]) => (value ?? null) !== null
+      )
+    )
+  )
 }

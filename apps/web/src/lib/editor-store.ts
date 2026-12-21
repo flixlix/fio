@@ -27,10 +27,6 @@ export type EditorStore = {
 
 type MergeMark = { key: string; at: number }
 
-function continues(last: MergeMark | null, key: string | null, at: number) {
-  return key !== null && last?.key === key && at - last.at < MERGE_WINDOW_MS
-}
-
 function pushed(state: EditorState, site: Site, merging: boolean) {
   return {
     site,
@@ -64,10 +60,6 @@ function redone(state: EditorState): EditorState | null {
   }
 }
 
-function toList(ops: Op | Op[]) {
-  return Array.isArray(ops) ? ops : [ops]
-}
-
 export function createEditorStore(
   initial: Site,
   now: () => number = () => Date.now()
@@ -83,7 +75,11 @@ export function createEditorStore(
   }
   const push = (site: Site, merge: string | null) => {
     const at = now()
-    const merging = state.past.length > 0 && continues(lastMerge, merge, at)
+    const merging =
+      state.past.length > 0 &&
+      merge !== null &&
+      lastMerge?.key === merge &&
+      at - lastMerge.at < MERGE_WINDOW_MS
     lastMerge = merge === null ? null : { key: merge, at }
     set(pushed(state, site, merging))
   }
@@ -100,7 +96,7 @@ export function createEditorStore(
       }
     },
     dispatch(ops, options = {}) {
-      const list = toList(ops)
+      const list = Array.isArray(ops) ? ops : [ops]
       if (list.length === 0) return state.site
       const next = applyOps(state.site, list)
       push(next, options.merge ?? null)

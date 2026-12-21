@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { newCabinet, newPanel, newSite } from "./actions"
 import { compareCodes, defaultSlots } from "./codes"
+import { canSitBehindRcd } from "./derive"
 import { createId } from "./ids"
 import { ImportError, parseSite } from "./parse"
 import { limits, switchTypes, thingKinds } from "./schema"
@@ -52,11 +53,16 @@ const prototypeFloorSchema = z.object({
 const prototypeSchema = z.object({
   site: z
     .object({
-      name: z.string().optional(),
+      name: z
+        .string()
+        .optional()
+        .transform((name = "") =>
+          name.trim() === "" ? "Imported home" : name
+        ),
       portCount: z.coerce.number().optional(),
       floors: z.array(prototypeFloorSchema).optional(),
     })
-    .optional(),
+    .prefault({}),
   modules: z.array(prototypeSwitchSchema).optional(),
   ports: z.array(prototypePortSchema).optional(),
 })
@@ -168,8 +174,7 @@ function linkRcds(source: PrototypeSwitch[], switches: Switch[]) {
   for (const [i, m] of source.entries()) {
     const sw = switches[i]
     const rcd = typeof m.rcd === "string" ? idMap.get(m.rcd) : null
-    const canLink = sw?.type === "breaker" || sw?.type === "other"
-    if (sw && canLink && rcd?.type === "rcd") sw.rcdId = rcd.id
+    if (sw && canSitBehindRcd(sw) && rcd?.type === "rcd") sw.rcdId = rcd.id
   }
 }
 
@@ -234,18 +239,14 @@ function readPrototype(value: unknown): PrototypeData {
   )
 }
 
-function siteNameOf(name: string): string {
-  return name.trim() === "" ? "Imported home" : name
-}
-
 export function fromPrototype(value: unknown): Site {
   const {
-    site: meta = {},
+    site: meta,
     modules: switches = [],
     ports = [],
   } = readPrototype(value)
-  const { name = "", portCount = 0, floors = [] } = meta
-  const site = newSite(siteNameOf(name), { panel: false, cabinet: false })
+  const { name, portCount = 0, floors = [] } = meta
+  const site = newSite(name, { panel: false, cabinet: false })
   const book = createRoomBook(floors)
   if (switches.length > 0) {
     site.panels.push(convertPanel(switches, book.roomFor))

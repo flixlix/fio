@@ -1,4 +1,4 @@
-import { duplicateSwitchOp } from "@workspace/core"
+import { canSitBehindRcd, duplicateSwitchOp } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -109,7 +109,7 @@ export function SwitchInspector(props: InspectorProps) {
       index,
     })
   }
-  const assignable = sw.type === "breaker" || sw.type === "other"
+  const assignable = canSitBehindRcd(sw)
 
   return (
     <FieldGroup className="gap-5">

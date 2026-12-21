@@ -9,7 +9,8 @@
   "devDependencies": {
     "@types/node": "^26",
     "typescript": "^6.0.2",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "zod": "^4.6.7"
   },
   "exports": {
     "./plugin": "./src/plugin.ts"

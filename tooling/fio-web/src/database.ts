@@ -33,18 +33,16 @@ async function waitForPort(port: number, deadline: number): Promise<void> {
   await waitForPort(port, deadline)
 }
 
-function hasLocalDatabase(root: string) {
-  return existsSync(
-    path.join(root, "packages", "db", "scripts", "dev-server.ts")
-  )
-}
-
 export async function startDatabase(
   root: string,
   dataDir: string,
   log: string
 ): Promise<LocalDatabase | null> {
-  if (!hasLocalDatabase(root)) return null
+  if (
+    !existsSync(path.join(root, "packages", "db", "scripts", "dev-server.ts"))
+  ) {
+    return null
+  }
   const port = await freePort()
   const args = ["--filter", "@workspace/db", "dev:db", String(port), dataDir]
   const db = spawnLogged({ cwd: root, command: "pnpm", args, log })

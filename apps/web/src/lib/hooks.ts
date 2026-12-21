@@ -1,4 +1,6 @@
 import * as React from "react"
+import { exportSite, slugify } from "@workspace/core"
+import type { Site } from "@workspace/core"
 
 const REVOKE_DELAY_MS = 1000
 const nonTextInputs = new Set([
@@ -38,29 +40,17 @@ export function isMod(event: KeyboardEvent | React.KeyboardEvent): boolean {
   return event.metaKey || event.ctrlKey
 }
 
-export function downloadText(
-  filename: string,
-  text: string,
-  type = "application/json"
-): void {
-  const url = URL.createObjectURL(new Blob([text], { type }))
+export function downloadSite(site: Site): void {
+  const url = URL.createObjectURL(
+    new Blob([exportSite(site)], { type: "application/json" })
+  )
   const a = document.createElement("a")
   a.href = url
-  a.download = filename
+  a.download = `${slugify(site.name) || "site"}.fio.json`
   document.body.append(a)
   a.click()
   a.remove()
   globalThis.setTimeout(() => {
     URL.revokeObjectURL(url)
   }, REVOKE_DELAY_MS)
-}
-
-export function slugify(text: string): string {
-  const slug = text
-    .toLowerCase()
-    .normalize("NFD")
-    .replaceAll(/[\u0300-\u036F]/gu, "")
-    .replaceAll(/[^a-z0-9]+/gu, "-")
-    .replaceAll(/^-+|-+$/gu, "")
-  return slug === "" ? "site" : slug
 }

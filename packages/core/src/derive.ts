@@ -74,6 +74,10 @@ export function switchesById(panel: Panel): Map<string, Switch> {
   return new Map(panel.switches.map((m) => [m.id, m]))
 }
 
+export function canSitBehindRcd(sw: Pick<Switch, "type">): boolean {
+  return sw.type === "breaker" || sw.type === "other"
+}
+
 export function breakersUnder(panel: Panel, rcdId: string): Switch[] {
   return panel.switches.filter((m) => m.rcdId === rcdId)
 }

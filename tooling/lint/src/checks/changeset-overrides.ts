@@ -58,10 +58,6 @@ function lineErrors(lines: readonly string[], index: number): string[] {
   return entryErrors(parts["key"] ?? "", parts["value"] ?? "", items)
 }
 
-function overrideErrors(lines: readonly string[]): string[] {
-  return lines.flatMap((_line, index) => lineErrors(lines, index))
-}
-
 export function splitOverrides(lines: readonly string[]): Split {
   const start = lines.findIndex((line) => overridesKey.test(line))
   if (start === -1) return { releaseLines: lines, errors: [] }
@@ -71,6 +67,8 @@ export function splitOverrides(lines: readonly string[]): Split {
   const after = end === -1 ? [] : rest.slice(end)
   return {
     releaseLines: [...lines.slice(0, start), ...after],
-    errors: overrideErrors(block).map((error) => `Override ${error}`),
+    errors: block
+      .flatMap((_line, index) => lineErrors(block, index))
+      .map((error) => `Override ${error}`),
   }
 }

@@ -33,12 +33,6 @@ function removeSwitches(context: DiffContext, target: Panel) {
   }
 }
 
-function inRowIndex(panel: Panel, sw: Switch): number {
-  return panel.switches
-    .filter((m) => m.row === sw.row)
-    .findIndex((m) => m.id === sw.id)
-}
-
 function placeSwitches(context: DiffContext, target: Panel) {
   const seen = new Map<number, number>()
   for (const sw of target.switches) {
@@ -47,7 +41,10 @@ function placeSwitches(context: DiffContext, target: Panel) {
     const panel = panelOf(context.work, target.id)
     const current = panel.switches.find((m) => m.id === sw.id)
     const inPlace =
-      current?.row === sw.row && inRowIndex(panel, current) === index
+      current?.row === sw.row &&
+      panel.switches
+        .filter((m) => m.row === sw.row)
+        .findIndex((m) => m.id === sw.id) === index
     if (!inPlace) {
       emit(context, {
         type: "switch.move",
