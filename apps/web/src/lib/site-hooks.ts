@@ -1,21 +1,7 @@
-import { useRouter } from "@tanstack/react-router"
 import { useEffect } from "react"
 import type { Dispatch, SetStateAction } from "react"
 
 import { isEditableTarget, isMod } from "@/lib/hooks"
-import { getRepository } from "@/lib/repository"
-
-export function useSiteRefresh(siteId: string) {
-  const router = useRouter()
-  useEffect(
-    () =>
-      getRepository().subscribe((event) => {
-        const id = event.type === "saved" ? event.site.id : event.siteId
-        if (id === siteId) void router.invalidate()
-      }),
-    [router, siteId]
-  )
-}
 
 export function usePaletteShortcuts(
   setOpen: Dispatch<SetStateAction<boolean>>

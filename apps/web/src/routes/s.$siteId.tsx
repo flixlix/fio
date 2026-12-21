@@ -4,18 +4,25 @@ import { Link, Outlet, createFileRoute } from "@tanstack/react-router"
 import { useCallback, useMemo, useState } from "react"
 
 import { SidebarInset, SidebarProvider } from "@workspace/ui/components/sidebar"
+import { Toaster } from "@workspace/ui/components/toast"
 
 import { CommandPalette } from "@/components/command-palette"
-import { DetailsDrawer, DetailsPane } from "@/components/details-surface"
+import {
+  DetailsDrawer,
+  DetailsPane,
+  RoomForDetails,
+} from "@/components/details-surface"
 import { BottomTabs, DesktopHeader, MobileHeader } from "@/components/site-nav"
 import { SiteSidebar } from "@/components/site-sidebar/site-sidebar"
 import { readSite } from "@/data/reader"
+import { useEditor } from "@/lib/editor"
+import { EditorProvider } from "@/lib/editor-provider"
 import { useMediaQuery } from "@/lib/hooks"
 import { isShareToken, readSharedSite } from "@/lib/share-links"
 import { SiteContext } from "@/lib/site-context"
-import { usePaletteShortcuts, useSiteRefresh } from "@/lib/site-hooks"
+import { usePaletteShortcuts } from "@/lib/site-hooks"
 
-type SiteSearch = { item?: string }
+type SiteSearch = { item?: string; for?: string }
 
 type Loaded = { site: Site | null; shared: boolean; failed: boolean }
 
@@ -32,10 +39,15 @@ async function loadSite(id: string): Promise<Loaded> {
 
 export const Route = createFileRoute("/s/$siteId")({
   validateSearch: (search: Record<string, unknown>): SiteSearch => {
-    const { item } = search
-    return typeof item === "string" && item !== "" ? { item } : {}
+    const { item, for: things } = search
+    if (typeof item !== "string" || item === "") return {}
+    return typeof things === "string" && things !== ""
+      ? { item, for: things }
+      : { item }
   },
   ssr: false,
+  staleTime: Infinity,
+  gcTime: 0,
   loader: async ({ params }) => {
     const loaded = await loadSite(params.siteId)
     return loaded
@@ -91,11 +103,11 @@ function SiteNotFound({ loaded }: { loaded: Loaded }) {
 function SiteShell({
   site,
   siteId,
-  shared,
+  canEdit,
 }: {
   site: Site
   siteId: string
-  shared: boolean
+  canEdit: boolean
 }) {
   const index = useMemo(() => buildSiteIndex(site), [site])
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -104,10 +116,9 @@ function SiteShell({
   }, [])
   const isDesktop = useMediaQuery("(min-width: 1024px)")
   const value = useMemo(
-    () => ({ siteId, params: { siteId }, index, openPalette }),
-    [siteId, index, openPalette]
+    () => ({ siteId, params: { siteId }, index, canEdit, openPalette }),
+    [siteId, index, canEdit, openPalette]
   )
-  useSiteRefresh(siteId)
   usePaletteShortcuts(setPaletteOpen)
 
   return (
@@ -116,17 +127,18 @@ function SiteShell({
         <SiteSidebar
           siteId={siteId}
           siteName={site.name}
-          editable={!shared}
+          editable={canEdit}
           editTab={null}
         />
         <SidebarInset>
           <MobileHeader />
           <DesktopHeader />
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem]">
-            <main className="min-w-0 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
+          <div className="lg:flex">
+            <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
               <Outlet />
             </main>
-            <DetailsPane />
+            {isDesktop && <DetailsPane />}
+            <RoomForDetails />
           </div>
         </SidebarInset>
       </SidebarProvider>
@@ -137,9 +149,23 @@ function SiteShell({
   )
 }
 
+function OwnSite({ siteId }: { siteId: string }) {
+  const { site } = useEditor()
+  return <SiteShell site={site} siteId={siteId} canEdit />
+}
+
 function SiteLayout() {
   const loaded = Route.useLoaderData()
   const { siteId } = Route.useParams()
   if (!loaded.site) return <SiteNotFound loaded={loaded} />
-  return <SiteShell site={loaded.site} siteId={siteId} shared={loaded.shared} />
+  if (loaded.shared) {
+    return <SiteShell site={loaded.site} siteId={siteId} canEdit={false} />
+  }
+  return (
+    <Toaster>
+      <EditorProvider key={siteId} site={loaded.site}>
+        <OwnSite siteId={siteId} />
+      </EditorProvider>
+    </Toaster>
+  )
 }

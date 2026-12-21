@@ -1,0 +1,65 @@
+import { SPARE_LABEL } from "@workspace/core"
+import type { PanelSwitch } from "@workspace/core"
+import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
+import { useRef } from "react"
+
+import { FIELD, SELECT_FIELD } from "@/components/switch-edit/field-size"
+import { KindToggle } from "@/components/editor/kind-toggle"
+import { RoomPicker } from "@/components/editor/room-picker"
+import { useEditor } from "@/lib/editor"
+import { useThingDraft } from "@/lib/thing-draft"
+
+export function AddThingForm({ sw }: { sw: PanelSwitch }) {
+  const { run } = useEditor()
+  const draft = useThingDraft(sw.things.at(-1)?.roomId ?? null)
+  const input = useRef<HTMLInputElement>(null)
+
+  const submit = () => {
+    const things = draft.things()
+    if (things.length === 0) return
+    const target = { panelId: sw.panelId, switchId: sw.id }
+    const added = run([
+      ...(sw.label === SPARE_LABEL
+        ? [{ type: "switch.update", ...target, patch: { label: "" } } as const]
+        : []),
+      { type: "thing.add", ...target, things },
+    ])
+    if (!added) return
+    draft.reset()
+    input.current?.focus()
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        submit()
+      }}
+    >
+      <Input
+        ref={input}
+        aria-label="What goes dark"
+        placeholder="Kitchen lamp, oven…"
+        value={draft.name}
+        enterKeyHint="done"
+        className={FIELD}
+        onChange={(event) => {
+          draft.typeName(event.target.value)
+        }}
+      />
+      <KindToggle named value={draft.kind} onChange={draft.handleKind} />
+      <div className="flex gap-2">
+        <RoomPicker
+          value={draft.roomId}
+          onChange={draft.handleRoom}
+          className={`flex-1 ${SELECT_FIELD}`}
+        />
+        <Button type="submit" className={FIELD} disabled={!draft.name.trim()}>
+          Add
+        </Button>
+      </div>
+    </form>
+  )
+}

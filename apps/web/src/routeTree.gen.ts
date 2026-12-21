@@ -24,7 +24,6 @@ import { Route as SSiteIdIndexRouteImport } from './routes/s.$siteId.index'
 import { Route as SSiteIdAskRouteImport } from './routes/s.$siteId.ask'
 import { Route as SSiteIdPanelRouteImport } from './routes/s.$siteId.panel'
 import { Route as SSiteIdPortsRouteImport } from './routes/s.$siteId.ports'
-import { Route as SSiteIdRoomsRouteImport } from './routes/s.$siteId.rooms'
 import { Route as SSiteIdBCodeRouteImport } from './routes/s.$siteId.b.$code'
 import { Route as SSiteIdPNRouteImport } from './routes/s.$siteId.p.$n'
 import { Route as SSiteIdRRoomRouteImport } from './routes/s.$siteId.r.$room'
@@ -104,11 +103,6 @@ const SSiteIdPortsRoute = SSiteIdPortsRouteImport.update({
   path: '/ports',
   getParentRoute: () => SSiteIdRoute,
 } as any)
-const SSiteIdRoomsRoute = SSiteIdRoomsRouteImport.update({
-  id: '/rooms',
-  path: '/rooms',
-  getParentRoute: () => SSiteIdRoute,
-} as any)
 const SSiteIdBCodeRoute = SSiteIdBCodeRouteImport.update({
   id: '/b/$code',
   path: '/b/$code',
@@ -140,7 +134,6 @@ export interface FileRoutesByFullPath {
   '/s/$siteId/ask': typeof SSiteIdAskRoute
   '/s/$siteId/panel': typeof SSiteIdPanelRoute
   '/s/$siteId/ports': typeof SSiteIdPortsRoute
-  '/s/$siteId/rooms': typeof SSiteIdRoomsRoute
   '/s/$siteId/': typeof SSiteIdIndexRoute
   '/s/$siteId/b/$code': typeof SSiteIdBCodeRoute
   '/s/$siteId/p/$n': typeof SSiteIdPNRoute
@@ -160,7 +153,6 @@ export interface FileRoutesByTo {
   '/s/$siteId/ask': typeof SSiteIdAskRoute
   '/s/$siteId/panel': typeof SSiteIdPanelRoute
   '/s/$siteId/ports': typeof SSiteIdPortsRoute
-  '/s/$siteId/rooms': typeof SSiteIdRoomsRoute
   '/s/$siteId': typeof SSiteIdIndexRoute
   '/s/$siteId/b/$code': typeof SSiteIdBCodeRoute
   '/s/$siteId/p/$n': typeof SSiteIdPNRoute
@@ -182,7 +174,6 @@ export interface FileRoutesById {
   '/s/$siteId/ask': typeof SSiteIdAskRoute
   '/s/$siteId/panel': typeof SSiteIdPanelRoute
   '/s/$siteId/ports': typeof SSiteIdPortsRoute
-  '/s/$siteId/rooms': typeof SSiteIdRoomsRoute
   '/s/$siteId/': typeof SSiteIdIndexRoute
   '/s/$siteId/b/$code': typeof SSiteIdBCodeRoute
   '/s/$siteId/p/$n': typeof SSiteIdPNRoute
@@ -205,7 +196,6 @@ export interface FileRouteTypes {
     | '/s/$siteId/ask'
     | '/s/$siteId/panel'
     | '/s/$siteId/ports'
-    | '/s/$siteId/rooms'
     | '/s/$siteId/'
     | '/s/$siteId/b/$code'
     | '/s/$siteId/p/$n'
@@ -225,7 +215,6 @@ export interface FileRouteTypes {
     | '/s/$siteId/ask'
     | '/s/$siteId/panel'
     | '/s/$siteId/ports'
-    | '/s/$siteId/rooms'
     | '/s/$siteId'
     | '/s/$siteId/b/$code'
     | '/s/$siteId/p/$n'
@@ -246,7 +235,6 @@ export interface FileRouteTypes {
     | '/s/$siteId/ask'
     | '/s/$siteId/panel'
     | '/s/$siteId/ports'
-    | '/s/$siteId/rooms'
     | '/s/$siteId/'
     | '/s/$siteId/b/$code'
     | '/s/$siteId/p/$n'
@@ -374,13 +362,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSiteIdPortsRouteImport
       parentRoute: typeof SSiteIdRoute
     }
-    '/s/$siteId/rooms': {
-      id: '/s/$siteId/rooms'
-      path: '/rooms'
-      fullPath: '/s/$siteId/rooms'
-      preLoaderRoute: typeof SSiteIdRoomsRouteImport
-      parentRoute: typeof SSiteIdRoute
-    }
     '/s/$siteId/b/$code': {
       id: '/s/$siteId/b/$code'
       path: '/b/$code'
@@ -409,7 +390,6 @@ interface SSiteIdRouteChildren {
   SSiteIdAskRoute: typeof SSiteIdAskRoute
   SSiteIdPanelRoute: typeof SSiteIdPanelRoute
   SSiteIdPortsRoute: typeof SSiteIdPortsRoute
-  SSiteIdRoomsRoute: typeof SSiteIdRoomsRoute
   SSiteIdIndexRoute: typeof SSiteIdIndexRoute
   SSiteIdBCodeRoute: typeof SSiteIdBCodeRoute
   SSiteIdPNRoute: typeof SSiteIdPNRoute
@@ -420,7 +400,6 @@ const SSiteIdRouteChildren: SSiteIdRouteChildren = {
   SSiteIdAskRoute: SSiteIdAskRoute,
   SSiteIdPanelRoute: SSiteIdPanelRoute,
   SSiteIdPortsRoute: SSiteIdPortsRoute,
-  SSiteIdRoomsRoute: SSiteIdRoomsRoute,
   SSiteIdIndexRoute: SSiteIdIndexRoute,
   SSiteIdBCodeRoute: SSiteIdBCodeRoute,
   SSiteIdPNRoute: SSiteIdPNRoute,

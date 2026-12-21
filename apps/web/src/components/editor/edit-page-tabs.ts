@@ -36,12 +36,12 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
     description: "The places your breakers and ports reach.",
   },
   network: {
-    title: "Network",
+    title: "Network ports",
     description: "Cabinets, ports and what each port connects to.",
   },
   data: {
-    title: "Data",
-    description: "Print labels, share the site and keep a backup.",
+    title: "Print and share",
+    description: "Labels for the panel, links for other people, and a backup.",
   },
 }
 

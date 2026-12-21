@@ -1,7 +1,7 @@
 import { useLocation, useRouter } from "@tanstack/react-router"
 import type { ComponentProps, MouseEvent } from "react"
 
-import { useSelection } from "@/lib/selection"
+import { NO_THINGS, useSelection, withItem } from "@/lib/selection"
 
 function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
   return (
@@ -16,23 +16,24 @@ function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
 
 export function ItemLink({
   itemKey,
+  things = NO_THINGS,
   onClick,
   children,
   ...props
-}: ComponentProps<"a"> & { itemKey: string }) {
+}: ComponentProps<"a"> & { itemKey: string; things?: readonly string[] }) {
   const router = useRouter()
   const { open } = useSelection()
   useLocation({ select: (location) => location.href })
   const { href } = router.buildLocation({
     to: ".",
-    search: (prev) => ({ ...prev, item: itemKey }),
+    search: (prev) => withItem(prev, itemKey, things),
   })
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event)
     if (!isPlainClick(event)) return
     event.preventDefault()
-    open(itemKey)
+    open(itemKey, things)
   }
 
   return (

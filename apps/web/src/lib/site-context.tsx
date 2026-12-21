@@ -6,6 +6,7 @@ export type SiteContextValue = {
   siteId: string
   params: { siteId: string }
   index: SiteIndex
+  canEdit: boolean
   openPalette: () => void
 }
 

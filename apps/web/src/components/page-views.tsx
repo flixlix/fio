@@ -8,7 +8,7 @@ export function PageViews() {
   useEffect(() => {
     const report = () => {
       const match = router.state.matches.at(-1)
-      if (match) trackView(match.fullPath, router.state.location.search)
+      if (match) trackView(match.fullPath)
     }
     report()
     return router.subscribe("onResolved", report)

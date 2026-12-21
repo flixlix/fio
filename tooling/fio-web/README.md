@@ -74,7 +74,7 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | ------------ | ----------------------------------------------------------- |
 | home         | `/`                                                         |
 | manage-sites | `/` → right-click a site → rename it from its menu → delete |
-| viewer       | site, panel, ports, rooms, `/b/F7`, `/p/3`, `/r/kitchen`    |
+| viewer       | site, panel, ports, `/b/F7`, `/p/3`, `/r/kitchen`           |
 | find-breaker | search "dishwasher" → open F2                               |
 | ask          | ask the assistant about the dishwasher                      |
 | setup        | name, size, presets, pick a switch → ready page             |

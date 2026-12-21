@@ -163,7 +163,7 @@ function DesktopSidebar({
   return (
     <div
       className={cn(
-        "group peer relative hidden w-(--sidebar-width) shrink-0 overflow-hidden text-sidebar-foreground transition-[width] duration-200 ease-linear motion-reduce:transition-none lg:block",
+        "group peer relative hidden w-(--sidebar-width) shrink-0 overflow-clip text-sidebar-foreground transition-[width] duration-200 ease-linear motion-reduce:transition-none lg:block",
         "border-r bg-sidebar data-[collapsible=icon]:w-(--sidebar-width-icon) data-[collapsible=offcanvas]:w-0 data-[collapsible=offcanvas]:border-r-0"
       )}
       data-state={state}

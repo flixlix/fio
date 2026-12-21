@@ -1,45 +1,20 @@
-import { RiFlashlightFill } from "@remixicon/react"
+import { portKey } from "@workspace/core"
+import type { CabinetIndex, PortView } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { ItemLink } from "@/components/item-link"
-import { portKey } from "@workspace/core"
-import type { CabinetIndex, PortView } from "@workspace/core"
 
-const PORT = cn(
-  "flex aspect-[3/4] flex-col items-center justify-between rounded-lg border border-background/15 bg-background/5 py-1 text-xs tabular-nums outline-none",
-  "data-[used=true]:bg-background/15",
-  "data-[selected=true]:border-primary data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+const TILE = cn(
+  "relative flex h-full items-center justify-center text-muted-foreground tabular-nums outline-none",
+  "data-[used=true]:font-semibold data-[used=true]:text-foreground",
+  "data-[selected=true]:font-semibold data-[selected=true]:text-primary",
+  "data-[selected=true]:after:absolute data-[selected=true]:after:inset-0.5 data-[selected=true]:after:rounded-lg data-[selected=true]:after:ring-2 data-[selected=true]:after:ring-primary data-[selected=true]:after:ring-inset"
 )
 
-function isUsed(port: PortView | null) {
-  return port !== null && (port.device !== "" || port.room !== "")
-}
-
-function PortFace({
-  n,
-  port,
-  mini,
-}: {
-  n: number
-  port: PortView | null
-  mini: boolean
-}) {
-  return (
-    <>
-      <span>{n}</span>
-      <span
-        className={cn(
-          "block aspect-[5/4] w-3/5 rounded-[3px] border border-background/30 bg-foreground",
-          isUsed(port) && "border-background/70"
-        )}
-      />
-      <span className="flex h-3 items-center">
-        {port?.poe === true && !mini && (
-          <RiFlashlightFill aria-label="PoE" className="size-3" />
-        )}
-      </span>
-    </>
-  )
+function portName(port: PortView | null, n: number) {
+  if (!port) return `Port ${n}, spare`
+  const where = [port.room, port.jack].filter((p) => p !== "").join(" ")
+  return where === "" ? `Port ${n}` : `Port ${n}, ${where}`
 }
 
 function PortCell({
@@ -56,39 +31,26 @@ function PortCell({
   const key = portKey(n, cabinet.ordinal)
   const port = cabinet.portByN.get(n) ?? null
   const isSelected = selected === key
-  const dataState = { "data-selected": isSelected, "data-used": isUsed(port) }
-
+  const dataState = { "data-selected": isSelected, "data-used": port !== null }
   if (mini) {
     return (
-      <div
-        className={cn(
-          PORT,
-          "rounded-md py-0.5 text-[9px]",
-          selected !== "" &&
-            !isSelected &&
-            "text-background/70 *:nth-2:opacity-40"
-        )}
-        {...dataState}
-      >
-        <PortFace n={n} port={port} mini />
-      </div>
+      <span className={cn(TILE, "text-xs")} {...dataState}>
+        P{n}
+      </span>
     )
   }
-
   return (
     <ItemLink
       itemKey={key}
-      aria-label={
-        port ? `Port ${n}, ${port.room} ${port.jack}` : `Port ${n}, spare`
-      }
+      aria-label={portName(port, n)}
       aria-current={isSelected}
       className={cn(
-        PORT,
-        "min-h-11 hover:bg-background/25 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.97]"
+        TILE,
+        "text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
       )}
       {...dataState}
     >
-      <PortFace n={n} port={port} mini={false} />
+      P{n}
     </ItemLink>
   )
 }
@@ -106,24 +68,26 @@ export function PatchView({
 }) {
   const numbers = Array.from({ length: cabinet.portCount }, (_, i) => i + 1)
   const selected = selectedKey.toUpperCase()
-
   return (
     <div
       aria-hidden={mini}
       className={cn(
-        "rounded-3xl bg-foreground p-3 text-background",
-        mini && "pointer-events-none p-2",
+        "overflow-hidden rounded-2xl border bg-card",
+        mini && "pointer-events-none",
         className
       )}
     >
       <ol
         className={cn(
-          "grid gap-1.5",
-          mini ? "grid-cols-12 gap-1" : "grid-cols-6 sm:grid-cols-12"
+          "-mr-px -mb-px grid grid-cols-8",
+          !mini && "sm:grid-cols-12"
         )}
       >
         {numbers.map((n) => (
-          <li key={n}>
+          <li
+            key={n}
+            className={cn("border-r border-b", mini ? "h-10" : "h-12")}
+          >
             <PortCell n={n} cabinet={cabinet} selected={selected} mini={mini} />
           </li>
         ))}

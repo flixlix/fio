@@ -1,105 +1,27 @@
+import type { SiteItem } from "@workspace/core"
 import type { ElementType } from "react"
 
+import { Answer } from "@/components/answer"
 import { ItemActions } from "@/components/item-actions"
-import { PortBody, SwitchBody } from "@/components/item-bodies"
-import { PanelView } from "@/components/panel-view"
-import { PatchView } from "@/components/patch-view"
-import {
-  capitalize,
-  indexCabinetOf,
-  indexPanelOf,
-  itemCode,
-  locationOf,
-  positionInWords,
-} from "@workspace/core"
-import type { PanelSwitch, SiteIndex, SiteItem } from "@workspace/core"
+import { PortAnswer } from "@/components/port-answer"
 import { useOnDrawingPage } from "@/lib/drawing-page"
-import { useSite } from "@/lib/site-context"
-
-type PortItem = Extract<SiteItem, { type: "port" }>
-
-function joinMeta(parts: string[]) {
-  return parts.filter((part) => part !== "").join(" · ")
-}
-
-function cabinetLabel(index: SiteIndex, cabinetId: string) {
-  if (index.cabinets.length <= 1) return ""
-  return indexCabinetOf(index, cabinetId)?.cabinet.name ?? ""
-}
-
-function portTitle(item: PortItem) {
-  const p = item.port
-  if (!p) return `Port ${item.n}`
-  return p.jack === "" ? p.room : `${p.room} · ${p.jack}`
-}
-
-function portHeading(index: SiteIndex, item: PortItem) {
-  return {
-    title: portTitle(item),
-    meta: joinMeta([
-      cabinetLabel(index, item.cabinetId),
-      `Patch port ${item.n} → switch port ${item.n}`,
-      item.port?.poe === true ? "PoE" : "",
-    ]),
-  }
-}
-
-function switchHeading(index: SiteIndex, m: PanelSwitch) {
-  const panel = indexPanelOf(index, m)
-  const panelName = index.panels.length > 1 ? (panel?.panel.name ?? "") : ""
-  return {
-    title: m.label,
-    meta: joinMeta([
-      panelName,
-      panel ? capitalize(positionInWords(panel, m)) : locationOf(m),
-      m.rating,
-    ]),
-  }
-}
-
-function ItemDrawing({ item }: { item: SiteItem }) {
-  const { index } = useSite()
-  const onPage = useOnDrawingPage(item)
-  if (onPage) return null
-  if (item.type === "sw") {
-    const panel = indexPanelOf(index, item.sw)
-    return panel && <PanelView panel={panel} selectedKey={item.key} mini />
-  }
-  const cabinet = indexCabinetOf(index, item.cabinetId)
-  return cabinet && <PatchView cabinet={cabinet} selectedKey={item.key} mini />
-}
 
 export function ItemDetails({
   item,
-  title: Title = "h2",
+  things,
+  title = "h2",
 }: {
   item: SiteItem
+  things: readonly string[]
   title?: ElementType
 }) {
-  const { index } = useSite()
-  const heading =
-    item.type === "port"
-      ? portHeading(index, item)
-      : switchHeading(index, item.sw)
-
+  const onPage = useOnDrawingPage(item)
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex min-w-0 flex-col gap-1 pr-10">
-        <p className="text-sm text-muted-foreground">{heading.meta}</p>
-        <Title className="flex flex-wrap items-baseline gap-x-2.5 text-xl leading-tight font-semibold tracking-tight text-balance">
-          <span className="tabular-nums">{itemCode(item)}</span>
-          {heading.title !== "" && (
-            <span className="font-medium text-foreground/80">
-              {heading.title}
-            </span>
-          )}
-        </Title>
-      </div>
-      <ItemDrawing item={item} />
+    <div className="flex flex-col gap-6">
       {item.type === "sw" ? (
-        <SwitchBody sw={item.sw} />
+        <Answer sw={item.sw} things={things} title={title} drawing={!onPage} />
       ) : (
-        <PortBody item={item} />
+        <PortAnswer item={item} title={title} drawing={!onPage} />
       )}
       <ItemActions item={item} />
     </div>

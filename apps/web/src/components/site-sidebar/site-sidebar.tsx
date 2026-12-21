@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Link, useLocation } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { RiBookOpenLine } from "@remixicon/react"
 import { Sidebar, SidebarRail } from "@workspace/ui/components/sidebar"
 import {
@@ -13,8 +13,18 @@ import {
 import type { Tab } from "@/components/editor/edit-page-tabs"
 import { EditItem, NavItem, ViewItem } from "@/components/site-sidebar/links"
 import type { LinkProps } from "@/components/site-sidebar/links"
-import { SideSwitcher } from "@/components/site-sidebar/side-switcher"
-import { sideOf, sides } from "@/components/site-sidebar/sides"
+import { SiteHeading } from "@/components/site-sidebar/site-heading"
+import { SITE_TABS } from "@/components/site-tabs"
+
+const editTabs: Tab[] = [
+  "describe",
+  "panel",
+  "breakers",
+  "rcd",
+  "network",
+  "rooms",
+  "data",
+]
 
 function SetupItem({ params }: { params: { siteId: string } }) {
   const render = React.useCallback(
@@ -38,22 +48,14 @@ export function SiteSidebar({
   editTab: Tab | null
 }) {
   const params = React.useMemo(() => ({ siteId }), [siteId])
-  const pathname = useLocation({ select: (l) => l.pathname })
-  const side = sideOf(pathname, editTab)
-  const { views, edits } = sides[side]
   return (
     <Sidebar label="Site sections" collapsible="icon">
-      <SideSwitcher
-        siteId={siteId}
-        siteName={siteName}
-        side={side}
-        editing={editTab !== null}
-      />
+      <SiteHeading siteId={siteId} siteName={siteName} />
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Look up</SidebarGroupLabel>
           <SidebarMenu>
-            {views.map((tab) => (
+            {SITE_TABS.map((tab) => (
               <ViewItem key={tab.to} params={params} tab={tab} />
             ))}
           </SidebarMenu>
@@ -62,7 +64,7 @@ export function SiteSidebar({
           <SidebarGroup>
             <SidebarGroupLabel>Edit</SidebarGroupLabel>
             <SidebarMenu>
-              {edits.map((tab) => (
+              {editTabs.map((tab) => (
                 <EditItem
                   key={tab}
                   params={params}

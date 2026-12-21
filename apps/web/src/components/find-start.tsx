@@ -1,46 +1,115 @@
-import { RiArrowRightSLine } from "@remixicon/react"
 import { Link } from "@tanstack/react-router"
+import { roomSwitches } from "@workspace/core"
+import type { RoomView, SiteIndex } from "@workspace/core"
+import { buttonVariants } from "@workspace/ui/components/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
 import { useMemo } from "react"
 
-import { needCopy } from "@/lib/find-needs"
-import type { Need } from "@/lib/find-needs"
+import { LIST_ROW } from "@/components/list-row"
+import { ListSection } from "@/components/list-section"
+import { Chevron, ThingRow } from "@/components/switch-rows"
 import { useSite } from "@/lib/site-context"
 
-const order: readonly Need[] = ["off", "job", "code"]
+const breakersTab = { tab: "breakers" } as const
 
-function NeedLink({ need }: { need: Need }) {
-  const { params, index } = useSite()
-  const search = useMemo(() => ({ need }), [need])
-  const { title, hint, icon: Icon } = needCopy(need, index)
+function RoomLink({ room }: { room: RoomView }) {
+  const { siteId } = useSite()
+  const params = useMemo(
+    () => ({ siteId, room: room.slug }),
+    [siteId, room.slug]
+  )
   return (
     <li>
-      <Link
-        to="/s/$siteId"
-        params={params}
-        search={search}
-        className="flex min-h-20 items-center gap-4 rounded-3xl border bg-card px-4 py-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-          <Icon className="size-5" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-lg leading-snug font-medium">{title}</span>
-          <span className="text-sm text-muted-foreground">{hint}</span>
-        </span>
-        <RiArrowRightSLine className="size-5 shrink-0 text-muted-foreground" />
+      <Link to="/s/$siteId/r/$room" params={params} className={LIST_ROW}>
+        <span className="min-w-0 flex-1 truncate">{room.name}</span>
+        <Chevron />
       </Link>
     </li>
   )
 }
 
-export function FindStart() {
+function NothingMapped() {
+  const { index, params, canEdit } = useSite()
+  const hasPanel = index.panels.length > 0
   return (
-    <nav aria-label="What do you need?">
-      <ul className="flex flex-col gap-3">
-        {order.map((need) => (
-          <NeedLink key={need} need={need} />
-        ))}
-      </ul>
-    </nav>
+    <Empty className="border border-dashed">
+      <EmptyHeader>
+        <EmptyTitle>Nothing mapped yet</EmptyTitle>
+        <EmptyDescription>
+          Switch one switch off and note what goes dark. Then you can find it
+          here.
+        </EmptyDescription>
+      </EmptyHeader>
+      {canEdit && (
+        <EmptyContent>
+          {hasPanel ? (
+            <Link
+              to="/edit/$siteId"
+              params={params}
+              search={breakersTab}
+              className={buttonVariants({ size: "lg" })}
+            >
+              Add what each switch feeds
+            </Link>
+          ) : (
+            <Link
+              to="/setup/$siteId"
+              params={params}
+              className={buttonVariants({ size: "lg" })}
+            >
+              Set up a panel
+            </Link>
+          )}
+        </EmptyContent>
+      )}
+    </Empty>
+  )
+}
+
+function floorsInUse(index: SiteIndex) {
+  const used = new Set(index.entries.map((entry) => entry.roomId))
+  return index.floors
+    .filter((floor) => floor.id !== "")
+    .map(({ id, name, rooms }) => ({
+      id,
+      name,
+      rooms: rooms.filter((room) => used.has(room.id)),
+    }))
+    .filter((floor) => floor.rooms.length > 0)
+}
+
+export function FindStart() {
+  const { index } = useSite()
+  const floors = useMemo(() => floorsInUse(index), [index])
+  const loose = useMemo(() => roomSwitches(index, ""), [index])
+  if (index.entries.length === 0) return <NothingMapped />
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+      {floors.map((floor) => (
+        <ListSection
+          key={floor.id}
+          title={index.site.floors.length > 1 ? floor.name : "Rooms"}
+        >
+          {floor.rooms.map((room) => (
+            <RoomLink key={room.id} room={room} />
+          ))}
+        </ListSection>
+      ))}
+      {loose.length > 0 && (
+        <ListSection title="Not in a room">
+          {loose.flatMap(({ sw, things }) =>
+            things.map((thing) => (
+              <ThingRow key={thing.id} sw={sw} thing={thing} />
+            ))
+          )}
+        </ListSection>
+      )}
+    </div>
   )
 }
