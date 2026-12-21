@@ -13,6 +13,7 @@ const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
 ]
 
 const crawlLimit = 60
+const needsDbPaths = ["/account"]
 const sidebarWidth = 1024
 
 function localPaths() {
@@ -140,7 +141,7 @@ export const viewerFlows: readonly Flow[] = [
     summary: "Every page reachable by links from / (phone, light)",
     variants: "phone-light",
     run: async (context) => {
-      await crawl(context, ["/"], new Set(["/"]))
+      await crawl(context, ["/"], new Set(["/", ...needsDbPaths]))
     },
   },
 ]
