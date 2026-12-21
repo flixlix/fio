@@ -1,0 +1,109 @@
+import type { Page } from "playwright-core"
+
+import { account } from "./account"
+import type { Flow } from "./types"
+import { site, viewer } from "./flow-paths"
+
+async function createShareLink(page: Page, name: string): Promise<string> {
+  const response = await page.request.post(
+    new URL(`/api/v1/sites/${site}/share-links`, page.url()).toString(),
+    { data: { name }, headers: { origin: new URL(page.url()).origin } }
+  )
+  const body: unknown = await response.json()
+  const url =
+    typeof body === "object" && body !== null && "url" in body ? body.url : null
+  if (!response.ok() || typeof url !== "string") {
+    throw new Error(`Creating share link answered ${String(response.status())}`)
+  }
+  return new URL(url).pathname.replace("/s/", "")
+}
+
+function addLocalSite({ from, name }: { from: string; name: string }) {
+  const storage = globalThis.localStorage
+  const source: unknown = JSON.parse(
+    storage.getItem(`fio:site:${from}`) ?? "{}"
+  )
+  const id = "site_garage"
+  const base = typeof source === "object" && source !== null ? source : {}
+  const copy = { ...base, id, name }
+  storage.setItem(`fio:site:${id}`, JSON.stringify(copy))
+  const index: unknown = JSON.parse(storage.getItem("fio:sites") ?? "[]")
+  const list: unknown[] = Array.isArray(index) ? index : []
+  const summary = {
+    id,
+    name,
+    version: 1,
+    updatedAt: "2026-02-01T09:00:00.000Z",
+  }
+  storage.setItem("fio:sites", JSON.stringify([...list, summary]))
+}
+
+export const accountFlows: readonly Flow[] = [
+  {
+    name: "sign-in",
+    summary: "Sign in with email and password (needs --db)",
+    variants: "all",
+    needsDb: true,
+    run: async ({ page, visit, capture }) => {
+      await visit("/sign-in")
+      await page.evaluate(addLocalSite, { from: site, name: "Garage" })
+      await capture("sign-in")
+      await page.getByLabel("Email").fill(account.email)
+      await page.getByRole("button", { name: "Continue" }).click()
+      await page.getByLabel("Password").fill(account.password)
+      await page.getByRole("button", { name: "Sign in", exact: true }).click()
+      await page.getByText(`Synced as ${account.email}`).waitFor()
+      await capture("signed-in-home")
+    },
+  },
+  {
+    name: "synced",
+    summary:
+      "Signed in: the viewer and editor read site_seed from /api/v1 (needs --db)",
+    variants: "all",
+    needsDb: true,
+    signedIn: true,
+    run: async ({ page, visit, capture }) => {
+      await visit(viewer)
+      await page.getByRole("searchbox").waitFor()
+      await capture("synced-site")
+      await visit(`/edit/${site}`)
+      await page.getByRole("tab", { name: "Circuits" }).waitFor()
+      await capture("synced-edit")
+    },
+  },
+  {
+    name: "share-link",
+    summary:
+      "Open a share link without an account, then list and revoke links in the editor (needs --db)",
+    variants: "all",
+    needsDb: true,
+    signedIn: true,
+    run: async ({ page, visit, capture }) => {
+      await visit("/")
+      const token = await createShareLink(page, "Label on panel")
+      await createShareLink(page, "Electrician")
+      await visit(`/edit/${site}?tab=data`)
+      const links = page.getByRole("list", { name: "Share links" })
+      await links.waitFor()
+      await capture("share-links")
+      await page
+        .getByRole("button", { name: "Revoke Electrician" })
+        .first()
+        .click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Revoke" })
+        .click()
+      await page.getByText("Revoked Electrician").first().waitFor()
+      await links.getByText("Revoked").first().waitFor()
+      await capture("share-link-revoked")
+      await page.context().clearCookies()
+      await visit(`/s/${token}`)
+      await page.getByRole("searchbox").waitFor()
+      await capture("shared-site")
+      await visit(`/s/${token}/panel`)
+      await capture("shared-panel")
+    },
+  },
+]

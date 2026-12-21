@@ -13,11 +13,11 @@ import { usePanel } from "./panel-editor-hooks"
 import { PanelSwitcher } from "./panel-editor-switcher"
 import {
   NoRcds,
-  RangeAssign,
   RcdPicker,
   RcdSummary,
   UnprotectedAlert,
 } from "./rcd-editor-parts"
+import { RangeAssign } from "./rcd-range-assign"
 import type { RcdContext } from "./rcd-editor-parts"
 
 function moveFocus(e: React.KeyboardEvent<HTMLButtonElement>) {

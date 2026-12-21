@@ -3,12 +3,8 @@ import * as React from "react"
 import type { SubmitEvent } from "react"
 
 import { LinkSent } from "@/components/sign-in-parts"
-import {
-  CreateStep,
-  EmailStep,
-  LinkStep,
-  PasswordStep,
-} from "@/components/sign-in-steps"
+import { EmailStep, LinkStep, PasswordStep } from "@/components/sign-in-steps"
+import { CreateStep } from "@/components/sign-in-create-step"
 import { useSignIn } from "@/lib/use-sign-in"
 
 type Step = "email" | "password" | "link" | "create"

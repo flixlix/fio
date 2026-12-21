@@ -17,7 +17,10 @@ struct FindView: View {
             .listStyle(.insetGrouped)
         }
         .navigationTitle(model.usesSingleStack ? (model.index?.site.name ?? "fio") : "Find")
-        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Light, socket, room or switch")
+        .searchable(
+            text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Light, socket, room or switch"
+        )
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
     }
@@ -79,7 +82,8 @@ struct SiteContent<Content: View>: View {
         if let index = model.index {
             content(index)
         } else if let error = model.loadError {
-            ContentUnavailableView("Couldn't load this site", systemImage: "exclamationmark.triangle", description: Text(error))
+            ContentUnavailableView(
+                "Couldn't load this site", systemImage: "exclamationmark.triangle", description: Text(error))
         } else {
             ProgressView()
         }
