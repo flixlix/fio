@@ -4,6 +4,8 @@ export const STEP_IN = `animate-in fade-in slide-in-from-right-3 duration-300 ${
 
 export const RISE = `animate-in fade-in slide-in-from-bottom-2 duration-500 fill-mode-both ${EASE_OUT}`
 
+export const FADE = `animate-in fade-in duration-300 fill-mode-both ${EASE_OUT}`
+
 const DELAYS = [
   "animation-delay-0",
   "animation-delay-[45ms]",

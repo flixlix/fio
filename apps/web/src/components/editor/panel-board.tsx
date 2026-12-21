@@ -32,8 +32,12 @@ export type PanelBoardProps = {
   dimmed?: (sw: Switch) => boolean
   related?: (sw: Switch) => boolean
   renderRowFooter?: (row: number) => React.ReactNode
+  rowClassName?: (row: number) => string
+  tileTransitions?: boolean
   ariaLabel?: string
 }
+
+const emptyStyle: React.CSSProperties = {}
 
 type RowLayout = ReturnType<typeof layoutPanel>[number]
 
@@ -54,7 +58,10 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
   const { panel, selectedId, dimmed, related, renderTileBadge } = props
   const free = panel.slotsPerRow - row.usedSlots
   return (
-    <div data-panel-row className="flex flex-col gap-2">
+    <div
+      data-panel-row
+      className={cn("flex flex-col gap-2", props.rowClassName?.(row.row))}
+    >
       <div className="flex items-stretch gap-2">
         <span
           aria-hidden
@@ -78,6 +85,7 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
               <SwitchTile
                 sw={sw}
                 selected={sw.id === selectedId}
+                transition={props.tileTransitions ?? false}
                 dimmed={dimmed?.(sw) ?? false}
                 related={related?.(sw) ?? false}
                 badge={renderTileBadge?.(sw)}
@@ -132,6 +140,7 @@ function SwitchTile({
   dimmed,
   related,
   badge,
+  transition,
   onActivate,
   onKeyDown,
 }: {
@@ -140,15 +149,21 @@ function SwitchTile({
   dimmed: boolean
   related: boolean
   badge: React.ReactNode
+  transition: boolean
   onActivate: (m: Switch) => void
   onKeyDown: TileKeyDown | undefined
 }) {
+  const style = React.useMemo(
+    () => (transition ? { viewTransitionName: `tile-${sw.id}` } : emptyStyle),
+    [transition, sw.id]
+  )
   return (
     <button
       type="button"
       data-switch-id={sw.id}
       data-selected={selected ? true : null}
       data-related={related ? true : null}
+      style={style}
       aria-pressed={selected}
       aria-label={tileLabel(sw)}
       onClick={() => {

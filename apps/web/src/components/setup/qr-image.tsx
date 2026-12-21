@@ -1,4 +1,5 @@
 import * as React from "react"
+import { cn } from "@workspace/ui/lib/utils"
 
 type Cell = { key: string; x: number; y: number }
 
@@ -39,9 +40,16 @@ export function QrImage({ text, label }: { text: string; label: string }) {
       className="size-32 shrink-0 rounded-lg border"
     >
       <rect width={total} height={total} fill="#fff" />
-      {qr?.cells.map((c) => (
-        <rect key={c.key} x={c.x} y={c.y} width={1} height={1} fill="#000" />
-      ))}
+      <g
+        className={cn(
+          "transition-opacity duration-150 ease-out",
+          qr ? "opacity-100" : "opacity-0"
+        )}
+      >
+        {qr?.cells.map((c) => (
+          <rect key={c.key} x={c.x} y={c.y} width={1} height={1} fill="#000" />
+        ))}
+      </g>
     </svg>
   )
 }

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 import { newPanel } from "./actions"
-import { dropSwitch, fillPanel, panelLetter, reshapeSwitch } from "./panel-fill"
+import {
+  dropSwitch,
+  fillPanel,
+  panelLetter,
+  reshapeSwitch,
+  setPreset,
+} from "./panel-fill"
 import type { Panel } from "./schema"
 
 function shape(panel: Panel) {
@@ -122,5 +128,41 @@ describe(dropSwitch, () => {
       "1:A2:breaker:1",
       "1:A3:breaker:1",
     ])
+  })
+})
+
+describe(setPreset, () => {
+  it("turns the first switches into a main switch and RCDs, keeping ids", () => {
+    const panel = fillPanel(blank(2, 6), "A", none)
+    const first = idAt(panel, 0)
+    const withMain = setPreset(panel, { preset: "main", on: true }, "A")
+    const both = setPreset(withMain, { preset: "rcdEachRow", on: true }, "A")
+    expect(shape(both)).toStrictEqual(
+      shape(fillPanel(blank(2, 6), "A", { main: true, rcdEachRow: true }))
+    )
+    expect(idAt(both, 0)).toBe(first)
+  })
+
+  it("turns them back into breakers when switched off", () => {
+    const panel = fillPanel(blank(1, 6), "A", { main: true, rcdEachRow: true })
+    const off = setPreset(panel, { preset: "main", on: false }, "A")
+    expect(shape(off)).toStrictEqual([
+      "1:A1:breaker:1",
+      "1:A2:breaker:1",
+      "1:A3:breaker:1",
+      "1:A4:rcd:2",
+      "1:A5:breaker:1",
+    ])
+  })
+
+  it("keeps a switch the user changed", () => {
+    const panel = fillPanel(blank(1, 4), "A", none)
+    const other = reshapeSwitch(
+      panel,
+      { id: idAt(panel, 0), type: "other" },
+      "A"
+    )
+    const next = setPreset(other, { preset: "main", on: true }, "A")
+    expect(shape(next)).toStrictEqual(shape(other))
   })
 })

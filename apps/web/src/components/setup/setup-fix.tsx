@@ -4,6 +4,7 @@ import { RiArrowLeftLine, RiArrowRightLine } from "@remixicon/react"
 import { SetupInspector } from "@/components/setup/setup-inspector"
 import { SetupPresets } from "@/components/setup/setup-presets"
 import type { SetupDraft } from "@/components/setup/use-setup-draft"
+import { STEP_IN } from "@/lib/motion"
 
 export function SetupFix({
   setup,
@@ -13,7 +14,7 @@ export function SetupFix({
   onFinish: () => void
 }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className={`${STEP_IN} flex flex-col gap-6`}>
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl font-semibold tracking-tight">
           Click what&apos;s different

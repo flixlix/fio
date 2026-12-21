@@ -1,6 +1,12 @@
 import * as React from "react"
-import { dropSwitch, fillPanel, newPanel, reshapeSwitch } from "@workspace/core"
-import type { FillPresets, Panel, SwitchChange } from "@workspace/core"
+import {
+  dropSwitch,
+  fillPanel,
+  newPanel,
+  reshapeSwitch,
+  setPreset,
+} from "@workspace/core"
+import type { FillPresets, Panel, Preset, SwitchChange } from "@workspace/core"
 
 export type SetupStep = "size" | "fix"
 
@@ -30,8 +36,38 @@ const initial: Draft = {
   selectedId: null,
 }
 
+function prefersStill() {
+  return (
+    globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    !("startViewTransition" in document)
+  )
+}
+
+function useViewTransition() {
+  const pending = React.useRef<(() => void) | null>(null)
+  React.useLayoutEffect(() => {
+    pending.current?.()
+    pending.current = null
+  })
+  return React.useCallback((update: () => void) => {
+    if (prefersStill()) {
+      update()
+      return
+    }
+    document.startViewTransition(async () => {
+      const { promise, resolve } = Promise.withResolvers<boolean>()
+      pending.current = () => {
+        resolve(true)
+      }
+      update()
+      await promise
+    })
+  }, [])
+}
+
 export function useSetupDraft() {
   const [draft, setDraft] = React.useState(initial)
+  const animated = useViewTransition()
 
   const resize = React.useCallback(
     (size: { rowCount?: number; slotsPerRow?: number }) => {
@@ -48,21 +84,32 @@ export function useSetupDraft() {
     []
   )
 
-  const setPresets = React.useCallback((patch: Partial<FillPresets>) => {
-    setDraft((d) => {
-      const presets = { ...d.presets, ...patch }
-      return {
-        ...d,
-        presets,
-        selectedId: null,
-        panel: drawn(d.panel.rowCount, d.panel.slotsPerRow, presets),
-      }
-    })
-  }, [])
+  const togglePreset = React.useCallback(
+    (preset: Preset, on: boolean) => {
+      animated(() => {
+        setDraft((d) => ({
+          ...d,
+          presets: { ...d.presets, [preset]: on },
+          panel: setPreset(d.panel, { preset, on }, letter),
+        }))
+      })
+    },
+    [animated]
+  )
 
-  const reshape = React.useCallback((change: SwitchChange) => {
-    setDraft((d) => ({ ...d, panel: reshapeSwitch(d.panel, change, letter) }))
-  }, [])
+  const reshape = React.useCallback(
+    (change: SwitchChange, options: { animate: boolean }) => {
+      const update = () => {
+        setDraft((d) => ({
+          ...d,
+          panel: reshapeSwitch(d.panel, change, letter),
+        }))
+      }
+      if (options.animate) animated(update)
+      else update()
+    },
+    [animated]
+  )
 
   const drop = React.useCallback((id: string) => {
     setDraft((d) => ({
@@ -84,7 +131,16 @@ export function useSetupDraft() {
     setDraft((d) => ({ ...d, selectedId }))
   }, [])
 
-  return { draft, resize, setPresets, reshape, drop, setName, setStep, select }
+  return {
+    draft,
+    resize,
+    togglePreset,
+    reshape,
+    drop,
+    setName,
+    setStep,
+    select,
+  }
 }
 
 export type SetupDraft = ReturnType<typeof useSetupDraft>
