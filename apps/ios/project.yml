@@ -31,8 +31,6 @@ targets:
       - path: Shared
     dependencies:
       - package: FioKit
-      - target: FioClip
-        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.fio.Fio
@@ -58,13 +56,6 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: app.fio.Fio
             CFBundleURLSchemes: [fio]
-    entitlements:
-      path: Generated/Fio.entitlements
-      properties:
-        com.apple.developer.associated-domains:
-          - applinks:app.fio.how
-          - applinks:fio.how
-          - appclips:app.fio.how
 
   FioClip:
     type: application.on-demand-install-capable
@@ -119,7 +110,28 @@ targets:
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/fio.app/fio
         GENERATE_INFOPLIST_FILE: YES
 
+  Persona:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Persona
+    dependencies:
+      - target: Fio
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fio.Persona
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
+  Persona:
+    build:
+      targets:
+        Fio: all
+        Persona: [test]
+    test:
+      config: Debug
+      targets:
+        - Persona
   Fio:
     build:
       targets:
