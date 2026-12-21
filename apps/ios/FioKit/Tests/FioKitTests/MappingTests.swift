@@ -3,11 +3,11 @@ import Testing
 @testable import FioKit
 
 func sw(_ code: String, _ type: SwitchType = .breaker, row: Int, slots: Int? = nil, things: [Thing] = []) -> Switch {
-    Switch(id: "mod_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row, slots: slots ?? Codes.defaultSlots(type), rcdId: nil, things: things)
+    Switch(id: "sw_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row, slots: slots ?? Codes.defaultSlots(type), rcdId: nil, things: things)
 }
 
 func thing(_ name: String, _ kind: ThingKind = .light) -> Thing {
-    Thing(id: "pt_\(FioText.slug(name))", roomId: nil, name: name, kind: kind)
+    Thing(id: "thing_\(FioText.slug(name))", roomId: nil, name: name, kind: kind)
 }
 
 func panel(_ id: String = "panel_a", rows: Int, width: Int = 12, _ switches: [Switch]) -> Panel {
@@ -56,9 +56,9 @@ struct CodeTests {
     }
 
     @Test func idsLookLikeCore() {
-        let id = FioID.make("mod")
-        #expect(id.hasPrefix("mod_"))
-        #expect(id.count == 14)
+        let id = FioID.make("sw")
+        #expect(id.hasPrefix("sw_"))
+        #expect(id.count == 13)
     }
 }
 
@@ -121,24 +121,24 @@ struct MappingTests {
     }
 
     @Test func checkedButEmptyCountsAsMapped() {
-        let m = Mapping(site: site([p]), state: MappingState(checked: ["mod_a4", "mod_a5"]))
+        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4", "sw_a5"]))
         #expect(m.nextSwitch(in: p)?.code == "A6")
         #expect(m.mappedCount() == 3)
     }
 
     @Test func nextSwitchFinishesOnePanelThenOffersTheNext() {
         let second = panel("panel_b", rows: 1, [sw("B1", row: 1)])
-        let done = MappingState(checked: ["mod_a4", "mod_a5", "mod_a6"])
+        let done = MappingState(checked: ["sw_a4", "sw_a5", "sw_a6"])
         let m = Mapping(site: site([p, second]), state: done)
-        #expect(m.nextSwitch(preferring: "panel_a") == SwitchRef(panelId: "panel_b", switchId: "mod_b1"))
+        #expect(m.nextSwitch(preferring: "panel_a") == SwitchRef(panelId: "panel_b", switchId: "sw_b1"))
         let fresh = Mapping(site: site([p, second]), state: MappingState())
-        #expect(fresh.nextSwitch(preferring: "panel_b")?.switchId == "mod_b1")
-        #expect(fresh.nextSwitch(preferring: nil)?.switchId == "mod_a4")
+        #expect(fresh.nextSwitch(preferring: "panel_b")?.switchId == "sw_b1")
+        #expect(fresh.nextSwitch(preferring: nil)?.switchId == "sw_a4")
     }
 
     @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenMainAndRCDs() {
-        let m = Mapping(site: site([p]), state: MappingState(checked: ["mod_a5"]))
-        let codes = m.flipOrder(hunch: SwitchRef(panelId: "panel_a", switchId: "mod_a6")).compactMap { m.site.sw($0)?.code }
+        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a5"]))
+        let codes = m.flipOrder(hunch: SwitchRef(panelId: "panel_a", switchId: "sw_a6")).compactMap { m.site.sw($0)?.code }
         #expect(codes == ["A6", "A4", "A3", "A5", "A1", "A2"])
         let noHunch = m.flipOrder().compactMap { m.site.sw($0)?.code }
         #expect(noHunch == ["A4", "A6", "A3", "A5", "A1", "A2"])
@@ -146,23 +146,23 @@ struct MappingTests {
 
     @Test func findsTheOwnerOfANamedThing() {
         let m = Mapping(site: site([p]), state: MappingState())
-        #expect(m.owner(ofThingNamed: " hall LIGHT ")?.0.switchId == "mod_a3")
+        #expect(m.owner(ofThingNamed: " hall LIGHT ")?.0.switchId == "sw_a3")
         #expect(m.owner(ofThingNamed: "Garden light") == nil)
     }
 
     @Test func openItems() {
-        let thing = PendingThing(id: "pt_tv", name: "Socket behind the TV", kind: .socket)
-        let m = Mapping(site: site([p]), state: MappingState(checked: ["mod_a4"], pending: [thing]))
+        let thing = PendingThing(id: "thing_tv", name: "Socket behind the TV", kind: .socket)
+        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"], pending: [thing]))
         #expect(m.open == [
-            .nothingAttached(SwitchRef(panelId: "panel_a", switchId: "mod_a4"), code: "A4"),
-            .notChecked(SwitchRef(panelId: "panel_a", switchId: "mod_a5"), code: "A5"),
-            .notChecked(SwitchRef(panelId: "panel_a", switchId: "mod_a6"), code: "A6"),
+            .nothingAttached(SwitchRef(panelId: "panel_a", switchId: "sw_a4"), code: "A4"),
+            .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a5"), code: "A5"),
+            .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a6"), code: "A6"),
             .thingWithoutSwitch(thing),
         ])
     }
 
     @Test func stateRoundTrips() throws {
-        let state = MappingState(checked: ["mod_a4"], pending: [PendingThing(id: "pt_1", name: "TV", kind: .socket)])
+        let state = MappingState(checked: ["sw_a4"], pending: [PendingThing(id: "thing_1", name: "TV", kind: .socket)])
         let data = try JSONEncoder().encode(state)
         #expect(try JSONDecoder().decode(MappingState.self, from: data) == state)
     }
@@ -206,7 +206,7 @@ struct OpTests {
         try s.apply(.roomAdd(floorId: floor, room: Room(id: "room_k", name: "Kitchen")))
         var p = thing("Kitchen light")
         p.roomId = "room_k"
-        try s.apply(.thingAdd(panelId: "panel_a", switchId: "mod_a1", things: [p]))
+        try s.apply(.thingAdd(panelId: "panel_a", switchId: "sw_a1", things: [p]))
         try s.apply(.roomRemove(roomId: "room_k"))
         #expect(s.floors[0].rooms.isEmpty)
         #expect(s.panels[0].switches[0].things[0].roomId == nil)
@@ -216,7 +216,7 @@ struct OpTests {
         var s = base()
         var p = thing("Lamp")
         p.roomId = "room_missing"
-        #expect(throws: OpError.self) { try s.apply(.thingAdd(panelId: "panel_a", switchId: "mod_a1", things: [p])) }
+        #expect(throws: OpError.self) { try s.apply(.thingAdd(panelId: "panel_a", switchId: "sw_a1", things: [p])) }
     }
 
     @Test func switchAddKeepsRowOrderAndGrowsRows() throws {
@@ -235,13 +235,13 @@ struct OpTests {
 
     @Test func thingMoveAndRemove() throws {
         var s = base()
-        try s.apply(.thingAdd(panelId: "panel_a", switchId: "mod_a1", things: [thing("TV", .socket)]))
-        try s.apply(.thingMove(panelId: "panel_a", thingId: "pt_tv", toSwitchId: "mod_a2", index: 0))
+        try s.apply(.thingAdd(panelId: "panel_a", switchId: "sw_a1", things: [thing("TV", .socket)]))
+        try s.apply(.thingMove(panelId: "panel_a", thingId: "thing_tv", toSwitchId: "sw_a2", index: 0))
         #expect(s.panels[0].switches[0].things.isEmpty)
         #expect(s.panels[0].switches[1].things.map(\.name) == ["TV"])
-        try s.apply(.thingUpdate(panelId: "panel_a", switchId: "mod_a2", thingId: "pt_tv", patch: ThingPatch(kind: .appliance)))
+        try s.apply(.thingUpdate(panelId: "panel_a", switchId: "sw_a2", thingId: "thing_tv", patch: ThingPatch(kind: .appliance)))
         #expect(s.panels[0].switches[1].things[0].kind == .appliance)
-        try s.apply(.thingRemove(panelId: "panel_a", switchId: "mod_a2", thingId: "pt_tv"))
+        try s.apply(.thingRemove(panelId: "panel_a", switchId: "sw_a2", thingId: "thing_tv"))
         #expect(s.panels[0].switches[1].things.isEmpty)
     }
 
@@ -258,9 +258,9 @@ struct OpTests {
 
     @Test func switchUpdateAndRemove() throws {
         var s = base()
-        try s.apply(.switchUpdate(panelId: "panel_a", switchId: "mod_a1", patch: SwitchPatch(slots: 2)))
+        try s.apply(.switchUpdate(panelId: "panel_a", switchId: "sw_a1", patch: SwitchPatch(slots: 2)))
         #expect(s.panels[0].switches[0].slots == 2)
-        try s.apply(.switchRemove(panelId: "panel_a", switchIds: ["mod_a1"]))
+        try s.apply(.switchRemove(panelId: "panel_a", switchIds: ["sw_a1"]))
         #expect(s.panels[0].switches.map(\.code) == ["A2"])
         #expect(SiteOp.switchRemove(panelId: "", switchIds: []).type == "switch.remove")
     }

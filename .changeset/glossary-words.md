@@ -2,4 +2,4 @@
 "web": patch
 ---
 
-The panel editor now says slots instead of units, and its Circuits tab is called Breakers.
+The panel editor now uses the same words as the rest of fio, such as slots and breakers.

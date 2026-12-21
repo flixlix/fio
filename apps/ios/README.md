@@ -97,5 +97,4 @@ The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens it
 
 - Sync and sign-in (need a backend). Edits are saved in memory only. The repository has no change subscription yet.
 - Editing a switch's rating, label or RCD group, and network cabinets in setup.
-- Importing the old prototype export; the web app's `importSite` handles that.
 - The domain, AASA file and App Store Connect setup for universal links and the App Clip.

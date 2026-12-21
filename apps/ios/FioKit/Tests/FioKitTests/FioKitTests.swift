@@ -60,37 +60,22 @@ struct SiteFileTests {
 
     @Test func readsABareSiteFromTheWebApp() throws {
         let json = """
-        {"schemaVersion":2,"id":"site_x","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z",
+        {"schemaVersion":1,"id":"site_x","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z",
          "floors":[{"id":"floor_a","name":"Ground floor","rooms":[{"id":"room_k","name":"Kitchen"}]}],
          "panels":[{"id":"panel_a","name":"Main panel","roomId":null,"rowCount":1,"slotsPerRow":12,"switches":[
-           {"id":"mod_a","code":"FI1","type":"rcd","rating":"40 A 30 mA","label":"","row":1,"slots":2,"rcdId":null,"things":[]},
-           {"id":"mod_b","code":"F1","type":"breaker","rating":"B16","label":"Kitchen","row":1,"slots":1,"rcdId":"mod_a",
-            "things":[{"id":"pt_a","roomId":"room_k","name":"Sockets","kind":"socket"}]}]}],
+           {"id":"sw_a","code":"FI1","type":"rcd","rating":"40 A 30 mA","label":"","row":1,"slots":2,"rcdId":null,"things":[]},
+           {"id":"sw_b","code":"F1","type":"breaker","rating":"B16","label":"Kitchen","row":1,"slots":1,"rcdId":"sw_a",
+            "things":[{"id":"thing_a","roomId":"room_k","name":"Sockets","kind":"socket"}]}]}],
          "cabinets":[{"id":"cab_a","name":"Cabinet","roomId":null,"portCount":8,"ports":[{"n":3,"roomId":"room_k","jack":"Counter","device":"","poe":false}]}]}
         """
         let index = SiteIndex(try SiteFile.import(Data(json.utf8)))
-        #expect(index.rcd(protecting: index.sw(id: "mod_b")!)?.code == "FI1")
+        #expect(index.rcd(protecting: index.sw(id: "sw_b")!)?.code == "FI1")
         #expect(index.port(cabinetID: "cab_a", n: 3)?.jack == "Counter")
         #expect(index.contents(ofRoom: "room_k")?.breakers.map(\.sw.code) == ["F1"])
     }
 
-    @Test func upgradesASchemaOneSite() throws {
-        let json = """
-        {"schemaVersion":1,"id":"site_x","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z","floors":[],
-         "panels":[{"id":"panel_a","name":"Main panel","roomId":null,"rowCount":1,"unitsPerRow":12,"modules":[
-           {"id":"mod_b","code":"F1","type":"breaker","rating":"B16","label":"Kitchen","row":1,"units":2,"rcdId":null,
-            "points":[{"id":"pt_a","roomId":null,"name":"Oven","kind":"appliance"}]}]}],
-         "cabinets":[]}
-        """
-        let site = try SiteFile.import(Data(json.utf8))
-        #expect(site.schemaVersion == 2)
-        #expect(site.panels[0].slotsPerRow == 12)
-        #expect(site.panels[0].switches[0].slots == 2)
-        #expect(site.panels[0].switches[0].things.map(\.name) == ["Oven"])
-    }
-
     @Test func versionDefaultsToZeroAndRoundTrips() throws {
-        let json = #"{"schemaVersion":2,"id":"s","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z","floors":[],"panels":[],"cabinets":[]}"#
+        let json = #"{"schemaVersion":1,"id":"s","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z","floors":[],"panels":[],"cabinets":[]}"#
         #expect(try SiteFile.import(Data(json.utf8)).version == 0)
         var site = SeedData.gardenHouse
         site.version = 7
@@ -103,8 +88,8 @@ struct SiteFileTests {
         #expect(throws: SiteFile.ImportError.notJSON) { try SiteFile.import(Data("nope".utf8)) }
         #expect(throws: SiteFile.ImportError.notAFioSite) { try SiteFile.import(Data("{\"hello\":1}".utf8)) }
         var site = SeedData.gardenHouse
-        site.schemaVersion = 3
-        #expect(throws: SiteFile.ImportError.unsupportedVersion(3)) {
+        site.schemaVersion = 2
+        #expect(throws: SiteFile.ImportError.unsupportedVersion(2)) {
             try SiteFile.import(try JSONEncoder().encode(site))
         }
     }
@@ -166,7 +151,7 @@ struct MultiPanelTests {
         second.id = "panel_attic"
         second.name = "Attic panel"
         second.switches = [
-            Switch(id: "mod_attic_f1", code: "F1", type: .breaker, rating: "B16", label: "Attic", row: 1, slots: 1, rcdId: "mod_gh_fi1", things: [])
+            Switch(id: "sw_attic_f1", code: "F1", type: .breaker, rating: "B16", label: "Attic", row: 1, slots: 1, rcdId: "sw_gh_fi1", things: [])
         ]
         site.panels.append(second)
         site.cabinets.append(Cabinet(id: "cab_attic", name: "Attic switch", roomId: nil, portCount: 8, ports: [
@@ -176,20 +161,20 @@ struct MultiPanelTests {
     }()
 
     @Test func duplicateCodesGetIDKeys() {
-        let attic = index.sw(id: "mod_attic_f1")!
-        #expect(index.key(for: attic) == "m-mod-attic-f1")
-        #expect(index.sw(key: "m-mod-attic-f1") == attic)
-        #expect(index.sw(key: "fi1")?.id == "mod_gh_fi1")
+        let attic = index.sw(id: "sw_attic_f1")!
+        #expect(index.key(for: attic) == "s-sw-attic-f1")
+        #expect(index.sw(key: "s-sw-attic-f1") == attic)
+        #expect(index.sw(key: "fi1")?.id == "sw_gh_fi1")
         #expect(index.sw(key: "f1") == nil)
     }
 
     @Test func locationNamesThePanel() {
-        #expect(index.location(of: index.sw(id: "mod_attic_f1")!) == "Attic panel, the only switch")
+        #expect(index.location(of: index.sw(id: "sw_attic_f1")!) == "Attic panel, the only switch")
     }
 
     @Test func rcdMustBeInTheSamePanel() {
-        #expect(index.rcd(protecting: index.sw(id: "mod_attic_f1")!) == nil)
-        #expect(index.breakers(protectedBy: index.sw(id: "mod_gh_fi1")!).map(\.id) == ["mod_gh_f1", "mod_gh_f2"])
+        #expect(index.rcd(protecting: index.sw(id: "sw_attic_f1")!) == nil)
+        #expect(index.breakers(protectedBy: index.sw(id: "sw_gh_fi1")!).map(\.id) == ["sw_gh_f1", "sw_gh_f2"])
     }
 
     @Test func secondCabinetPortsHaveTheirOwnKeys() {
@@ -210,37 +195,37 @@ struct SearchTests {
 
     @Test func findsBreakerForALight() {
         let results = index.search("bathroom mirror light")
-        #expect(results.map(\.feed) == [.sw("mod_f10")])
+        #expect(results.map(\.feed) == [.sw("sw_f10")])
         #expect(results.first?.matches.map(\.name) == ["Mirror light"])
     }
 
     @Test func groupsMatchesByBreaker() {
         let results = index.search("kitchen socket")
-        #expect(results.map(\.feed) == [.sw("mod_f1")])
+        #expect(results.map(\.feed) == [.sw("sw_f1")])
         #expect(results.first?.matches.map(\.name) == ["Counter sockets left", "Counter sockets right", "Coffee machine"])
     }
 
     @Test func ignoresCaseAndDiacritics() {
-        #expect(index.search("KÏTCHEN Oven").first?.feed == .sw("mod_f4"))
+        #expect(index.search("KÏTCHEN Oven").first?.feed == .sw("sw_f4"))
     }
 
     @Test func codeTokensMatchWholeWords() {
         let results = index.search("F1")
-        #expect(results.first?.feed == .sw("mod_f1"))
+        #expect(results.first?.feed == .sw("sw_f1"))
         #expect(results.first?.isDirect == true)
-        #expect(!results.contains { $0.feed == .sw("mod_f15") })
+        #expect(!results.contains { $0.feed == .sw("sw_f15") })
     }
 
     @Test func directHitOnRCD() {
         let results = index.search("FI2")
-        #expect(results.first?.feed == .sw("mod_fi2"))
+        #expect(results.first?.feed == .sw("sw_fi2"))
         #expect(results.first?.isDirect == true)
     }
 
     @Test func findsPortsByDevice() {
         let feeds = index.search("doorbell").map(\.feed)
         #expect(feeds.contains(.port(cabinetID: "cab_main", n: 12)))
-        #expect(feeds.contains(.sw("mod_f18")))
+        #expect(feeds.contains(.sw("sw_f18")))
     }
 
     @Test func findsPoEPorts() {

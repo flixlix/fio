@@ -11,7 +11,7 @@ public enum SeedData {
         func things(_ list: [(String, String, ThingKind)]) -> [Thing] {
             list.map { room, name, kind in
                 sequence += 1
-                return Thing(id: "pt_seed" + String(format: "%03d", sequence), roomId: "room_\(room)", name: name, kind: kind)
+                return Thing(id: "thing_seed" + String(format: "%03d", sequence), roomId: "room_\(room)", name: name, kind: kind)
             }
         }
         func sw(
@@ -25,14 +25,14 @@ public enum SeedData {
             slots: Int? = nil
         ) -> Switch {
             Switch(
-                id: "mod_\(code.lowercased())",
+                id: "sw_\(code.lowercased())",
                 code: code,
                 type: type,
                 rating: rating,
                 label: label,
                 row: row,
                 slots: slots ?? (type == .rcd ? 2 : type == .main ? 3 : 1),
-                rcdId: rcd.map { "mod_\($0.lowercased())" },
+                rcdId: rcd.map { "sw_\($0.lowercased())" },
                 things: things(list)
             )
         }
@@ -188,14 +188,14 @@ public enum SeedData {
             ],
             panels: [
                 Panel(id: "panel_garden", name: "Sub-panel", roomId: "room_gh_storage", rowCount: 1, slotsPerRow: 8, switches: [
-                    Switch(id: "mod_gh_fi1", code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "RCD", row: 1, slots: 2, rcdId: nil, things: []),
-                    Switch(id: "mod_gh_f1", code: "F1", type: .breaker, rating: "B16", label: "Workshop sockets", row: 1, slots: 1, rcdId: "mod_gh_fi1", things: [
-                        Thing(id: "pt_gh001", roomId: "room_gh_workshop", name: "Workbench sockets", kind: .socket),
-                        Thing(id: "pt_gh002", roomId: "room_gh_workshop", name: "Table saw", kind: .appliance)
+                    Switch(id: "sw_gh_fi1", code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "RCD", row: 1, slots: 2, rcdId: nil, things: []),
+                    Switch(id: "sw_gh_f1", code: "F1", type: .breaker, rating: "B16", label: "Workshop sockets", row: 1, slots: 1, rcdId: "sw_gh_fi1", things: [
+                        Thing(id: "thing_gh001", roomId: "room_gh_workshop", name: "Workbench sockets", kind: .socket),
+                        Thing(id: "thing_gh002", roomId: "room_gh_workshop", name: "Table saw", kind: .appliance)
                     ]),
-                    Switch(id: "mod_gh_f2", code: "F2", type: .breaker, rating: "B10", label: "Lights", row: 1, slots: 1, rcdId: "mod_gh_fi1", things: [
-                        Thing(id: "pt_gh003", roomId: "room_gh_workshop", name: "Ceiling light", kind: .light),
-                        Thing(id: "pt_gh004", roomId: "room_gh_storage", name: "Ceiling light", kind: .light)
+                    Switch(id: "sw_gh_f2", code: "F2", type: .breaker, rating: "B10", label: "Lights", row: 1, slots: 1, rcdId: "sw_gh_fi1", things: [
+                        Thing(id: "thing_gh003", roomId: "room_gh_workshop", name: "Ceiling light", kind: .light),
+                        Thing(id: "thing_gh004", roomId: "room_gh_storage", name: "Ceiling light", kind: .light)
                     ])
                 ])
             ],

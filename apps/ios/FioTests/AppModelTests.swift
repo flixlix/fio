@@ -20,7 +20,7 @@ import FioKit
         await m.open(URL(string: "https://fio.app/s/site_garden/f2")!)
         #expect(m.siteID == SeedData.gardenHouseID)
         #expect(m.tab == .find)
-        #expect(m.findPath == [.sw("mod_gh_f2")])
+        #expect(m.findPath == [.sw("sw_gh_f2")])
     }
 
     @Test func portLinkOpensNetwork() async {
@@ -34,7 +34,7 @@ import FioKit
         let m = make(single: true)
         await m.open(URL(string: "https://fio.app/s/site_seed#fi1")!)
         #expect(m.tab == .find)
-        #expect(m.findPath == [.sw("mod_fi1")])
+        #expect(m.findPath == [.sw("sw_fi1")])
     }
 
     @Test func unknownSiteShowsNotice() async {
@@ -47,7 +47,7 @@ import FioKit
     @Test func shareLinks() async {
         let m = make()
         await m.start()
-        #expect(m.link(for: .sw("mod_fi2"))?.universalURL.absoluteString == "https://fio.app/s/site_seed/fi2")
+        #expect(m.link(for: .sw("sw_fi2"))?.universalURL.absoluteString == "https://fio.app/s/site_seed/fi2")
         #expect(m.link(for: .port(cabinetID: "cab_main", n: 3))?.key == "p3")
     }
 
@@ -100,8 +100,8 @@ import FioKit
 
     @Test func mappingStateIsKeptPerSite() async {
         let m = make()
-        m.setMappingState(MappingState(checked: ["mod_f1"]), for: "site_a")
-        #expect(m.mappingState(for: "site_a").checked == ["mod_f1"])
+        m.setMappingState(MappingState(checked: ["sw_f1"]), for: "site_a")
+        #expect(m.mappingState(for: "site_a").checked == ["sw_f1"])
         #expect(m.mappingState(for: "site_b").checked.isEmpty)
     }
 }

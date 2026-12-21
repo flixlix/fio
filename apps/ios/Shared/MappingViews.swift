@@ -346,7 +346,7 @@ struct WalkView: View {
 
     private func addNew() {
         guard let kind, !trimmed.isEmpty else { return }
-        let thing = Thing(id: FioID.make("pt"), roomId: nil, name: trimmed, kind: kind)
+        let thing = Thing(id: FioID.make("thing"), roomId: nil, name: trimmed, kind: kind)
         if editor.perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) {
             name = ""
             nameFocused = false
@@ -448,7 +448,7 @@ struct NameThingView: View {
     @State private var choosingRoom = false
 
     init(prefill: PendingThing?) {
-        _thingID = State(initialValue: prefill?.id ?? FioID.make("pt"))
+        _thingID = State(initialValue: prefill?.id ?? FioID.make("thing"))
         _name = State(initialValue: prefill?.name ?? "")
         _kind = State(initialValue: prefill?.kind)
         _roomID = State(initialValue: prefill?.roomId)

@@ -185,7 +185,7 @@ public struct Cabinet: Codable, Hashable, Identifiable, Sendable {
 }
 
 public struct Site: Codable, Hashable, Identifiable, Sendable {
-    public static let schemaVersion = 2
+    public static let schemaVersion = 1
 
     public var schemaVersion: Int
     public var id: SiteID
@@ -281,8 +281,7 @@ enum SiteFile {
         }
         let site: Site
         do {
-            let upgraded = try JSONSerialization.data(withJSONObject: SiteUpgrade.upgrade(body))
-            site = try JSONDecoder().decode(Site.self, from: upgraded)
+            site = try JSONDecoder().decode(Site.self, from: JSONSerialization.data(withJSONObject: body))
         } catch {
             throw ImportError.notAFioSite
         }
@@ -291,23 +290,3 @@ enum SiteFile {
     }
 }
 
-enum SiteUpgrade {
-    private static let renamedKeys = [
-        "modules": "switches",
-        "points": "things",
-        "units": "slots",
-        "unitsPerRow": "slotsPerRow",
-    ]
-
-    static func upgrade(_ site: [String: Any]) -> [String: Any] {
-        guard site["schemaVersion"] as? Int == 1, var renamed = renameKeys(site) as? [String: Any] else { return site }
-        renamed["schemaVersion"] = 2
-        return renamed
-    }
-
-    private static func renameKeys(_ value: Any) -> Any {
-        if let array = value as? [Any] { return array.map(renameKeys) }
-        guard let object = value as? [String: Any] else { return value }
-        return Dictionary(uniqueKeysWithValues: object.map { (renamedKeys[$0.key] ?? $0.key, renameKeys($0.value)) })
-    }
-}

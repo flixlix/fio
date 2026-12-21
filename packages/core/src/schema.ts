@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 1
 
 export const thingKinds = ["light", "socket", "appliance"] as const
 export const switchTypes = ["breaker", "rcd", "main", "other"] as const

@@ -22,7 +22,7 @@ tooling/cli/bin/fio ...               # without pnpm
 | `show <site>`                        | Floors, rooms, panel rows, ports and issue counts                                |
 | `create <name>`                      | Empty site with one panel and one cabinet (`--no-panel`, `--no-cabinet`, `--id`) |
 | `seed`                               | Save core's example site (`site_seed`), or `--scenario <file>`                   |
-| `import <file\|->` / `export <site>` | `{ "format": "fio.site", "site": … }` files, bare sites and prototype exports    |
+| `import <file\|->` / `export <site>` | `{ "format": "fio.site", "site": … }` files and bare sites                       |
 | `remove <site>`                      | Delete a site (asks for `--yes` only in a terminal)                              |
 | `apply <site> [ops\|-]`              | Apply ops validated with `opsSchema` (`--file`, `--dry-run`, `--mutation-id`)    |
 | `propose <site> <text>`              | Mock AI editor: sentence → ops (`--apply`)                                       |
@@ -69,7 +69,7 @@ One `SiteRepository` interface, several backends, picked with `--target` or `FIO
 
 ## Scenarios
 
-A scenario describes a home by name instead of ids, in YAML or JSON. Ids are derived from names (`room_kitchen`, `mod_f1`, `pt_f1-fridge`), so the same scenario always gives the same site. Example: [`scenarios/small-flat.yaml`](scenarios/small-flat.yaml).
+A scenario describes a home by name instead of ids, in YAML or JSON. Ids are derived from names (`room_kitchen`, `sw_f1`, `thing_f1-fridge`), so the same scenario always gives the same site. Example: [`scenarios/small-flat.yaml`](scenarios/small-flat.yaml).
 
 ```yaml
 name: Small flat
@@ -99,7 +99,7 @@ Each panel row is a list of switches: a code string (`"F2-F4"` expands like the 
 ```sh
 export FIO_STATE_DIR=$(mktemp -d)                       # isolated state
 pnpm fio seed --scenario tooling/cli/scenarios/small-flat.yaml
-pnpm fio apply last '{"type":"thing.add","panelId":"panel_flat-panel","switchId":"mod_f6","things":[{"id":"pt_oven","name":"Oven","kind":"appliance","roomId":"room_kitchen"}]}'
+pnpm fio apply last '{"type":"thing.add","panelId":"panel_flat-panel","switchId":"sw_f6","things":[{"id":"thing_oven","name":"Oven","kind":"appliance","roomId":"room_kitchen"}]}'
 pnpm fio which last oven --json                         # did the change land where the viewer will look?
 pnpm fio validate last --strict                         # no new issues
 pnpm fio storage last > /tmp/storage.json               # load the same state into the browser

@@ -3,7 +3,6 @@ import {
   parseSite,
   readStoredJson,
   summaryListSchema,
-  upgradeOps,
 } from "@workspace/core"
 import type { Site, SiteSummary, StorageLike } from "@workspace/core"
 import { z } from "zod"
@@ -19,7 +18,7 @@ const entrySchema = z.union([
     siteId: z.string(),
     request: z.object({
       baseVersion: z.number().int(),
-      ops: z.preprocess(upgradeOps, opsSchema),
+      ops: opsSchema,
       clientMutationId: z.string(),
     }),
   }),

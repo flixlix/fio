@@ -127,7 +127,7 @@ public struct SiteIndex: Sendable {
         for sw in switches {
             var key = FioText.slug(sw.code)
             if key.isEmpty || codeCounts[key, default: 0] > 1 || SiteIndex.parsePortKey(key) != nil {
-                key = "m-" + FioText.slug(sw.id)
+                key = "s-" + FioText.slug(sw.id)
             }
             idByKey[key] = sw.id
             keyByID[sw.id] = key
@@ -185,7 +185,7 @@ public struct SiteIndex: Sendable {
         switchIDByKey[key.lowercased()].flatMap { switchByID[$0] }
     }
 
-    public func key(for sw: Switch) -> String { keyBySwitchID[sw.id] ?? "m-" + FioText.slug(sw.id) }
+    public func key(for sw: Switch) -> String { keyBySwitchID[sw.id] ?? "s-" + FioText.slug(sw.id) }
 
     public func panel(of sw: Switch) -> Panel? {
         panelIDBySwitchID[sw.id].flatMap { id in site.panels.first { $0.id == id } }

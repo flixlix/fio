@@ -7,7 +7,7 @@ import { z } from "zod"
 import { harness, smallFlat } from "./testing"
 
 const dupe =
-  '{"type":"switch.update","panelId":"panel_main","switchId":"mod_f2","patch":{"code":"F1"}}'
+  '{"type":"switch.update","panelId":"panel_main","switchId":"sw_f2","patch":{"code":"F1"}}'
 
 const answerSchema = z.object({ answer: z.string() }).loose()
 

@@ -33,7 +33,7 @@ Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchem
 
 ## Import and export
 
-`exportSite(site)` writes `{ "format": "fio.site", "site": … }`. `importSite(text)` reads that, a bare site, or the prototype's `{ site, switches, ports }` export.
+`exportSite(site)` writes `{ "format": "fio.site", "site": … }`. `importSite(text)` reads that, a bare site or a bare site.
 
 ## AI
 

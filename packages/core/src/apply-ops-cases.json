@@ -1,6 +1,6 @@
 {
   "base": {
-    "schemaVersion": 2,
+    "schemaVersion": 1,
     "id": "site_fx",
     "name": "Fixture home",
     "version": 3,
@@ -40,7 +40,7 @@
         "slotsPerRow": 12,
         "switches": [
           {
-            "id": "mod_q1",
+            "id": "sw_q1",
             "code": "Q1",
             "type": "main",
             "rating": "63 A",
@@ -51,7 +51,7 @@
             "things": []
           },
           {
-            "id": "mod_fi1",
+            "id": "sw_fi1",
             "code": "FI1",
             "type": "rcd",
             "rating": "40 A 30 mA",
@@ -62,23 +62,23 @@
             "things": []
           },
           {
-            "id": "mod_f1",
+            "id": "sw_f1",
             "code": "F1",
             "type": "breaker",
             "rating": "B16",
             "label": "Kitchen sockets",
             "row": 1,
             "slots": 1,
-            "rcdId": "mod_fi1",
+            "rcdId": "sw_fi1",
             "things": [
               {
-                "id": "pt_1",
+                "id": "thing_1",
                 "roomId": "room_kitchen",
                 "name": "Counter sockets",
                 "kind": "socket"
               },
               {
-                "id": "pt_2",
+                "id": "thing_2",
                 "roomId": "room_kitchen",
                 "name": "Dishwasher",
                 "kind": "appliance"
@@ -86,17 +86,17 @@
             ]
           },
           {
-            "id": "mod_f2",
+            "id": "sw_f2",
             "code": "F2",
             "type": "breaker",
             "rating": "B10",
             "label": "Lights",
             "row": 1,
             "slots": 1,
-            "rcdId": "mod_fi1",
+            "rcdId": "sw_fi1",
             "things": [
               {
-                "id": "pt_3",
+                "id": "thing_3",
                 "roomId": "room_hall",
                 "name": "Ceiling light",
                 "kind": "light"
@@ -104,7 +104,7 @@
             ]
           },
           {
-            "id": "mod_fi2",
+            "id": "sw_fi2",
             "code": "FI2",
             "type": "rcd",
             "rating": "40 A 30 mA",
@@ -115,17 +115,17 @@
             "things": []
           },
           {
-            "id": "mod_f3",
+            "id": "sw_f3",
             "code": "F3",
             "type": "breaker",
             "rating": "B16",
             "label": "Bathroom",
             "row": 2,
             "slots": 1,
-            "rcdId": "mod_fi2",
+            "rcdId": "sw_fi2",
             "things": [
               {
-                "id": "pt_4",
+                "id": "thing_4",
                 "roomId": "room_bath",
                 "name": "Mirror light",
                 "kind": "light"
@@ -301,7 +301,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f4",
+              "id": "sw_f4",
               "code": "F4",
               "type": "breaker",
               "rating": "B16",
@@ -312,7 +312,7 @@
               "things": []
             },
             {
-              "id": "mod_f5",
+              "id": "sw_f5",
               "code": "F5",
               "type": "breaker",
               "rating": "B16",
@@ -334,7 +334,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f1b",
+              "id": "sw_f1b",
               "code": "F1a",
               "type": "breaker",
               "rating": "B16",
@@ -345,7 +345,7 @@
               "things": []
             }
           ],
-          "afterId": "mod_f1"
+          "afterId": "sw_f1"
         }
       ]
     },
@@ -357,7 +357,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f9",
+              "id": "sw_f9",
               "code": "F9",
               "type": "breaker",
               "rating": "B16",
@@ -377,7 +377,7 @@
         {
           "type": "switch.update",
           "panelId": "panel_a",
-          "switchId": "mod_f2",
+          "switchId": "sw_f2",
           "patch": {
             "label": "Hall lights",
             "rating": "B6"
@@ -391,7 +391,7 @@
         {
           "type": "switch.update",
           "panelId": "panel_a",
-          "switchId": "mod_fi1",
+          "switchId": "sw_fi1",
           "patch": {
             "type": "other"
           }
@@ -404,7 +404,7 @@
         {
           "type": "switch.remove",
           "panelId": "panel_a",
-          "switchIds": ["mod_fi2"]
+          "switchIds": ["sw_fi2"]
         }
       ]
     },
@@ -414,7 +414,7 @@
         {
           "type": "switch.move",
           "panelId": "panel_a",
-          "switchId": "mod_f2",
+          "switchId": "sw_f2",
           "row": 1,
           "index": 0
         }
@@ -426,7 +426,7 @@
         {
           "type": "switch.move",
           "panelId": "panel_a",
-          "switchId": "mod_f1",
+          "switchId": "sw_f1",
           "row": 2,
           "index": 1
         }
@@ -438,7 +438,7 @@
         {
           "type": "switch.move",
           "panelId": "panel_a",
-          "switchId": "mod_f3",
+          "switchId": "sw_f3",
           "row": 3,
           "index": 0
         }
@@ -450,8 +450,8 @@
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
-          "rcdId": "mod_fi2",
-          "switchIds": ["mod_f1", "mod_f2"]
+          "rcdId": "sw_fi2",
+          "switchIds": ["sw_f1", "sw_f2"]
         }
       ]
     },
@@ -462,7 +462,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": null,
-          "switchIds": ["mod_f3", "mod_q1"]
+          "switchIds": ["sw_f3", "sw_q1"]
         }
       ]
     },
@@ -472,10 +472,10 @@
         {
           "type": "thing.add",
           "panelId": "panel_a",
-          "switchId": "mod_f3",
+          "switchId": "sw_f3",
           "things": [
             {
-              "id": "pt_5",
+              "id": "thing_5",
               "roomId": "room_bath",
               "name": "Towel heater",
               "kind": "appliance"
@@ -490,8 +490,8 @@
         {
           "type": "thing.update",
           "panelId": "panel_a",
-          "switchId": "mod_f1",
-          "thingId": "pt_2",
+          "switchId": "sw_f1",
+          "thingId": "thing_2",
           "patch": {
             "roomId": "room_hall",
             "name": "Dryer"
@@ -505,8 +505,8 @@
         {
           "type": "thing.remove",
           "panelId": "panel_a",
-          "switchId": "mod_f1",
-          "thingId": "pt_1"
+          "switchId": "sw_f1",
+          "thingId": "thing_1"
         }
       ]
     },
@@ -516,8 +516,8 @@
         {
           "type": "thing.move",
           "panelId": "panel_a",
-          "thingId": "pt_2",
-          "toSwitchId": "mod_f3",
+          "thingId": "thing_2",
+          "toSwitchId": "sw_f3",
           "index": 0
         }
       ]
@@ -528,8 +528,8 @@
         {
           "type": "thing.move",
           "panelId": "panel_a",
-          "thingId": "pt_2",
-          "toSwitchId": "mod_f1",
+          "thingId": "thing_2",
+          "toSwitchId": "sw_f1",
           "index": 0
         }
       ]
@@ -639,7 +639,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f4",
+              "id": "sw_f4",
               "code": "F4",
               "type": "breaker",
               "rating": "B16",
@@ -654,10 +654,10 @@
         {
           "type": "thing.add",
           "panelId": "panel_a",
-          "switchId": "mod_f4",
+          "switchId": "sw_f4",
           "things": [
             {
-              "id": "pt_6",
+              "id": "thing_6",
               "roomId": "room_garage",
               "name": "Garage door",
               "kind": "appliance"
@@ -667,8 +667,8 @@
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
-          "rcdId": "mod_fi2",
-          "switchIds": ["mod_f4"]
+          "rcdId": "sw_fi2",
+          "switchIds": ["sw_f4"]
         }
       ]
     },
@@ -688,8 +688,8 @@
         {
           "type": "thing.update",
           "panelId": "panel_a",
-          "switchId": "mod_f1",
-          "thingId": "pt_1",
+          "switchId": "sw_f1",
+          "thingId": "thing_1",
           "patch": {
             "roomId": "room_x"
           }
@@ -702,8 +702,8 @@
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
-          "rcdId": "mod_f1",
-          "switchIds": ["mod_f2"]
+          "rcdId": "sw_f1",
+          "switchIds": ["sw_f2"]
         }
       ]
     },
@@ -715,7 +715,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f1",
+              "id": "sw_f1",
               "code": "F7",
               "type": "breaker",
               "rating": "B16",
@@ -750,8 +750,8 @@
         {
           "type": "thing.remove",
           "panelId": "panel_a",
-          "switchId": "mod_missing",
-          "thingId": "pt_1"
+          "switchId": "sw_missing",
+          "thingId": "thing_1"
         }
       ]
     }

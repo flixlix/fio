@@ -1,6 +1,6 @@
 {
   "base": {
-    "schemaVersion": 2,
+    "schemaVersion": 1,
     "id": "site_fx",
     "name": "Fixture home",
     "version": 3,
@@ -40,7 +40,7 @@
         "slotsPerRow": 12,
         "switches": [
           {
-            "id": "mod_q1",
+            "id": "sw_q1",
             "code": "Q1",
             "type": "main",
             "rating": "63 A",
@@ -51,7 +51,7 @@
             "things": []
           },
           {
-            "id": "mod_fi1",
+            "id": "sw_fi1",
             "code": "FI1",
             "type": "rcd",
             "rating": "40 A 30 mA",
@@ -62,23 +62,23 @@
             "things": []
           },
           {
-            "id": "mod_f1",
+            "id": "sw_f1",
             "code": "F1",
             "type": "breaker",
             "rating": "B16",
             "label": "Kitchen sockets",
             "row": 1,
             "slots": 1,
-            "rcdId": "mod_fi1",
+            "rcdId": "sw_fi1",
             "things": [
               {
-                "id": "pt_1",
+                "id": "thing_1",
                 "roomId": "room_kitchen",
                 "name": "Counter sockets",
                 "kind": "socket"
               },
               {
-                "id": "pt_2",
+                "id": "thing_2",
                 "roomId": "room_kitchen",
                 "name": "Dishwasher",
                 "kind": "appliance"
@@ -86,17 +86,17 @@
             ]
           },
           {
-            "id": "mod_f2",
+            "id": "sw_f2",
             "code": "F2",
             "type": "breaker",
             "rating": "B10",
             "label": "Lights",
             "row": 1,
             "slots": 1,
-            "rcdId": "mod_fi1",
+            "rcdId": "sw_fi1",
             "things": [
               {
-                "id": "pt_3",
+                "id": "thing_3",
                 "roomId": "room_hall",
                 "name": "Ceiling light",
                 "kind": "light"
@@ -104,7 +104,7 @@
             ]
           },
           {
-            "id": "mod_fi2",
+            "id": "sw_fi2",
             "code": "FI2",
             "type": "rcd",
             "rating": "40 A 30 mA",
@@ -115,17 +115,17 @@
             "things": []
           },
           {
-            "id": "mod_f3",
+            "id": "sw_f3",
             "code": "F3",
             "type": "breaker",
             "rating": "B16",
             "label": "Bathroom",
             "row": 2,
             "slots": 1,
-            "rcdId": "mod_fi2",
+            "rcdId": "sw_fi2",
             "things": [
               {
-                "id": "pt_4",
+                "id": "thing_4",
                 "roomId": "room_bath",
                 "name": "Mirror light",
                 "kind": "light"
@@ -171,7 +171,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "New name",
           "version": 3,
@@ -211,7 +211,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -222,7 +222,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -233,23 +233,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -257,17 +257,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -275,7 +275,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -286,17 +286,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -348,7 +348,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -393,7 +393,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -404,7 +404,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -415,23 +415,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -439,17 +439,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -457,7 +457,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -468,17 +468,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -526,7 +526,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -566,7 +566,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -577,7 +577,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -588,23 +588,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -612,17 +612,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -630,7 +630,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -641,17 +641,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -699,7 +699,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -739,7 +739,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -750,7 +750,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -761,23 +761,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -785,17 +785,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -803,7 +803,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -814,17 +814,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -871,7 +871,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -901,7 +901,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -912,7 +912,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -923,23 +923,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -947,17 +947,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -965,7 +965,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -976,17 +976,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": null,
                       "name": "Mirror light",
                       "kind": "light"
@@ -1037,7 +1037,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -1081,7 +1081,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -1092,7 +1092,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1103,23 +1103,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -1127,17 +1127,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -1145,7 +1145,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1156,17 +1156,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -1214,7 +1214,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -1254,7 +1254,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -1265,7 +1265,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1276,23 +1276,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -1300,17 +1300,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -1318,7 +1318,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1329,17 +1329,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -1388,7 +1388,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -1428,7 +1428,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -1439,7 +1439,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1450,23 +1450,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -1474,17 +1474,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -1492,7 +1492,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1503,17 +1503,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -1560,7 +1560,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -1596,7 +1596,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -1607,7 +1607,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1618,23 +1618,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -1642,17 +1642,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": null,
                       "name": "Ceiling light",
                       "kind": "light"
@@ -1660,7 +1660,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1671,17 +1671,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -1735,7 +1735,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -1775,7 +1775,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -1786,7 +1786,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1797,23 +1797,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -1821,17 +1821,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -1839,7 +1839,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1850,17 +1850,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -1918,7 +1918,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -1958,7 +1958,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -1969,7 +1969,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -1980,23 +1980,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -2004,17 +2004,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -2022,7 +2022,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2033,17 +2033,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -2090,7 +2090,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -2157,7 +2157,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f4",
+              "id": "sw_f4",
               "code": "F4",
               "type": "breaker",
               "rating": "B16",
@@ -2168,7 +2168,7 @@
               "things": []
             },
             {
-              "id": "mod_f5",
+              "id": "sw_f5",
               "code": "F5",
               "type": "breaker",
               "rating": "B16",
@@ -2183,7 +2183,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -2223,7 +2223,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -2234,7 +2234,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2245,23 +2245,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -2269,17 +2269,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -2287,7 +2287,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2298,17 +2298,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -2316,7 +2316,7 @@
                   ]
                 },
                 {
-                  "id": "mod_f4",
+                  "id": "sw_f4",
                   "code": "F4",
                   "type": "breaker",
                   "rating": "B16",
@@ -2327,7 +2327,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f5",
+                  "id": "sw_f5",
                   "code": "F5",
                   "type": "breaker",
                   "rating": "B16",
@@ -2375,7 +2375,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f1b",
+              "id": "sw_f1b",
               "code": "F1a",
               "type": "breaker",
               "rating": "B16",
@@ -2386,12 +2386,12 @@
               "things": []
             }
           ],
-          "afterId": "mod_f1"
+          "afterId": "sw_f1"
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -2431,7 +2431,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -2442,7 +2442,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2453,23 +2453,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -2477,7 +2477,7 @@
                   ]
                 },
                 {
-                  "id": "mod_f1b",
+                  "id": "sw_f1b",
                   "code": "F1a",
                   "type": "breaker",
                   "rating": "B16",
@@ -2488,17 +2488,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -2506,7 +2506,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2517,17 +2517,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -2572,7 +2572,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f9",
+              "id": "sw_f9",
               "code": "F9",
               "type": "breaker",
               "rating": "B16",
@@ -2587,7 +2587,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -2627,7 +2627,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -2638,7 +2638,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2649,23 +2649,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -2673,17 +2673,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -2691,7 +2691,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2702,17 +2702,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -2720,7 +2720,7 @@
                   ]
                 },
                 {
-                  "id": "mod_f9",
+                  "id": "sw_f9",
                   "code": "F9",
                   "type": "breaker",
                   "rating": "B16",
@@ -2766,7 +2766,7 @@
         {
           "type": "switch.update",
           "panelId": "panel_a",
-          "switchId": "mod_f2",
+          "switchId": "sw_f2",
           "patch": {
             "rating": "B6",
             "label": "Hall lights"
@@ -2775,7 +2775,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -2815,7 +2815,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -2826,7 +2826,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2837,23 +2837,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -2861,17 +2861,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B6",
                   "label": "Hall lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -2879,7 +2879,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -2890,17 +2890,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -2943,7 +2943,7 @@
         {
           "type": "switch.update",
           "panelId": "panel_a",
-          "switchId": "mod_fi1",
+          "switchId": "sw_fi1",
           "patch": {
             "type": "other"
           }
@@ -2951,7 +2951,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -2991,7 +2991,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -3002,7 +3002,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "other",
                   "rating": "40 A 30 mA",
@@ -3013,7 +3013,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
@@ -3023,13 +3023,13 @@
                   "rcdId": null,
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -3037,7 +3037,7 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
@@ -3047,7 +3047,7 @@
                   "rcdId": null,
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -3055,7 +3055,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3066,17 +3066,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -3120,13 +3120,13 @@
           "type": "switch.remove",
           "panelId": "panel_a",
           "switchIds": [
-            "mod_fi2"
+            "sw_fi2"
           ]
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -3166,7 +3166,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -3177,7 +3177,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3188,23 +3188,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -3212,17 +3212,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -3230,7 +3230,7 @@
                   ]
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
@@ -3240,7 +3240,7 @@
                   "rcdId": null,
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -3283,14 +3283,14 @@
         {
           "type": "switch.move",
           "panelId": "panel_a",
-          "switchId": "mod_f2",
+          "switchId": "sw_f2",
           "row": 1,
           "index": 0
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -3330,17 +3330,17 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -3348,7 +3348,7 @@
                   ]
                 },
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -3359,7 +3359,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3370,23 +3370,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -3394,7 +3394,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3405,17 +3405,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -3458,14 +3458,14 @@
         {
           "type": "switch.move",
           "panelId": "panel_a",
-          "switchId": "mod_f1",
+          "switchId": "sw_f1",
           "row": 2,
           "index": 1
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -3505,7 +3505,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -3516,7 +3516,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3527,17 +3527,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -3545,7 +3545,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3556,23 +3556,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -3580,17 +3580,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -3633,14 +3633,14 @@
         {
           "type": "switch.move",
           "panelId": "panel_a",
-          "switchId": "mod_f3",
+          "switchId": "sw_f3",
           "row": 3,
           "index": 0
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -3680,7 +3680,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -3691,7 +3691,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3702,23 +3702,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -3726,17 +3726,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -3744,7 +3744,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3755,17 +3755,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 3,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -3808,16 +3808,16 @@
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
-          "rcdId": "mod_fi2",
+          "rcdId": "sw_fi2",
           "switchIds": [
-            "mod_f1",
-            "mod_f2"
+            "sw_f1",
+            "sw_f2"
           ]
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -3857,7 +3857,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -3868,7 +3868,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3879,23 +3879,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -3903,17 +3903,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -3921,7 +3921,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -3932,17 +3932,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -3987,14 +3987,14 @@
           "panelId": "panel_a",
           "rcdId": null,
           "switchIds": [
-            "mod_f3",
-            "mod_q1"
+            "sw_f3",
+            "sw_q1"
           ]
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -4034,7 +4034,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -4045,7 +4045,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4056,23 +4056,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -4080,17 +4080,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -4098,7 +4098,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4109,7 +4109,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
@@ -4119,7 +4119,7 @@
                   "rcdId": null,
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -4162,10 +4162,10 @@
         {
           "type": "thing.add",
           "panelId": "panel_a",
-          "switchId": "mod_f3",
+          "switchId": "sw_f3",
           "things": [
             {
-              "id": "pt_5",
+              "id": "thing_5",
               "roomId": "room_bath",
               "name": "Towel heater",
               "kind": "appliance"
@@ -4175,7 +4175,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -4215,7 +4215,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -4226,7 +4226,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4237,23 +4237,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -4261,17 +4261,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -4279,7 +4279,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4290,23 +4290,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
                     },
                     {
-                      "id": "pt_5",
+                      "id": "thing_5",
                       "roomId": "room_bath",
                       "name": "Towel heater",
                       "kind": "appliance"
@@ -4349,8 +4349,8 @@
         {
           "type": "thing.update",
           "panelId": "panel_a",
-          "switchId": "mod_f1",
-          "thingId": "pt_2",
+          "switchId": "sw_f1",
+          "thingId": "thing_2",
           "patch": {
             "name": "Dryer",
             "roomId": "room_hall"
@@ -4359,7 +4359,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -4399,7 +4399,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -4410,7 +4410,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4421,23 +4421,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_hall",
                       "name": "Dryer",
                       "kind": "appliance"
@@ -4445,17 +4445,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -4463,7 +4463,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4474,17 +4474,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -4527,13 +4527,13 @@
         {
           "type": "thing.remove",
           "panelId": "panel_a",
-          "switchId": "mod_f1",
-          "thingId": "pt_1"
+          "switchId": "sw_f1",
+          "thingId": "thing_1"
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -4573,7 +4573,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -4584,7 +4584,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4595,17 +4595,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -4613,17 +4613,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -4631,7 +4631,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4642,17 +4642,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -4695,14 +4695,14 @@
         {
           "type": "thing.move",
           "panelId": "panel_a",
-          "thingId": "pt_2",
-          "toSwitchId": "mod_f3",
+          "thingId": "thing_2",
+          "toSwitchId": "sw_f3",
           "index": 0
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -4742,7 +4742,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -4753,7 +4753,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4764,17 +4764,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
@@ -4782,17 +4782,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -4800,7 +4800,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4811,23 +4811,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
                     },
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -4870,14 +4870,14 @@
         {
           "type": "thing.move",
           "panelId": "panel_a",
-          "thingId": "pt_2",
-          "toSwitchId": "mod_f1",
+          "thingId": "thing_2",
+          "toSwitchId": "sw_f1",
           "index": 0
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -4917,7 +4917,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -4928,7 +4928,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4939,23 +4939,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
                     },
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
@@ -4963,17 +4963,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -4981,7 +4981,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -4992,17 +4992,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -5055,7 +5055,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -5095,7 +5095,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -5106,7 +5106,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5117,23 +5117,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -5141,17 +5141,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -5159,7 +5159,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5170,17 +5170,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -5238,7 +5238,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -5278,7 +5278,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -5289,7 +5289,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5300,23 +5300,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -5324,17 +5324,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -5342,7 +5342,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5353,17 +5353,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -5410,7 +5410,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -5450,7 +5450,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -5461,7 +5461,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5472,23 +5472,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -5496,17 +5496,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -5514,7 +5514,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5525,17 +5525,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -5564,7 +5564,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -5604,7 +5604,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -5615,7 +5615,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5626,23 +5626,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -5650,17 +5650,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -5668,7 +5668,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5679,17 +5679,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -5741,7 +5741,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -5781,7 +5781,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -5792,7 +5792,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5803,23 +5803,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -5827,17 +5827,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -5845,7 +5845,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5856,17 +5856,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -5925,7 +5925,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -5965,7 +5965,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -5976,7 +5976,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -5987,23 +5987,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -6011,17 +6011,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -6029,7 +6029,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -6040,17 +6040,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -6108,7 +6108,7 @@
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -6148,7 +6148,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -6159,7 +6159,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -6170,23 +6170,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -6194,17 +6194,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -6212,7 +6212,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -6223,17 +6223,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -6271,17 +6271,17 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f4",
+              "id": "sw_f4",
               "code": "F4",
               "type": "breaker",
               "rating": "B16",
               "label": "",
               "row": 2,
               "slots": 1,
-              "rcdId": "mod_fi2",
+              "rcdId": "sw_fi2",
               "things": [
                 {
-                  "id": "pt_6",
+                  "id": "thing_6",
                   "roomId": "room_garage",
                   "name": "Garage door",
                   "kind": "appliance"
@@ -6293,10 +6293,10 @@
         {
           "type": "thing.add",
           "panelId": "panel_a",
-          "switchId": "mod_f4",
+          "switchId": "sw_f4",
           "things": [
             {
-              "id": "pt_6",
+              "id": "thing_6",
               "roomId": "room_garage",
               "name": "Garage door",
               "kind": "appliance"
@@ -6306,15 +6306,15 @@
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
-          "rcdId": "mod_fi2",
+          "rcdId": "sw_fi2",
           "switchIds": [
-            "mod_f4"
+            "sw_f4"
           ]
         }
       ],
       "expected": {
         "site": {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "id": "site_fx",
           "name": "Fixture home",
           "version": 3,
@@ -6358,7 +6358,7 @@
               "slotsPerRow": 12,
               "switches": [
                 {
-                  "id": "mod_q1",
+                  "id": "sw_q1",
                   "code": "Q1",
                   "type": "main",
                   "rating": "63 A",
@@ -6369,7 +6369,7 @@
                   "things": []
                 },
                 {
-                  "id": "mod_fi1",
+                  "id": "sw_fi1",
                   "code": "FI1",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -6380,23 +6380,23 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f1",
+                  "id": "sw_f1",
                   "code": "F1",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_1",
+                      "id": "thing_1",
                       "roomId": "room_kitchen",
                       "name": "Counter sockets",
                       "kind": "socket"
                     },
                     {
-                      "id": "pt_2",
+                      "id": "thing_2",
                       "roomId": "room_kitchen",
                       "name": "Dishwasher",
                       "kind": "appliance"
@@ -6404,17 +6404,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f2",
+                  "id": "sw_f2",
                   "code": "F2",
                   "type": "breaker",
                   "rating": "B10",
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": "mod_fi1",
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
-                      "id": "pt_3",
+                      "id": "thing_3",
                       "roomId": "room_hall",
                       "name": "Ceiling light",
                       "kind": "light"
@@ -6422,7 +6422,7 @@
                   ]
                 },
                 {
-                  "id": "mod_fi2",
+                  "id": "sw_fi2",
                   "code": "FI2",
                   "type": "rcd",
                   "rating": "40 A 30 mA",
@@ -6433,17 +6433,17 @@
                   "things": []
                 },
                 {
-                  "id": "mod_f3",
+                  "id": "sw_f3",
                   "code": "F3",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "Bathroom",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_4",
+                      "id": "thing_4",
                       "roomId": "room_bath",
                       "name": "Mirror light",
                       "kind": "light"
@@ -6451,17 +6451,17 @@
                   ]
                 },
                 {
-                  "id": "mod_f4",
+                  "id": "sw_f4",
                   "code": "F4",
                   "type": "breaker",
                   "rating": "B16",
                   "label": "",
                   "row": 2,
                   "slots": 1,
-                  "rcdId": "mod_fi2",
+                  "rcdId": "sw_fi2",
                   "things": [
                     {
-                      "id": "pt_6",
+                      "id": "thing_6",
                       "roomId": "room_garage",
                       "name": "Garage door",
                       "kind": "appliance"
@@ -6517,8 +6517,8 @@
         {
           "type": "thing.update",
           "panelId": "panel_a",
-          "switchId": "mod_f1",
-          "thingId": "pt_1",
+          "switchId": "sw_f1",
+          "thingId": "thing_1",
           "patch": {
             "roomId": "room_x"
           }
@@ -6534,9 +6534,9 @@
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
-          "rcdId": "mod_f1",
+          "rcdId": "sw_f1",
           "switchIds": [
-            "mod_f2"
+            "sw_f2"
           ]
         }
       ],
@@ -6552,7 +6552,7 @@
           "panelId": "panel_a",
           "switches": [
             {
-              "id": "mod_f1",
+              "id": "sw_f1",
               "code": "F7",
               "type": "breaker",
               "rating": "B16",
@@ -6566,7 +6566,7 @@
         }
       ],
       "expected": {
-        "error": "Switch mod_f1 already exists"
+        "error": "Switch sw_f1 already exists"
       }
     },
     {
@@ -6593,12 +6593,12 @@
         {
           "type": "thing.remove",
           "panelId": "panel_a",
-          "switchId": "mod_missing",
-          "thingId": "pt_1"
+          "switchId": "sw_missing",
+          "thingId": "thing_1"
         }
       ],
       "expected": {
-        "error": "Switch mod_missing not found"
+        "error": "Switch sw_missing not found"
       }
     }
   ]

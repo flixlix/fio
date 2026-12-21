@@ -1,6 +1,5 @@
 import { siteSchema } from "./schema"
 import type { Site } from "./schema"
-import { upgradeSite } from "./upgrade"
 
 export class ImportError extends Error {
   public readonly details: string[]
@@ -13,7 +12,7 @@ export class ImportError extends Error {
 }
 
 export function parseSite(value: unknown): Site {
-  const result = siteSchema.safeParse(upgradeSite(value))
+  const result = siteSchema.safeParse(value)
   if (!result.success) {
     throw new ImportError(
       "This file is not a valid fio site.",
