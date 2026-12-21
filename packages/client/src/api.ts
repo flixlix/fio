@@ -1,4 +1,4 @@
-import { parseSite } from "@workspace/core"
+import { parseSite, siteRoles } from "@workspace/core"
 import type { Op, Site } from "@workspace/core"
 import { z } from "zod"
 import { ApiError } from "./api-error"
@@ -25,7 +25,7 @@ const summarySchema = z.array(
     name: z.string(),
     version: z.number().int(),
     updatedAt: z.string(),
-    role: z.enum(["owner", "editor"]),
+    role: z.enum(siteRoles),
   })
 )
 
@@ -103,6 +103,10 @@ export function createApiClient(options: {
     },
     deleteSite: async (siteId: string) => {
       const path = `/sites/${encodeURIComponent(siteId)}`
+      await expectOk(await call(path, { method: "DELETE" }))
+    },
+    removeMember: async (siteId: string, userId: string) => {
+      const path = `/sites/${encodeURIComponent(siteId)}/members/${encodeURIComponent(userId)}`
       await expectOk(await call(path, { method: "DELETE" }))
     },
     postOps: async (

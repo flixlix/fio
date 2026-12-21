@@ -1,5 +1,5 @@
 import { DEMO_SITE_ID, siteStats } from "@workspace/core"
-import type { SiteStats, SiteSummary } from "@workspace/core"
+import type { SiteRole, SiteStats, SiteSummary } from "@workspace/core"
 
 import { readSite } from "@/data/reader"
 
@@ -7,6 +7,7 @@ export type HomeSite = {
   id: string
   name: string
   demo: boolean
+  role?: SiteRole | undefined
   updatedAt: string
   stats: SiteStats | null
 }
@@ -22,6 +23,7 @@ export async function loadHomeSites(list: SiteSummary[]): Promise<HomeSite[]> {
         id: summary.id,
         name: demo ? summary.name.replace(DEMO_SUFFIX, "") : summary.name,
         demo,
+        role: summary.role,
         updatedAt: summary.updatedAt,
         stats: site ? siteStats(site) : null,
       }

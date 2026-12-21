@@ -2,17 +2,6 @@ import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { exportSite } from "@workspace/core"
 import type { Site } from "@workspace/core"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -26,10 +15,13 @@ import {
   RiClipboardLine,
   RiDeleteBinLine,
   RiDownload2Line,
+  RiLogoutBoxRLine,
 } from "@remixicon/react"
+import { SiteRemoveDialog } from "@/components/site-remove-dialog"
 import { useEditor } from "@/lib/editor"
 import { downloadSite } from "@/lib/hooks"
 import { getRepository, repositoryMode } from "@/lib/repository"
+import { leaveSite, useSiteAccess } from "@/lib/site-actions"
 import { LabelsCard } from "./labels-card"
 import { ShareLinksCard } from "./share-links-card"
 import { ImportCard } from "./data-card-import"
@@ -79,48 +71,47 @@ function ExportCard({ site }: { site: Site }) {
 function DeleteCard({ site }: { site: Site }) {
   const { discard } = useEditor()
   const navigate = useNavigate()
+  const access = useSiteAccess(site.id)
+  const [open, setOpen] = React.useState(false)
+  const leaving = access === "leave"
   const remove = async () => {
+    await (leaving ? leaveSite(site.id) : getRepository().remove(site.id))
     discard()
-    await getRepository().remove(site.id)
-    await navigate({ to: "/setup" })
+    await navigate({ to: "/" })
   }
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Delete this site</CardTitle>
+        <CardTitle>
+          {leaving ? "Leave this site" : "Delete this site"}
+        </CardTitle>
         <CardDescription>
-          Removes it from this device. Export it first if you want a copy.
+          {leaving
+            ? "Only an owner can delete it. You can leave it instead."
+            : "Export it first if you want a copy."}
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <AlertDialog>
-          <AlertDialogTrigger
-            render={(props) => <Button {...props} variant="destructive" />}
-          >
+        <Button
+          variant="destructive"
+          onClick={() => {
+            setOpen(true)
+          }}
+        >
+          {leaving ? (
+            <RiLogoutBoxRLine data-icon="inline-start" />
+          ) : (
             <RiDeleteBinLine data-icon="inline-start" />
-            Delete {site.name}
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete {site.name}?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Its panels, breakers and ports are removed from this device.
-                This can&apos;t be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                onClick={() => {
-                  void remove()
-                }}
-              >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          )}
+          {leaving ? "Leave" : "Delete"} {site.name}
+        </Button>
+        <SiteRemoveDialog
+          open={open}
+          onOpenChange={setOpen}
+          access={access}
+          name={site.name}
+          onConfirm={remove}
+        />
       </CardContent>
     </Card>
   )
