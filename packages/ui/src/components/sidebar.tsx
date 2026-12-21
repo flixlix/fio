@@ -116,10 +116,7 @@ function SidebarProvider({
       <div
         data-slot="sidebar-wrapper"
         style={merged}
-        className={cn(
-          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
-          className
-        )}
+        className={cn("group/sidebar-wrapper flex min-h-svh w-full", className)}
         {...props}
       >
         {children}
@@ -130,7 +127,6 @@ function SidebarProvider({
 
 type SidebarProps = React.ComponentProps<"nav"> & {
   label: string
-  variant?: "sidebar" | "inset"
   collapsible?: "offcanvas" | "icon"
 }
 
@@ -158,51 +154,32 @@ function MobileSidebar({ label, children }: SidebarProps) {
 
 function DesktopSidebar({
   label,
-  variant = "sidebar",
   collapsible = "offcanvas",
   className,
   children,
   ...props
 }: SidebarProps) {
   const { state } = useSidebar()
-  const inset = variant === "inset"
   return (
     <div
-      className="group peer hidden text-sidebar-foreground md:block"
+      className={cn(
+        "group peer relative hidden w-(--sidebar-width) shrink-0 overflow-hidden text-sidebar-foreground transition-[width] duration-200 ease-linear motion-reduce:transition-none md:block",
+        "border-r bg-sidebar data-[collapsible=icon]:w-(--sidebar-width-icon) data-[collapsible=offcanvas]:w-0 data-[collapsible=offcanvas]:border-r-0"
+      )}
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
-      data-variant={variant}
       data-slot="sidebar"
     >
-      <div
-        data-slot="sidebar-gap"
-        className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear motion-reduce:transition-none",
-          "group-data-[collapsible=offcanvas]:w-0",
-          inset
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
-        )}
-      />
       <nav
         aria-label={label}
         data-slot="sidebar-container"
         className={cn(
-          "fixed inset-y-0 left-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,width] duration-200 ease-linear group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] motion-reduce:transition-none md:flex",
-          inset
-            ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
-            : "border-r group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+          "sticky top-0 flex h-svh w-(--sidebar-width) flex-col bg-sidebar group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
           className
         )}
         {...props}
       >
-        <div
-          data-sidebar="sidebar"
-          data-slot="sidebar-inner"
-          className="flex size-full flex-col bg-sidebar"
-        >
-          {children}
-        </div>
+        {children}
       </nav>
     </div>
   )
@@ -252,10 +229,8 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
       onClick={toggleSidebar}
       title="Toggle sidebar"
       className={cn(
-        "absolute inset-y-0 -right-4 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex",
+        "absolute inset-y-0 right-0 z-20 hidden w-3 transition-all ease-linear after:absolute after:inset-y-0 after:right-0 after:w-[2px] hover:after:bg-sidebar-border sm:flex",
         "cursor-w-resize [[data-state=collapsed]_&]:cursor-e-resize",
-        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar",
-        "[[data-collapsible=offcanvas]_&]:-right-2",
         className
       )}
       {...props}
@@ -268,7 +243,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sidebar-inset"
       className={cn(
-        "relative flex w-full min-w-0 flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2",
+        "relative flex w-full min-w-0 flex-1 flex-col bg-background",
         className
       )}
       {...props}
