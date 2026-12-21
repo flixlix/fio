@@ -2,14 +2,8 @@ name: iOS
 
 on:
   pull_request:
-    paths:
-      - "apps/ios/**"
-      - ".github/workflows/ios.yml"
   push:
     branches: [main]
-    paths:
-      - "apps/ios/**"
-      - ".github/workflows/ios.yml"
 
 permissions:
   contents: read
@@ -19,8 +13,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect iOS changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            ios:
+              - "apps/ios/**"
+              - "packages/core/fixtures/**"
+              - ".github/workflows/ios.yml"
+
+  swift:
+    name: Swift format and FioKit tests
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check formatting
+        working-directory: apps/ios
+        run: swift format lint --strict --recursive .
+      - name: Test FioKit against the shared op fixtures
+        working-directory: apps/ios/FioKit
+        run: swift test
+
   unused:
     name: Unused Swift code
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: macos-15
     defaults:
       run:
@@ -30,5 +60,3 @@ jobs:
       - run: brew install xcodegen periphery
       - run: xcodegen generate
       - run: periphery scan --format xcode
-      - run: swift test
-        working-directory: apps/ios/FioKit
