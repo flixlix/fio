@@ -2,7 +2,7 @@ import type { PanelIndex } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useLayoutEffect, useMemo, useRef } from "react"
 
-const UNIT = "1.5rem"
+const SLOT = "1.5rem"
 const SCROLLS_AFTER = 12
 
 function centerActive(list: HTMLElement | null, key: string) {
@@ -22,13 +22,13 @@ export function RowStrip({
   activeKey: string
 }) {
   const list = useRef<HTMLUListElement>(null)
-  const modules = useMemo(
-    () => panel.rows.find((r) => r.row === row)?.modules ?? [],
+  const switches = useMemo(
+    () => panel.rows.find((r) => r.row === row)?.switches ?? [],
     [panel, row]
   )
   const style = useMemo(
     () => ({
-      gridTemplateColumns: `repeat(${panel.cols}, minmax(${UNIT}, 1fr))`,
+      gridTemplateColumns: `repeat(${panel.cols}, minmax(${SLOT}, 1fr))`,
     }),
     [panel.cols]
   )
@@ -49,12 +49,12 @@ export function RowStrip({
         className="relative grid [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-2xl border bg-card shadow-xs"
         style={style}
       >
-        {modules.map((m) => (
+        {switches.map((m) => (
           <StripCell
             key={m.id}
             itemKey={m.key}
             code={m.code}
-            units={m.units}
+            slots={m.slots}
             active={m.key === activeKey}
           />
         ))}
@@ -66,15 +66,15 @@ export function RowStrip({
 function StripCell({
   itemKey,
   code,
-  units,
+  slots,
   active,
 }: {
   itemKey: string
   code: string
-  units: number
+  slots: number
   active: boolean
 }) {
-  const style = useMemo(() => ({ gridColumn: `span ${units}` }), [units])
+  const style = useMemo(() => ({ gridColumn: `span ${slots}` }), [slots])
   return (
     <li
       data-key={itemKey}

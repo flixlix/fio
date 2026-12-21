@@ -84,7 +84,7 @@ struct ParsedLabelRow: View {
 
     var body: some View {
         switch label {
-        case .module(let code, let type, let rating, let text):
+        case .sw(let code, let type, let rating, let text):
             HStack(spacing: 10) {
                 CodeBadge(code, style: type == .rcd ? .rcd : type == .breaker ? .breaker : .neutral, size: .small)
                 Text([rating, text].filter { !$0.isEmpty }.joined(separator: " · "))

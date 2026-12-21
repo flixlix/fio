@@ -9,47 +9,47 @@ public struct RowFill: Sendable {
         self.letter = letter
     }
 
-    public func modules(inRow row: Int) -> [Module] {
-        panel.modules.filter { $0.row == row }
+    public func switches(inRow row: Int) -> [Switch] {
+        panel.switches.filter { $0.row == row }
     }
 
-    public func usedUnits(inRow row: Int) -> Int {
-        modules(inRow: row).reduce(0) { $0 + max(1, $1.units) }
+    public func usedSlots(inRow row: Int) -> Int {
+        switches(inRow: row).reduce(0) { $0 + max(1, $1.slots) }
     }
 
-    public func freeUnits(inRow row: Int) -> Int {
-        max(0, panel.unitsPerRow - usedUnits(inRow: row))
+    public func freeSlots(inRow row: Int) -> Int {
+        max(0, panel.slotsPerRow - usedSlots(inRow: row))
     }
 
     public var nextCode: String {
-        Codes.nextCode(panel.modules.map(\.code), prefix: letter)
+        Codes.nextCode(panel.switches.map(\.code), prefix: letter)
     }
 
-    public func canAdd(_ type: ModuleType, row: Int) -> Bool {
-        freeUnits(inRow: row) >= Codes.defaultUnits(type)
+    public func canAdd(_ type: SwitchType, row: Int) -> Bool {
+        freeSlots(inRow: row) >= Codes.defaultSlots(type)
     }
 
-    public func make(_ type: ModuleType, row: Int, code: String? = nil) -> Module {
-        Module(
-            id: FioID.make("mod"),
+    public func make(_ type: SwitchType, row: Int, code: String? = nil) -> Switch {
+        Switch(
+            id: FioID.make("sw"),
             code: code ?? nextCode,
             type: type,
             rating: Codes.defaultRating(type),
             label: "",
             row: row,
-            units: Codes.defaultUnits(type),
+            slots: Codes.defaultSlots(type),
             rcdId: nil,
-            points: []
+            things: []
         )
     }
 
-    public func fillRest(row: Int) -> [Module] {
-        let codes = Codes.nextCodes(panel.modules.map(\.code), prefix: letter, count: freeUnits(inRow: row))
+    public func fillRest(row: Int) -> [Switch] {
+        let codes = Codes.nextCodes(panel.switches.map(\.code), prefix: letter, count: freeSlots(inRow: row))
         return codes.map { make(.breaker, row: row, code: $0) }
     }
 
-    public func allowedUnits(for module: Module) -> ClosedRange<Int> {
-        1...max(1, module.units + freeUnits(inRow: module.row))
+    public func allowedSlots(for sw: Switch) -> ClosedRange<Int> {
+        1...max(1, sw.slots + freeSlots(inRow: sw.row))
     }
 }
 
@@ -83,8 +83,8 @@ extension Site {
         panels.first { $0.id == id }
     }
 
-    public func module(_ ref: ModuleRef) -> Module? {
-        panel(id: ref.panelId)?.modules.first { $0.id == ref.moduleId }
+    public func sw(_ ref: SwitchRef) -> Switch? {
+        panel(id: ref.panelId)?.switches.first { $0.id == ref.switchId }
     }
 }
 

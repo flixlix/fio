@@ -24,8 +24,8 @@ extension Color {
     static let fioOff = Color(light: 0xF2A900, dark: 0xFFC23D)
 }
 
-extension PointKind {
-    static let choices: [PointKind] = [.socket, .light, .appliance]
+extension ThingKind {
+    static let choices: [ThingKind] = [.socket, .light, .appliance]
 
     var title: String {
         switch self {
@@ -44,7 +44,7 @@ extension PointKind {
     }
 }
 
-extension ModuleType {
+extension SwitchType {
     var title: String {
         switch self {
         case .breaker: "Breaker"
@@ -60,15 +60,15 @@ func plural(_ count: Int, _ word: String) -> String {
 }
 
 extension SiteIndex {
-    func title(of module: Module) -> String {
-        if !module.label.isEmpty { return module.label }
-        return module.type == .breaker ? "Breaker \(module.code)" : module.code
+    func title(of sw: Switch) -> String {
+        if !sw.label.isEmpty { return sw.label }
+        return sw.type == .breaker ? "Breaker \(sw.code)" : sw.code
     }
 
-    func range(of rcd: Module) -> String {
+    func range(of rcd: Switch) -> String {
         let codes = breakers(protectedBy: rcd).map(\.code)
         switch codes.count {
-        case 0: return "its circuits"
+        case 0: return "its breakers"
         case 1, 2: return codes.joined(separator: " and ")
         default: return "\(codes.first!)–\(codes.last!)"
         }
@@ -109,14 +109,14 @@ struct CodeBadge: View {
         self.size = size
     }
 
-    init(module: Module, size: Size = .regular) {
+    init(sw: Switch, size: Size = .regular) {
         let style: Style =
-            switch module.type {
+            switch sw.type {
             case .breaker: .breaker
             case .rcd: .rcd
             case .main, .other: .neutral
             }
-        self.init(module.code, style: style, size: size)
+        self.init(sw.code, style: style, size: size)
     }
 
     init(port n: Int, size: Size = .regular) {
@@ -196,7 +196,7 @@ struct DetailHeader: View {
     }
 }
 
-struct PointLabel: View {
+struct ThingLabel: View {
     let room: String?
     let name: String
     let symbol: String

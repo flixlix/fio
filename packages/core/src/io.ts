@@ -1,5 +1,4 @@
 import { ImportError, parseSite } from "./parse"
-import { fromPrototype } from "./prototype"
 import type { Site } from "./schema"
 
 export const EXPORT_FORMAT = "fio.site"
@@ -26,6 +25,5 @@ export function importSite(text: string): Site {
     return parseSite(value.site)
   }
   if ("schemaVersion" in value) return parseSite(value)
-  if ("modules" in value || "ports" in value) return fromPrototype(value)
   throw new ImportError("This is not a fio export.")
 }

@@ -23,7 +23,7 @@ const tabClasses: Record<Tab, string> = {
   rooms: "",
   panel: "",
   rcd: "",
-  circuits: "",
+  breakers: "",
   network: "",
   data: "",
 }

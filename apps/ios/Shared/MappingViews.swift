@@ -22,16 +22,16 @@ struct WayMenu: ViewModifier {
 }
 
 struct NextSwitchView: View {
-    let requested: ModuleRef?
+    let requested: SwitchRef?
 
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
-    @State private var picked: ModuleRef?
+    @State private var picked: SwitchRef?
     @State private var usedRequest = false
     @State private var panelID: String?
     @State private var picking = false
 
-    private var target: ModuleRef? {
+    private var target: SwitchRef? {
         if let picked { return picked }
         if let requested, !usedRequest { return requested }
         return editor.progress.nextSwitch(preferring: panelID)
@@ -43,7 +43,7 @@ struct NextSwitchView: View {
         let mapped = progress.mappedCount()
         let ref = target
         let panel = ref.flatMap { editor.site.panel(id: $0.panelId) }
-        let module = ref.flatMap { editor.site.module($0) }
+        let sw = ref.flatMap { editor.site.sw($0) }
         let finishedPanel = panelChange(to: ref)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -56,20 +56,20 @@ struct NextSwitchView: View {
                     DoneCard(
                         title: "\(finishedPanel.name) is done",
                         text: "Next is \(panel.name). Go to that panel and keep going.")
-                } else if let panel, let module {
+                } else if let panel, let sw {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Next up").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(
                             .uppercase)
-                        Text("Switch off \(module.code)").fioHeading(.largeTitle)
-                        Text(Position.describe(module, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
+                        Text("Switch off \(sw.code)").fioHeading(.largeTitle)
+                        Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                     }
                     RowStrip(
                         panel: panel,
-                        row: module.row,
-                        state: { $0.id == module.id ? .off : editor.state(of: $0) },
-                        focus: module.id
+                        row: sw.row,
+                        state: { $0.id == sw.id ? .off : editor.state(of: $0) },
+                        focus: sw.id
                     )
-                    StepCard(steps: ["Flip \(module.code) down", "Walk around and note what went dead"])
+                    StepCard(steps: ["Flip \(sw.code) down", "Walk around and note what went dead"])
                 } else {
                     DoneCard(
                         title: "Every switch is mapped",
@@ -86,8 +86,8 @@ struct NextSwitchView: View {
         .flowBottomBar {
             if finishedPanel != nil, let ref {
                 PrimaryButton("Go on with \(panel?.name ?? "the next panel")") { panelID = ref.panelId }
-            } else if let ref, let module {
-                PrimaryButton("\(module.code) is off, start walking") {
+            } else if let ref, let sw {
+                PrimaryButton("\(sw.code) is off, start walking") {
                     usedRequest = true
                     picked = nil
                     panelID = ref.panelId
@@ -106,7 +106,7 @@ struct NextSwitchView: View {
         }
     }
 
-    private func panelChange(to ref: ModuleRef?) -> Panel? {
+    private func panelChange(to ref: SwitchRef?) -> Panel? {
         guard let ref, let panelID, ref.panelId != panelID, picked == nil else { return nil }
         guard let previous = editor.site.panel(id: panelID), editor.progress.totalCount(in: previous) > 0 else {
             return nil
@@ -134,14 +134,14 @@ private struct DoneCard: View {
 
 private struct PickSwitchSheet: View {
     let site: Site
-    let state: (Module) -> SwitchState
-    let onPick: (ModuleRef) -> Void
+    let state: (Switch) -> SwitchState
+    let onPick: (SwitchRef) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var selection: ModuleRef?
+    @State private var selection: SwitchRef?
 
     init(
-        site: Site, current: ModuleRef?, state: @escaping (Module) -> SwitchState, onPick: @escaping (ModuleRef) -> Void
+        site: Site, current: SwitchRef?, state: @escaping (Switch) -> SwitchState, onPick: @escaping (SwitchRef) -> Void
     ) {
         self.site = site
         self.state = state
@@ -154,9 +154,8 @@ private struct PickSwitchSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     SwitchPicker(site: site, selection: $selection, state: state)
-                    if let selection, let module = site.module(selection), let panel = site.panel(id: selection.panelId)
-                    {
-                        Text("\(module.code) · \(Position.words(module, in: panel))")
+                    if let selection, let sw = site.sw(selection), let panel = site.panel(id: selection.panelId) {
+                        Text("\(sw.code) · \(Position.words(sw, in: panel))")
                             .font(.fio(.subheadline, .semibold))
                     }
                 }

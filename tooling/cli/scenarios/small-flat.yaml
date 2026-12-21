@@ -7,7 +7,7 @@ floors:
 panels:
   - name: Flat panel
     room: Hall
-    unitsPerRow: 12
+    slotsPerRow: 12
     rows:
       - - code: Q1
           label: Main switch
@@ -16,30 +16,30 @@ panels:
         - code: F1
           label: Kitchen sockets
           rcd: FI1
-          points:
+          things:
             - { name: Counter sockets, kind: socket, room: Kitchen }
             - { name: Fridge, kind: appliance, room: Kitchen }
         - code: F2
           label: Dishwasher
           rcd: FI1
-          points:
+          things:
             - { name: Dishwasher, kind: appliance, room: Kitchen }
       - - code: F3
           label: Lights
-          points:
+          things:
             - { name: Ceiling light, kind: light, room: Hall }
             - { name: Ceiling light, kind: light, room: Living room }
             - { name: Ceiling light, kind: light, room: Bedroom }
         - code: F4
           label: Living and bedroom sockets
           rcd: FI1
-          points:
+          things:
             - { name: TV wall sockets, kind: socket, room: Living room }
             - { name: Bedside sockets, kind: socket, room: Bedroom }
         - code: F5
           label: Bathroom
           rcd: FI1
-          points:
+          things:
             - { name: Mirror light, kind: light, room: Bathroom }
             - { name: Washing machine, kind: appliance, room: Bathroom }
         - F6

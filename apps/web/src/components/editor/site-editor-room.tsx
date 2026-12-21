@@ -20,14 +20,14 @@ import { useEditor } from "@/lib/editor"
 import { RenameDialog } from "./rename-dialog"
 
 function roomUsage(site: Site, roomId: string) {
-  const points = site.panels
-    .flatMap((p) => p.modules)
-    .flatMap((m) => m.points)
+  const things = site.panels
+    .flatMap((p) => p.switches)
+    .flatMap((m) => m.things)
     .filter((pt) => pt.roomId === roomId).length
   const ports = site.cabinets
     .flatMap((c) => c.ports)
     .filter((port) => port.roomId === roomId).length
-  return points + ports
+  return things + ports
 }
 
 function deletedLabel(name: string, usage: number) {

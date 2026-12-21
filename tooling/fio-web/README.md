@@ -79,7 +79,7 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | setup        | name a new site → start setup                            |
 | sign-in      | `/sign-in` → email + password → "Synced as" (`--db`)     |
 | synced       | signed in: viewer and editor from `/api/v1` (`--db`)     |
-| edit-breaker | editor → Circuits → relabel                              |
+| edit-breaker | editor → Breakers → relabel                              |
 | labels       | editor → Data → Download labels (checks the PDF)         |
 | crawl        | every same-origin link from `/` (phone, light)           |
 

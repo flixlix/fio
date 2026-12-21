@@ -11,16 +11,16 @@ import type {
   SiteItem,
 } from "@workspace/core"
 
-function pointOf(entry: { room: string; name: string; kind: string }) {
+function thingOf(entry: { room: string; name: string; kind: string }) {
   return { room: entry.room, name: entry.name, kind: entry.kind }
 }
 
-function moduleItem(
+function switchItem(
   index: SiteIndex,
-  item: Extract<SiteItem, { type: "module" }>,
+  item: Extract<SiteItem, { type: "sw" }>,
   hits: IndexEntry[]
 ) {
-  const m = item.module
+  const m = item.sw
   return {
     type: m.type,
     key: item.key,
@@ -32,8 +32,8 @@ function moduleItem(
     rcd: m.upstream?.code ?? null,
     rcdProtects: m.upstream ? protectsRange(m.upstream, index) : null,
     protects: m.type === "rcd" ? m.protects.map((x) => x.code) : [],
-    matched: hits.filter((h) => h.module !== null).map((h) => pointOf(h)),
-    feeds: m.points.map((p) => pointOf(p)),
+    matched: hits.filter((h) => h.sw !== null).map((h) => thingOf(h)),
+    feeds: m.things.map((p) => thingOf(p)),
   }
 }
 
@@ -59,7 +59,7 @@ export function itemData(
   item: SiteItem,
   hits: IndexEntry[] = []
 ) {
-  if (item.type === "module") return moduleItem(index, item, hits)
+  if (item.type === "sw") return switchItem(index, item, hits)
   return portItem(index, item)
 }
 

@@ -75,7 +75,7 @@ export function SiteEditor() {
           </h2>
           <p className="text-sm text-muted-foreground">
             Add a floor, then type its rooms separated by commas. You can also
-            add rooms later while you fill in the circuits.
+            add rooms later while you fill in the breakers.
           </p>
         </div>
 

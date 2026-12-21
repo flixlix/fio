@@ -37,23 +37,23 @@ function matchAll(item: { label: string; keywords?: string[] }, query: string) {
     .every((token) => text.includes(token))
 }
 
-function pointOptions(index: SiteIndex): Option[] {
+function thingOptions(index: SiteIndex): Option[] {
   return index.entries.map((e, i) => {
-    const code = e.module ? e.module.code : `P${e.port?.n ?? 0}`
+    const code = e.sw ? e.sw.code : `P${e.port?.n ?? 0}`
     return {
-      value: `point:${i}`,
-      target: e.module ? e.module.key : (e.port?.key ?? ""),
+      value: `thing:${i}`,
+      target: e.sw ? e.sw.key : (e.port?.key ?? ""),
       label: `${e.room} · ${e.name}`,
       code,
-      tone: e.module ? "breaker" : "port",
+      tone: e.sw ? "breaker" : "port",
       kind: e.kind,
       keywords: [e.room, e.name, code, e.haystack],
     }
   })
 }
 
-function moduleOptions(index: SiteIndex): Option[] {
-  return index.modules.map((m) => ({
+function switchOptions(index: SiteIndex): Option[] {
+  return index.switches.map((m) => ({
     value: `item:${m.key}`,
     target: m.key,
     label: m.label,
@@ -127,8 +127,8 @@ export function CommandPalette({
   const navigate = useNavigate()
   const groups = useMemo(
     () => ({
-      points: pointOptions(index),
-      modules: moduleOptions(index),
+      things: thingOptions(index),
+      switches: switchOptions(index),
       ports: portOptions(index),
       rooms: roomOptions(index),
     }),
@@ -137,7 +137,7 @@ export function CommandPalette({
 
   const run = (value: string) => {
     onOpenChange(false)
-    const all = [...groups.points, ...groups.modules, ...groups.ports]
+    const all = [...groups.things, ...groups.switches, ...groups.ports]
     const picked = all.find((o) => o.value === value)
     if (picked) {
       openItem(picked.target)
@@ -166,9 +166,9 @@ export function CommandPalette({
         <CommandList className="max-h-[min(60svh,28rem)]">
           <OptionGroup
             heading="Lights, sockets and jacks"
-            options={groups.points}
+            options={groups.things}
           />
-          <OptionGroup heading="Panel" options={groups.modules} />
+          <OptionGroup heading="Panel" options={groups.switches} />
           <OptionGroup heading="Patch ports" options={groups.ports} />
           <OptionGroup heading="Rooms" options={groups.rooms} />
         </CommandList>

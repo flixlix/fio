@@ -2,19 +2,19 @@ import {
   checkRoomRef,
   insert,
   insertAt,
-  moduleOf,
   must,
   panelOf,
+  switchOf,
 } from "./op-helpers"
 import { OpError } from "./op-types"
 import type { OpHandlers, OpOf } from "./op-types"
 import type { Cabinet, Port, Site } from "./schema"
 
-type PointOpType =
-  | "point.add"
-  | "point.update"
-  | "point.remove"
-  | "point.move"
+type ThingOpType =
+  | "thing.add"
+  | "thing.update"
+  | "thing.remove"
+  | "thing.move"
   | "cabinet.add"
   | "cabinet.update"
   | "cabinet.remove"
@@ -28,16 +28,16 @@ function cabinetOf(site: Site, cabinetId: string): Cabinet {
   )
 }
 
-function movePoint(site: Site, op: OpOf<"point.move">) {
+function moveThing(site: Site, op: OpOf<"thing.move">) {
   const panel = panelOf(site, op.panelId)
   const from = must(
-    panel.modules.find((m) => m.points.some((p) => p.id === op.pointId)),
-    `Point ${op.pointId}`
+    panel.switches.find((m) => m.things.some((p) => p.id === op.thingId)),
+    `Thing ${op.thingId}`
   )
-  const to = moduleOf(panel, op.toModuleId)
-  const i = from.points.findIndex((p) => p.id === op.pointId)
-  const [point] = from.points.splice(i, 1)
-  if (point) insertAt(to.points, point, op.index)
+  const to = switchOf(panel, op.toSwitchId)
+  const i = from.things.findIndex((p) => p.id === op.thingId)
+  const [thing] = from.things.splice(i, 1)
+  if (thing) insertAt(to.things, thing, op.index)
 }
 
 function portFor(cabinet: Cabinet, n: number): Port {
@@ -57,27 +57,27 @@ function setPort(site: Site, op: OpOf<"port.set">) {
   Object.assign(portFor(cabinet, n), op.patch)
 }
 
-export const pointHandlers: OpHandlers<PointOpType> = {
-  "point.add": (site, op) => {
-    const m = moduleOf(panelOf(site, op.panelId), op.moduleId)
-    for (const p of op.points) checkRoomRef(site, p.roomId)
-    m.points.push(...op.points)
+export const thingHandlers: OpHandlers<ThingOpType> = {
+  "thing.add": (site, op) => {
+    const m = switchOf(panelOf(site, op.panelId), op.switchId)
+    for (const p of op.things) checkRoomRef(site, p.roomId)
+    m.things.push(...op.things)
   },
-  "point.update": (site, op) => {
-    const m = moduleOf(panelOf(site, op.panelId), op.moduleId)
+  "thing.update": (site, op) => {
+    const m = switchOf(panelOf(site, op.panelId), op.switchId)
     checkRoomRef(site, op.patch.roomId)
-    const point = must(
-      m.points.find((p) => p.id === op.pointId),
-      `Point ${op.pointId}`
+    const thing = must(
+      m.things.find((p) => p.id === op.thingId),
+      `Thing ${op.thingId}`
     )
-    Object.assign(point, op.patch)
+    Object.assign(thing, op.patch)
   },
-  "point.remove": (site, op) => {
-    const m = moduleOf(panelOf(site, op.panelId), op.moduleId)
-    m.points = m.points.filter((p) => p.id !== op.pointId)
+  "thing.remove": (site, op) => {
+    const m = switchOf(panelOf(site, op.panelId), op.switchId)
+    m.things = m.things.filter((p) => p.id !== op.thingId)
   },
-  "point.move": (site, op) => {
-    movePoint(site, op)
+  "thing.move": (site, op) => {
+    moveThing(site, op)
   },
   "cabinet.add": (site, op) => {
     insert(site.cabinets, op.cabinet, op.index)

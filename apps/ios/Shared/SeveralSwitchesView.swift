@@ -4,7 +4,7 @@ import SwiftUI
 struct SeveralSwitchesView: View {
     let need: Need
     let room: Room
-    let breakers: [Module]
+    let breakers: [Switch]
     let index: SiteIndex
 
     var body: some View {
@@ -25,19 +25,19 @@ struct SeveralSwitchesView: View {
                     .font(.fio(.body))
                     .foregroundStyle(.secondary)
                 }
-                ForEach(breakers) { module in
-                    if let panel = index.panel(of: module) {
+                ForEach(breakers) { sw in
+                    if let panel = index.panel(of: sw) {
                         NavigationLink(
                             value: Route.answer(
-                                need, moduleID: module.id,
-                                pointIDs: module.points.filter { $0.roomId == room.id }.map(\.id))
+                                need, switchID: sw.id,
+                                thingIDs: sw.things.filter { $0.roomId == room.id }.map(\.id))
                         ) {
                             VStack(alignment: .leading, spacing: 10) {
                                 HStack(spacing: 12) {
-                                    CodeBadge(module: module)
+                                    CodeBadge(sw: sw)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(Lookup.feeds(module)).font(.fio(.body, .medium)).foregroundStyle(.primary)
-                                        Text(Position.sentence(module, in: panel, panelCount: index.site.panels.count))
+                                        Text(Lookup.feeds(sw)).font(.fio(.body, .medium)).foregroundStyle(.primary)
+                                        Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
                                             .font(.fio(.subheadline))
                                             .foregroundStyle(.secondary)
                                     }
@@ -46,8 +46,8 @@ struct SeveralSwitchesView: View {
                                         .foregroundStyle(.tertiary)
                                 }
                                 RowStrip(
-                                    panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo },
-                                    focus: module.id, height: 44
+                                    panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo },
+                                    focus: sw.id, height: 44
                                 )
                                 .allowsHitTesting(false)
                             }
@@ -71,26 +71,26 @@ struct SeveralSwitchesView: View {
 
 struct AnswerView: View {
     let need: Need
-    let moduleID: String
-    var pointIDs: [String] = []
+    let switchID: String
+    var thingIDs: [String] = []
 
     @Environment(AppModel.self) private var model
 
     var body: some View {
         SiteContent { index in
-            if let module = index.module(id: moduleID) {
+            if let sw = index.sw(id: switchID) {
                 let page = ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
-                        AnswerCard(need: need, module: module, pointIDs: pointIDs, index: index, isCard: false)
-                        if need == .code || pointIDs.isEmpty {
-                            FeedsList(module: module, index: index)
+                        AnswerCard(need: need, sw: sw, thingIDs: thingIDs, index: index, isCard: false)
+                        if need == .code || thingIDs.isEmpty {
+                            FeedsList(sw: sw, index: index)
                         }
                         SafetyNote()
                     }
                     .padding(20)
                 }
                 .background(Color(.systemBackground))
-                .navigationTitle(need == .code ? index.title(of: module) : module.code)
+                .navigationTitle(need == .code ? index.title(of: sw) : sw.code)
                 .navigationBarTitleDisplayMode(.inline)
                 if need == .code {
                     page
@@ -99,9 +99,9 @@ struct AnswerView: View {
                         PrimaryButton(need == .job ? "It’s off" : "It’s back on") {
                             model.findPath = []
                         }
-                        if let next = fallback(for: module, in: index) {
+                        if let next = fallback(for: sw, in: index) {
                             Button("That didn’t work") {
-                                model.findPath.append(.answer(need, moduleID: next.id, pointIDs: pointIDs))
+                                model.findPath.append(.answer(need, switchID: next.id, thingIDs: thingIDs))
                             }
                             .font(.fio(.body))
                             .foregroundStyle(Color(.label))
@@ -113,12 +113,12 @@ struct AnswerView: View {
                 ContentUnavailableView("Not on this panel", systemImage: "questionmark.square.dashed")
             }
         }
-        .toolbar { ShareSiteLinkButton(route: .module(moduleID)) }
+        .toolbar { ShareSiteLinkButton(route: .sw(switchID)) }
     }
 
-    private func fallback(for module: Module, in index: SiteIndex) -> Module? {
-        if module.type == .breaker, let rcd = index.rcd(protecting: module) { return rcd }
-        guard module.type != .main else { return nil }
-        return index.panel(of: module)?.modules.first { $0.type == .main }
+    private func fallback(for sw: Switch, in index: SiteIndex) -> Switch? {
+        if sw.type == .breaker, let rcd = index.rcd(protecting: sw) { return rcd }
+        guard sw.type != .main else { return nil }
+        return index.panel(of: sw)?.switches.first { $0.type == .main }
     }
 }

@@ -24,7 +24,7 @@ struct PortRow: View {
 struct SafetyNote: View {
     var body: some View {
         Label(
-            "Always check a circuit is dead with a voltage tester before touching wires.",
+            "Check with a voltage tester before you touch any wires.",
             systemImage: "exclamationmark.triangle"
         )
         .font(.fio(.footnote))

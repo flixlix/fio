@@ -4,7 +4,7 @@ Status: Accepted, pending a spike, 2026-12-20
 
 ## Context
 
-The printable PDF holds label strips that sit above or below the breakers, a QR code, and a table of every circuit and port. Label strips must match DIN module widths to the millimetre (17.5 mm per unit). Options: `@react-pdf/renderer` (TypeScript, runs in the browser), Typst (precise typesetting, a separate language), or headless Chrome (needs a browser runtime on the server).
+The printable PDF holds label strips that sit above or below the breakers, a QR code, and a table of every breaker and port. Label strips must match slot widths to the millimetre (17.5 mm per slot). Options: `@react-pdf/renderer` (TypeScript, runs in the browser), Typst (precise typesetting, a separate language), or headless Chrome (needs a browser runtime on the server).
 
 ## Decision
 

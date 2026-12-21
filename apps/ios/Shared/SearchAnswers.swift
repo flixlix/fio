@@ -12,17 +12,17 @@ struct SearchAnswers: View {
             ContentUnavailableView.search(text: query)
                 .listRowBackground(Color.clear)
         } else {
-            let top = results.first.flatMap { result -> (SearchResult, Module)? in
-                guard case .module(let id) = result.feed, let module = index.module(id: id) else { return nil }
-                return (result, module)
+            let top = results.first.flatMap { result -> (SearchResult, Switch)? in
+                guard case .sw(let id) = result.feed, let sw = index.sw(id: id) else { return nil }
+                return (result, sw)
             }
             if let top {
-                let module = top.1
-                let pointIDs = top.0.matches.compactMap(\.pointID)
+                let sw = top.1
+                let thingIDs = top.0.matches.compactMap(\.thingID)
                 Section {
-                    AnswerCard(need: need, module: module, pointIDs: pointIDs, index: index)
-                    NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: pointIDs)) {
-                        Text("Everything on \(module.code)").font(.fio(.body, .medium))
+                    AnswerCard(need: need, sw: sw, thingIDs: thingIDs, index: index)
+                    NavigationLink(value: Route.answer(need, switchID: sw.id, thingIDs: thingIDs)) {
+                        Text("Everything on \(sw.code)").font(.fio(.body, .medium))
                     }
                 } header: {
                     Text(results.count > 1 ? "Best match" : "Answer")
@@ -44,7 +44,7 @@ struct SearchAnswers: View {
 
     private func route(for result: SearchResult) -> Route {
         switch result.feed {
-        case .module(let id): .answer(need, moduleID: id, pointIDs: result.matches.compactMap(\.pointID))
+        case .sw(let id): .answer(need, switchID: id, thingIDs: result.matches.compactMap(\.thingID))
         case .port(let cabinetID, let n): .port(cabinetID: cabinetID, n: n)
         }
     }
@@ -56,21 +56,21 @@ private struct MatchRow: View {
 
     var body: some View {
         switch result.feed {
-        case .module(let id):
-            if let module = index.module(id: id) {
+        case .sw(let id):
+            if let sw = index.sw(id: id) {
                 HStack(spacing: 12) {
-                    CodeBadge(module: module, size: .small)
+                    CodeBadge(sw: sw, size: .small)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(
                             result.matches.isEmpty
-                                ? index.title(of: module)
+                                ? index.title(of: sw)
                                 : Lookup.join(
                                     result.matches.map {
                                         [$0.room, $0.name].filter { !$0.isEmpty }.joined(separator: " · ")
                                     })
                         )
                         .lineLimit(2)
-                        Text(index.location(of: module)).font(.fio(.footnote)).foregroundStyle(.secondary)
+                        Text(index.location(of: sw)).font(.fio(.footnote)).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -93,15 +93,15 @@ struct ThingsView: View {
     var body: some View {
         SiteContent { index in
             if let contents = index.contents(ofRoom: roomID) {
-                let things = contents.circuits.flatMap { circuit in circuit.points.map { (circuit.module, $0) } }
+                let things = contents.breakers.flatMap { breaker in breaker.things.map { (breaker.sw, $0) } }
                 List {
                     Section {
-                        ForEach(things, id: \.1.id) { module, point in
-                            NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: [point.id])) {
+                        ForEach(things, id: \.1.id) { sw, thing in
+                            NavigationLink(value: Route.answer(need, switchID: sw.id, thingIDs: [thing.id])) {
                                 HStack {
-                                    PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                                    ThingLabel(room: nil, name: thing.name, symbol: thing.kind.symbol)
                                     Spacer(minLength: 8)
-                                    Text(module.code)
+                                    Text(sw.code)
                                         .font(.fio(.subheadline, .medium, mono: true))
                                         .foregroundStyle(.secondary)
                                 }
@@ -114,7 +114,7 @@ struct ThingsView: View {
                             .textCase(nil)
                             .accessibilityRemoveTraits(.isHeader)
                     }
-                    if contents.circuits.count > 1 {
+                    if contents.breakers.count > 1 {
                         Section {
                             NavigationLink(value: Route.wholeRoom(need, roomID: roomID)) {
                                 Label(
@@ -142,12 +142,12 @@ struct WholeRoomView: View {
     var body: some View {
         SiteContent { index in
             if let contents = index.contents(ofRoom: roomID) {
-                let pointIDs = contents.circuits.flatMap(\.points).map(\.id)
-                switch index.likelyCause(of: contents.circuits.map(\.module)) {
-                case .one(let module):
-                    AnswerView(need: need, moduleID: module.id, pointIDs: pointIDs)
+                let thingIDs = contents.breakers.flatMap(\.things).map(\.id)
+                switch index.likelyCause(of: contents.breakers.map(\.sw)) {
+                case .one(let sw):
+                    AnswerView(need: need, switchID: sw.id, thingIDs: thingIDs)
                 case .shared(let rcd, _) where need == .off:
-                    AnswerView(need: need, moduleID: rcd.id, pointIDs: pointIDs)
+                    AnswerView(need: need, switchID: rcd.id, thingIDs: thingIDs)
                 case .shared(_, let breakers), .several(let breakers):
                     SeveralSwitchesView(need: need, room: contents.room, breakers: breakers, index: index)
                 case nil:

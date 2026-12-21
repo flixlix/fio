@@ -3,9 +3,9 @@ import SwiftUI
 
 struct SwitchPicker: View {
     let site: Site
-    @Binding var selection: ModuleRef?
-    var state: (Module) -> SwitchState = { _ in .todo }
-    var canPick: (Module) -> Bool = { $0.type.isMappable }
+    @Binding var selection: SwitchRef?
+    var state: (Switch) -> SwitchState = { _ in .todo }
+    var canPick: (Switch) -> Bool = { $0.type.isMappable }
 
     @State private var panelID = ""
     @State private var row = 1
@@ -29,33 +29,33 @@ struct SwitchPicker: View {
                     panel: panel,
                     row: row,
                     state: { tileState($0) },
-                    focus: selection?.moduleId,
-                    onTap: { module in
-                        guard canPick(module) else { return }
-                        selection = ModuleRef(panelId: panel.id, moduleId: module.id)
+                    focus: selection?.switchId,
+                    onTap: { sw in
+                        guard canPick(sw) else { return }
+                        selection = SwitchRef(panelId: panel.id, switchId: sw.id)
                     }
                 )
             }
         }
         .onAppear(perform: start)
         .onChange(of: panelID) {
-            if let selection, selection.panelId == panelID, let module = site.module(selection) {
-                row = module.row
+            if let selection, selection.panelId == panelID, let sw = site.sw(selection) {
+                row = sw.row
             } else {
                 row = 1
             }
         }
     }
 
-    private func tileState(_ module: Module) -> SwitchState {
-        if selection?.moduleId == module.id { return .off }
-        return canPick(module) ? state(module) : .dimmed
+    private func tileState(_ sw: Switch) -> SwitchState {
+        if selection?.switchId == sw.id { return .off }
+        return canPick(sw) ? state(sw) : .dimmed
     }
 
     private func start() {
-        if let selection, let module = site.module(selection) {
+        if let selection, let sw = site.sw(selection) {
             panelID = selection.panelId
-            row = module.row
+            row = sw.row
         } else {
             panelID = site.panels.first?.id ?? ""
             row = 1

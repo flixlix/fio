@@ -44,7 +44,7 @@ struct FindView: View {
             Text("What do you need?")
         }
 
-        let rooms = index.roomsInUse.filter { index.contents(ofRoom: $0.id)?.circuits.isEmpty == false }
+        let rooms = index.roomsInUse.filter { index.contents(ofRoom: $0.id)?.breakers.isEmpty == false }
         if !rooms.isEmpty {
             Section {
                 ScrollView(.horizontal, showsIndicators: false) {

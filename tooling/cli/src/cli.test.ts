@@ -120,7 +120,7 @@ describe("fio apply", () => {
     const reply = await json([
       "apply",
       "site_seed",
-      '[{"type":"module.update"}]',
+      '[{"type":"switch.update"}]',
     ])
     expect(reply.exitCode).toBe(4)
     expect(reply.error?.details).toContain(

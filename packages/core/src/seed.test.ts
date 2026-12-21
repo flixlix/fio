@@ -21,10 +21,10 @@ describe("seed", () => {
     expect(issues.filter((i) => i.code === "row-overflow")).toStrictEqual([])
   })
 
-  it("lays out rows by units", () => {
+  it("lays out rows by slots", () => {
     const rows = layoutPanel(must(createSeedSite().panels[0]))
     expect(rows).toHaveLength(3)
-    expect(rows[0]?.modules.map((m) => m.slot)).toStrictEqual([
+    expect(rows[0]?.switches.map((m) => m.slot)).toStrictEqual([
       1, 4, 5, 7, 8, 9, 12,
     ])
   })

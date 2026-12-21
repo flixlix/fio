@@ -1,5 +1,5 @@
-import { findModuleByCode } from "@workspace/core"
-import type { Module } from "@workspace/core"
+import { findSwitchByCode } from "@workspace/core"
+import type { Switch } from "@workspace/core"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { toast } from "@workspace/ui/components/toast"
 import { useEditor } from "@/lib/editor"
@@ -14,9 +14,9 @@ export function RangeAssign({ panel, activeRcd }: RcdContext) {
     const codes = readCodes(text)
     if (codes === null) return false
     const found = codes
-      .map((c) => findModuleByCode(panel, c))
-      .filter((m): m is Module => Boolean(m))
-    const missing = codes.filter((c) => !findModuleByCode(panel, c))
+      .map((c) => findSwitchByCode(panel, c))
+      .filter((m): m is Switch => Boolean(m))
+    const missing = codes.filter((c) => !findSwitchByCode(panel, c))
     if (missing.length > 0) {
       toast.warning(`Not on the panel: ${missing.join(", ")}`)
     }
@@ -25,7 +25,7 @@ export function RangeAssign({ panel, activeRcd }: RcdContext) {
       type: "rcd.assign",
       panelId: panel.id,
       rcdId: activeRcd.id,
-      moduleIds: found.map((m) => m.id),
+      switchIds: found.map((m) => m.id),
     })
   }
   return (

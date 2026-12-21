@@ -26,4 +26,4 @@ export type ClauseContext = {
   cabinetId: string | null
 }
 
-export type ModuleClauseContext = ClauseContext & { panel: Panel }
+export type SwitchClauseContext = ClauseContext & { panel: Panel }

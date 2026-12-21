@@ -6,7 +6,7 @@ export const steps = [
   "site",
   "panel",
   "rcd",
-  "circuits",
+  "breakers",
   "network",
   "review",
 ] as const
@@ -39,8 +39,8 @@ export const stepInfo: Record<
     description:
       "An RCD trips a whole group of breakers. Knowing the groups helps when power goes out in several rooms at once.",
   },
-  circuits: {
-    short: "Circuits",
+  breakers: {
+    short: "Breakers",
     title: "What does each breaker feed?",
     description:
       "Add the lights, sockets and appliances on each breaker. Type a few words and let fio fill it in, or add them one by one.",

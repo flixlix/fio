@@ -98,14 +98,14 @@ struct NameThingView: View {
 
     @State private var thingID: String
     @State private var name: String
-    @State private var kind: PointKind?
+    @State private var kind: ThingKind?
     @State private var roomID: String?
-    @State private var hunch: ModuleRef?
+    @State private var hunch: SwitchRef?
     @State private var showsHunch = false
     @State private var choosingRoom = false
 
     init(prefill: PendingThing?) {
-        _thingID = State(initialValue: prefill?.id ?? FioID.make("pt"))
+        _thingID = State(initialValue: prefill?.id ?? FioID.make("thing"))
         _name = State(initialValue: prefill?.name ?? "")
         _kind = State(initialValue: prefill?.kind)
         _roomID = State(initialValue: prefill?.roomId)
@@ -149,10 +149,10 @@ struct NameThingView: View {
                 DisclosureGroup(isExpanded: $showsHunch) {
                     VStack(alignment: .leading, spacing: 12) {
                         SwitchPicker(site: editor.site, selection: $hunch, state: { editor.state(of: $0) })
-                        if let hunch, let module = editor.site.module(hunch),
+                        if let hunch, let sw = editor.site.sw(hunch),
                             let panel = editor.site.panel(id: hunch.panelId)
                         {
-                            Text("Start with \(module.code) · \(Position.words(module, in: panel))")
+                            Text("Start with \(sw.code) · \(Position.words(sw, in: panel))")
                                 .font(.fio(.subheadline, .semibold))
                         }
                     }

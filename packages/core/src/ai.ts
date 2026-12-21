@@ -1,4 +1,4 @@
-import { proposeModule } from "./ai-modules"
+import { proposeSwitch } from "./ai-switches"
 import { proposePorts } from "./ai-ports"
 import { splitClauses } from "./ai-text"
 import type { AiEditProposal, AiEditRequest, AiEditor } from "./ai-types"
@@ -6,7 +6,7 @@ import { applyOps } from "./ops"
 import type { Op } from "./op-types"
 import type { Site } from "./schema"
 
-export { guessPointKind } from "./ai-text"
+export { guessThingKind } from "./ai-text"
 export type { AiEditProposal, AiEditRequest, AiEditor } from "./ai-types"
 
 const DEFAULT_DELAY_MS = 450
@@ -29,7 +29,7 @@ function proposeClause(
   if (proposePorts(ctx)) return
   const panel =
     site.panels.find((p) => p.id === request.panelId) ?? site.panels[0]
-  if (panel && proposeModule({ ...ctx, panel })) return
+  if (panel && proposeSwitch({ ...ctx, panel })) return
   out.notes.push(`Couldn't tell which breaker or port “${clause}” is about.`)
 }
 

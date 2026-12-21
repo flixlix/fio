@@ -28,55 +28,55 @@ enum FioIntentError: Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
-struct CircuitPointEntity: AppEntity {
+struct ThingEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation { "Light or socket" }
-    static var defaultQuery: CircuitPointQuery { CircuitPointQuery() }
+    static var defaultQuery: ThingQuery { ThingQuery() }
 
     let id: String
-    let moduleID: String
-    let moduleCode: String
+    let switchID: String
+    let switchCode: String
     let room: String
     let name: String
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(room) \(name)", subtitle: "\(moduleCode)")
+        DisplayRepresentation(title: "\(room) \(name)", subtitle: "\(switchCode)")
     }
 
-    static func all(in index: SiteIndex) -> [CircuitPointEntity] {
-        index.breakers.flatMap { module in
-            module.points.map { point in
-                CircuitPointEntity(
-                    id: point.id,
-                    moduleID: module.id,
-                    moduleCode: module.code,
-                    room: index.roomName(point.roomId) ?? "",
-                    name: point.name
+    static func all(in index: SiteIndex) -> [ThingEntity] {
+        index.breakers.flatMap { sw in
+            sw.things.map { thing in
+                ThingEntity(
+                    id: thing.id,
+                    switchID: sw.id,
+                    switchCode: sw.code,
+                    room: index.roomName(thing.roomId) ?? "",
+                    name: thing.name
                 )
             }
         }
     }
 }
 
-struct CircuitPointQuery: EntityStringQuery {
-    func entities(for identifiers: [CircuitPointEntity.ID]) async throws -> [CircuitPointEntity] {
+struct ThingQuery: EntityStringQuery {
+    func entities(for identifiers: [ThingEntity.ID]) async throws -> [ThingEntity] {
         let wanted = Set(identifiers)
-        return CircuitPointEntity.all(in: try await CurrentSite.index()).filter { wanted.contains($0.id) }
+        return ThingEntity.all(in: try await CurrentSite.index()).filter { wanted.contains($0.id) }
     }
 
-    func entities(matching string: String) async throws -> [CircuitPointEntity] {
+    func entities(matching string: String) async throws -> [ThingEntity] {
         let index = try await CurrentSite.index()
-        let all = CircuitPointEntity.all(in: index)
+        let all = ThingEntity.all(in: index)
         let hits = index.search(string).flatMap { result in
-            result.matches.compactMap { entry in all.first { $0.id == entry.pointID } }
+            result.matches.compactMap { entry in all.first { $0.id == entry.thingID } }
         }
         if !hits.isEmpty { return hits }
         return index.answer(question: string).flatMap { answer in
-            answer.matches.compactMap { point in all.first { $0.id == point.id } }
+            answer.matches.compactMap { thing in all.first { $0.id == thing.id } }
         }
     }
 
-    func suggestedEntities() async throws -> [CircuitPointEntity] {
-        CircuitPointEntity.all(in: try await CurrentSite.index())
+    func suggestedEntities() async throws -> [ThingEntity] {
+        ThingEntity.all(in: try await CurrentSite.index())
     }
 }
 
@@ -87,12 +87,12 @@ struct FindBreakerIntent: AppIntent {
     }
 
     @Parameter(title: "Light or socket")
-    var point: CircuitPointEntity
+    var thing: ThingEntity
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let index = try await CurrentSite.index()
-        guard let breaker = index.module(id: point.moduleID),
-            let match = breaker.points.first(where: { $0.id == point.id })
+        guard let breaker = index.sw(id: thing.switchID),
+            let match = breaker.things.first(where: { $0.id == thing.id })
         else { throw FioIntentError.notFound }
         let answer = BreakerAnswer(breaker: breaker, rcd: index.rcd(protecting: breaker), matches: [match])
         return .result(dialog: "\(index.spokenAnswer([answer]))")
@@ -119,9 +119,9 @@ struct FioShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: FindBreakerIntent(),
             phrases: [
-                "Which breaker is the \(\.$point) in \(.applicationName)",
-                "Which breaker is \(\.$point) on in \(.applicationName)",
-                "Find the breaker for \(\.$point) in \(.applicationName)",
+                "Which breaker is the \(\.$thing) in \(.applicationName)",
+                "Which breaker is \(\.$thing) on in \(.applicationName)",
+                "Find the breaker for \(\.$thing) in \(.applicationName)",
             ],
             shortTitle: "Find a breaker",
             systemImageName: "bolt"

@@ -6,14 +6,14 @@ struct RouteDestination: View {
 
     var body: some View {
         switch route {
-        case .module(let id): ModuleDetailView(moduleID: id)
+        case .sw(let id): SwitchDetailView(switchID: id)
         case .port(let cabinetID, let n): PortDetailView(cabinetID: cabinetID, n: n)
         case .room(let id): RoomDetailView(roomID: id)
         case .need(let need): NeedView(need: need)
         case .things(let need, let roomID): ThingsView(need: need, roomID: roomID)
         case .wholeRoom(let need, let roomID): WholeRoomView(need: need, roomID: roomID)
-        case .answer(let need, let moduleID, let pointIDs):
-            AnswerView(need: need, moduleID: moduleID, pointIDs: pointIDs)
+        case .answer(let need, let switchID, let thingIDs):
+            AnswerView(need: need, switchID: switchID, thingIDs: thingIDs)
         }
     }
 }
@@ -31,11 +31,11 @@ struct ShareSiteLinkButton: View {
     }
 }
 
-struct ModuleDetailView: View {
-    let moduleID: String
+struct SwitchDetailView: View {
+    let switchID: String
 
     var body: some View {
-        AnswerView(need: .code, moduleID: moduleID)
+        AnswerView(need: .code, switchID: switchID)
     }
 }
 
@@ -106,17 +106,17 @@ struct RoomDetailView: View {
                         )
                         .listRowBackground(Color.clear)
                     }
-                    ForEach(contents.circuits) { circuit in
+                    ForEach(contents.breakers) { breaker in
                         Section {
-                            NavigationLink(value: Route.module(circuit.module.id)) {
+                            NavigationLink(value: Route.sw(breaker.sw.id)) {
                                 HStack(spacing: 12) {
-                                    CodeBadge(module: circuit.module, size: .small)
-                                    Text(index.title(of: circuit.module)).font(.fio(.subheadline)).foregroundStyle(
+                                    CodeBadge(sw: breaker.sw, size: .small)
+                                    Text(index.title(of: breaker.sw)).font(.fio(.subheadline)).foregroundStyle(
                                         .secondary)
                                 }
                             }
-                            ForEach(circuit.points) { point in
-                                PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                            ForEach(breaker.things) { thing in
+                                ThingLabel(room: nil, name: thing.name, symbol: thing.kind.symbol)
                             }
                         }
                     }

@@ -18,12 +18,12 @@ import Testing
         #expect(m.index?.site.name == "Lindenweg 12")
     }
 
-    @Test func moduleLinkOpensTheAnswer() async {
+    @Test func switchLinkOpensTheAnswer() async {
         let m = make()
         await m.open(URL(string: "https://fio.app/s/site_garden/f2")!)
         #expect(m.siteID == SeedData.gardenHouseID)
         #expect(m.tab == .find)
-        #expect(m.findPath == [.module("mod_gh_f2")])
+        #expect(m.findPath == [.sw("sw_gh_f2")])
     }
 
     @Test func portLinkOpensNetwork() async {
@@ -37,7 +37,7 @@ import Testing
         let m = make(single: true)
         await m.open(URL(string: "https://fio.app/s/site_seed#fi1")!)
         #expect(m.tab == .find)
-        #expect(m.findPath == [.module("mod_fi1")])
+        #expect(m.findPath == [.sw("sw_fi1")])
     }
 
     @Test func unknownSiteShowsNotice() async {
@@ -50,7 +50,7 @@ import Testing
     @Test func shareLinks() async {
         let m = make()
         await m.start()
-        #expect(m.link(for: .module("mod_fi2"))?.universalURL.absoluteString == "https://fio.app/s/site_seed/fi2")
+        #expect(m.link(for: .sw("sw_fi2"))?.universalURL.absoluteString == "https://fio.app/s/site_seed/fi2")
         #expect(m.link(for: .port(cabinetID: "cab_main", n: 3))?.key == "p3")
     }
 
@@ -82,15 +82,15 @@ import Testing
         await m.start()
         let editor = await m.makeEditor(for: .setup(nil))
         #expect(editor.isDraft)
-        let panel = Panel(id: "panel_new", name: "Main panel", roomId: nil, rowCount: 1, unitsPerRow: 12, modules: [])
+        let panel = Panel(id: "panel_new", name: "Main panel", roomId: nil, rowCount: 1, slotsPerRow: 12, switches: [])
         #expect(editor.perform([.siteRename(name: "Flat 3"), .panelAdd(panel: panel)]))
         editor.commit()
         let fill = RowFill(panel: editor.site.panels[0], letter: "A")
-        #expect(editor.perform(.moduleAdd(panelId: "panel_new", modules: fill.fillRest(row: 1))))
+        #expect(editor.perform(.switchAdd(panelId: "panel_new", switches: fill.fillRest(row: 1))))
         try await Task.sleep(for: .milliseconds(200))
         let saved = try await m.repository.get(editor.site.id)
         #expect(saved?.name == "Flat 3")
-        #expect(saved?.panels.first?.modules.count == 12)
+        #expect(saved?.panels.first?.switches.count == 12)
         #expect(m.siteID == editor.site.id)
     }
 
@@ -108,8 +108,8 @@ import Testing
 
     @Test func mappingStateIsKeptPerSite() async {
         let m = make()
-        m.setMappingState(MappingState(checked: ["mod_f1"]), for: "site_a")
-        #expect(m.mappingState(for: "site_a").checked == ["mod_f1"])
+        m.setMappingState(MappingState(checked: ["sw_f1"]), for: "site_a")
+        #expect(m.mappingState(for: "site_a").checked == ["sw_f1"])
         #expect(m.mappingState(for: "site_b").checked.isEmpty)
     }
 }

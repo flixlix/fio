@@ -1,8 +1,8 @@
 import {
   compareCodes,
   defaultRating,
-  defaultUnits,
-  guessModuleType,
+  defaultSlots,
+  guessSwitchType,
   splitCode,
 } from "./codes"
 import { createId } from "./ids"
@@ -11,13 +11,13 @@ import { SCHEMA_VERSION } from "./schema"
 import type {
   Cabinet,
   Floor,
-  Module,
-  ModuleType,
   Panel,
-  Point,
-  PointKind,
   Room,
   Site,
+  Switch,
+  SwitchType,
+  Thing,
+  ThingKind,
 } from "./schema"
 
 export function newRoom(name: string): Room {
@@ -38,8 +38,8 @@ export function newPanel(name = "Electrical panel"): Panel {
     name,
     roomId: null,
     rowCount: 1,
-    unitsPerRow: 12,
-    modules: [],
+    slotsPerRow: 12,
+    switches: [],
   }
 }
 
@@ -63,42 +63,42 @@ export function newSite(
   }
 }
 
-export function newModule(
+export function newSwitch(
   code: string,
   row: number,
-  overrides: Partial<Omit<Module, "id">> = {}
-): Module {
-  const type: ModuleType = overrides.type ?? guessModuleType(code)
+  overrides: Partial<Omit<Switch, "id">> = {}
+): Switch {
+  const type: SwitchType = overrides.type ?? guessSwitchType(code)
   return {
-    id: createId("mod"),
+    id: createId("sw"),
     code: code.trim(),
     type,
     rating: defaultRating(type),
     label: "",
     row,
-    units: defaultUnits(type),
+    slots: defaultSlots(type),
     rcdId: null,
-    points: [],
+    things: [],
     ...overrides,
   }
 }
 
-export function newPoint(
+export function newThing(
   name: string,
-  kind: PointKind,
+  kind: ThingKind,
   roomId: string | null = null
-): Point {
-  return { id: createId("pt"), name: name.trim(), kind, roomId }
+): Thing {
+  return { id: createId("thing"), name: name.trim(), kind, roomId }
 }
 
-export function addModulesOp(
+export function addSwitchesOp(
   panel: Panel,
   codes: string[],
-  options: { row: number; afterId?: string | null; type?: ModuleType }
-): { op: Op | null; skipped: string[]; added: Module[] } {
-  const taken = new Set(panel.modules.map((m) => m.code.toUpperCase()))
+  options: { row: number; afterId?: string | null; type?: SwitchType }
+): { op: Op | null; skipped: string[]; added: Switch[] } {
+  const taken = new Set(panel.switches.map((m) => m.code.toUpperCase()))
   const skipped: string[] = []
-  const added: Module[] = []
+  const added: Switch[] = []
   for (const code of codes) {
     const key = code.trim().toUpperCase()
     if (!key) continue
@@ -108,13 +108,13 @@ export function addModulesOp(
     }
     taken.add(key)
     added.push(
-      newModule(
+      newSwitch(
         code,
         options.row,
         options.type
           ? {
               type: options.type,
-              units: defaultUnits(options.type),
+              slots: defaultSlots(options.type),
               rating: defaultRating(options.type),
             }
           : {}
@@ -125,9 +125,9 @@ export function addModulesOp(
     op:
       added.length > 0
         ? {
-            type: "module.add",
+            type: "switch.add",
             panelId: panel.id,
-            modules: added,
+            switches: added,
             afterId: options.afterId ?? null,
           }
         : null,
@@ -136,50 +136,50 @@ export function addModulesOp(
   }
 }
 
-export function duplicateModuleOp(panel: Panel, moduleId: string): Op | null {
-  const source = panel.modules.find((m) => m.id === moduleId)
+export function duplicateSwitchOp(panel: Panel, switchId: string): Op | null {
+  const source = panel.switches.find((m) => m.id === switchId)
   if (!source) return null
   const { prefix, n } = splitCode(source.code)
-  const taken = new Set(panel.modules.map((m) => m.code.toUpperCase()))
+  const taken = new Set(panel.switches.map((m) => m.code.toUpperCase()))
   let code = `${source.code}′`
   if (n !== null) {
     let next = n + 1
     while (taken.has(`${prefix}${next}`.toUpperCase())) next += 1
     code = `${prefix}${next}`
   }
-  const copy: Module = {
+  const copy: Switch = {
     ...structuredClone(source),
-    id: createId("mod"),
+    id: createId("sw"),
     code,
-    points: source.points.map((p) => ({ ...p, id: createId("pt") })),
+    things: source.things.map((p) => ({ ...p, id: createId("thing") })),
   }
   return {
-    type: "module.add",
+    type: "switch.add",
     panelId: panel.id,
-    modules: [copy],
+    switches: [copy],
     afterId: source.id,
   }
 }
 
 export function renumberOps(panel: Panel, prefix: string, start = 1): Op[] {
-  const targets = panel.modules.filter(
+  const targets = panel.switches.filter(
     (m) => splitCode(m.code).prefix.toUpperCase() === prefix.toUpperCase()
   )
   const temp = targets.map((m) => ({
-    type: "module.update" as const,
+    type: "switch.update" as const,
     panelId: panel.id,
-    moduleId: m.id,
+    switchId: m.id,
     patch: { code: `${m.id}~` },
   }))
   const final = targets.map((m, i) => ({
-    type: "module.update" as const,
+    type: "switch.update" as const,
     panelId: panel.id,
-    moduleId: m.id,
+    switchId: m.id,
     patch: { code: `${prefix}${start + i}` },
   }))
   return [...temp, ...final]
 }
 
-export function sortedByCode(modules: Module[]): Module[] {
-  return modules.toSorted((a, b) => compareCodes(a.code, b.code))
+export function sortedByCode(switches: Switch[]): Switch[] {
+  return switches.toSorted((a, b) => compareCodes(a.code, b.code))
 }

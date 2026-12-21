@@ -30,7 +30,7 @@ extension LabelsPDF {
         scan.draw(in: CGRect(x: margin, y: y, width: headWidth, height: scanHeight))
         y += scanHeight + 6
         let safety = text(
-            "Always check a circuit is dead with a voltage tester before touching wires.", font(9), color: .darkGray)
+            "Check with a voltage tester before you touch any wires.", font(9), color: .darkGray)
         let safetyHeight = height(of: safety, width: headWidth)
         safety.draw(in: CGRect(x: margin, y: y, width: headWidth, height: safetyHeight))
         y = max(y + safetyHeight, qrRect.maxY) + mm(8)
@@ -41,8 +41,8 @@ extension LabelsPDF {
             Column(title: "Where", width: mm(48)),
             Column(title: "Feeds", width: width - mm(88)),
         ]
-        let switchRows = index.modules.map { module in
-            [module.code, module.rating, index.location(of: module), feeds(module, index: index)]
+        let switchRows = index.switches.map { sw in
+            [sw.code, sw.rating, index.location(of: sw), feeds(sw, index: index)]
         }
         y = drawRows(switchRows, columns: switchColumns, from: y, margin: margin, in: context)
 
@@ -68,19 +68,19 @@ extension LabelsPDF {
         _ = drawRows(portRows, columns: portColumns, from: y, margin: margin, in: context)
     }
 
-    static func feeds(_ module: Module, index: SiteIndex) -> String {
-        switch module.type {
+    static func feeds(_ sw: Switch, index: SiteIndex) -> String {
+        switch sw.type {
         case .breaker:
-            let points = module.points.map { point in
-                index.roomName(point.roomId).map { "\($0): \(point.name)" } ?? point.name
+            let things = sw.things.map { thing in
+                index.roomName(thing.roomId).map { "\($0): \(thing.name)" } ?? thing.name
             }
-            return ([module.label] + points).filter { !$0.isEmpty }.joined(separator: points.isEmpty ? "" : "\n")
+            return ([sw.label] + things).filter { !$0.isEmpty }.joined(separator: things.isEmpty ? "" : "\n")
         case .rcd:
-            return "RCD, cuts \(index.range(of: module)) together"
+            return "RCD, cuts \(index.range(of: sw)) together"
         case .main:
             return "Main switch, cuts everything on this panel"
         case .other:
-            return module.label
+            return sw.label
         }
     }
 

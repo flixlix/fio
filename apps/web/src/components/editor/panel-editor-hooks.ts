@@ -1,12 +1,12 @@
 import * as React from "react"
-import { addModulesOp, duplicateModuleOp, expandCodes } from "@workspace/core"
-import type { Module, Panel } from "@workspace/core"
+import { addSwitchesOp, duplicateSwitchOp, expandCodes } from "@workspace/core"
+import type { Panel, Switch } from "@workspace/core"
 import { toast } from "@workspace/ui/components/toast"
 
 import { useEditor } from "@/lib/editor"
 import { isMod } from "@/lib/hooks"
 import {
-  focusModuleTile,
+  focusSwitchTile,
   moveTileFocus,
   moveTileFocusRow,
 } from "./panel-board-utils"
@@ -17,11 +17,11 @@ type Run = ReturnType<typeof useEditor>["run"]
 
 type KeyContext = {
   event: React.KeyboardEvent<HTMLButtonElement>
-  module: Module
+  sw: Switch
   panel: Panel
   run: Run
   onSelect: (id: string | null) => void
-  rowModules: Module[]
+  rowSwitches: Switch[]
   index: number
 }
 
@@ -53,15 +53,15 @@ function vertical(key: string) {
   return direction(key, "ArrowUp", "ArrowDown")
 }
 
-function moveModule(ctx: KeyContext, row: number, index: number) {
+function moveSwitch(ctx: KeyContext, row: number, index: number) {
   ctx.run({
-    type: "module.move",
+    type: "switch.move",
     panelId: ctx.panel.id,
-    moduleId: ctx.module.id,
+    switchId: ctx.sw.id,
     row,
     index,
   })
-  focusModuleTile(ctx.module.id)
+  focusSwitchTile(ctx.sw.id)
 }
 
 function reorderInRow(ctx: KeyContext) {
@@ -69,8 +69,8 @@ function reorderInRow(ctx: KeyContext) {
   if (!ctx.event.altKey || delta === 0) return false
   ctx.event.preventDefault()
   const next = ctx.index + delta
-  if (next >= 0 && next < ctx.rowModules.length) {
-    moveModule(ctx, ctx.module.row, next)
+  if (next >= 0 && next < ctx.rowSwitches.length) {
+    moveSwitch(ctx, ctx.sw.row, next)
   }
   return true
 }
@@ -79,8 +79,8 @@ function changeRow(ctx: KeyContext) {
   const delta = vertical(ctx.event.key)
   if (!ctx.event.altKey || delta === 0) return false
   ctx.event.preventDefault()
-  const row = ctx.module.row + delta
-  if (row >= 1) moveModule(ctx, row, END_OF_ROW)
+  const row = ctx.sw.row + delta
+  if (row >= 1) moveSwitch(ctx, row, END_OF_ROW)
   return true
 }
 
@@ -100,35 +100,35 @@ function moveFocus(ctx: KeyContext) {
   return false
 }
 
-function removeModule(ctx: KeyContext) {
+function removeSwitch(ctx: KeyContext) {
   if (ctx.event.key !== "Delete" && ctx.event.key !== "Backspace") return false
   ctx.event.preventDefault()
-  const isLast = ctx.index === ctx.rowModules.length - 1
+  const isLast = ctx.index === ctx.rowSwitches.length - 1
   moveTileFocus(ctx.event.currentTarget, isLast ? -1 : 1)
   ctx.run(
     {
-      type: "module.remove",
+      type: "switch.remove",
       panelId: ctx.panel.id,
-      moduleIds: [ctx.module.id],
+      switchIds: [ctx.sw.id],
     },
-    { undoLabel: `Deleted ${ctx.module.code}` }
+    { undoLabel: `Deleted ${ctx.sw.code}` }
   )
   ctx.onSelect(null)
   return true
 }
 
-function duplicateModule(ctx: KeyContext) {
+function duplicateSwitch(ctx: KeyContext) {
   const { event } = ctx
   if (event.key.toLowerCase() !== "d" || isMod(event) || event.altKey) {
     return false
   }
   event.preventDefault()
-  const op = duplicateModuleOp(ctx.panel, ctx.module.id)
-  if (op?.type !== "module.add" || !ctx.run(op)) return true
-  const [copy] = op.modules
+  const op = duplicateSwitchOp(ctx.panel, ctx.sw.id)
+  if (op?.type !== "switch.add" || !ctx.run(op)) return true
+  const [copy] = op.switches
   if (copy) {
     ctx.onSelect(copy.id)
-    focusModuleTile(copy.id)
+    focusSwitchTile(copy.id)
   }
   return true
 }
@@ -137,21 +137,21 @@ const keyHandlers = [
   reorderInRow,
   changeRow,
   moveFocus,
-  removeModule,
-  duplicateModule,
+  removeSwitch,
+  duplicateSwitch,
 ]
 
-export function useModuleKeys(
+export function useSwitchKeys(
   panel: Panel | null,
   onSelect: (id: string | null) => void
 ) {
   const { run } = useEditor()
   return React.useCallback(
-    (event: React.KeyboardEvent<HTMLButtonElement>, module: Module) => {
+    (event: React.KeyboardEvent<HTMLButtonElement>, sw: Switch) => {
       if (!panel) return
-      const rowModules = panel.modules.filter((x) => x.row === module.row)
-      const index = rowModules.findIndex((x) => x.id === module.id)
-      const ctx = { event, module, panel, run, onSelect, rowModules, index }
+      const rowSwitches = panel.switches.filter((x) => x.row === sw.row)
+      const index = rowSwitches.findIndex((x) => x.id === sw.id)
+      const ctx = { event, sw, panel, run, onSelect, rowSwitches, index }
       keyHandlers.some((handler) => handler(ctx))
     },
     [panel, run, onSelect]
@@ -164,7 +164,7 @@ export function addCodesToRow(
 ) {
   const codes = readCodes(text)
   if (codes === null) return false
-  const { op, skipped, added } = addModulesOp(panel, codes, { row })
+  const { op, skipped, added } = addSwitchesOp(panel, codes, { row })
   if (skipped.length > 0) {
     toast.warning(`Already on the panel: ${skipped.join(", ")}`)
   }
@@ -172,12 +172,12 @@ export function addCodesToRow(
   run(op)
   const [first] = added
   const what =
-    added.length === 1 && first ? first.code : `${added.length} modules`
+    added.length === 1 && first ? first.code : `${added.length} switches`
   toast(`Added ${what}`)
   return true
 }
 
-export function rangeLabel(mods: Module[]) {
+export function rangeLabel(mods: Switch[]) {
   if (mods.length === 0) return "nothing yet"
   return mods.map((m) => m.code).join(", ")
 }

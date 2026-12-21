@@ -20,13 +20,13 @@ import { StatTiles } from "./review-stats"
 
 export type IssueTarget =
   | { step: "panel"; panelId?: string }
-  | { step: "circuits"; panelId?: string; moduleId?: string }
+  | { step: "breakers"; panelId?: string; switchId?: string }
   | { step: "rcd"; panelId?: string }
   | { step: "network"; cabinetId?: string }
 
 const VISIBLE_ISSUES = 30
 
-const circuitCodes = new Set<Issue["code"]>([
+const breakerCodes = new Set<Issue["code"]>([
   "empty-breaker",
   "unlabelled-breaker",
   "missing-room",
@@ -36,8 +36,8 @@ function panelOf(issue: Issue) {
   return typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
 }
 
-function moduleOf(issue: Issue) {
-  return typeof issue.moduleId === "string" ? { moduleId: issue.moduleId } : {}
+function switchOf(issue: Issue) {
+  return typeof issue.switchId === "string" ? { switchId: issue.switchId } : {}
 }
 
 function targetOf(issue: Issue): IssueTarget {
@@ -45,8 +45,8 @@ function targetOf(issue: Issue): IssueTarget {
     return { step: "network", cabinetId: issue.cabinetId ?? "" }
   }
   if (issue.code === "bad-rcd") return { step: "rcd", ...panelOf(issue) }
-  if (circuitCodes.has(issue.code)) {
-    return { step: "circuits", ...panelOf(issue), ...moduleOf(issue) }
+  if (breakerCodes.has(issue.code)) {
+    return { step: "breakers", ...panelOf(issue), ...switchOf(issue) }
   }
   return { step: "panel", ...panelOf(issue) }
 }
@@ -108,7 +108,7 @@ function IssueList({
       <ul className="flex flex-col divide-y rounded-2xl border">
         {[...errors, ...warnings].slice(0, VISIBLE_ISSUES).map((issue, i) => (
           <IssueRow
-            key={`${issue.code}-${issue.moduleId ?? issue.port ?? i}`}
+            key={`${issue.code}-${issue.switchId ?? issue.port ?? i}`}
             issue={issue}
             onFix={onFix}
           />

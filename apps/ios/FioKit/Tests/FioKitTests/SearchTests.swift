@@ -12,38 +12,38 @@ struct SearchTests {
 
     @Test func findsBreakerForALight() {
         let results = index.search("bathroom mirror light")
-        #expect(results.map(\.feed) == [.module("mod_f10")])
+        #expect(results.map(\.feed) == [.sw("sw_f10")])
         #expect(results.first?.matches.map(\.name) == ["Mirror light"])
     }
 
     @Test func groupsMatchesByBreaker() {
         let results = index.search("kitchen socket")
-        #expect(results.map(\.feed) == [.module("mod_f1")])
+        #expect(results.map(\.feed) == [.sw("sw_f1")])
         #expect(
             results.first?.matches.map(\.name) == ["Counter sockets left", "Counter sockets right", "Coffee machine"])
     }
 
     @Test func ignoresCaseAndDiacritics() {
-        #expect(index.search("KÏTCHEN Oven").first?.feed == .module("mod_f4"))
+        #expect(index.search("KÏTCHEN Oven").first?.feed == .sw("sw_f4"))
     }
 
     @Test func codeTokensMatchWholeWords() {
         let results = index.search("F1")
-        #expect(results.first?.feed == .module("mod_f1"))
+        #expect(results.first?.feed == .sw("sw_f1"))
         #expect(results.first?.isDirect == true)
-        #expect(!results.contains { $0.feed == .module("mod_f15") })
+        #expect(!results.contains { $0.feed == .sw("sw_f15") })
     }
 
     @Test func directHitOnRCD() {
         let results = index.search("FI2")
-        #expect(results.first?.feed == .module("mod_fi2"))
+        #expect(results.first?.feed == .sw("sw_fi2"))
         #expect(results.first?.isDirect == true)
     }
 
     @Test func findsPortsByDevice() {
         let feeds = index.search("doorbell").map(\.feed)
         #expect(feeds.contains(.port(cabinetID: "cab_main", n: 12)))
-        #expect(feeds.contains(.module("mod_f18")))
+        #expect(feeds.contains(.sw("sw_f18")))
     }
 
     @Test func findsPoEPorts() {
@@ -108,22 +108,22 @@ struct LabelParserTests {
     @Test func parsesBreakerLabel() {
         #expect(
             LabelParser.parseLine("F17 B16 Garage sockets: workbench, freezer")
-                == .module(code: "F17", type: .breaker, rating: "B16", label: "Garage sockets: workbench, freezer"))
+                == .sw(code: "F17", type: .breaker, rating: "B16", label: "Garage sockets: workbench, freezer"))
     }
 
     @Test func parsesTableRow() {
         #expect(
             LabelParser.parseLine("F3 | B16 | Dishwasher")
-                == .module(code: "F3", type: .breaker, rating: "B16", label: "Dishwasher"))
+                == .sw(code: "F3", type: .breaker, rating: "B16", label: "Dishwasher"))
     }
 
     @Test func parsesRCDAndMain() {
         #expect(
             LabelParser.parseLine("FI1 40A 30mA ground floor")
-                == .module(code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "ground floor"))
+                == .sw(code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "ground floor"))
         #expect(
             LabelParser.parseLine("Q1 3x63A Main switch")
-                == .module(code: "Q1", type: .main, rating: "3×63 A", label: "Main switch"))
+                == .sw(code: "Q1", type: .main, rating: "3×63 A", label: "Main switch"))
     }
 
     @Test func parsesPorts() {

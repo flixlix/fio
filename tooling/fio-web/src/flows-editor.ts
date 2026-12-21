@@ -34,13 +34,13 @@ export const editorFlows: readonly Flow[] = [
   },
   {
     name: "edit-breaker",
-    summary: "Open the editor, go to Circuits and relabel a breaker",
+    summary: "Open the editor, go to Breakers and relabel a breaker",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}`)
       await capture("edit")
-      await openSection(page, "Circuits")
-      await capture("edit-circuits")
+      await openSection(page, "Breakers")
+      await capture("edit-breakers")
       const label = page.getByRole("textbox", { name: "Label" })
       await label.fill("Garden office")
       await label.blur()

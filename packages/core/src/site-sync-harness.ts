@@ -51,13 +51,13 @@ export function sentTypes(sent: readonly ApplyOpsInput[]): string[][] {
 
 export function withLabel(site: Site, index: number, label: string): Site {
   const next = structuredClone(site)
-  const module = must(next.panels[0]?.modules[index])
-  module.label = label
+  const sw = must(next.panels[0]?.switches[index])
+  sw.label = label
   return next
 }
 
 export function labelOf(site: Site | null, index: number): string {
-  return must(site?.panels[0]?.modules[index]).label
+  return must(site?.panels[0]?.switches[index]).label
 }
 
 export async function otherClientLabels(
@@ -72,9 +72,9 @@ export async function otherClientLabels(
     clientMutationId: `other-${label}`,
     ops: [
       {
-        type: "module.update",
+        type: "switch.update",
         panelId: panel.id,
-        moduleId: must(panel.modules[index]).id,
+        switchId: must(panel.switches[index]).id,
         patch: { label },
       },
     ],

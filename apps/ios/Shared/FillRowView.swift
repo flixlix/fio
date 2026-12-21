@@ -24,9 +24,9 @@ struct FillRowView: View {
     }
 
     private func content(_ panel: Panel, _ fill: RowFill) -> some View {
-        let modules = fill.modules(inRow: row)
-        let selected = modules.first { $0.id == selectedID } ?? modules.last
-        let free = fill.freeUnits(inRow: row)
+        let switches = fill.switches(inRow: row)
+        let selected = switches.first { $0.id == selectedID } ?? switches.last
+        let free = fill.freeSlots(inRow: row)
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Left to right. Each tap adds the next switch, numbered for you, with its usual width.")
@@ -37,7 +37,7 @@ struct FillRowView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(Position.stepper(row, of: panel.rowCount)).font(.fio(.headline, .semibold))
                         Spacer()
-                        Text("\(fill.usedUnits(inRow: row)) of \(panel.unitsPerRow) slots · next is \(fill.nextCode)")
+                        Text("\(fill.usedSlots(inRow: row)) of \(panel.slotsPerRow) slots · next is \(fill.nextCode)")
                             .font(.fio(.footnote))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
@@ -53,16 +53,16 @@ struct FillRowView: View {
 
                 if let selected {
                     WidthCard(
-                        module: selected,
-                        range: fill.allowedUnits(for: selected),
+                        sw: selected,
+                        range: fill.allowedSlots(for: selected),
                         rowIsFull: free == 0,
-                        onUnits: { units in
+                        onSlots: { slots in
                             editor.perform(
-                                .moduleUpdate(panelId: panelID, moduleId: selected.id, patch: ModulePatch(units: units))
+                                .switchUpdate(panelId: panelID, switchId: selected.id, patch: SwitchPatch(slots: slots))
                             )
                         },
                         onRemove: {
-                            if editor.perform(.moduleRemove(panelId: panelID, moduleIds: [selected.id])) {
+                            if editor.perform(.switchRemove(panelId: panelID, switchIds: [selected.id])) {
                                 selectedID = nil
                             }
                         }
@@ -79,7 +79,7 @@ struct FillRowView: View {
                 if free > 0 {
                     SecondaryButton(fillTitle(fill)) {
                         let added = fill.fillRest(row: row)
-                        if editor.perform(.moduleAdd(panelId: panelID, modules: added)) { selectedID = added.last?.id }
+                        if editor.perform(.switchAdd(panelId: panelID, switches: added)) { selectedID = added.last?.id }
                     }
                 } else {
                     Label("Row \(row) is full.", systemImage: "checkmark.circle")
@@ -97,19 +97,19 @@ struct FillRowView: View {
         }
     }
 
-    private func palette(_ panel: Panel) -> [ModuleType] {
-        let hasMain = panel.modules.contains { $0.type == .main }
+    private func palette(_ panel: Panel) -> [SwitchType] {
+        let hasMain = panel.switches.contains { $0.type == .main }
         return hasMain ? [.breaker, .rcd, .other] : [.breaker, .rcd, .main, .other]
     }
 
-    private func add(_ type: ModuleType, _ fill: RowFill) {
-        let module = fill.make(type, row: row)
-        if editor.perform(.moduleAdd(panelId: panelID, modules: [module])) { selectedID = module.id }
+    private func add(_ type: SwitchType, _ fill: RowFill) {
+        let sw = fill.make(type, row: row)
+        if editor.perform(.switchAdd(panelId: panelID, switches: [sw])) { selectedID = sw.id }
     }
 
     private func fillTitle(_ fill: RowFill) -> String {
         let codes = Codes.nextCodes(
-            fill.panel.modules.map(\.code), prefix: fill.letter, count: fill.freeUnits(inRow: row))
+            fill.panel.switches.map(\.code), prefix: fill.letter, count: fill.freeSlots(inRow: row))
         guard let first = codes.first, let last = codes.last else { return "Fill the rest with breakers" }
         return first == last
             ? "Fill the rest with a breaker (\(first))" : "Fill the rest with breakers (\(first)–\(last))"
@@ -117,7 +117,7 @@ struct FillRowView: View {
 }
 
 private struct PaletteTile: View {
-    let type: ModuleType
+    let type: SwitchType
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
@@ -127,7 +127,7 @@ private struct PaletteTile: View {
             VStack(alignment: .leading, spacing: 8) {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .strokeBorder(Color.primary, lineWidth: 1.5)
-                    .frame(width: CGFloat(Codes.defaultUnits(type)) * 12 + 4, height: 22)
+                    .frame(width: CGFloat(Codes.defaultSlots(type)) * 12 + 4, height: 22)
                 Text(type.title).font(.fio(.body, .semibold))
                 Text(detail).font(.fio(.footnote)).foregroundStyle(.secondary).lineLimit(1)
             }
@@ -145,42 +145,42 @@ private struct PaletteTile: View {
     private var detail: String {
         switch type {
         case .other: "Timer, surge…"
-        default: plural(Codes.defaultUnits(type), "slot")
+        default: plural(Codes.defaultSlots(type), "slot")
         }
     }
 }
 
 private struct WidthCard: View {
-    let module: Module
+    let sw: Switch
     let range: ClosedRange<Int>
     let rowIsFull: Bool
-    let onUnits: (Int) -> Void
+    let onSlots: (Int) -> Void
     let onRemove: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(module.code) · \(module.type.title)").font(.fio(.headline, .semibold))
-                    Text(module.units == 1 ? "One slot wide" : "As wide as \(module.units) breakers")
+                    Text("\(sw.code) · \(sw.type.title)").font(.fio(.headline, .semibold))
+                    Text(sw.slots == 1 ? "One slot wide" : "As wide as \(sw.slots) breakers")
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Stepper(
                     "Width",
-                    value: Binding(get: { module.units }, set: { onUnits($0) }),
+                    value: Binding(get: { sw.slots }, set: { onSlots($0) }),
                     in: range
                 )
                 .labelsHidden()
             }
-            if rowIsFull, module.units == range.upperBound {
-                Text("The row is full, so \(module.code) can’t get wider. Remove a switch to make room.")
+            if rowIsFull, sw.slots == range.upperBound {
+                Text("The row is full, so \(sw.code) can’t get wider. Remove a switch to make room.")
                     .font(.fio(.footnote))
                     .foregroundStyle(.secondary)
             }
             Button(role: .destructive, action: onRemove) {
-                Label("Remove \(module.code)", systemImage: "trash")
+                Label("Remove \(sw.code)", systemImage: "trash")
                     .font(.fio(.subheadline, .medium))
             }
             .buttonStyle(.borderless)

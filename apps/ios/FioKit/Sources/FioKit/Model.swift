@@ -2,14 +2,14 @@ import Foundation
 
 public typealias SiteID = String
 
-public enum ModuleType: String, Codable, CaseIterable, Hashable, Sendable {
+public enum SwitchType: String, Codable, CaseIterable, Hashable, Sendable {
     case breaker
     case rcd
     case main
     case other
 }
 
-public enum PointKind: String, Codable, CaseIterable, Hashable, Sendable {
+public enum ThingKind: String, Codable, CaseIterable, Hashable, Sendable {
     case light
     case socket
     case appliance
@@ -37,13 +37,13 @@ public struct Floor: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-public struct Point: Codable, Hashable, Identifiable, Sendable {
+public struct Thing: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     public var roomId: String?
     public var name: String
-    public var kind: PointKind
+    public var kind: ThingKind
 
-    public init(id: String, roomId: String?, name: String, kind: PointKind) {
+    public init(id: String, roomId: String?, name: String, kind: ThingKind) {
         self.id = id
         self.roomId = roomId
         self.name = name
@@ -59,27 +59,27 @@ public struct Point: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-public struct Module: Codable, Hashable, Identifiable, Sendable {
+public struct Switch: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     public var code: String
-    public var type: ModuleType
+    public var type: SwitchType
     public var rating: String
     public var label: String
     public var row: Int
-    public var units: Int
+    public var slots: Int
     public var rcdId: String?
-    public var points: [Point]
+    public var things: [Thing]
 
     public init(
         id: String,
         code: String,
-        type: ModuleType,
+        type: SwitchType,
         rating: String,
         label: String,
         row: Int,
-        units: Int,
+        slots: Int,
         rcdId: String?,
-        points: [Point]
+        things: [Thing]
     ) {
         self.id = id
         self.code = code
@@ -87,9 +87,9 @@ public struct Module: Codable, Hashable, Identifiable, Sendable {
         self.rating = rating
         self.label = label
         self.row = row
-        self.units = units
+        self.slots = slots
         self.rcdId = rcdId
-        self.points = points
+        self.things = things
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -100,9 +100,9 @@ public struct Module: Codable, Hashable, Identifiable, Sendable {
         try c.encode(rating, forKey: .rating)
         try c.encode(label, forKey: .label)
         try c.encode(row, forKey: .row)
-        try c.encode(units, forKey: .units)
+        try c.encode(slots, forKey: .slots)
         try c.encode(rcdId, forKey: .rcdId)
-        try c.encode(points, forKey: .points)
+        try c.encode(things, forKey: .things)
     }
 }
 
@@ -111,16 +111,16 @@ public struct Panel: Codable, Hashable, Identifiable, Sendable {
     public var name: String
     public var roomId: String?
     public var rowCount: Int
-    public var unitsPerRow: Int
-    public var modules: [Module]
+    public var slotsPerRow: Int
+    public var switches: [Switch]
 
-    public init(id: String, name: String, roomId: String?, rowCount: Int, unitsPerRow: Int, modules: [Module]) {
+    public init(id: String, name: String, roomId: String?, rowCount: Int, slotsPerRow: Int, switches: [Switch]) {
         self.id = id
         self.name = name
         self.roomId = roomId
         self.rowCount = rowCount
-        self.unitsPerRow = unitsPerRow
-        self.modules = modules
+        self.slotsPerRow = slotsPerRow
+        self.switches = switches
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -129,8 +129,8 @@ public struct Panel: Codable, Hashable, Identifiable, Sendable {
         try c.encode(name, forKey: .name)
         try c.encode(roomId, forKey: .roomId)
         try c.encode(rowCount, forKey: .rowCount)
-        try c.encode(unitsPerRow, forKey: .unitsPerRow)
-        try c.encode(modules, forKey: .modules)
+        try c.encode(slotsPerRow, forKey: .slotsPerRow)
+        try c.encode(switches, forKey: .switches)
     }
 }
 

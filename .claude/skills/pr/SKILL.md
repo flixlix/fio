@@ -56,7 +56,7 @@ console 0 · requests 0 · overflow 0 · layout shift 0 · a11y 0 · 14 screens 
 
 ## Summary visuals
 
-Choose the smallest one that makes the point:
+Choose the smallest one that makes the thing:
 
 ```diff
  <SitePage>
@@ -83,4 +83,4 @@ packages/db/
 - Evidence shows only the screens that changed; give the unchanged ones as a count.
 - At most two screenshots stay visible: the main change. Every other verification screenshot goes inside `<details>`, closed by default. The verdict and the summary line stay outside it.
 - One-way doors are migrations, data deletes, public URLs, auth and anything already shipped. Name it and say why.
-- Use the domain words: site, panel, breaker, RCD, point, cabinet, port, share link.
+- Use the domain words from GLOSSARY.md: site, panel, switch, breaker, RCD, thing, cabinet, port, share link.

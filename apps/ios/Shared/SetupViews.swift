@@ -96,7 +96,7 @@ struct StartView: View {
             ops.append(.panelUpdate(panelId: id, patch: PanelPatch(name: trimmedPanel, roomId: .some(roomID))))
         } else {
             let panel = Panel(
-                id: FioID.make("panel"), name: trimmedPanel, roomId: roomID, rowCount: 3, unitsPerRow: 12, modules: [])
+                id: FioID.make("panel"), name: trimmedPanel, roomId: roomID, rowCount: 3, slotsPerRow: 12, switches: [])
             id = panel.id
             ops.append(.panelAdd(panel: panel))
         }
@@ -150,11 +150,11 @@ struct PanelSizeView: View {
         guard !loaded, let panel = editor.site.panel(id: panelID) else { return }
         loaded = true
         rows = min(12, max(1, panel.rowCount))
-        slots = min(24, max(4, panel.unitsPerRow))
+        slots = min(24, max(4, panel.slotsPerRow))
     }
 
     private func next() {
-        guard editor.perform(.panelUpdate(panelId: panelID, patch: PanelPatch(rowCount: rows, unitsPerRow: slots)))
+        guard editor.perform(.panelUpdate(panelId: panelID, patch: PanelPatch(rowCount: rows, slotsPerRow: slots)))
         else { return }
         navigator.push(.fill(panelID: panelID, row: 1))
     }

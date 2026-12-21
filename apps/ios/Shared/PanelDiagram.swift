@@ -1,7 +1,7 @@
 import FioKit
 import SwiftUI
 
-struct ModuleUnits: LayoutValueKey {
+struct SwitchSlots: LayoutValueKey {
     static let defaultValue = 1
 }
 
@@ -11,28 +11,28 @@ struct DINRailLayout: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? CGFloat(columns) * 32
-        let unit = unitWidth(for: width)
+        let slot = slotWidth(for: width)
         let height =
             subviews.map { subview in
-                subview.sizeThatFits(ProposedViewSize(width: unit * CGFloat(subview[ModuleUnits.self]), height: nil))
+                subview.sizeThatFits(ProposedViewSize(width: slot * CGFloat(subview[SwitchSlots.self]), height: nil))
                     .height
             }.max() ?? 0
         return CGSize(width: width, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let unit = unitWidth(for: bounds.width)
+        let slot = slotWidth(for: bounds.width)
         var x = bounds.minX
         for subview in subviews {
-            let units = CGFloat(max(1, subview[ModuleUnits.self]))
-            let width = unit * units + spacing * (units - 1)
+            let slots = CGFloat(max(1, subview[SwitchSlots.self]))
+            let width = slot * slots + spacing * (slots - 1)
             subview.place(
                 at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
             x += width + spacing
         }
     }
 
-    private func unitWidth(for width: CGFloat) -> CGFloat {
+    private func slotWidth(for width: CGFloat) -> CGFloat {
         max(0, (width - spacing * CGFloat(columns - 1)) / CGFloat(columns))
     }
 }

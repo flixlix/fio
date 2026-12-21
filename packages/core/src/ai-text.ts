@@ -1,15 +1,15 @@
 import { allRooms } from "./derive"
 import type { RoomRef } from "./derive"
-import type { PointKind, Site } from "./schema"
+import type { Site, ThingKind } from "./schema"
 
 const lightWords =
   /\b(?:lights?|lamps?|ceiling|spots?|spotlights?|led|leds|pendant|chandelier|sconces?|downlights?|lighting)\b/iu
 const socketWords =
-  /\b(?:sockets?|outlets?|plugs?|receptacles?|power points?)\b/iu
+  /\b(?:sockets?|outlets?|plugs?|receptacles?|power things?)\b/iu
 const fillerWords =
   /^(?:the|a|an|all|also|some|two|three|both|its|their|my|our)\s+/iu
 
-export function guessPointKind(text: string): PointKind {
+export function guessThingKind(text: string): ThingKind {
   if (socketWords.test(text)) return "socket"
   if (lightWords.test(text)) return "light"
   return "appliance"

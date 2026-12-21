@@ -1,13 +1,13 @@
 import Foundation
 
 public struct LabelCell: Hashable, Sendable {
-    public var moduleId: String
+    public var switchId: String
     public var code: String
     public var text: String
-    public var units: Int
+    public var slots: Int
     public var isLong: Bool
 
-    public var widthMillimetres: Double { Double(units) * LabelSheet.unitMillimetres }
+    public var widthMillimetres: Double { Double(slots) * LabelSheet.slotMillimetres }
 }
 
 public struct LabelStrip: Hashable, Sendable, Identifiable {
@@ -22,10 +22,10 @@ public struct LabelStrip: Hashable, Sendable, Identifiable {
 }
 
 public struct LabelSheet: Sendable {
-    public static let unitMillimetres = 17.5
+    public static let slotMillimetres = 17.5
     public static let stripHeightMillimetres = 14.0
     public static let printableWidthMillimetres = 270.0
-    public static let charactersPerUnit = 12
+    public static let charactersPerSlot = 12
 
     public let site: Site
     public let strips: [LabelStrip]
@@ -35,24 +35,24 @@ public struct LabelSheet: Sendable {
         strips = site.panels.flatMap(LabelSheet.strips(for:))
     }
 
-    public static func text(for module: Module) -> String {
-        if !module.label.isEmpty { return module.label }
-        switch module.type {
-        case .breaker: return Lookup.feeds(module, limit: 2)
-        case .rcd, .main: return module.type.label
+    public static func text(for sw: Switch) -> String {
+        if !sw.label.isEmpty { return sw.label }
+        switch sw.type {
+        case .breaker: return Lookup.feeds(sw, limit: 2)
+        case .rcd, .main: return sw.type.label
         case .other: return ""
         }
     }
 
     static func strips(for panel: Panel) -> [LabelStrip] {
-        let rows = (1...max(1, panel.rowCount)).map { row in panel.modules.filter { $0.row == row } }
-        return rows.enumerated().flatMap { offset, modules -> [LabelStrip] in
-            let cells = modules.map { module in
-                let text = text(for: module)
-                let units = max(1, module.units)
+        let rows = (1...max(1, panel.rowCount)).map { row in panel.switches.filter { $0.row == row } }
+        return rows.enumerated().flatMap { offset, switches -> [LabelStrip] in
+            let cells = switches.map { sw in
+                let text = text(for: sw)
+                let slots = max(1, sw.slots)
                 return LabelCell(
-                    moduleId: module.id, code: module.code, text: text, units: units,
-                    isLong: text.count > charactersPerUnit * units)
+                    switchId: sw.id, code: sw.code, text: text, slots: slots,
+                    isLong: text.count > charactersPerSlot * slots)
             }
             return split(cells).enumerated().map { part, cells in
                 LabelStrip(panelId: panel.id, panelName: panel.name, row: offset + 1, part: part + 1, cells: cells)
@@ -82,7 +82,7 @@ public struct LabelSheet: Sendable {
     public var longCodes: [String] { cells.filter(\.isLong).map(\.code) }
 
     public var unnamedCodes: [String] {
-        site.panels.flatMap(\.modules).filter { $0.type == .breaker && $0.label.isEmpty && $0.points.isEmpty }.map(
+        site.panels.flatMap(\.switches).filter { $0.type == .breaker && $0.label.isEmpty && $0.things.isEmpty }.map(
             \.code)
     }
 
@@ -91,7 +91,7 @@ public struct LabelSheet: Sendable {
     }
 }
 
-extension ModuleType {
+extension SwitchType {
     var label: String {
         switch self {
         case .breaker: "Breaker"

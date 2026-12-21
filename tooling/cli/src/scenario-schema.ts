@@ -1,40 +1,40 @@
-import { limits, moduleTypes, pointKinds } from "@workspace/core"
+import { limits, switchTypes, thingKinds } from "@workspace/core"
 import { z } from "zod"
 
 const name = z.string().trim().min(1).max(limits.name)
 const optionalId = z.string().min(1).max(limits.id).optional()
 
-const pointSpecSchema = z.strictObject({
+const thingSpecSchema = z.strictObject({
   id: optionalId,
   name: z.string().trim().min(1).max(limits.text),
-  kind: z.enum(pointKinds),
+  kind: z.enum(thingKinds),
   room: z.string().optional(),
 })
 
-const moduleObjectSchema = z.strictObject({
+const switchObjectSchema = z.strictObject({
   id: optionalId,
   code: z.string().trim().min(1).max(limits.code),
-  type: z.enum(moduleTypes).optional(),
+  type: z.enum(switchTypes).optional(),
   rating: z.string().optional(),
   label: z.string().optional(),
-  units: z.number().int().min(1).max(limits.units).optional(),
+  slots: z.number().int().min(1).max(limits.slots).optional(),
   rcd: z.string().optional(),
-  points: z.array(pointSpecSchema).default([]),
+  things: z.array(thingSpecSchema).default([]),
 })
 
-const moduleSpecSchema = z.union([z.string(), moduleObjectSchema])
+const switchSpecSchema = z.union([z.string(), switchObjectSchema])
 
 const panelSpecSchema = z.strictObject({
   id: optionalId,
   name: name.default("Electrical panel"),
   room: z.string().optional(),
-  unitsPerRow: z
+  slotsPerRow: z
     .number()
     .int()
-    .min(limits.minUnitsPerRow)
-    .max(limits.maxUnitsPerRow)
+    .min(limits.minSlotsPerRow)
+    .max(limits.maxSlotsPerRow)
     .default(12),
-  rows: z.array(z.array(moduleSpecSchema)).min(1).max(limits.rows),
+  rows: z.array(z.array(switchSpecSchema)).min(1).max(limits.rows),
 })
 
 const portSpecSchema = z.strictObject({
@@ -72,7 +72,7 @@ export const scenarioSchema = z.strictObject({
 
 export type Scenario = z.infer<typeof scenarioSchema>
 export type PanelSpec = z.infer<typeof panelSpecSchema>
-export type ModuleObject = z.infer<typeof moduleObjectSchema>
-export type ModuleSpec = z.infer<typeof moduleSpecSchema>
+export type SwitchObject = z.infer<typeof switchObjectSchema>
+export type SwitchSpec = z.infer<typeof switchSpecSchema>
 export type CabinetSpec = z.infer<typeof cabinetSpecSchema>
 export type FloorSpec = z.infer<typeof floorSpecSchema>

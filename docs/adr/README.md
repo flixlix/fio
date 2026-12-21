@@ -14,5 +14,6 @@ Short records of the backend decisions for fio. Each one states the context, the
 | [0008](0008-pdf-generation.md)                 | Printable labels with react-pdf                         | Accepted, pending a spike |
 | [0009](0009-jobs-observability-backups.md)     | Jobs, observability and backups to R2                   | Accepted                  |
 | [0010](0010-out-of-scope-for-v1.md)            | AI, photos, payments, realtime and CRM are out of v1    | Accepted                  |
+| [0011](0011-glossary-names-in-code.md)         | Code and stored documents use the glossary names        | Accepted                  |
 
-All records were accepted on 2026-12-20.
+Records 0001 to 0010 were accepted on 2026-12-20, and 0011 on 2026-12-21.

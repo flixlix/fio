@@ -1,6 +1,6 @@
 import { unlinkRoom } from "./op-helpers"
 import { limits } from "./schema"
-import type { Module, Panel, Site } from "./schema"
+import type { Panel, Site, Switch } from "./schema"
 
 export type Random = () => number
 
@@ -62,13 +62,13 @@ function mutateRooms(site: Site, random: Random, tag: string) {
 }
 
 function sortByRow(panel: Panel) {
-  panel.modules = panel.modules.toSorted((a, b) => a.row - b.row)
-  panel.rowCount = Math.max(panel.rowCount, ...panel.modules.map((m) => m.row))
+  panel.switches = panel.switches.toSorted((a, b) => a.row - b.row)
+  panel.rowCount = Math.max(panel.rowCount, ...panel.switches.map((m) => m.row))
 }
 
 function relinkRcds(panel: Panel, random: Random) {
-  const rcds = panel.modules.filter((m) => m.type === "rcd").map((m) => m.id)
-  for (const m of panel.modules) {
+  const rcds = panel.switches.filter((m) => m.type === "rcd").map((m) => m.id)
+  for (const m of panel.switches) {
     const canSit = m.type === "breaker" || m.type === "other"
     if (!canSit) m.rcdId = null
     else if (chance(random, third)) m.rcdId = pick(random, rcds)
@@ -76,48 +76,48 @@ function relinkRcds(panel: Panel, random: Random) {
   }
 }
 
-function newModule(tag: string, row: number): Module {
+function newSwitch(tag: string, row: number): Switch {
   return {
-    id: `module-${tag}`,
+    id: `switch-${tag}`,
     code: `N${tag}`.slice(0, limits.code),
     type: "breaker",
     rating: "B16",
     label: "",
     row,
-    units: 1,
+    slots: 1,
     rcdId: null,
-    points: [{ id: `point-${tag}`, roomId: null, name: "Lamp", kind: "light" }],
+    things: [{ id: `thing-${tag}`, roomId: null, name: "Lamp", kind: "light" }],
   }
 }
 
-function movePoints(panel: Panel, random: Random) {
-  const from = pick(random, panel.modules)
-  const to = pick(random, panel.modules)
-  const point = from?.points[0]
-  if (!from || !to || !point) return
-  from.points = from.points.filter((p) => p.id !== point.id)
-  to.points.splice(Math.floor(random() * (to.points.length + 1)), 0, point)
+function moveThings(panel: Panel, random: Random) {
+  const from = pick(random, panel.switches)
+  const to = pick(random, panel.switches)
+  const thing = from?.things[0]
+  if (!from || !to || !thing) return
+  from.things = from.things.filter((p) => p.id !== thing.id)
+  to.things.splice(Math.floor(random() * (to.things.length + 1)), 0, thing)
 }
 
-function mutateModules(panel: Panel, random: Random, tag: string) {
-  panel.modules = shuffle(random, panel.modules)
-  for (const m of panel.modules) {
+function mutateSwitches(panel: Panel, random: Random, tag: string) {
+  panel.switches = shuffle(random, panel.switches)
+  for (const m of panel.switches) {
     if (chance(random, third)) m.row = 1 + Math.floor(random() * panel.rowCount)
     if (chance(random, third)) m.label = `L${tag}`
     if (chance(random, third) && m.type !== "main") {
       m.type = pick(random, ["breaker", "rcd", "other"] as const) ?? "breaker"
     }
   }
-  const doomed = pick(random, panel.modules)
+  const doomed = pick(random, panel.switches)
   if (doomed && chance(random, half)) {
-    panel.modules = panel.modules.filter((m) => m !== doomed)
+    panel.switches = panel.switches.filter((m) => m !== doomed)
   }
   if (chance(random, half)) {
-    panel.modules.push(
-      newModule(`${tag}-${panel.id}`, Math.min(panel.rowCount + 1, limits.rows))
+    panel.switches.push(
+      newSwitch(`${tag}-${panel.id}`, Math.min(panel.rowCount + 1, limits.rows))
     )
   }
-  movePoints(panel, random)
+  moveThings(panel, random)
   sortByRow(panel)
   relinkRcds(panel, random)
 }
@@ -144,7 +144,7 @@ export function mutateSite(site: Site, random: Random, tag: string): Site {
   if (chance(random, third)) next.name = `Site ${tag}`
   mutateRooms(next, random, tag)
   next.panels = shuffle(random, next.panels)
-  for (const panel of next.panels) mutateModules(panel, random, tag)
+  for (const panel of next.panels) mutateSwitches(panel, random, tag)
   mutateCabinets(next, random, tag)
   return next
 }

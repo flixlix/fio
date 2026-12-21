@@ -20,7 +20,7 @@ struct StripPreview: View {
             }
             ScrollView(.horizontal, showsIndicators: scrolls) {
                 HStack(spacing: 0) {
-                    ForEach(strip.cells, id: \.moduleId) { cell in
+                    ForEach(strip.cells, id: \.switchId) { cell in
                         VStack(alignment: .leading, spacing: 1) {
                             Text(cell.code).font(.fio(.caption, .semibold, mono: true))
                             Text(cell.text)

@@ -1,6 +1,6 @@
 import * as React from "react"
-import { addModulesOp } from "@workspace/core"
-import type { Module, Panel } from "@workspace/core"
+import { addSwitchesOp } from "@workspace/core"
+import type { Panel, Switch } from "@workspace/core"
 import {
   Alert,
   AlertDescription,
@@ -27,9 +27,9 @@ import { rangeLabel, readCodes } from "./panel-editor-hooks"
 
 export type RcdContext = {
   panel: Panel
-  rcds: Module[]
-  assignable: Module[]
-  activeRcd: Module | null
+  rcds: Switch[]
+  assignable: Switch[]
+  activeRcd: Switch | null
   tones: Map<string, string>
 }
 
@@ -38,7 +38,7 @@ export function NoRcds({ panel }: { panel: Panel }) {
   const addRcds = (text: string) => {
     const codes = readCodes(text)
     if (codes === null) return false
-    const { op } = addModulesOp(panel, codes, { row: 1, type: "rcd" })
+    const { op } = addSwitchesOp(panel, codes, { row: 1, type: "rcd" })
     return op ? run(op) : false
   }
   return (
@@ -129,7 +129,7 @@ export function RcdSummary({ rcds, assignable, tones }: RcdContext) {
 
 export function UnprotectedAlert({ panel, activeRcd }: RcdContext) {
   const { run } = useEditor()
-  const unprotected = panel.modules.filter(
+  const unprotected = panel.switches.filter(
     (m) => m.type === "breaker" && m.rcdId === null
   )
   if (unprotected.length === 0) return null
@@ -140,7 +140,7 @@ export function UnprotectedAlert({ panel, activeRcd }: RcdContext) {
         {unprotected.length === 1 ? " is" : "s are"} not behind an RCD
       </AlertTitle>
       <AlertDescription>
-        {rangeLabel(unprotected)}. That&apos;s normal for some circuits like
+        {rangeLabel(unprotected)}. That&apos;s normal for some breakers like
         heating or smoke detectors.
         {activeRcd && (
           <Button
@@ -153,7 +153,7 @@ export function UnprotectedAlert({ panel, activeRcd }: RcdContext) {
                   type: "rcd.assign",
                   panelId: panel.id,
                   rcdId: activeRcd.id,
-                  moduleIds: unprotected.map((m) => m.id),
+                  switchIds: unprotected.map((m) => m.id),
                 },
                 {
                   undoLabel: `Put ${unprotected.length} breakers behind ${activeRcd.code}`,

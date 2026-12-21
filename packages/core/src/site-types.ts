@@ -1,4 +1,4 @@
-import type { Cabinet, Module, Panel, PointKind, Site } from "./schema"
+import type { Cabinet, Panel, Site, Switch, ThingKind } from "./schema"
 
 export type RoomView = {
   id: string
@@ -7,21 +7,21 @@ export type RoomView = {
   floor: string
 }
 
-export type PointView = {
+export type ThingView = {
   id: string
   roomId: string | null
   room: string
   name: string
-  kind: PointKind
+  kind: ThingKind
 }
 
-export type PanelModule = Omit<Module, "points"> & {
+export type PanelSwitch = Omit<Switch, "things"> & {
   key: string
   slot: number
   panelId: string
-  points: PointView[]
-  upstream: PanelModule | null
-  protects: PanelModule[]
+  things: ThingView[]
+  upstream: PanelSwitch | null
+  protects: PanelSwitch[]
 }
 
 export type PortView = {
@@ -37,9 +37,9 @@ export type PortView = {
 
 export type PanelIndex = {
   panel: Panel
-  rows: { row: number; modules: PanelModule[] }[]
+  rows: { row: number; switches: PanelSwitch[] }[]
   cols: number
-  modules: PanelModule[]
+  switches: PanelSwitch[]
 }
 
 export type CabinetIndex = {
@@ -50,14 +50,14 @@ export type CabinetIndex = {
   ordinal: number
 }
 
-export type IndexEntryKind = PointKind | "data"
+export type IndexEntryKind = ThingKind | "data"
 
 export type IndexEntry = {
   kind: IndexEntryKind
   roomId: string | null
   room: string
   name: string
-  module: PanelModule | null
+  sw: PanelSwitch | null
   port: PortView | null
   haystack: string
   words: string[]
@@ -70,14 +70,14 @@ export type SiteIndex = {
   name: string
   panels: PanelIndex[]
   cabinets: CabinetIndex[]
-  modules: PanelModule[]
-  breakers: PanelModule[]
-  rcds: PanelModule[]
+  switches: PanelSwitch[]
+  breakers: PanelSwitch[]
+  rcds: PanelSwitch[]
   ports: PortView[]
   entries: IndexEntry[]
   floors: FloorView[]
   rooms: RoomView[]
-  byKey: Map<string, PanelModule>
+  byKey: Map<string, PanelSwitch>
   roomById: Map<string, RoomView>
   roomBySlug: Map<string, RoomView>
 }

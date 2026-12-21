@@ -3,25 +3,25 @@ import SwiftUI
 
 struct FlipView: View {
     let thing: PendingThing
-    let hunch: ModuleRef?
+    let hunch: SwitchRef?
 
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
-    @State private var order: [ModuleRef] = []
+    @State private var order: [SwitchRef] = []
     @State private var attempt = 0
     @State private var outcome: Outcome?
 
     private enum Outcome: Equatable {
-        case found(ModuleRef)
-        case bigSwitch(ModuleRef)
+        case found(SwitchRef)
+        case bigSwitch(SwitchRef)
         case notFound
     }
 
-    private var current: ModuleRef? { attempt < order.count ? order[attempt] : nil }
+    private var current: SwitchRef? { attempt < order.count ? order[attempt] : nil }
 
     var body: some View {
         let ref = current
-        let module = ref.flatMap { editor.site.module($0) }
+        let sw = ref.flatMap { editor.site.sw($0) }
         let panel = ref.flatMap { editor.site.panel(id: $0.panelId) }
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -32,12 +32,12 @@ struct FlipView: View {
                 )
                 switch outcome {
                 case .found(let found):
-                    let code = editor.site.module(found)?.code ?? ""
+                    let code = editor.site.sw(found)?.code ?? ""
                     OutcomeCard(
                         symbol: "checkmark.circle.fill", title: "Found it",
                         text: "\(code) feeds “\(thing.name)”. Switch \(code) back on.")
                 case .bigSwitch(let found):
-                    let code = editor.site.module(found)?.code ?? ""
+                    let code = editor.site.sw(found)?.code ?? ""
                     OutcomeCard(
                         symbol: "exclamationmark.circle.fill", title: "\(code) switches off a lot at once",
                         text:
@@ -50,18 +50,18 @@ struct FlipView: View {
                             "“\(thing.name)” stays on your list, so you can try again later. It may be on another panel, or have no power."
                     )
                 case nil:
-                    if let module, let panel {
+                    if let sw, let panel {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Switch off \(module.code)").fioHeading(.largeTitle)
-                            Text(Position.describe(module, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
+                            Text("Switch off \(sw.code)").fioHeading(.largeTitle)
+                            Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                         }
                         RowStrip(
                             panel: panel,
-                            row: module.row,
-                            state: { $0.id == module.id ? .off : .dimmed },
-                            focus: module.id
+                            row: sw.row,
+                            state: { $0.id == sw.id ? .off : .dimmed },
+                            focus: sw.id
                         )
-                        StepCard(steps: ["Flip \(module.code) down", "Check “\(thing.name)”"])
+                        StepCard(steps: ["Flip \(sw.code) down", "Check “\(thing.name)”"])
                         Text("Is “\(thing.name)” off now?").fioHeading(.title2)
                     }
                 }
@@ -84,10 +84,10 @@ struct FlipView: View {
                 }
                 SecondaryButton("See what’s left") { navigator.push(.review) }
             case nil:
-                PrimaryButton("Yes, it’s off") { yes(ref, module) }
+                PrimaryButton("Yes, it’s off") { yes(ref, sw) }
                 SecondaryButton("No, still on", action: no)
-                if let module {
-                    Text("If it’s still on, switch \(module.code) back on and fio shows the next one.")
+                if let sw {
+                    Text("If it’s still on, switch \(sw.code) back on and fio shows the next one.")
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -102,9 +102,9 @@ struct FlipView: View {
         }
     }
 
-    private func yes(_ ref: ModuleRef?, _ module: Module?) {
-        guard let ref, let module else { return }
-        guard module.type.isMappable else {
+    private func yes(_ ref: SwitchRef?, _ sw: Switch?) {
+        guard let ref, let sw else { return }
+        guard sw.type.isMappable else {
             outcome = .bigSwitch(ref)
             return
         }

@@ -10,7 +10,7 @@ public enum SeedData {
         func port(_ n: Int, _ room: String?, _ jack: String, _ device: String, _ poe: Bool = false) -> Port {
             Port(n: n, roomId: room.map { "room_\($0)" }, jack: jack, device: device, poe: poe)
         }
-        let modules = homeModules
+        let switches = homeSwitches
 
         return Site(
             id: homeID,
@@ -46,8 +46,8 @@ public enum SeedData {
             ],
             panels: [
                 Panel(
-                    id: "panel_main", name: "Main panel", roomId: "room_utility", rowCount: 3, unitsPerRow: 12,
-                    modules: modules)
+                    id: "panel_main", name: "Main panel", roomId: "room_utility", rowCount: 3, slotsPerRow: 12,
+                    switches: switches)
             ],
             cabinets: [
                 Cabinet(

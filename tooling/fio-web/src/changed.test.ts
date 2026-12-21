@@ -12,7 +12,7 @@ describe("changed files to flows", () => {
 
   it("maps editor and setup files to their flows", () => {
     const map = mapChanges([
-      "apps/web/src/components/editor/circuit-form.tsx",
+      "apps/web/src/components/editor/breaker-form.tsx",
       "apps/web/src/routes/setup/index.tsx",
     ])
     expect(map.flows).toStrictEqual([

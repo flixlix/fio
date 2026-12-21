@@ -52,7 +52,7 @@ function useWizardNavigation() {
       void navigate({
         search: (prev) =>
           patchSearch(setupSearchSchema, prev, {
-            module: null,
+            switch: null,
             ...extra,
             step: next,
           }),

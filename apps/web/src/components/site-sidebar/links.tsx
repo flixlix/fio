@@ -83,7 +83,7 @@ export function EditItem({
         params={params}
         activeOptions={tab === current ? currentTabActive : otherTabActive}
         search={(prev) =>
-          patchSearch(editSearchSchema, prev, { tab, module: null })
+          patchSearch(editSearchSchema, prev, { tab, switch: null })
         }
       />
     ),

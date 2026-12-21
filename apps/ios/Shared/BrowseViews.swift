@@ -19,8 +19,8 @@ struct PanelView: View {
                     .listRowBackground(Color.clear)
                 } else {
                     Section {
-                        RowBrowser(site: index.site) { module in
-                            model.panelPath.append(.module(module.id))
+                        RowBrowser(site: index.site) { sw in
+                            model.panelPath.append(.sw(sw.id))
                         }
                         .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
                         .listRowBackground(Color.clear)
@@ -116,7 +116,7 @@ struct RoomsView: View {
     private func include(_ contents: RoomContents) -> Bool {
         switch filter {
         case .all: !contents.isEmpty
-        case .power: !contents.circuits.isEmpty
+        case .power: !contents.breakers.isEmpty
         case .network: !contents.ports.isEmpty
         }
     }
@@ -133,14 +133,14 @@ struct RoomRow: View {
     }
 
     private var summary: String {
-        let points = contents.circuits.flatMap(\.points)
+        let things = contents.breakers.flatMap(\.things)
         var parts: [String] = []
-        for kind in PointKind.allCases {
-            let count = points.filter { $0.kind == kind }.count
+        for kind in ThingKind.allCases {
+            let count = things.filter { $0.kind == kind }.count
             if count > 0 { parts.append(plural(count, kind.rawValue)) }
         }
         if !contents.ports.isEmpty { parts.append(plural(contents.ports.count, "port")) }
-        let codes = contents.circuits.map(\.module.code)
+        let codes = contents.breakers.map(\.sw.code)
         if !codes.isEmpty { parts.append(codes.joined(separator: ", ")) }
         return parts.joined(separator: " · ")
     }

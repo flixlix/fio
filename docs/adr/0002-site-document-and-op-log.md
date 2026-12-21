@@ -4,9 +4,9 @@ Status: Accepted, 2026-12-20
 
 ## Context
 
-`packages/core` models a whole home as one zod-validated `Site` document (floors and rooms, panels with modules and points, cabinets with ports) and expresses every change as a serializable `Op` applied by the pure function `applyOps(site, ops)`. A site is small, typically under 100 KB, and no query needs to look inside many sites at once. We want full change history, undo of any change (including future AI edits), and offline edits that can be replayed on the server.
+`packages/core` models a whole home as one zod-validated `Site` document (floors and rooms, panels with switches and things, cabinets with ports) and expresses every change as a serializable `Op` applied by the pure function `applyOps(site, ops)`. A site is small, typically under 100 KB, and no query needs to look inside many sites at once. We want full change history, undo of any change (including future AI edits), and offline edits that can be replayed on the server.
 
-A normalized relational schema for modules, points and ports was considered and rejected: it would duplicate what `derive.ts` already computes in memory and complicate sync.
+A normalized relational schema for switches, things and ports was considered and rejected: it would duplicate what `derive.ts` already computes in memory and complicate sync.
 
 ## Decision
 
@@ -23,7 +23,7 @@ Writes go through `SiteRepository.applyOps(siteId, { baseVersion, ops, clientMut
 3. In one batch: `UPDATE sites SET doc = ?, version = version + 1 WHERE id = ? AND version = ?` and insert the `site_ops` row.
 4. If no row was updated, another write landed in between: re-read and retry.
 
-Ops are applied to the latest version even when `baseVersion` is older. A conflict is returned only when an op throws `OpError` on the current document (for example, it references a deleted module). A repeated `clientMutationId` returns the current site without applying again. `save(site)` stays for creating and importing sites.
+Ops are applied to the latest version even when `baseVersion` is older. A conflict is returned only when an op throws `OpError` on the current document (for example, it references a deleted switch). A repeated `clientMutationId` returns the current site without applying again. `save(site)` stays for creating and importing sites.
 
 ## Consequences
 

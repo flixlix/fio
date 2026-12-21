@@ -12,7 +12,7 @@ import { KindIcon } from "@/components/kind-icon"
 import type { IndexEntry, RoomView } from "@workspace/core"
 
 function entryTarget(entry: IndexEntry) {
-  if (entry.module) return { key: entry.module.key, code: entry.module.code }
+  if (entry.sw) return { key: entry.sw.key, code: entry.sw.code }
   return { key: entry.port?.key ?? "", code: `P${entry.port?.n ?? 0}` }
 }
 
@@ -38,11 +38,7 @@ function EntryRow({ entry }: { entry: IndexEntry }) {
             </span>
           )}
         </span>
-        <CodeBadge
-          code={code}
-          tone={entry.module ? "breaker" : "port"}
-          size="sm"
-        />
+        <CodeBadge code={code} tone={entry.sw ? "breaker" : "port"} size="sm" />
       </ItemLink>
     </li>
   )
@@ -70,7 +66,7 @@ export function RoomCard({
         <ul className="flex flex-col">
           {entries.map((e) => (
             <EntryRow
-              key={`${e.kind}-${e.name}-${e.module?.key ?? e.port?.key ?? ""}`}
+              key={`${e.kind}-${e.name}-${e.sw?.key ?? e.port?.key ?? ""}`}
               entry={e}
             />
           ))}

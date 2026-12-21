@@ -9,7 +9,7 @@ import {
 } from "@workspace/core"
 import type {
   PanelIndex,
-  PanelModule,
+  PanelSwitch,
   SearchResult,
   SiteIndex,
 } from "@workspace/core"
@@ -22,26 +22,26 @@ import { RowStrip } from "@/components/row-strip"
 import type { Need } from "@/lib/find-needs"
 import { useSite } from "@/lib/site-context"
 
-function headingFor(need: Need | null, m: PanelModule) {
+function headingFor(need: Need | null, m: PanelSwitch) {
   if (need === "off") return `Switch ${m.code}`
   if (need === "code") return m.code
   return `Switch off ${m.code}`
 }
 
-function whereText(index: SiteIndex, panel: PanelIndex, m: PanelModule) {
+function whereText(index: SiteIndex, panel: PanelIndex, m: PanelSwitch) {
   const where = positionInWords(panel, m)
   return index.panels.length > 1
     ? `${panel.panel.name}, ${where}.`
     : `${capitalize(where)}.`
 }
 
-function alsoOff(m: PanelModule, result: SearchResult) {
-  return m.points.filter(
+function alsoOff(m: PanelSwitch, result: SearchResult) {
+  return m.things.filter(
     (p) => !result.hits.some((h) => h.room === p.room && h.name === p.name)
   )
 }
 
-function AlsoOff({ m, result }: { m: PanelModule; result: SearchResult }) {
+function AlsoOff({ m, result }: { m: PanelSwitch; result: SearchResult }) {
   const others = useMemo(() => alsoOff(m, result), [m, result])
   if (result.hits.length === 0) return null
   if (others.length === 0) {
@@ -64,7 +64,7 @@ function AlsoOff({ m, result }: { m: PanelModule; result: SearchResult }) {
   )
 }
 
-function RcdHint({ panel, m }: { panel: PanelIndex; m: PanelModule }) {
+function RcdHint({ panel, m }: { panel: PanelIndex; m: PanelSwitch }) {
   const { index } = useSite()
   const rcd = m.upstream
   if (!rcd) return null
@@ -94,11 +94,11 @@ function RcdHint({ panel, m }: { panel: PanelIndex; m: PanelModule }) {
 }
 
 export function AnswerCard({
-  module: m,
+  sw: m,
   result,
   need,
 }: {
-  module: PanelModule
+  sw: PanelSwitch
   result: SearchResult
   need: Need | null
 }) {

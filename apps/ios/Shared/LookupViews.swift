@@ -44,11 +44,11 @@ extension Need {
         }
     }
 
-    func heading(for module: Module) -> String {
+    func heading(for sw: Switch) -> String {
         switch self {
-        case .off: module.type == .main ? "Switch \(module.code) back on" : "Flip \(module.code) back up"
-        case .job: "Switch off \(module.code)"
-        case .code: module.code
+        case .off: sw.type == .main ? "Switch \(sw.code) back on" : "Flip \(sw.code) back up"
+        case .job: "Switch off \(sw.code)"
+        case .code: sw.code
         }
     }
 }
@@ -113,18 +113,18 @@ private struct PickRoomView: View {
     @ViewBuilder
     private func rooms(_ index: SiteIndex) -> some View {
         let floors = index.site.floors.filter { floor in
-            floor.rooms.contains { index.contents(ofRoom: $0.id)?.circuits.isEmpty == false }
+            floor.rooms.contains { index.contents(ofRoom: $0.id)?.breakers.isEmpty == false }
         }
         ForEach(floors) { floor in
-            let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter { !$0.circuits.isEmpty }
+            let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter { !$0.breakers.isEmpty }
             Section {
                 ForEach(rooms, id: \.room.id) { contents in
                     NavigationLink(value: Route.things(need, roomID: contents.room.id)) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(contents.room.name).font(.fio(.body, .medium))
                             Text(
-                                Lookup.join(contents.circuits.flatMap(\.points).prefix(3).map(\.name))
-                                    + (contents.circuits.flatMap(\.points).count > 3 ? "…" : "")
+                                Lookup.join(contents.breakers.flatMap(\.things).prefix(3).map(\.name))
+                                    + (contents.breakers.flatMap(\.things).count > 3 ? "…" : "")
                             )
                             .font(.fio(.footnote))
                             .foregroundStyle(.secondary)
@@ -145,14 +145,14 @@ private struct PickRoomView: View {
                 }
             }
         }
-        let loose = index.breakers.flatMap { module in
-            module.points.filter { index.room(id: $0.roomId) == nil }.map { (module, $0) }
+        let loose = index.breakers.flatMap { sw in
+            sw.things.filter { index.room(id: $0.roomId) == nil }.map { (sw, $0) }
         }
         if !loose.isEmpty {
             Section("Not in a room") {
-                ForEach(loose, id: \.1.id) { module, point in
-                    NavigationLink(value: Route.answer(need, moduleID: module.id, pointIDs: [point.id])) {
-                        PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                ForEach(loose, id: \.1.id) { sw, thing in
+                    NavigationLink(value: Route.answer(need, switchID: sw.id, thingIDs: [thing.id])) {
+                        ThingLabel(room: nil, name: thing.name, symbol: thing.kind.symbol)
                     }
                 }
             }

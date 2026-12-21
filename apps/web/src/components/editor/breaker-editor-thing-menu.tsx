@@ -13,12 +13,12 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { RiMore2Line } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
-import { circuitsOf } from "./circuit-editor-kinds"
-import type { PointProps } from "./circuit-editor-point"
+import { breakersOf } from "./breaker-editor-kinds"
+import type { ThingProps } from "./breaker-editor-thing"
 
-function MoveToBreaker({ panel, module, point }: Omit<PointProps, "index">) {
+function MoveToBreaker({ panel, sw, thing }: Omit<ThingProps, "index">) {
   const { run } = useEditor()
-  const others = circuitsOf(panel).filter((m) => m.id !== module.id)
+  const others = breakersOf(panel).filter((m) => m.id !== sw.id)
   if (others.length === 0) return null
   return (
     <DropdownMenuSub>
@@ -32,13 +32,13 @@ function MoveToBreaker({ panel, module, point }: Omit<PointProps, "index">) {
               onSelect={() => {
                 run(
                   {
-                    type: "point.move",
+                    type: "thing.move",
                     panelId: panel.id,
-                    pointId: point.id,
-                    toModuleId: m.id,
-                    index: m.points.length,
+                    thingId: thing.id,
+                    toSwitchId: m.id,
+                    index: m.things.length,
                   },
-                  { undoLabel: `Moved ${point.name} to ${m.code}` }
+                  { undoLabel: `Moved ${thing.name} to ${m.code}` }
                 )
               }}
             >
@@ -52,14 +52,14 @@ function MoveToBreaker({ panel, module, point }: Omit<PointProps, "index">) {
   )
 }
 
-export function PointMenu({ panel, module, point, index }: PointProps) {
+export function ThingMenu({ panel, sw, thing, index }: ThingProps) {
   const { run } = useEditor()
   const moveTo = (at: number) => {
     run({
-      type: "point.move",
+      type: "thing.move",
       panelId: panel.id,
-      pointId: point.id,
-      toModuleId: module.id,
+      thingId: thing.id,
+      toSwitchId: sw.id,
       index: at,
     })
   }
@@ -70,7 +70,7 @@ export function PointMenu({ panel, module, point, index }: PointProps) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`More for ${point.name}`}
+            aria-label={`More for ${thing.name}`}
             {...props}
           >
             <RiMore2Line />
@@ -88,14 +88,14 @@ export function PointMenu({ panel, module, point, index }: PointProps) {
             Move up
           </DropdownMenuItem>
           <DropdownMenuItem
-            disabled={index === module.points.length - 1}
+            disabled={index === sw.things.length - 1}
             onSelect={() => {
               moveTo(index + 1)
             }}
           >
             Move down
           </DropdownMenuItem>
-          <MoveToBreaker panel={panel} module={module} point={point} />
+          <MoveToBreaker panel={panel} sw={sw} thing={thing} />
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -104,12 +104,12 @@ export function PointMenu({ panel, module, point, index }: PointProps) {
             onSelect={() => {
               run(
                 {
-                  type: "point.remove",
+                  type: "thing.remove",
                   panelId: panel.id,
-                  moduleId: module.id,
-                  pointId: point.id,
+                  switchId: sw.id,
+                  thingId: thing.id,
                 },
-                { undoLabel: `Removed ${point.name}` }
+                { undoLabel: `Removed ${thing.name}` }
               )
             }}
           >

@@ -23,16 +23,16 @@ describe("site diff", () => {
     ])
   })
 
-  it("edits one breaker with one module.update", () => {
+  it("edits one breaker with one sw.update", () => {
     const site = createSeedSite()
     const after = structuredClone(site)
-    const module = must(after.panels[0]?.modules[3])
-    module.label = "Garden shed"
+    const sw = must(after.panels[0]?.switches[3])
+    sw.label = "Garden shed"
     expect(diffSites(site, after)).toStrictEqual([
       {
-        type: "module.update",
+        type: "switch.update",
         panelId: must(site.panels[0]).id,
-        moduleId: module.id,
+        switchId: sw.id,
         patch: { label: "Garden shed" },
       },
     ])

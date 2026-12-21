@@ -3,17 +3,17 @@ import {
   cabinetSchema,
   floorSchema,
   idSchema,
-  moduleSchema,
   panelSchema,
-  pointSchema,
   portSchema,
   roomSchema,
+  switchSchema,
+  thingSchema,
 } from "./schema"
 
 const index = z.number().int()
 const panel = panelSchema.shape
-const mod = moduleSchema.shape
-const point = pointSchema.shape
+const sw = switchSchema.shape
+const thing = thingSchema.shape
 const cabinet = cabinetSchema.shape
 const port = portSchema.shape
 const nullableId = idSchema.nullable()
@@ -65,38 +65,38 @@ const panels = [
       name: panel.name.exactOptional(),
       roomId: panel.roomId.exactOptional(),
       rowCount: panel.rowCount.exactOptional(),
-      unitsPerRow: panel.unitsPerRow.exactOptional(),
+      slotsPerRow: panel.slotsPerRow.exactOptional(),
     }),
   }),
   z.object({ type: z.literal("panel.remove"), panelId: idSchema }),
   z.object({
-    type: z.literal("module.add"),
+    type: z.literal("switch.add"),
     panelId: idSchema,
-    modules: z.array(moduleSchema),
+    switches: z.array(switchSchema),
     afterId: nullableId.exactOptional(),
   }),
   z.object({
-    type: z.literal("module.update"),
+    type: z.literal("switch.update"),
     panelId: idSchema,
-    moduleId: idSchema,
+    switchId: idSchema,
     patch: z.object({
-      code: mod.code.exactOptional(),
-      type: mod.type.exactOptional(),
-      rating: mod.rating.exactOptional(),
-      label: mod.label.exactOptional(),
-      units: mod.units.exactOptional(),
-      rcdId: mod.rcdId.exactOptional(),
+      code: sw.code.exactOptional(),
+      type: sw.type.exactOptional(),
+      rating: sw.rating.exactOptional(),
+      label: sw.label.exactOptional(),
+      slots: sw.slots.exactOptional(),
+      rcdId: sw.rcdId.exactOptional(),
     }),
   }),
   z.object({
-    type: z.literal("module.remove"),
+    type: z.literal("switch.remove"),
     panelId: idSchema,
-    moduleIds: z.array(idSchema),
+    switchIds: z.array(idSchema),
   }),
   z.object({
-    type: z.literal("module.move"),
+    type: z.literal("switch.move"),
     panelId: idSchema,
-    moduleId: idSchema,
+    switchId: idSchema,
     row: index,
     index,
   }),
@@ -104,39 +104,39 @@ const panels = [
     type: z.literal("rcd.assign"),
     panelId: idSchema,
     rcdId: nullableId,
-    moduleIds: z.array(idSchema),
+    switchIds: z.array(idSchema),
   }),
 ] as const
 
-const points = [
+const things = [
   z.object({
-    type: z.literal("point.add"),
+    type: z.literal("thing.add"),
     panelId: idSchema,
-    moduleId: idSchema,
-    points: z.array(pointSchema),
+    switchId: idSchema,
+    things: z.array(thingSchema),
   }),
   z.object({
-    type: z.literal("point.update"),
+    type: z.literal("thing.update"),
     panelId: idSchema,
-    moduleId: idSchema,
-    pointId: idSchema,
+    switchId: idSchema,
+    thingId: idSchema,
     patch: z.object({
-      name: point.name.exactOptional(),
-      kind: point.kind.exactOptional(),
-      roomId: point.roomId.exactOptional(),
+      name: thing.name.exactOptional(),
+      kind: thing.kind.exactOptional(),
+      roomId: thing.roomId.exactOptional(),
     }),
   }),
   z.object({
-    type: z.literal("point.remove"),
+    type: z.literal("thing.remove"),
     panelId: idSchema,
-    moduleId: idSchema,
-    pointId: idSchema,
+    switchId: idSchema,
+    thingId: idSchema,
   }),
   z.object({
-    type: z.literal("point.move"),
+    type: z.literal("thing.move"),
     panelId: idSchema,
-    pointId: idSchema,
-    toModuleId: idSchema,
+    thingId: idSchema,
+    toSwitchId: idSchema,
     index,
   }),
 ] as const
@@ -178,7 +178,7 @@ const network = [
 export const opSchema = z.discriminatedUnion("type", [
   ...site,
   ...panels,
-  ...points,
+  ...things,
   ...network,
 ])
 

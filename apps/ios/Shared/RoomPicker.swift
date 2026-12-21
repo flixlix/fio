@@ -88,11 +88,11 @@ struct RoomPicker: View {
 }
 
 struct KindPicker: View {
-    @Binding var kind: PointKind?
+    @Binding var kind: ThingKind?
 
     var body: some View {
         Picker("It's a", selection: $kind) {
-            ForEach(PointKind.choices, id: \.self) { kind in
+            ForEach(ThingKind.choices, id: \.self) { kind in
                 Text(kind.title).tag(Optional(kind))
             }
         }

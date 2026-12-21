@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { expandCodes, expandNumbers, guessModuleType, nextCode } from "./codes"
+import { expandCodes, expandNumbers, guessSwitchType, nextCode } from "./codes"
 
 describe("codes", () => {
   it("expands ranges", () => {
@@ -24,11 +24,11 @@ describe("codes", () => {
     expect(() => expandCodes("F1-F500")).toThrow(RangeError)
   })
 
-  it("guesses module types", () => {
-    expect(guessModuleType("F12")).toBe("breaker")
-    expect(guessModuleType("FI2")).toBe("rcd")
-    expect(guessModuleType("Q1")).toBe("main")
-    expect(guessModuleType("SPD")).toBe("other")
+  it("guesses sw types", () => {
+    expect(guessSwitchType("F12")).toBe("breaker")
+    expect(guessSwitchType("FI2")).toBe("rcd")
+    expect(guessSwitchType("Q1")).toBe("main")
+    expect(guessSwitchType("SPD")).toBe("other")
   })
 
   it("suggests the next code", () => {

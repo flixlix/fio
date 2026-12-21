@@ -2,10 +2,10 @@ import FioKit
 import SwiftUI
 
 struct ResetSteps: View {
-    let rcd: Module
+    let rcd: Switch
     @State private var isOpen: Bool
 
-    init(rcd: Module, expanded: Bool) {
+    init(rcd: Switch, expanded: Bool) {
         self.rcd = rcd
         _isOpen = State(initialValue: expanded)
     }
@@ -37,36 +37,36 @@ struct ResetSteps: View {
 }
 
 struct FeedsList: View {
-    let module: Module
+    let sw: Switch
     let index: SiteIndex
 
     var body: some View {
-        switch module.type {
+        switch sw.type {
         case .breaker:
-            let roomIDs = module.points.map(\.roomId).reduce(into: [String?]()) {
+            let roomIDs = sw.things.map(\.roomId).reduce(into: [String?]()) {
                 if !$0.contains($1) { $0.append($1) }
             }
-            if !module.points.isEmpty {
+            if !sw.things.isEmpty {
                 GroupBox {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(roomIDs, id: \.self) { roomID in
                             VStack(alignment: .leading, spacing: 8) {
                                 roomTitle(roomID)
-                                ForEach(module.points.filter { $0.roomId == roomID }) { point in
-                                    PointLabel(room: nil, name: point.name, symbol: point.kind.symbol)
+                                ForEach(sw.things.filter { $0.roomId == roomID }) { thing in
+                                    ThingLabel(room: nil, name: thing.name, symbol: thing.kind.symbol)
                                 }
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } label: {
-                    Text("Everything on \(module.code)").font(.fio(.headline, .semibold))
+                    Text("Everything on \(sw.code)").font(.fio(.headline, .semibold))
                 }
             }
-            if let rcd = index.rcd(protecting: module) {
-                NavigationLink(value: Route.module(rcd.id)) {
+            if let rcd = index.rcd(protecting: sw) {
+                NavigationLink(value: Route.sw(rcd.id)) {
                     HStack(spacing: 12) {
-                        CodeBadge(module: rcd, size: .small)
+                        CodeBadge(sw: rcd, size: .small)
                         Text("Behind \(rcd.code), which cuts \(index.range(of: rcd))").foregroundStyle(.primary)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -79,14 +79,14 @@ struct FeedsList: View {
                 .buttonStyle(.plain)
             }
         case .rcd:
-            let protected = index.breakers(protectedBy: module)
+            let protected = index.breakers(protectedBy: sw)
             if !protected.isEmpty {
                 GroupBox {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(protected) { breaker in
-                            NavigationLink(value: Route.module(breaker.id)) {
+                            NavigationLink(value: Route.sw(breaker.id)) {
                                 HStack(spacing: 12) {
-                                    CodeBadge(module: breaker, size: .small)
+                                    CodeBadge(sw: breaker, size: .small)
                                     Text(Lookup.feeds(breaker)).foregroundStyle(.primary).lineLimit(1)
                                     Spacer(minLength: 0)
                                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
@@ -97,7 +97,7 @@ struct FeedsList: View {
                         }
                     }
                 } label: {
-                    Text("\(module.code) cuts").font(.fio(.headline, .semibold))
+                    Text("\(sw.code) cuts").font(.fio(.headline, .semibold))
                 }
             }
         case .main, .other:
@@ -133,8 +133,8 @@ struct TapSwitchView: View {
                     Text("Find the switch on your panel, then tap it here.")
                         .font(.fio(.callout))
                         .foregroundStyle(.secondary)
-                    RowBrowser(site: index.site) { module in
-                        model.findPath.append(.module(module.id))
+                    RowBrowser(site: index.site) { sw in
+                        model.findPath.append(.sw(sw.id))
                     }
                 }
                 .padding(20)

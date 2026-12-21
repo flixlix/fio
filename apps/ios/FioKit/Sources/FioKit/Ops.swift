@@ -4,40 +4,40 @@ public struct PanelPatch: Hashable, Sendable {
     public var name: String?
     public var roomId: String??
     public var rowCount: Int?
-    public var unitsPerRow: Int?
+    public var slotsPerRow: Int?
 
-    public init(name: String? = nil, roomId: String?? = nil, rowCount: Int? = nil, unitsPerRow: Int? = nil) {
+    public init(name: String? = nil, roomId: String?? = nil, rowCount: Int? = nil, slotsPerRow: Int? = nil) {
         self.name = name
         self.roomId = roomId
         self.rowCount = rowCount
-        self.unitsPerRow = unitsPerRow
+        self.slotsPerRow = slotsPerRow
     }
 }
 
-public struct ModulePatch: Hashable, Sendable {
+public struct SwitchPatch: Hashable, Sendable {
     public var code: String?
-    public var type: ModuleType?
+    public var type: SwitchType?
     public var rating: String?
     public var label: String?
-    public var units: Int?
+    public var slots: Int?
 
     public init(
-        code: String? = nil, type: ModuleType? = nil, rating: String? = nil, label: String? = nil, units: Int? = nil
+        code: String? = nil, type: SwitchType? = nil, rating: String? = nil, label: String? = nil, slots: Int? = nil
     ) {
         self.code = code
         self.type = type
         self.rating = rating
         self.label = label
-        self.units = units
+        self.slots = slots
     }
 }
 
-public struct PointPatch: Hashable, Sendable {
+public struct ThingPatch: Hashable, Sendable {
     public var name: String?
-    public var kind: PointKind?
+    public var kind: ThingKind?
     public var roomId: String??
 
-    public init(name: String? = nil, kind: PointKind? = nil, roomId: String?? = nil) {
+    public init(name: String? = nil, kind: ThingKind? = nil, roomId: String?? = nil) {
         self.name = name
         self.kind = kind
         self.roomId = roomId
@@ -52,13 +52,13 @@ public enum SiteOp: Hashable, Sendable {
     case roomRemove(roomId: String)
     case panelAdd(panel: Panel, index: Int? = nil)
     case panelUpdate(panelId: String, patch: PanelPatch)
-    case moduleAdd(panelId: String, modules: [Module], afterId: String? = nil)
-    case moduleUpdate(panelId: String, moduleId: String, patch: ModulePatch)
-    case moduleRemove(panelId: String, moduleIds: [String])
-    case pointAdd(panelId: String, moduleId: String, points: [Point])
-    case pointUpdate(panelId: String, moduleId: String, pointId: String, patch: PointPatch)
-    case pointRemove(panelId: String, moduleId: String, pointId: String)
-    case pointMove(panelId: String, pointId: String, toModuleId: String, index: Int)
+    case switchAdd(panelId: String, switches: [Switch], afterId: String? = nil)
+    case switchUpdate(panelId: String, switchId: String, patch: SwitchPatch)
+    case switchRemove(panelId: String, switchIds: [String])
+    case thingAdd(panelId: String, switchId: String, things: [Thing])
+    case thingUpdate(panelId: String, switchId: String, thingId: String, patch: ThingPatch)
+    case thingRemove(panelId: String, switchId: String, thingId: String)
+    case thingMove(panelId: String, thingId: String, toSwitchId: String, index: Int)
 
     public var type: String {
         switch self {
@@ -69,13 +69,13 @@ public enum SiteOp: Hashable, Sendable {
         case .roomRemove: "room.remove"
         case .panelAdd: "panel.add"
         case .panelUpdate: "panel.update"
-        case .moduleAdd: "module.add"
-        case .moduleUpdate: "module.update"
-        case .moduleRemove: "module.remove"
-        case .pointAdd: "point.add"
-        case .pointUpdate: "point.update"
-        case .pointRemove: "point.remove"
-        case .pointMove: "point.move"
+        case .switchAdd: "switch.add"
+        case .switchUpdate: "switch.update"
+        case .switchRemove: "switch.remove"
+        case .thingAdd: "thing.add"
+        case .thingUpdate: "thing.update"
+        case .thingRemove: "thing.remove"
+        case .thingMove: "thing.move"
         }
     }
 }

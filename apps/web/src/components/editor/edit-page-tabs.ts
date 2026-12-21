@@ -7,7 +7,7 @@ const tabs = [
   "rooms",
   "panel",
   "rcd",
-  "circuits",
+  "breakers",
   "network",
   "data",
 ] as const
@@ -23,8 +23,8 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
     title: "Panel layout",
     description: "Add rows and switches, and set their width and rating.",
   },
-  circuits: {
-    title: "Circuits",
+  breakers: {
+    title: "Breakers",
     description: "Name each breaker and list what it feeds.",
   },
   rcd: {
@@ -33,11 +33,11 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
   },
   rooms: {
     title: "Rooms and floors",
-    description: "The places your circuits and ports reach.",
+    description: "The places your breakers and ports reach.",
   },
   network: {
     title: "Network",
-    description: "Cabinets, switches and what each port connects to.",
+    description: "Cabinets, ports and what each port connects to.",
   },
   data: {
     title: "Data",

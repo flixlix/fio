@@ -1,5 +1,5 @@
 import * as React from "react"
-import type { Module } from "@workspace/core"
+import type { Switch } from "@workspace/core"
 
 import { useEditor } from "@/lib/editor"
 import { PanelBoard } from "./panel-board"
@@ -29,20 +29,20 @@ function moveFocus(e: React.KeyboardEvent<HTMLButtonElement>) {
   }
 }
 
-function isAssignable(m: Module) {
+function isAssignable(m: Switch) {
   return m.type === "breaker" || m.type === "other"
 }
 
 function RcdBoard({ panel, activeRcd }: RcdContext) {
   const { run } = useEditor()
   const activeId = activeRcd?.id ?? null
-  const toggle = (m: Module) => {
+  const toggle = (m: Switch) => {
     if (activeId === null || !isAssignable(m)) return
     run({
       type: "rcd.assign",
       panelId: panel.id,
       rcdId: m.rcdId === activeId ? null : activeId,
-      moduleIds: [m.id],
+      switchIds: [m.id],
     })
   }
   return (
@@ -58,7 +58,7 @@ function RcdBoard({ panel, activeRcd }: RcdContext) {
       related={(m) => activeId !== null && m.rcdId === activeId}
       renderTileBadge={(m) => {
         if (m.type === "rcd" || m.rcdId === null) return null
-        const rcd = panel.modules.find((x) => x.id === m.rcdId)
+        const rcd = panel.switches.find((x) => x.id === m.rcdId)
         return (
           <span className="text-[11px] text-muted-foreground">
             behind {rcd?.code}
@@ -81,11 +81,11 @@ export function RcdEditor({
 
   if (!panel) return <PanelSwitcher panel={null} onChange={onPanelChange} />
 
-  const rcds = panel.modules.filter((m) => m.type === "rcd")
+  const rcds = panel.switches.filter((m) => m.type === "rcd")
   const ctx: RcdContext = {
     panel,
     rcds,
-    assignable: panel.modules.filter((m) => isAssignable(m)),
+    assignable: panel.switches.filter((m) => isAssignable(m)),
     activeRcd: rcds.find((r) => r.id === active) ?? rcds[0] ?? null,
     tones: rcdToneMap(panel),
   }

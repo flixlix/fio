@@ -1,8 +1,8 @@
-import { CircuitEditor } from "@/components/editor/circuit-editor"
+import { BreakerEditor } from "@/components/editor/breaker-editor"
 import {
   cabinetProps,
-  moduleProps,
   panelProps,
+  switchProps,
 } from "@/components/editor/editor-search"
 import type { PanelSearch } from "@/components/editor/editor-search"
 import { NetworkEditor } from "@/components/editor/network-editor"
@@ -31,8 +31,8 @@ function PanelSteps({ step, search, setSearch, goTo }: StepBodyProps) {
       <PanelEditor
         {...panelProps(search)}
         onPanelChange={onPanelChange}
-        onEditCircuit={(module) => {
-          goTo("circuits", { module, panel: search.panel ?? null })
+        onEditBreaker={(sw) => {
+          goTo("breakers", { switch: sw, panel: search.panel ?? null })
         }}
       />
     )
@@ -41,14 +41,14 @@ function PanelSteps({ step, search, setSearch, goTo }: StepBodyProps) {
     return <RcdEditor {...panelProps(search)} onPanelChange={onPanelChange} />
   }
   return (
-    <CircuitEditor
+    <BreakerEditor
       {...panelProps(search)}
-      {...moduleProps(search)}
+      {...switchProps(search)}
       onPanelChange={(panel) => {
-        setSearch({ panel, module: null })
+        setSearch({ panel, switch: null })
       }}
-      onModuleChange={(module) => {
-        setSearch({ module })
+      onSwitchChange={(sw) => {
+        setSearch({ switch: sw })
       }}
     />
   )

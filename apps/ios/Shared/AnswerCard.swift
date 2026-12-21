@@ -3,59 +3,59 @@ import SwiftUI
 
 struct AnswerCard: View {
     let need: Need
-    let module: Module
-    let pointIDs: [String]
+    let sw: Switch
+    let thingIDs: [String]
     let index: SiteIndex
     var isCard = true
 
     var body: some View {
-        let panel = index.panel(of: module)
-        let rcd = index.rcd(protecting: module)
+        let panel = index.panel(of: sw)
+        let rcd = index.rcd(protecting: sw)
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 if let eyebrow {
                     Text(eyebrow).font(.fio(.subheadline)).foregroundStyle(.secondary)
                 }
-                Text(need.heading(for: module)).fioHeading(.largeTitle)
-                if let summary, need == .code || pointIDs.isEmpty {
+                Text(need.heading(for: sw)).fioHeading(.largeTitle)
+                if let summary, need == .code || thingIDs.isEmpty {
                     Text(summary).font(.fio(.body))
                 }
                 if let panel {
-                    Text(Position.sentence(module, in: panel, panelCount: index.site.panels.count))
+                    Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
                         .font(.fio(.body))
                 }
             }
             if let panel {
                 VStack(alignment: .leading, spacing: 8) {
                     RowStrip(
-                        panel: panel, row: module.row, state: { $0.id == module.id ? .off : .todo }, focus: module.id
+                        panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id
                     )
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-                    Text("\(Position.stepper(module.row, of: max(1, panel.rowCount))) · \(panel.name)")
+                    Text("\(Position.stepper(sw.row, of: max(1, panel.rowCount))) · \(panel.name)")
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)
                 }
             }
             if let meta { Text(meta).font(.fio(.subheadline)).foregroundStyle(.secondary) }
-            switch module.type {
+            switch sw.type {
             case .breaker:
-                if !pointIDs.isEmpty {
+                if !thingIDs.isEmpty {
                     AlsoCutsCard(
                         others: others, index: index,
-                        title: need == .off ? "Also on \(module.code)" : "This also turns off")
+                        title: need == .off ? "Also on \(sw.code)" : "This also turns off")
                 }
                 if need == .off, let rcd, let panel {
-                    RcdCheckCard(module: module, rcd: rcd, panel: panel, index: index)
+                    RcdCheckCard(sw: sw, rcd: rcd, panel: panel, index: index)
                 }
             case .rcd:
                 if need == .job {
                     AlsoCutsCard(
-                        others: index.breakers(protectedBy: module).flatMap(\.points).filter {
-                            !pointIDs.contains($0.id)
+                        others: index.breakers(protectedBy: sw).flatMap(\.things).filter {
+                            !thingIDs.contains($0.id)
                         }, index: index)
                 } else {
-                    RcdResetCard(rcd: module, index: index, expanded: need == .off)
+                    RcdResetCard(rcd: sw, index: index, expanded: need == .off)
                 }
             case .main:
                 Text("Cuts power to everything on this panel, the network cabinet too if it’s fed from here.")
@@ -69,8 +69,8 @@ struct AnswerCard: View {
     }
 
     private var eyebrow: String? {
-        if need == .off, module.type != .main, pointIDs.isEmpty { return "Most likely" }
-        let picked = index.site.panels.flatMap(\.modules).flatMap(\.points).filter { pointIDs.contains($0.id) }
+        if need == .off, sw.type != .main, thingIDs.isEmpty { return "Most likely" }
+        let picked = index.site.panels.flatMap(\.switches).flatMap(\.things).filter { thingIDs.contains($0.id) }
         guard let first = picked.first else { return nil }
         let names = picked.count == 1 ? first.name : Lookup.join(picked.map(\.name))
         guard let room = index.roomName(first.roomId) else { return names }
@@ -78,36 +78,36 @@ struct AnswerCard: View {
     }
 
     private var summary: String? {
-        switch module.type {
+        switch sw.type {
         case .breaker:
-            let feeds = Lookup.feeds(module)
+            let feeds = Lookup.feeds(sw)
             return feeds.isEmpty ? "Nothing recorded on it yet." : Position.capitalized(feeds) + "."
         case .rcd:
-            return "Cuts \(index.range(of: module)) together."
+            return "Cuts \(index.range(of: sw)) together."
         case .main:
             return "The main switch."
         case .other:
-            return module.label.isEmpty ? nil : module.label
+            return sw.label.isEmpty ? nil : sw.label
         }
     }
 
     private var meta: String? {
         var parts: [String] = []
-        if !module.rating.isEmpty { parts.append(module.rating) }
-        if module.type == .breaker, let rcd = index.rcd(protecting: module), need != .off {
+        if !sw.rating.isEmpty { parts.append(sw.rating) }
+        if sw.type == .breaker, let rcd = index.rcd(protecting: sw), need != .off {
             parts.append("behind \(rcd.code)")
         }
         return parts.isEmpty || need != .code ? nil : parts.joined(separator: " · ")
     }
 
-    private var others: [Point] {
-        guard !pointIDs.isEmpty else { return [] }
-        return module.points.filter { !pointIDs.contains($0.id) }
+    private var others: [Thing] {
+        guard !thingIDs.isEmpty else { return [] }
+        return sw.things.filter { !thingIDs.contains($0.id) }
     }
 }
 
 struct AlsoCutsCard: View {
-    let others: [Point]
+    let others: [Thing]
     let index: SiteIndex
     var title = "This also turns off"
 
@@ -122,11 +122,11 @@ struct AlsoCutsCard: View {
                     .font(.fio(.subheadline, .medium))
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 4)
-                ForEach(others) { point in
+                ForEach(others) { thing in
                     HStack {
-                        Text(point.name)
+                        Text(thing.name)
                         Spacer()
-                        if let room = index.roomName(point.roomId) {
+                        if let room = index.roomName(thing.roomId) {
                             Text(room).foregroundStyle(.secondary)
                         }
                     }
@@ -140,16 +140,16 @@ struct AlsoCutsCard: View {
 }
 
 struct RcdCheckCard: View {
-    let module: Module
-    let rcd: Module
+    let sw: Switch
+    let rcd: Switch
     let panel: Panel
     let index: SiteIndex
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Is \(module.code) still up?").font(.fio(.body, .semibold))
+            Text("Is \(sw.code) still up?").font(.fio(.body, .semibold))
             Text(
-                "Then look at \(rcd.code), \(Position.nextTo(rcd, from: module, in: panel)). If \(rcd.code) is down, it cut \(index.range(of: rcd)) together."
+                "Then look at \(rcd.code), \(Position.nextTo(rcd, from: sw, in: panel)). If \(rcd.code) is down, it cut \(index.range(of: rcd)) together."
             )
             .font(.fio(.callout))
             .foregroundStyle(.secondary)
@@ -160,7 +160,7 @@ struct RcdCheckCard: View {
 }
 
 struct RcdResetCard: View {
-    let rcd: Module
+    let rcd: Switch
     let index: SiteIndex
     let expanded: Bool
 

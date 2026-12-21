@@ -3,7 +3,7 @@ import SwiftUI
 
 struct RowBrowser: View {
     let site: Site
-    let onPick: (Module) -> Void
+    let onPick: (Switch) -> Void
 
     @State private var panelID = ""
     @State private var row = 1
@@ -25,20 +25,20 @@ struct RowBrowser: View {
                     row: row,
                     onTap: onPick
                 )
-                let modules = panel.modules.filter { $0.row == row }
-                if modules.isEmpty {
+                let switches = panel.switches.filter { $0.row == row }
+                if switches.isEmpty {
                     Text("Nothing in this row yet.").font(.fio(.callout)).foregroundStyle(.secondary)
                 } else {
                     VStack(spacing: 0) {
-                        ForEach(modules) { module in
+                        ForEach(switches) { sw in
                             Button {
-                                onPick(module)
+                                onPick(sw)
                             } label: {
                                 HStack(spacing: 12) {
-                                    CodeBadge(module: module, size: .small)
+                                    CodeBadge(sw: sw, size: .small)
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(rowTitle(module)).foregroundStyle(.primary).lineLimit(1)
-                                        Text(Position.capitalized(Position.words(module, in: panel)))
+                                        Text(rowTitle(sw)).foregroundStyle(.primary).lineLimit(1)
+                                        Text(Position.capitalized(Position.words(sw, in: panel)))
                                             .font(.fio(.footnote))
                                             .foregroundStyle(.secondary)
                                     }
@@ -51,7 +51,7 @@ struct RowBrowser: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            if module.id != modules.last?.id {
+                            if sw.id != switches.last?.id {
                                 Divider().padding(.leading, 66)
                             }
                         }
@@ -68,14 +68,14 @@ struct RowBrowser: View {
         .onChange(of: panelID) { row = 1 }
     }
 
-    private func rowTitle(_ module: Module) -> String {
-        switch module.type {
+    private func rowTitle(_ sw: Switch) -> String {
+        switch sw.type {
         case .breaker:
-            let feeds = Lookup.feeds(module)
+            let feeds = Lookup.feeds(sw)
             return feeds.isEmpty ? "Nothing recorded yet" : feeds
-        case .rcd: return module.label.isEmpty ? "RCD" : module.label
-        case .main: return module.label.isEmpty ? "Main switch" : module.label
-        case .other: return module.label.isEmpty ? module.type.title : module.label
+        case .rcd: return sw.label.isEmpty ? "RCD" : sw.label
+        case .main: return sw.label.isEmpty ? "Main switch" : sw.label
+        case .other: return sw.label.isEmpty ? sw.type.title : sw.label
         }
     }
 }

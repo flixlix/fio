@@ -58,5 +58,5 @@ export function editedAgo(iso: string, now = Date.now()): string {
 export function mappedLine(stats: SiteStats | null): string {
   if (!stats) return ""
   if (stats.breakers === 0) return "No switches yet"
-  return `${stats.breakersWithPoints} of ${stats.breakers} mapped`
+  return `${stats.breakersWithThings} of ${stats.breakers} mapped`
 }

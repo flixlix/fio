@@ -1,5 +1,5 @@
 import { OpError } from "./op-types"
-import type { Floor, Module, Panel, Room, Site } from "./schema"
+import type { Floor, Panel, Room, Site, Switch } from "./schema"
 
 export function must<T>(value: T | null | undefined, what: string): T {
   const found = value ?? null
@@ -50,16 +50,16 @@ export function panelOf(site: Site, panelId: string): Panel {
   )
 }
 
-export function moduleOf(panel: Panel, moduleId: string): Module {
+export function switchOf(panel: Panel, switchId: string): Switch {
   return must(
-    panel.modules.find((m) => m.id === moduleId),
-    `Module ${moduleId}`
+    panel.switches.find((m) => m.id === switchId),
+    `Switch ${switchId}`
   )
 }
 
 export function requireRcd(panel: Panel, rcdId: string | null | undefined) {
   if (typeof rcdId !== "string" || rcdId === "") return
-  const rcd = moduleOf(panel, rcdId)
+  const rcd = switchOf(panel, rcdId)
   if (rcd.type !== "rcd") throw new OpError(`${rcd.code} is not an RCD`)
 }
 
@@ -67,9 +67,9 @@ export function checkRoomRef(site: Site, roomId: string | null | undefined) {
   if (typeof roomId === "string" && roomId !== "") roomOf(site, roomId)
 }
 
-export function sortModules(panel: Panel) {
-  const order = new Map(panel.modules.map((m, i) => [m.id, i]))
-  panel.modules = panel.modules.toSorted(
+export function sortSwitches(panel: Panel) {
+  const order = new Map(panel.switches.map((m, i) => [m.id, i]))
+  panel.switches = panel.switches.toSorted(
     (a, b) => a.row - b.row || (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)
   )
 }
@@ -81,7 +81,9 @@ function clearRoom(item: { roomId: string | null }, roomId: string) {
 export function unlinkRoom(site: Site, roomId: string) {
   for (const panel of site.panels) {
     clearRoom(panel, roomId)
-    for (const p of panel.modules.flatMap((m) => m.points)) clearRoom(p, roomId)
+    for (const p of panel.switches.flatMap((m) => m.things)) {
+      clearRoom(p, roomId)
+    }
   }
   for (const cabinet of site.cabinets) {
     clearRoom(cabinet, roomId)

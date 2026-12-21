@@ -5,7 +5,7 @@ import { RiAddLine } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
 import { QuickAdd } from "./fields"
 import { PanelBoard } from "./panel-board"
-import { addCodesToRow, useModuleKeys } from "./panel-editor-hooks"
+import { addCodesToRow, useSwitchKeys } from "./panel-editor-hooks"
 import type { SelectionProps } from "./panel-editor"
 
 function KeyboardHints() {
@@ -33,7 +33,7 @@ function KeyboardHints() {
 function RowButtons({ panel }: { panel: Panel }) {
   const { run } = useEditor()
   const lastRowEmpty =
-    panel.rowCount > 1 && !panel.modules.some((m) => m.row === panel.rowCount)
+    panel.rowCount > 1 && !panel.switches.some((m) => m.row === panel.rowCount)
   const setRows = (rowCount: number) => {
     run({ type: "panel.update", panelId: panel.id, patch: { rowCount } })
   }
@@ -64,7 +64,7 @@ function RowButtons({ panel }: { panel: Panel }) {
 
 export function Board({ panel, selectedId, onSelect }: SelectionProps) {
   const { run } = useEditor()
-  const onKeyDown = useModuleKeys(panel, onSelect)
+  const onKeyDown = useSwitchKeys(panel, onSelect)
   return (
     <div className="flex flex-col gap-3">
       <PanelBoard
@@ -76,7 +76,7 @@ export function Board({ panel, selectedId, onSelect }: SelectionProps) {
         onTileKeyDown={onKeyDown}
         renderRowFooter={(row) => (
           <QuickAdd
-            label={`Add modules to row ${row}`}
+            label={`Add switches to row ${row}`}
             placeholder={row === 1 ? "e.g. Q1 FI1 F1-F6" : "e.g. F7-F12"}
             onSubmit={(text) => addCodesToRow({ panel, run, row }, text)}
           />

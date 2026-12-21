@@ -16,7 +16,7 @@ import { KindIcon } from "@/components/kind-icon"
 import { itemCode, locationOf, protectsRange } from "@workspace/core"
 import type {
   IndexEntryKind,
-  PanelModule,
+  PanelSwitch,
   SearchResult,
   SiteItem,
 } from "@workspace/core"
@@ -104,9 +104,9 @@ function PortResult({ result }: { result: SearchResult }) {
   )
 }
 
-function otherRows(m: PanelModule, result: SearchResult): HitRow[] {
+function otherRows(m: PanelSwitch, result: SearchResult): HitRow[] {
   const prefix = result.hits.length > 0 ? "Also off: " : ""
-  return m.points
+  return m.things
     .filter(
       (p) => !result.hits.some((h) => h.room === p.room && h.name === p.name)
     )
@@ -118,10 +118,10 @@ function otherRows(m: PanelModule, result: SearchResult): HitRow[] {
 }
 
 function BreakerResult({
-  module: m,
+  sw: m,
   result,
 }: {
-  module: PanelModule
+  sw: PanelSwitch
   result: SearchResult
 }) {
   const { index } = useSite()
@@ -161,8 +161,8 @@ function BreakerResult({
 export function ResultCard({ result }: { result: SearchResult }) {
   const { item } = result
   if (item.type === "port") return <PortResult result={result} />
-  const m = item.module
-  if (m.type === "breaker") return <BreakerResult module={m} result={result} />
+  const m = item.sw
+  if (m.type === "breaker") return <BreakerResult sw={m} result={result} />
   return (
     <ResultShell item={item} code={m.code} tone={m.type}>
       <CardTitle className="text-lg">

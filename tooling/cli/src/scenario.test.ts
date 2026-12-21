@@ -31,7 +31,7 @@ describe("scenarios", () => {
   it("keeps rows, codes and RCD links", () => {
     const [panel] = loadScenario(readFileSync(smallFlat, "utf8")).panels
     expect(panel?.rowCount).toBe(2)
-    expect(panel?.modules.map((m) => m.code)).toStrictEqual([
+    expect(panel?.switches.map((m) => m.code)).toStrictEqual([
       "Q1",
       "FI1",
       "F1",
@@ -41,9 +41,9 @@ describe("scenarios", () => {
       "F5",
       "F6",
     ])
-    expect(panel?.modules.find((m) => m.code === "F1")).toMatchObject({
-      id: "mod_f1",
-      rcdId: "mod_fi1",
+    expect(panel?.switches.find((m) => m.code === "F1")).toMatchObject({
+      id: "sw_f1",
+      rcdId: "sw_fi1",
     })
   })
 
@@ -51,12 +51,14 @@ describe("scenarios", () => {
     const site = loadScenario(
       JSON.stringify({ name: "Ranges", panels: [{ rows: [["FI1", "F1-F3"]] }] })
     )
-    expect(site.panels[0]?.modules.map((m) => [m.code, m.type])).toStrictEqual([
-      ["FI1", "rcd"],
-      ["F1", "breaker"],
-      ["F2", "breaker"],
-      ["F3", "breaker"],
-    ])
+    expect(site.panels[0]?.switches.map((m) => [m.code, m.type])).toStrictEqual(
+      [
+        ["FI1", "rcd"],
+        ["F1", "breaker"],
+        ["F2", "breaker"],
+        ["F3", "breaker"],
+      ]
+    )
   })
 
   it("reports unknown rooms, bad RCDs and format errors", () => {
@@ -71,7 +73,7 @@ describe("scenarios", () => {
                 {
                   code: "F1",
                   rcd: "FI9",
-                  points: [{ name: "Oven", kind: "appliance", room: "Cellar" }],
+                  things: [{ name: "Oven", kind: "appliance", room: "Cellar" }],
                 },
               ],
             ],

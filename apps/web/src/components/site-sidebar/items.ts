@@ -14,7 +14,7 @@ import type { Tab } from "@/components/editor/edit-page-tabs"
 export const editOrder: Tab[] = [
   "describe",
   "panel",
-  "circuits",
+  "breakers",
   "rcd",
   "rooms",
   "network",
@@ -26,7 +26,7 @@ export const editIcons: Record<Tab, RemixiconComponentType> = {
   rooms: RiHome4Line,
   panel: RiLayoutGridLine,
   rcd: RiShieldFlashLine,
-  circuits: RiFlashlightLine,
+  breakers: RiFlashlightLine,
   network: RiRouterLine,
   data: RiDatabase2Line,
 }

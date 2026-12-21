@@ -40,7 +40,7 @@ export function moveFocus(event: KeyboardEvent<HTMLAnchorElement>) {
   const current = event.currentTarget
   const root = current.closest("[data-panel]")
   if (!root) return
-  const all = [...root.querySelectorAll<HTMLElement>("[data-module]")]
+  const all = [...root.querySelectorAll<HTMLElement>("[data-switch]")]
   const next = focusTarget(event.key, all, current)
   if (!next) return
   event.preventDefault()

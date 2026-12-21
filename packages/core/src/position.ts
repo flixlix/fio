@@ -1,4 +1,4 @@
-import type { PanelIndex, PanelModule } from "./site-types"
+import type { PanelIndex, PanelSwitch } from "./site-types"
 
 export { capitalize } from "./ai-text"
 
@@ -30,16 +30,16 @@ export type RowPlace = {
   count: number
 }
 
-export function rowPlace(panel: PanelIndex, module: PanelModule): RowPlace {
-  const modules = panel.rows.find((r) => r.row === module.row)?.modules ?? []
+export function rowPlace(panel: PanelIndex, sw: PanelSwitch): RowPlace {
+  const switches = panel.rows.find((r) => r.row === sw.row)?.switches ?? []
   return {
-    row: module.row,
+    row: sw.row,
     rowCount: panel.panel.rowCount,
     index: Math.max(
       0,
-      modules.findIndex((m) => m.id === module.id)
+      switches.findIndex((m) => m.id === sw.id)
     ),
-    count: modules.length,
+    count: switches.length,
   }
 }
 
@@ -53,18 +53,15 @@ export function placeInWords({ index, count }: RowPlace): string {
     : `${ordinal(index + 1)} from the left`
 }
 
-export function positionInWords(
-  panel: PanelIndex,
-  module: PanelModule
-): string {
-  const place = rowPlace(panel, module)
+export function positionInWords(panel: PanelIndex, sw: PanelSwitch): string {
+  const place = rowPlace(panel, sw)
   return `${rowInWords(place.row, place.rowCount)}, ${placeInWords(place)}`
 }
 
 export function nextTo(
   panel: PanelIndex,
-  from: PanelModule,
-  to: PanelModule
+  from: PanelSwitch,
+  to: PanelSwitch
 ): string {
   if (from.row !== to.row) return positionInWords(panel, to)
   const a = rowPlace(panel, from).index
@@ -82,9 +79,9 @@ function joinWords(parts: readonly string[]): string {
 
 const MAX_NAMED = 3
 
-export function feedsInWords(module: PanelModule): string {
-  if (module.label !== "") return module.label
-  const names = module.points.map((p) => p.name)
+export function feedsInWords(sw: PanelSwitch): string {
+  if (sw.label !== "") return sw.label
+  const names = sw.things.map((p) => p.name)
   if (names.length === 0) return ""
   if (names.length <= MAX_NAMED) return joinWords(names)
   const rest = names.length - (MAX_NAMED - 1)

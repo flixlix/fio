@@ -29,13 +29,13 @@ extension KeyedDecodingContainer where K == FixtureKey {
 private struct FixtureOp: Decodable {
     static let supported: Set<String> = [
         "site.rename", "floor.add", "floor.rename", "room.add", "room.remove",
-        "panel.add", "panel.update", "module.add", "module.update", "module.remove",
-        "point.add", "point.update", "point.remove", "point.move",
+        "panel.add", "panel.update", "switch.add", "switch.update", "switch.remove",
+        "thing.add", "thing.update", "thing.remove", "thing.move",
     ]
 
     static let notPorted: Set<String> = [
         "floor.move", "floor.remove", "room.rename", "room.move", "panel.remove",
-        "module.move", "rcd.assign", "cabinet.add", "cabinet.update", "cabinet.remove",
+        "switch.move", "rcd.assign", "cabinet.add", "cabinet.update", "cabinet.remove",
         "port.set", "port.clear",
     ]
 
@@ -58,24 +58,24 @@ private struct FixtureOp: Decodable {
         case "room.remove": .roomRemove(roomId: try c.value("roomId"))
         case "panel.add": .panelAdd(panel: try c.value("panel"), index: try c.optional("index"))
         case "panel.update": .panelUpdate(panelId: try c.value("panelId"), patch: try panelPatch(c))
-        case "module.add":
-            .moduleAdd(
-                panelId: try c.value("panelId"), modules: try c.value("modules"), afterId: try c.optional("afterId"))
-        case "module.update":
-            .moduleUpdate(panelId: try c.value("panelId"), moduleId: try c.value("moduleId"), patch: try modulePatch(c))
-        case "module.remove": .moduleRemove(panelId: try c.value("panelId"), moduleIds: try c.value("moduleIds"))
-        case "point.add":
-            .pointAdd(panelId: try c.value("panelId"), moduleId: try c.value("moduleId"), points: try c.value("points"))
-        case "point.update":
-            .pointUpdate(
-                panelId: try c.value("panelId"), moduleId: try c.value("moduleId"), pointId: try c.value("pointId"),
-                patch: try pointPatch(c))
-        case "point.remove":
-            .pointRemove(
-                panelId: try c.value("panelId"), moduleId: try c.value("moduleId"), pointId: try c.value("pointId"))
-        case "point.move":
-            .pointMove(
-                panelId: try c.value("panelId"), pointId: try c.value("pointId"), toModuleId: try c.value("toModuleId"),
+        case "switch.add":
+            .switchAdd(
+                panelId: try c.value("panelId"), switches: try c.value("switches"), afterId: try c.optional("afterId"))
+        case "switch.update":
+            .switchUpdate(panelId: try c.value("panelId"), switchId: try c.value("switchId"), patch: try switchPatch(c))
+        case "switch.remove": .switchRemove(panelId: try c.value("panelId"), switchIds: try c.value("switchIds"))
+        case "thing.add":
+            .thingAdd(panelId: try c.value("panelId"), switchId: try c.value("switchId"), things: try c.value("things"))
+        case "thing.update":
+            .thingUpdate(
+                panelId: try c.value("panelId"), switchId: try c.value("switchId"), thingId: try c.value("thingId"),
+                patch: try thingPatch(c))
+        case "thing.remove":
+            .thingRemove(
+                panelId: try c.value("panelId"), switchId: try c.value("switchId"), thingId: try c.value("thingId"))
+        case "thing.move":
+            .thingMove(
+                panelId: try c.value("panelId"), thingId: try c.value("thingId"), toSwitchId: try c.value("toSwitchId"),
                 index: try c.value("index"))
         default: nil
         }
@@ -85,19 +85,19 @@ private struct FixtureOp: Decodable {
         let p = try c.nestedContainer(keyedBy: FixtureKey.self, forKey: FixtureKey("patch"))
         return PanelPatch(
             name: try p.optional("name"), roomId: try p.nullable("roomId"), rowCount: try p.optional("rowCount"),
-            unitsPerRow: try p.optional("unitsPerRow"))
+            slotsPerRow: try p.optional("slotsPerRow"))
     }
 
-    private static func modulePatch(_ c: KeyedDecodingContainer<FixtureKey>) throws -> ModulePatch {
+    private static func switchPatch(_ c: KeyedDecodingContainer<FixtureKey>) throws -> SwitchPatch {
         let p = try c.nestedContainer(keyedBy: FixtureKey.self, forKey: FixtureKey("patch"))
-        return ModulePatch(
+        return SwitchPatch(
             code: try p.optional("code"), type: try p.optional("type"), rating: try p.optional("rating"),
-            label: try p.optional("label"), units: try p.optional("units"))
+            label: try p.optional("label"), slots: try p.optional("slots"))
     }
 
-    private static func pointPatch(_ c: KeyedDecodingContainer<FixtureKey>) throws -> PointPatch {
+    private static func thingPatch(_ c: KeyedDecodingContainer<FixtureKey>) throws -> ThingPatch {
         let p = try c.nestedContainer(keyedBy: FixtureKey.self, forKey: FixtureKey("patch"))
-        return PointPatch(name: try p.optional("name"), kind: try p.optional("kind"), roomId: try p.nullable("roomId"))
+        return ThingPatch(name: try p.optional("name"), kind: try p.optional("kind"), roomId: try p.nullable("roomId"))
     }
 }
 

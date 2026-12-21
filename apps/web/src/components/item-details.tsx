@@ -1,7 +1,7 @@
 import type { ElementType } from "react"
 
 import { ItemActions } from "@/components/item-actions"
-import { ModuleBody, PortBody } from "@/components/item-bodies"
+import { PortBody, SwitchBody } from "@/components/item-bodies"
 import { PanelView } from "@/components/panel-view"
 import { PatchView } from "@/components/patch-view"
 import {
@@ -12,7 +12,7 @@ import {
   locationOf,
   positionInWords,
 } from "@workspace/core"
-import type { PanelModule, SiteIndex, SiteItem } from "@workspace/core"
+import type { PanelSwitch, SiteIndex, SiteItem } from "@workspace/core"
 import { useOnDrawingPage } from "@/lib/drawing-page"
 import { useSite } from "@/lib/site-context"
 
@@ -44,7 +44,7 @@ function portHeading(index: SiteIndex, item: PortItem) {
   }
 }
 
-function moduleHeading(index: SiteIndex, m: PanelModule) {
+function switchHeading(index: SiteIndex, m: PanelSwitch) {
   const panel = indexPanelOf(index, m)
   const panelName = index.panels.length > 1 ? (panel?.panel.name ?? "") : ""
   return {
@@ -61,8 +61,8 @@ function ItemDrawing({ item }: { item: SiteItem }) {
   const { index } = useSite()
   const onPage = useOnDrawingPage(item)
   if (onPage) return null
-  if (item.type === "module") {
-    const panel = indexPanelOf(index, item.module)
+  if (item.type === "sw") {
+    const panel = indexPanelOf(index, item.sw)
     return panel && <PanelView panel={panel} selectedKey={item.key} mini />
   }
   const cabinet = indexCabinetOf(index, item.cabinetId)
@@ -80,7 +80,7 @@ export function ItemDetails({
   const heading =
     item.type === "port"
       ? portHeading(index, item)
-      : moduleHeading(index, item.module)
+      : switchHeading(index, item.sw)
 
   return (
     <div className="flex flex-col gap-5">
@@ -96,8 +96,8 @@ export function ItemDetails({
         </Title>
       </div>
       <ItemDrawing item={item} />
-      {item.type === "module" ? (
-        <ModuleBody module={item.module} />
+      {item.type === "sw" ? (
+        <SwitchBody sw={item.sw} />
       ) : (
         <PortBody item={item} />
       )}

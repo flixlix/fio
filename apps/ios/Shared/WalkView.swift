@@ -2,25 +2,25 @@ import FioKit
 import SwiftUI
 
 struct WalkView: View {
-    let ref: ModuleRef
+    let ref: SwitchRef
 
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
     @State private var name = ""
-    @State private var kind: PointKind?
+    @State private var kind: ThingKind?
     @State private var moveAsk: MoveAsk?
-    @State private var roomFor: Point?
+    @State private var roomFor: Thing?
     @FocusState private var nameFocused: Bool
 
     private struct MoveAsk: Identifiable {
-        var point: Point
-        var from: ModuleRef
+        var thing: Thing
+        var from: SwitchRef
         var code: String
-        var id: String { point.id }
+        var id: String { thing.id }
     }
 
-    private var module: Module? { editor.site.module(ref) }
-    private var code: String { module?.code ?? "" }
+    private var sw: Switch? { editor.site.sw(ref) }
+    private var code: String { sw?.code ?? "" }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var pendingMatch: PendingThing? {
@@ -33,7 +33,7 @@ struct WalkView: View {
     }
 
     var body: some View {
-        let points = module?.points ?? []
+        let things = sw?.things ?? []
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
@@ -85,18 +85,18 @@ struct WalkView: View {
                 }
             }
 
-            if !points.isEmpty {
+            if !things.isEmpty {
                 Section {
-                    ForEach(points) { point in
+                    ForEach(things) { thing in
                         Button {
-                            roomFor = point
+                            roomFor = thing
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioAccent).font(
                                     .title3)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(point.name)
-                                    Text(meta(point)).font(.fio(.footnote)).foregroundStyle(.secondary)
+                                    Text(thing.name)
+                                    Text(meta(thing)).font(.fio(.footnote)).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
@@ -105,12 +105,12 @@ struct WalkView: View {
                         .tint(.primary)
                     }
                     .onDelete { offsets in
-                        let ids = offsets.map { points[$0].id }
+                        let ids = offsets.map { things[$0].id }
                         editor.perform(
-                            ids.map { SiteOp.pointRemove(panelId: ref.panelId, moduleId: ref.moduleId, pointId: $0) })
+                            ids.map { SiteOp.thingRemove(panelId: ref.panelId, switchId: ref.switchId, thingId: $0) })
                     }
                 } header: {
-                    Text("Dead on \(code) · \(points.count)")
+                    Text("Dead on \(code) · \(things.count)")
                 } footer: {
                     Text("Tap a thing to add its room. Room is optional. Swipe left to remove one.")
                 }
@@ -121,45 +121,45 @@ struct WalkView: View {
         .flowChrome()
         .flowBottomBar {
             PrimaryButton(
-                points.isEmpty ? "Nothing went dead, switch \(code) back on" : "Done with \(code), switch it back on"
+                things.isEmpty ? "Nothing went dead, switch \(code) back on" : "Done with \(code), switch it back on"
             ) {
                 editor.markChecked(ref)
                 navigator.pop()
             }
         }
         .confirmationDialog(
-            moveAsk.map { "\($0.point.name) is on \($0.code) now" } ?? "",
+            moveAsk.map { "\($0.thing.name) is on \($0.code) now" } ?? "",
             isPresented: Binding(get: { moveAsk != nil }, set: { if !$0 { moveAsk = nil } }),
             titleVisibility: .visible,
             presenting: moveAsk
         ) { ask in
             Button("Move it to \(code)") {
-                if editor.move(pointID: ask.point.id, from: ask.from, to: ref) { name = "" }
+                if editor.move(thingID: ask.thing.id, from: ask.from, to: ref) { name = "" }
             }
-            Button("Add another “\(ask.point.name)”") { addNew() }
+            Button("Add another “\(ask.thing.name)”") { addNew() }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("If it went dead on \(code), it’s fed from here, not from the switch it was on.")
         }
-        .sheet(item: $roomFor) { point in
+        .sheet(item: $roomFor) { thing in
             RoomPicker(
                 site: editor.site,
-                current: point.roomId,
-                onPick: { setRoom($0, of: point) },
-                onAdd: { setRoom(editor.addRoom(named: $0), of: point) }
+                current: thing.roomId,
+                onPick: { setRoom($0, of: thing) },
+                onAdd: { setRoom(editor.addRoom(named: $0), of: thing) }
             )
         }
     }
 
-    private func meta(_ point: Point) -> String {
-        [point.kind.title, editor.site.room(id: point.roomId)?.name].compactMap { $0 }.joined(separator: " · ")
+    private func meta(_ thing: Thing) -> String {
+        [thing.kind.title, editor.site.room(id: thing.roomId)?.name].compactMap { $0 }.joined(separator: " · ")
     }
 
-    private func setRoom(_ roomID: String?, of point: Point) {
+    private func setRoom(_ roomID: String?, of thing: Thing) {
         editor.perform(
-            .pointUpdate(
-                panelId: ref.panelId, moduleId: ref.moduleId, pointId: point.id,
-                patch: PointPatch(roomId: .some(roomID))))
+            .thingUpdate(
+                panelId: ref.panelId, switchId: ref.switchId, thingId: thing.id,
+                patch: ThingPatch(roomId: .some(roomID))))
     }
 
     private func add() {
@@ -169,13 +169,13 @@ struct WalkView: View {
             return
         }
         guard kind != nil else { return }
-        if let found = editor.progress.owner(ofPointNamed: trimmed) {
-            let (owner, point) = found
-            if owner.moduleId == ref.moduleId {
+        if let found = editor.progress.owner(ofThingNamed: trimmed) {
+            let (owner, thing) = found
+            if owner.switchId == ref.switchId {
                 name = ""
                 return
             }
-            moveAsk = MoveAsk(point: point, from: owner, code: editor.site.module(owner)?.code ?? "another switch")
+            moveAsk = MoveAsk(thing: thing, from: owner, code: editor.site.sw(owner)?.code ?? "another switch")
             return
         }
         addNew()
@@ -183,8 +183,8 @@ struct WalkView: View {
 
     private func addNew() {
         guard let kind, !trimmed.isEmpty else { return }
-        let point = Point(id: FioID.make("pt"), roomId: nil, name: trimmed, kind: kind)
-        if editor.perform(.pointAdd(panelId: ref.panelId, moduleId: ref.moduleId, points: [point])) {
+        let thing = Thing(id: FioID.make("thing"), roomId: nil, name: trimmed, kind: kind)
+        if editor.perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) {
             name = ""
             nameFocused = false
         }

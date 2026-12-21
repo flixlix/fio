@@ -1,7 +1,7 @@
 import type {
   IndexEntry,
   IndexEntryKind,
-  PanelModule,
+  PanelSwitch,
   PortView,
   RoomView,
 } from "./site-types"
@@ -36,20 +36,20 @@ function makeEntry({ extra, ...source }: EntrySource): IndexEntry {
   return { ...source, haystack, words: haystack.split(/[^a-z0-9]+/u) }
 }
 
-export function pointEntries(modules: PanelModule[], rooms: RoomLookup) {
-  return modules
+export function thingEntries(switches: PanelSwitch[], rooms: RoomLookup) {
+  return switches
     .filter((m) => m.type === "breaker")
     .flatMap((m) =>
-      m.points.map((point) =>
+      m.things.map((thing) =>
         makeEntry({
-          kind: point.kind,
-          roomId: point.roomId,
-          room: point.room,
-          name: point.name,
-          module: m,
+          kind: thing.kind,
+          roomId: thing.roomId,
+          room: thing.room,
+          name: thing.name,
+          sw: m,
           port: null,
           extra: [
-            roomField(rooms, point.roomId, "floor"),
+            roomField(rooms, thing.roomId, "floor"),
             m.code,
             m.label,
             m.rating,
@@ -68,7 +68,7 @@ export function portEntries(ports: PortView[], rooms: RoomLookup) {
         roomId: p.roomId,
         room: p.room,
         name: p.jack === "" ? "Jack" : p.jack,
-        module: null,
+        sw: null,
         port: p,
         extra: [
           roomField(rooms, p.roomId, "floor"),

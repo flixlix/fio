@@ -44,12 +44,12 @@ The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm 
 The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right"), and the answer before anything else.
 
 - **Find** opens on "What do you need?":
-  - **Something went off**: tap the room, then what went off. The answer is the most likely switch, where it sits and, when an RCD is upstream, "Is F4 still up? Then look at FI1, 3 to the left", with the reset steps. "Everything in the kitchen went off" points at the shared RCD when there is one.
+  - **Something went off**: tap the room, then what went off. The answer is the most likely switch, where it sits and, when an RCD is upstream, "Is F4 still up? Then look at FI1, 3 to the left", with the reset steps. "Everything in the kitchen went off" leads to the shared RCD when there is one.
   - **I need to switch something off**: tap the room and the thing. The answer is the switch to turn off and, as a warning, what else it cuts.
   - **What does a switch do?**: step to the row and tap the switch. The answer is everything it feeds, grouped by room.
   - Search answers too: the best match is shown as the answer, the rest below it.
 - **Panel**: one row at a time with a row stepper (or swipe); tap a switch for its answer. Mapping, another panel and Print labels are below it.
-- **Rooms**: floors and rooms, filterable by power or network. Room detail lists points by breaker and the ports in that room.
+- **Rooms**: floors and rooms, filterable by power or network. Room detail lists things by breaker and the ports in that room.
 - **Network**: the patch panel grid and every port in use. Port detail says where it leads, the device and PoE.
 - **Print labels** (Panel tab or site menu): an A4 PDF with a strip per row at 17.5 mm per slot, then the QR code and the full table. Long labels and switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device). Print with AirPrint or save and send the PDF.
 - Toolbar on every tab: site switcher (with Print labels, a share link and New site) and the scanner.
@@ -71,7 +71,7 @@ A site with no panels opens setup. The Panel tab opens mapping again and adds an
 The same URL works everywhere: in the QR code printed on the cabinet, as a universal link, as the App Clip invocation URL and on the web.
 
 - `https://fio.app/s/<site>` opens a site.
-- `https://fio.app/s/<site>/<key>` or `https://fio.app/s/<site>#<key>` also opens a module (`f7`, `fi1`) or a port (`p8`).
+- `https://fio.app/s/<site>/<key>` or `https://fio.app/s/<site>#<key>` also opens a switch (`f7`, `fi1`) or a port (`p8`).
 - `fio://site/<site>/<key>` is the custom scheme fallback.
 
 A link to a site opens Find on "What do you need?"; a link to a switch opens its answer, in the app and in the App Clip, which shows the site read only.
@@ -80,11 +80,11 @@ A link to a site opens Find on "What do you need?"; a link to a switch opens its
 
 Until there is a backend, only the seeded sites (`site_seed`, `site_garden`) open; other links show a notice.
 
-Module keys are the code (`f7`) when it is unique across the site's panels, otherwise `m-<module id>`. Port keys are `p<n>` for the first cabinet and `<cabinet id>-p<n>` for the others.
+Switch keys are the code (`f7`) when it is unique across the site's panels, otherwise `m-<switch id>`. Port keys are `p<n>` for the first cabinet and `<cabinet id>-p<n>` for the others.
 
 ## Siri and Shortcuts
 
-- **Find the breaker**: "Which breaker is the Kitchen Ceiling light in fio". The light or socket is an app entity, so Siri can offer every point on the current site.
+- **Find the breaker**: "Which breaker is the Kitchen Ceiling light in fio". The light or socket is an app entity, so Siri can offer every thing on the current site.
 - **Ask which breaker**: free text, e.g. "which breaker is the kitchen light?", answered from the current site with the same matching as Find.
 
 ## Scanning
@@ -93,11 +93,10 @@ The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens it
 
 ## Data
 
-`FioKit/Sources/FioKit/Model.swift` mirrors `@workspace/core`'s schema (`packages/core/src/schema.ts`) field for field: a `Site` with `floors` → `rooms` (stable ids), `panels` → `modules` → `points` (with `roomId`), and `cabinets` → `ports`. Module order within a row is array order and `PanelLayout` derives the DIN slots, like `layoutPanel()`. Nullable fields are written as `null`, so JSON round-trips with the web app; `SiteFile` reads and writes the `{ "format": "fio.site", "site": … }` export. Edits are `SiteOp` values named and shaped after `@workspace/core`'s ops (`site.rename`, `floor.add`, `room.add`, `panel.update`, `module.add`, `point.add`, `point.move`…), applied with `Site.apply(_:)` and saved through the repository. Code helpers (`nextCode`, `splitCode`, `compareCodes`, `defaultUnits`, `defaultRating`) are ported from `codes.ts`. Data access goes through `SiteRepository` (`list`, `get`, `save`, `remove`); `InMemorySiteRepository.sample` serves the same seed site as `createSeedSite()` plus a small garden house, until a backend is chosen.
+`FioKit/Sources/FioKit/Model.swift` mirrors `@workspace/core`'s schema (`packages/core/src/schema.ts`) field for field: a `Site` with `floors` → `rooms` (stable ids), `panels` → `switches` → `things` (with `roomId`), and `cabinets` → `ports`. Switch order within a row is array order and `PanelLayout` derives the DIN slots, like `layoutPanel()`. Nullable fields are written as `null`, so JSON round-trips with the web app; `SiteFile` reads and writes the `{ "format": "fio.site", "site": … }` export. Edits are `SiteOp` values named and shaped after `@workspace/core`'s ops (`site.rename`, `floor.add`, `room.add`, `panel.update`, `switch.add`, `thing.add`, `thing.move`…), applied with `Site.apply(_:)` and saved through the repository. Code helpers (`nextCode`, `splitCode`, `compareCodes`, `defaultSlots`, `defaultRating`) are ported from `codes.ts`. Data access goes through `SiteRepository` (`list`, `get`, `save`, `remove`); `InMemorySiteRepository.sample` serves the same seed site as `createSeedSite()` plus a small garden house, until a backend is chosen.
 
 ## Not done yet
 
 - Sync and sign-in (need a backend). Edits are saved in memory only. The repository has no change subscription yet.
 - Editing a switch's rating, label or RCD group, and network cabinets in setup.
-- Importing the old prototype export; the web app's `importSite` handles that.
 - The domain, AASA file and App Store Connect setup for universal links and the App Clip.

@@ -1,24 +1,24 @@
 import type {
   Cabinet,
   Floor,
-  Module,
   Panel,
-  Point,
   Port,
   Room,
   Site,
+  Switch,
+  Thing,
 } from "./schema"
 
-export type ModulePatch = Partial<
-  Pick<Module, "code" | "type" | "rating" | "label" | "units" | "rcdId">
+export type SwitchPatch = Partial<
+  Pick<Switch, "code" | "type" | "rating" | "label" | "slots" | "rcdId">
 >
 export type PanelPatch = Partial<
-  Pick<Panel, "name" | "roomId" | "rowCount" | "unitsPerRow">
+  Pick<Panel, "name" | "roomId" | "rowCount" | "slotsPerRow">
 >
 export type CabinetPatch = Partial<
   Pick<Cabinet, "name" | "roomId" | "portCount">
 >
-export type PointPatch = Partial<Pick<Point, "name" | "kind" | "roomId">>
+export type ThingPatch = Partial<Pick<Thing, "name" | "kind" | "roomId">>
 export type PortPatch = Partial<Omit<Port, "n">>
 
 export type OpPayloads = {
@@ -34,28 +34,28 @@ export type OpPayloads = {
   "panel.add": { panel: Panel; index?: number }
   "panel.update": { panelId: string; patch: PanelPatch }
   "panel.remove": { panelId: string }
-  "module.add": { panelId: string; modules: Module[]; afterId?: string | null }
-  "module.update": { panelId: string; moduleId: string; patch: ModulePatch }
-  "module.remove": { panelId: string; moduleIds: string[] }
-  "module.move": {
+  "switch.add": { panelId: string; switches: Switch[]; afterId?: string | null }
+  "switch.update": { panelId: string; switchId: string; patch: SwitchPatch }
+  "switch.remove": { panelId: string; switchIds: string[] }
+  "switch.move": {
     panelId: string
-    moduleId: string
+    switchId: string
     row: number
     index: number
   }
-  "rcd.assign": { panelId: string; rcdId: string | null; moduleIds: string[] }
-  "point.add": { panelId: string; moduleId: string; points: Point[] }
-  "point.update": {
+  "rcd.assign": { panelId: string; rcdId: string | null; switchIds: string[] }
+  "thing.add": { panelId: string; switchId: string; things: Thing[] }
+  "thing.update": {
     panelId: string
-    moduleId: string
-    pointId: string
-    patch: PointPatch
+    switchId: string
+    thingId: string
+    patch: ThingPatch
   }
-  "point.remove": { panelId: string; moduleId: string; pointId: string }
-  "point.move": {
+  "thing.remove": { panelId: string; switchId: string; thingId: string }
+  "thing.move": {
     panelId: string
-    pointId: string
-    toModuleId: string
+    thingId: string
+    toSwitchId: string
     index: number
   }
   "cabinet.add": { cabinet: Cabinet; index?: number }

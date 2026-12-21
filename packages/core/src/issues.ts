@@ -1,5 +1,5 @@
 import { layoutPanel, roomIndex } from "./derive"
-import type { Cabinet, Module, Panel, Site } from "./schema"
+import type { Cabinet, Panel, Site, Switch } from "./schema"
 
 export type IssueLevel = "error" | "warning"
 
@@ -18,7 +18,7 @@ export type Issue = {
     | "duplicate-id"
   message: string
   panelId?: string
-  moduleId?: string
+  switchId?: string
   cabinetId?: string
   port?: number
 }
@@ -33,9 +33,9 @@ function siteIds(site: Site): Labelled[] {
     ]),
     ...site.panels.flatMap((panel) => [
       { id: panel.id, label: `Panel ${panel.name}` },
-      ...panel.modules.flatMap((m) => [
+      ...panel.switches.flatMap((m) => [
         { id: m.id, label: m.code },
-        ...m.points.map((p) => ({ id: p.id, label: `${m.code} ${p.name}` })),
+        ...m.things.map((p) => ({ id: p.id, label: `${m.code} ${p.name}` })),
       ]),
     ]),
     ...site.cabinets.map((c) => ({ id: c.id, label: `Cabinet ${c.name}` })),
@@ -58,35 +58,35 @@ function duplicateIdIssues(site: Site): Issue[] {
   return issues
 }
 
-function rcdIssue(panel: Panel, m: Module): Issue[] {
+function rcdIssue(panel: Panel, m: Switch): Issue[] {
   if (m.rcdId === null) return []
-  const rcd = panel.modules.find((x) => x.id === m.rcdId)
+  const rcd = panel.switches.find((x) => x.id === m.rcdId)
   if (rcd?.type === "rcd") return []
   return [
     {
       level: "error",
       code: "bad-rcd",
-      message: `${m.code} points to an RCD that does not exist`,
+      message: `${m.code} is linked to an RCD that does not exist`,
       panelId: panel.id,
-      moduleId: m.id,
+      switchId: m.id,
     },
   ]
 }
 
-function pointRoomIssues(panel: Panel, m: Module, rooms: Set<string>): Issue[] {
-  return m.points
+function thingRoomIssues(panel: Panel, m: Switch, rooms: Set<string>): Issue[] {
+  return m.things
     .filter((p) => p.roomId !== null && !rooms.has(p.roomId))
     .map((p) => ({
       level: "error",
       code: "missing-room",
       message: `${m.code} · ${p.name} is in a room that no longer exists`,
       panelId: panel.id,
-      moduleId: m.id,
+      switchId: m.id,
     }))
 }
 
-function emptyBreakerIssue(panel: Panel, m: Module): Issue[] {
-  if (m.type !== "breaker" || m.points.length > 0) return []
+function emptyBreakerIssue(panel: Panel, m: Switch): Issue[] {
+  if (m.type !== "breaker" || m.things.length > 0) return []
   const labelled = m.label !== ""
   return [
     {
@@ -96,14 +96,14 @@ function emptyBreakerIssue(panel: Panel, m: Module): Issue[] {
         ? `${m.code} has no lights, sockets or appliances yet`
         : `${m.code} has no label and nothing attached`,
       panelId: panel.id,
-      moduleId: m.id,
+      switchId: m.id,
     },
   ]
 }
 
 function duplicateCodeIssues(panel: Panel): Issue[] {
   const counts = new Map<string, number>()
-  for (const m of panel.modules) {
+  for (const m of panel.switches) {
     const code = m.code.toUpperCase()
     counts.set(code, (counts.get(code) ?? 0) + 1)
   }
@@ -123,16 +123,16 @@ function overflowIssues(panel: Panel): Issue[] {
     .map((row) => ({
       level: "warning",
       code: "row-overflow",
-      message: `Row ${row.row} of ${panel.name} uses ${row.usedUnits} of ${panel.unitsPerRow} units`,
+      message: `Row ${row.row} of ${panel.name} uses ${row.usedSlots} of ${panel.slotsPerRow} slots`,
       panelId: panel.id,
     }))
 }
 
 function panelIssues(panel: Panel, rooms: Set<string>): Issue[] {
   return [
-    ...panel.modules.flatMap((m) => [
+    ...panel.switches.flatMap((m) => [
       ...rcdIssue(panel, m),
-      ...pointRoomIssues(panel, m, rooms),
+      ...thingRoomIssues(panel, m, rooms),
       ...emptyBreakerIssue(panel, m),
     ]),
     ...duplicateCodeIssues(panel),

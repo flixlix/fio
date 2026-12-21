@@ -9,11 +9,11 @@ enum SwitchState {
 }
 
 struct SwitchTile: View {
-    let module: Module
+    let sw: Switch
     let state: SwitchState
 
     var body: some View {
-        Text(module.code)
+        Text(sw.code)
             .font(.fio(.footnote, .semibold, mono: true))
             .monospacedDigit()
             .lineLimit(1)
@@ -44,27 +44,27 @@ struct SwitchTile: View {
     }
 
     private var accessibilityText: String {
-        let kind = module.type == .breaker ? "" : ", \(module.type.title)"
+        let kind = sw.type == .breaker ? "" : ", \(sw.type.title)"
         switch state {
-        case .off: return "\(module.code)\(kind), selected"
-        case .mapped: return "\(module.code)\(kind), mapped"
-        case .todo, .dimmed: return "\(module.code)\(kind)"
+        case .off: return "\(sw.code)\(kind), selected"
+        case .mapped: return "\(sw.code)\(kind), mapped"
+        case .todo, .dimmed: return "\(sw.code)\(kind)"
         }
     }
 }
 
 private struct FreeSlots: View {
-    let units: Int
+    let slots: Int
 
     var body: some View {
-        Text(units == 1 ? "free" : "\(units) free")
+        Text(slots == 1 ? "free" : "\(slots) free")
             .font(.fio(.caption))
             .foregroundStyle(.tertiary)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityLabel(plural(units, "free slot"))
+            .accessibilityLabel(plural(slots, "free slot"))
     }
 }
 
@@ -78,9 +78,9 @@ struct PressableStyle: ButtonStyle {
 struct RowStrip: View {
     let panel: Panel
     let row: Int
-    var state: (Module) -> SwitchState = { _ in .todo }
+    var state: (Switch) -> SwitchState = { _ in .todo }
     var focus: String?
-    var onTap: ((Module) -> Void)?
+    var onTap: ((Switch) -> Void)?
     var showsFreeSlots = true
     var height: CGFloat = 52
 
@@ -89,9 +89,9 @@ struct RowStrip: View {
     private let minimumSlot: CGFloat = 24
     private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
-    private var modules: [Module] { panel.modules.filter { $0.row == row } }
-    private var used: Int { modules.reduce(0) { $0 + max(1, $1.units) } }
-    private var free: Int { max(0, panel.unitsPerRow - used) }
+    private var switches: [Switch] { panel.switches.filter { $0.row == row } }
+    private var used: Int { switches.reduce(0) { $0 + max(1, $1.slots) } }
+    private var free: Int { max(0, panel.slotsPerRow - used) }
     private var showsFree: Bool { showsFreeSlots && free > 0 }
     private var columns: Int { max(1, used + (showsFree ? free : 0)) }
 
@@ -103,21 +103,21 @@ struct RowStrip: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 DINRailLayout(columns: columns, spacing: 0) {
-                    ForEach(modules) { module in
-                        tile(module)
+                    ForEach(switches) { sw in
+                        tile(sw)
                             .frame(height: height)
                             .overlay(alignment: .trailing) {
-                                if module.id != modules.last?.id || showsFree {
+                                if sw.id != switches.last?.id || showsFree {
                                     Rectangle().fill(Color(.separator)).frame(width: 0.5)
                                 }
                             }
-                            .id(module.id)
-                            .layoutValue(key: ModuleUnits.self, value: max(1, module.units))
+                            .id(sw.id)
+                            .layoutValue(key: SwitchSlots.self, value: max(1, sw.slots))
                     }
                     if showsFree {
-                        FreeSlots(units: free)
+                        FreeSlots(slots: free)
                             .frame(height: height)
-                            .layoutValue(key: ModuleUnits.self, value: free)
+                            .layoutValue(key: SwitchSlots.self, value: free)
                     }
                 }
                 .frame(width: contentWidth, height: height)
@@ -142,12 +142,12 @@ struct RowStrip: View {
     }
 
     @ViewBuilder
-    private func tile(_ module: Module) -> some View {
-        let tile = SwitchTile(module: module, state: state(module))
+    private func tile(_ sw: Switch) -> some View {
+        let tile = SwitchTile(sw: sw, state: state(sw))
         if let onTap {
             Button {
                 taps += 1
-                onTap(module)
+                onTap(sw)
             } label: {
                 tile
             }

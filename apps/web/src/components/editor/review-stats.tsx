@@ -13,7 +13,7 @@ function statTiles(stats: ReturnType<typeof siteStats>) {
     {
       label: "Breakers",
       value: stats.breakers,
-      sub: `${stats.breakersWithPoints} described`,
+      sub: `${stats.breakersWithThings} described`,
     },
     {
       label: "RCDs",
@@ -22,7 +22,7 @@ function statTiles(stats: ReturnType<typeof siteStats>) {
     },
     {
       label: "Things",
-      value: stats.points,
+      value: stats.things,
       sub: "lights, sockets, appliances",
     },
     {
