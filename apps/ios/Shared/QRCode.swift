@@ -1,6 +1,5 @@
 import CoreImage
 import CoreImage.CIFilterBuiltins
-import FioKit
 import UIKit
 
 enum QRCode {

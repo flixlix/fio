@@ -3,11 +3,28 @@ import { editorFlows } from "./flows-editor"
 import { viewerFlows } from "./flows-viewer"
 import type { Flow } from "./types"
 
+const order = [
+  "home",
+  "viewer",
+  "find-breaker",
+  "ask",
+  "setup",
+  "edit-breaker",
+  "edit-rooms",
+  "sign-in",
+  "synced",
+  "labels",
+  "share-link",
+  "crawl",
+]
+
+const rank = (flow: Flow) => order.indexOf(flow.name)
+
 export const flows: readonly Flow[] = [
   ...viewerFlows,
   ...editorFlows,
   ...accountFlows,
-]
+].toSorted((a, b) => rank(a) - rank(b))
 
 export function findFlows(names: readonly string[]) {
   const unknown = names.filter((name) => !flows.some((f) => f.name === name))
