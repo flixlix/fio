@@ -11,7 +11,8 @@
       "entry": ["scripts/*.ts"]
     },
     "packages/illustrations": {
-      "entry": ["scripts/generate.tsx"]
+      "entry": ["scripts/generate.tsx"],
+      "ignoreDependencies": ["@fontsource-variable/geist"]
     },
     "tooling/cli": {
       "entry": ["src/bin.ts"]
