@@ -1,5 +1,4 @@
 import {
-  compareCodes,
   defaultRating,
   defaultSlots,
   guessSwitchType,
@@ -178,8 +177,4 @@ export function renumberOps(panel: Panel, prefix: string, start = 1): Op[] {
     patch: { code: `${prefix}${start + i}` },
   }))
   return [...temp, ...final]
-}
-
-export function sortedByCode(switches: Switch[]): Switch[] {
-  return switches.toSorted((a, b) => compareCodes(a.code, b.code))
 }

@@ -30,10 +30,6 @@ function pickCurrent(breakers: Switch[], switchId: string | undefined) {
   )
 }
 
-function isDone(m: Switch) {
-  return m.things.length > 0 || m.label === "Spare"
-}
-
 function bracketDelta(e: KeyboardEvent) {
   if (isEditableTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return 0
   if (e.key === "]") return 1
@@ -108,7 +104,8 @@ export function BreakerEditor({
     breakers,
     current,
     index,
-    done: breakers.filter((m) => isDone(m)).length,
+    done: breakers.filter((m) => m.things.length > 0 || m.label === "Spare")
+      .length,
     onSwitchChange,
   }
   return (

@@ -56,7 +56,3 @@ export function siteLines(site: Site) {
     `Issues: ${String(counts.errors)} error(s), ${String(counts.warnings)} warning(s)`,
   ]
 }
-
-export function issueLines(issues: readonly Issue[]) {
-  return issues.map((i) => `${i.level}: ${i.code}: ${i.message}`)
-}

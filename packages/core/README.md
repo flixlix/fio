@@ -21,7 +21,7 @@ Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchem
 
 ## Reading
 
-`layoutPanel`, `roomIndex`, `listThings`, `listPorts`, `breakersUnder` and `siteStats` in `derive.ts`; `siteIssues` in `issues.ts`.
+`layoutPanel`, `roomIndex` and `siteStats` in `derive.ts`; `siteIssues` in `issues.ts`.
 
 ## Storage
 

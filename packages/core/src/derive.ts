@@ -1,13 +1,4 @@
-import type {
-  Cabinet,
-  Floor,
-  Panel,
-  Port,
-  Room,
-  Site,
-  Switch,
-  Thing,
-} from "./schema"
+import type { Floor, Panel, Port, Room, Site, Switch } from "./schema"
 
 export type PlacedSwitch = {
   sw: Switch
@@ -70,42 +61,17 @@ export function findRoomByName(site: Site, name: string): RoomRef | null {
   return null
 }
 
-export function switchesById(panel: Panel): Map<string, Switch> {
-  return new Map(panel.switches.map((m) => [m.id, m]))
+export function switchName(sw: Pick<Switch, "code" | "label">): string {
+  return sw.label === "" ? sw.code : `${sw.code} · ${sw.label}`
 }
 
-export function breakersUnder(panel: Panel, rcdId: string): Switch[] {
-  return panel.switches.filter((m) => m.rcdId === rcdId)
+export function canSitBehindRcd(sw: Pick<Switch, "type">): boolean {
+  return sw.type === "breaker" || sw.type === "other"
 }
 
 export function findSwitchByCode(panel: Panel, code: string): Switch | null {
   const key = code.trim().toUpperCase()
   return panel.switches.find((m) => m.code.toUpperCase() === key) ?? null
-}
-
-export type ThingRef = {
-  thing: Thing
-  sw: Switch
-  panel: Panel
-}
-
-export type PortRef = {
-  port: Port
-  cabinet: Cabinet
-}
-
-export function listThings(site: Site): ThingRef[] {
-  return site.panels.flatMap((panel) =>
-    panel.switches.flatMap((sw) =>
-      sw.things.map((thing) => ({ thing, sw, panel }))
-    )
-  )
-}
-
-export function listPorts(site: Site): PortRef[] {
-  return site.cabinets.flatMap((cabinet) =>
-    cabinet.ports.map((port) => ({ port, cabinet }))
-  )
 }
 
 export function portInUse(port: Port): boolean {

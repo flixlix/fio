@@ -30,20 +30,6 @@ function sha256(data: Buffer): string {
   return createHash("sha256").update(data).digest("hex")
 }
 
-function isText(data: Buffer): boolean {
-  return !data.subarray(0, binaryProbeBytes).includes(0)
-}
-
-function lineOf(text: string, index: number): number {
-  return text.slice(0, index).split("\n").length
-}
-
-function forbiddenPathFindings(file: RepoFile): Finding[] {
-  return forbiddenPaths
-    .filter(([pattern]) => pattern.test(file.path))
-    .map(([, message]) => ({ file: file.path, message }))
-}
-
 function fontFindings(file: RepoFile, context: Context): Finding[] {
   if (!fontFile.test(file.path)) {
     return []
@@ -110,7 +96,7 @@ function secretFindings(file: RepoFile, text: string): Finding[] {
       : [
           {
             file: file.path,
-            line: lineOf(text, match.index),
+            line: text.slice(0, match.index).split("\n").length,
             message: `Looks like a ${kind}. Remove it, rotate it, and load it from the environment instead.`,
           },
         ]
@@ -173,7 +159,7 @@ function contentFindings(file: RepoFile, context: Context): Finding[] {
     ...sizeFindings(file, data),
     ...brandFindings(file, data, context),
   ]
-  if (!isText(data)) {
+  if (data.subarray(0, binaryProbeBytes).includes(0)) {
     return findings
   }
   const text = data.toString("utf8")
@@ -200,7 +186,9 @@ function contextFor(files: readonly RepoFile[]): Context {
 export function checkRepoFiles(files: readonly RepoFile[]): Finding[] {
   const context = contextFor(files)
   return files.flatMap((file) => [
-    ...forbiddenPathFindings(file),
+    ...forbiddenPaths
+      .filter(([pattern]) => pattern.test(file.path))
+      .map(([, message]) => ({ file: file.path, message })),
     ...fontFindings(file, context),
     ...contentFindings(file, context),
   ])

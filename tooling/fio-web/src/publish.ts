@@ -7,10 +7,6 @@ import type { Screen } from "./verdict"
 
 export type Published = Map<string, string>
 
-function evidenceRef(branch: string) {
-  return `evidence/${branch}`
-}
-
 async function repoSlug(root: string) {
   const url = await sh(root, "git", ["remote", "get-url", "origin"])
   const parts = url.replace(/\.git$/u, "").split(/[/:]/u)
@@ -76,7 +72,7 @@ export async function publishEvidence(
   screens: readonly Screen[],
   options: { branch: string; head: string; scratch: string }
 ): Promise<Published> {
-  const ref = evidenceRef(options.branch)
+  const ref = `evidence/${options.branch}`
   const index = path.join(options.scratch, "evidence.index")
   rmSync(index, { force: true })
   const files = entries(screens)

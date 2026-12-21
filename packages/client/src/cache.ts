@@ -1,4 +1,9 @@
-import { opsSchema, parseSite, summaryListSchema } from "@workspace/core"
+import {
+  opsSchema,
+  parseSite,
+  readStoredJson,
+  summaryListSchema,
+} from "@workspace/core"
 import type { Site, SiteSummary, StorageLike } from "@workspace/core"
 import { z } from "zod"
 import type { OpsRequest } from "./api"
@@ -20,15 +25,6 @@ const entrySchema = z.union([
   z.object({ kind: z.literal("replace"), site: z.unknown() }),
 ])
 
-function readJson(storage: StorageLike, key: string): unknown {
-  try {
-    const raw = storage.getItem(key)
-    return raw === null ? null : JSON.parse(raw)
-  } catch {
-    return null
-  }
-}
-
 function toEntry(value: z.infer<typeof entrySchema>): OutboxEntry | null {
   try {
     if (value.kind === "replace") {
@@ -46,7 +42,7 @@ export function createLocalCache(storage: StorageLike, prefix = "fio:remote") {
   const outboxKey = `${prefix}:outbox`
   return {
     readSite: (id: string): Site | null => {
-      const value = readJson(storage, siteKey(id))
+      const value = readStoredJson(storage, siteKey(id))
       if (value === null) return null
       try {
         return parseSite(value)
@@ -61,14 +57,14 @@ export function createLocalCache(storage: StorageLike, prefix = "fio:remote") {
       storage.removeItem(siteKey(id))
     },
     readSummaries: (): SiteSummary[] =>
-      summaryListSchema.safeParse(readJson(storage, listKey)).data ?? [],
+      summaryListSchema.safeParse(readStoredJson(storage, listKey)).data ?? [],
     writeSummaries: (list: SiteSummary[]) => {
       storage.setItem(listKey, JSON.stringify(list))
     },
     readOutbox: (): OutboxEntry[] => {
       const parsed = z
         .array(entrySchema)
-        .safeParse(readJson(storage, outboxKey))
+        .safeParse(readStoredJson(storage, outboxKey))
       return (parsed.data ?? []).flatMap((value) => toEntry(value) ?? [])
     },
     writeOutbox: (entries: OutboxEntry[]) => {

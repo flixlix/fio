@@ -8,18 +8,6 @@ import { healthResponse } from "./health"
 const authPrefix = "/api/auth/"
 const unavailable = 503
 
-function isConfigured(env: WorkerEnv): boolean {
-  return [env.DATABASE_URL, env.BETTER_AUTH_SECRET].every(
-    (value) => typeof value === "string" && value !== ""
-  )
-}
-
-function notConfigured(): Response {
-  return Response.json(
-    { error: "Accounts aren't set up on this server" },
-    { status: unavailable }
-  )
-}
 const apiPrefix = "/api/v1/"
 
 export type RouteContext = {
@@ -62,7 +50,16 @@ export async function routeRequest(
   }
   const backend =
     pathname.startsWith(authPrefix) || pathname.startsWith(apiPrefix)
-  if (backend && !isConfigured(context.env)) return notConfigured()
+  const configured = [
+    context.env.DATABASE_URL,
+    context.env.BETTER_AUTH_SECRET,
+  ].every((value) => typeof value === "string" && value !== "")
+  if (backend && !configured) {
+    return Response.json(
+      { error: "Accounts aren't set up on this server" },
+      { status: unavailable }
+    )
+  }
   if (pathname.startsWith(authPrefix)) {
     const response = await authResponse(context.env, request)
     return response

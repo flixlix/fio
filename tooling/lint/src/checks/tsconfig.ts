@@ -27,10 +27,6 @@ const forbiddenFlags = ["allowUnreachableCode", "allowUnusedLabels"] as const
 const packageConfig =
   /^(?:apps|packages|tooling)\/[^/]+\/tsconfig(?:\.[\w-]+)?\.json$/u
 
-function isCheckedConfig(file: RepoFile): boolean {
-  return file.path === "tsconfig.json" || packageConfig.test(file.path)
-}
-
 function extendsFindings(file: RepoFile, config: JsonObject): Finding[] {
   const expected = path.posix.relative(
     path.posix.dirname(file.path),
@@ -101,6 +97,8 @@ export function checkTsconfigs(files: readonly RepoFile[]): Finding[] {
     ]
   }
   return files
-    .filter((file) => isCheckedConfig(file))
+    .filter(
+      (file) => file.path === "tsconfig.json" || packageConfig.test(file.path)
+    )
     .flatMap((file) => configFindings(file))
 }

@@ -1,3 +1,4 @@
+import { canSitBehindRcd } from "./derive"
 import { unlinkRoom } from "./op-helpers"
 import { limits } from "./schema"
 import type { Panel, Site, Switch } from "./schema"
@@ -69,8 +70,7 @@ function sortByRow(panel: Panel) {
 function relinkRcds(panel: Panel, random: Random) {
   const rcds = panel.switches.filter((m) => m.type === "rcd").map((m) => m.id)
   for (const m of panel.switches) {
-    const canSit = m.type === "breaker" || m.type === "other"
-    if (!canSit) m.rcdId = null
+    if (!canSitBehindRcd(m)) m.rcdId = null
     else if (chance(random, third)) m.rcdId = pick(random, rcds)
     else if (m.rcdId !== null && !rcds.includes(m.rcdId)) m.rcdId = null
   }

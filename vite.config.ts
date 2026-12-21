@@ -45,6 +45,7 @@ export default defineConfig({
     rules: {
       "fio/cognitive-complexity": ["error", { max: 15 }],
       "fio/no-comments": "error",
+      "fio/no-shallow-helper": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
 
       complexity: ["error", { max: 10 }],

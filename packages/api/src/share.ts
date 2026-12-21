@@ -25,10 +25,6 @@ export function viewOf(link: ShareLink): ShareLinkView {
   }
 }
 
-function shareUrl(publicUrl: string, token: string): string {
-  return new URL(`/s/${token}`, publicUrl).toString()
-}
-
 export async function createLink(
   deps: ApiDeps,
   input: {
@@ -49,7 +45,11 @@ export async function createLink(
     expiresAt: input.expiresAt === null ? null : new Date(input.expiresAt),
     createdBy: input.createdBy,
   })
-  return { ...viewOf(link), token, url: shareUrl(deps.publicUrl, token) }
+  return {
+    ...viewOf(link),
+    token,
+    url: new URL(`/s/${token}`, deps.publicUrl).toString(),
+  }
 }
 
 function isUsable(link: ShareLink, now: Date): boolean {

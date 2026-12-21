@@ -30,12 +30,6 @@ function logicalParts(node: Node): { leaves: Node[]; operators: string[] } {
   }
 }
 
-function operatorRuns(operators: readonly string[]): number {
-  return operators.filter(
-    (operator, index) => index === 0 || operator !== operators[index - 1]
-  ).length
-}
-
 function isLabelledJump(node: Node): boolean {
   return (
     (node.type === "BreakStatement" || node.type === "ContinueStatement") &&
@@ -61,7 +55,9 @@ class ComplexityCounter {
       this.visitAll(childrenOf(node), nesting + 1)
     } else if (node.type === "LogicalExpression") {
       const { leaves, operators } = logicalParts(node)
-      this.score += operatorRuns(operators)
+      this.score += operators.filter(
+        (operator, index) => operator !== operators[index - 1]
+      ).length
       this.visitAll(leaves, nesting)
     } else if (isLabelledJump(node)) {
       this.score += 1

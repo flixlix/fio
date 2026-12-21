@@ -16,12 +16,6 @@ import { useEditor } from "@/lib/editor"
 
 const ERROR_DETAILS_SHOWN = 3
 
-function importMessage(error: unknown) {
-  return error instanceof ImportError
-    ? [error.message, ...error.details.slice(0, ERROR_DETAILS_SHOWN)].join(" ")
-    : "Couldn't read that file."
-}
-
 function FilePicker({ onText }: { onText: (raw: string) => void }) {
   const fileRef = React.useRef<HTMLInputElement>(null)
   const read = async (file: File) => {
@@ -97,7 +91,14 @@ export function ImportCard() {
       setError(null)
       setText("")
     } catch (error_) {
-      setError(importMessage(error_))
+      setError(
+        error_ instanceof ImportError
+          ? [
+              error_.message,
+              ...error_.details.slice(0, ERROR_DETAILS_SHOWN),
+            ].join(" ")
+          : "Couldn't read that file."
+      )
     }
   }
 

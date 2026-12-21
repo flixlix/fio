@@ -47,15 +47,8 @@ const escape = (value: string) => {
   return result
 }
 
-const truncate = (value: string, max: number) =>
-  value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value
-
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`
-
-const nameSize = (name: string) =>
-  layout.nameSizes.find(({ maxLength }) => name.length <= maxLength)?.size ??
-  layout.fallbackNameSize
 
 type Placement = { svg: string; x: number; y: number; height: number }
 
@@ -105,11 +98,18 @@ export const defaultOgImage = () => {
 
 export const siteOgImage = ({ name, breakers, ports, rooms }: SiteOgInput) => {
   const { font, margin, muted, site } = layout
-  const title = escape(truncate(name.trim() || "Untitled", site.maxName))
+  const shown = name.trim() || "Untitled"
+  const title = escape(
+    shown.length > site.maxName
+      ? `${shown.slice(0, site.maxName - 1).trimEnd()}…`
+      : shown
+  )
   const stats = [plural(breakers, "breaker", "breakers")]
   if (typeof ports === "number") stats.push(plural(ports, "port", "ports"))
   if (typeof rooms === "number") stats.push(plural(rooms, "room", "rooms"))
-  const size = nameSize(title)
+  const size =
+    layout.nameSizes.find(({ maxLength }) => title.length <= maxLength)?.size ??
+    layout.fallbackNameSize
   const titleY = site.top + size * site.baselineRatio
   return frame(
     [

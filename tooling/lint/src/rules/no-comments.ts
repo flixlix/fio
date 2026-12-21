@@ -2,20 +2,15 @@ import { defineRule } from "vite-plus/lint/plugins"
 
 const allowed = [/^\s*@ts-expect-error\b/u, /^\/\s*<reference\s/u]
 
-function isAllowedComment(value: string): boolean {
-  return allowed.some((pattern) => pattern.test(value))
-}
-
-function isShebang(type: string): boolean {
-  return type === "Shebang" || type === "Hashbang"
-}
-
 export const noComments = defineRule({
   create(context) {
     return {
       Program(): void {
         for (const comment of context.sourceCode.getAllComments()) {
-          if (!isShebang(comment.type) && !isAllowedComment(comment.value)) {
+          if (
+            comment.type !== "Shebang" &&
+            !allowed.some((pattern) => pattern.test(comment.value))
+          ) {
             context.report({ loc: comment.loc, messageId: "noComments" })
           }
         }

@@ -38,15 +38,10 @@ const needs: Record<Need, NeedCopy> = {
 
 const EXAMPLE_AT = 3
 
-function exampleCode(index: SiteIndex) {
-  return (
-    index.breakers.at(EXAMPLE_AT)?.code ?? index.breakers.at(0)?.code ?? "A4"
-  )
-}
-
 export function needCopy(need: Need, index: SiteIndex): NeedCopy {
   const copy = needs[need]
-  const code = exampleCode(index)
+  const code =
+    index.breakers.at(EXAMPLE_AT)?.code ?? index.breakers.at(0)?.code ?? "A4"
   return {
     ...copy,
     hint: copy.hint.replace("CODE", code),

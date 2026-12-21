@@ -13,10 +13,6 @@ import {
 
 const SAVE_DELAY_MS = 350
 
-function noop() {
-  return false
-}
-
 const overwriteMessages = {
   conflict: "This site changed on another device. Showing the latest version.",
   remote: "Updated with changes from another device.",
@@ -61,7 +57,7 @@ function useRemoteUpdates(syncer: SiteSyncer) {
     [syncer]
   )
   React.useEffect(() => {
-    if (repositoryMode() !== "remote") return noop
+    if (repositoryMode() !== "remote") return () => false
     return remoteRepository().onConflict((conflict) => {
       syncer.reject(conflict)
     })
