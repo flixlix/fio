@@ -14,9 +14,11 @@
     "db:generate": "vp run --filter @workspace/db generate",
     "fio": "vpx ./tooling/cli/src/bin.ts",
     "fio-web": "vpx ./tooling/fio-web/src/bin.ts",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "release:version": "changeset version && vpx ./tooling/lint/src/release-notes.ts apps/web/CHANGELOG.md"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "2.0.1",
     "@changesets/cli": "^3.2.0",
     "knip": "^6.57.0",
     "typescript": "^6.0.2",

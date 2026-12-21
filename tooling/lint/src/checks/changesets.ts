@@ -1,8 +1,10 @@
+import { splitOverrides } from "./changeset-overrides.ts"
 import type { Finding, RepoFile } from "./types.ts"
 
 type Rule = readonly [RegExp, string]
 
 type Changeset = {
+  readonly overrideErrors: readonly string[]
   readonly releases: readonly (readonly [string, string])[]
   readonly summary: string
   readonly details: string
@@ -105,15 +107,20 @@ function parse(text: string): Changeset | null {
   const groups = frontmatter.exec(text.replaceAll("\r\n", "\n"))?.groups
   if (!groups) return null
   const { head = "", body = "" } = groups
-  const releases = head
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line): readonly [string, string] => {
-      const parts = release.exec(line)?.groups
-      return [parts?.["name"] ?? line.trim(), parts?.["bump"] ?? ""]
-    })
+  const { releaseLines, errors } = splitOverrides(
+    head.split("\n").filter((line) => line.trim() !== "")
+  )
+  const releases = releaseLines.map((line): readonly [string, string] => {
+    const parts = release.exec(line)?.groups
+    return [parts?.["name"] ?? line.trim(), parts?.["bump"] ?? ""]
+  })
   const [summary = "", ...rest] = body.trim().split("\n")
-  return { releases, summary: summary.trim(), details: rest.join("\n").trim() }
+  return {
+    overrideErrors: errors,
+    releases,
+    summary: summary.trim(),
+    details: rest.join("\n").trim(),
+  }
 }
 
 function releaseFindings(changeset: Changeset): string[] {
@@ -164,8 +171,12 @@ export function changesetErrors(text: string): string[] {
   if (changeset === null) {
     return ['Missing the "---" front matter that names the package and bump.']
   }
-  if (changeset.releases.length === 0) return []
-  return [...releaseFindings(changeset), ...summaryFindings(changeset)]
+  if (changeset.releases.length === 0) return [...changeset.overrideErrors]
+  return [
+    ...changeset.overrideErrors,
+    ...releaseFindings(changeset),
+    ...summaryFindings(changeset),
+  ]
 }
 
 export function checkChangesets(files: readonly RepoFile[]): Finding[] {

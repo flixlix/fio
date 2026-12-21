@@ -27,4 +27,40 @@ Write for the person labelling their panel, not for a developer. Say what they n
 - No vague words (bug, issue, various, improvements, ...).
 - A major change may add lines after the sentence, saying what people must do differently.
 
+## Overrides
+
+Each changelog line links to the pull request that added the changeset. To link a different one, or credit someone else, add an `_` block:
+
+```markdown
+---
+"web": patch
+_:
+  pr: 56
+  commit: 72cc099
+  author: flixlix
+---
+
+Share links open on the panel you shared, not the site.
+```
+
+`pnpm check` rejects anything but a pull request number, a commit hash and GitHub logins.
+
+## Release notes
+
+`apps/web/CHANGELOG.md` reads like this:
+
+```markdown
+## 0.2.0 · 2026-12-21
+
+### New
+
+- Labels print in colour. ([#57](https://github.com/flixlix/fio/pull/57))
+
+### Fixes and polish
+
+- Share links open on the panel you shared, not the site. ([#56](https://github.com/flixlix/fio/pull/56))
+```
+
+Breaking changes come first, then New, then Fixes and polish.
+
 On `main`, the Release workflow keeps a `chore: version packages` pull request open. Merging it bumps `apps/web/package.json` and writes `apps/web/CHANGELOG.md`. Nothing is published to npm.

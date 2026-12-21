@@ -21,6 +21,18 @@ describe(changesetErrors, () => {
       "Share links made before today stop working.\n\nCreate a new share link from the panel menu."
     ),
     "---\n---\n",
+    changeset(
+      '"web": patch\n_:\n  pr: 56\n  commit: 72cc099\n  author: flixlix',
+      "Labels print in colour."
+    ),
+    changeset(
+      '"web": patch\n_:\n  author:\n    - flixlix\n    - octocat',
+      "Labels print in colour."
+    ),
+    changeset(
+      '"web": patch\n_:\n  author: [flixlix, octocat]',
+      "Labels print in colour."
+    ),
   ])("accepts %j", (text) => {
     expect(changesetErrors(text)).toStrictEqual([])
   })
@@ -65,6 +77,25 @@ describe(changesetErrors, () => {
       "one line",
     ],
     ["Labels print in colour.", "front matter"],
+    [
+      changeset('"web": patch\n_:\n  pr: abc', "Labels print in colour."),
+      "pull request number",
+    ],
+    [
+      changeset('"web": patch\n_:\n  commit: main', "Labels print in colour."),
+      "commit hash",
+    ],
+    [
+      changeset(
+        '"web": patch\n_:\n  author: "@flixlix"',
+        "Labels print in colour."
+      ),
+      "GitHub login",
+    ],
+    [
+      changeset('"web": patch\n_:\n  thanks: no', "Labels print in colour."),
+      "not an override",
+    ],
   ])("rejects %j", (text, reason) => {
     expect(changesetErrors(text).join("\n")).toContain(reason)
   })
