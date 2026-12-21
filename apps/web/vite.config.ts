@@ -5,15 +5,19 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 
-const config = defineConfig({
-  resolve: { tsconfigPaths: true },
-  plugins: lazyPlugins(() => [
+function appPlugins() {
+  return [
     devtools(),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),
-  ]),
-})
+  ]
+}
+
+const config = defineConfig(({ mode }) => ({
+  resolve: { tsconfigPaths: true },
+  plugins: lazyPlugins(() => (mode === "test" ? [] : appPlugins())),
+}))
 
 export default config

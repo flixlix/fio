@@ -8,7 +8,8 @@
     "generate-routes": "tsr generate",
     "build": "vp build",
     "preview": "vp preview",
-    "cf-typegen": "cf workers types"
+    "cf-typegen": "cf workers types",
+    "test": "vp test run --fsModuleCache=false"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.31",
