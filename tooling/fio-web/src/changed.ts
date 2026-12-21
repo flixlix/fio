@@ -18,13 +18,22 @@ const rules: readonly Rule[] = [
   { pattern: /^pnpm-lock\.yaml$/u, flows: "all" },
   {
     pattern: /^apps\/web\/src\/routes\/index\.tsx$/u,
-    flows: ["home", "crawl"],
+    flows: ["home", "manage-sites", "crawl"],
+  },
+  {
+    pattern:
+      /^apps\/web\/src\/(?:components\/(?:home-|site-actions-menu|site-remove-dialog)|data\/home-sites|lib\/site-actions)/u,
+    flows: ["home", "manage-sites"],
   },
   { pattern: /^apps\/web\/src\/routes\/setup\//u, flows: ["setup"] },
   {
     pattern:
       /^apps\/web\/src\/(?:lib\/share-links|components\/editor\/(?:share-links-card|labels-card|data-card))/u,
     flows: ["labels", "share-link"],
+  },
+  {
+    pattern: /^apps\/web\/src\/components\/editor\/data-card\.tsx$/u,
+    flows: ["manage-sites"],
   },
   { pattern: /^packages\/print\//u, flows: ["labels"] },
   { pattern: /^apps\/web\/src\/lib\/labels\.ts$/u, flows: ["labels"] },

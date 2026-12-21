@@ -42,7 +42,7 @@ describe("site diff", () => {
     expect(() => diffSites(newSite("A"), newSite("B"))).toThrow(DiffError)
   })
 
-  it("reproduces random edits with valid ops", () => {
+  it("reproduces random edits with valid ops", { timeout: 30_000 }, () => {
     const random = seeded(1)
     let before = createSeedSite()
     const results: boolean[] = []

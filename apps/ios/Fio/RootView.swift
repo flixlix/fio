@@ -38,6 +38,11 @@ struct RootView: View {
                 .environment(model)
                 .font(.fio(.body))
         }
+        .sheet(isPresented: $model.showsSites, onDismiss: startOverIfEmpty) {
+            SitesView()
+                .environment(model)
+                .font(.fio(.body))
+        }
         .fullScreenCover(item: $model.flow) { flow in
             FlowView(flow: flow)
                 .environment(model)
@@ -61,6 +66,10 @@ struct RootView: View {
         .onOpenURL { url in
             Task { await model.open(url) }
         }
+    }
+
+    private func startOverIfEmpty() {
+        if model.sites.isEmpty, model.flow == nil { model.flow = .setup(nil) }
     }
 }
 
@@ -112,6 +121,11 @@ struct SiteMenu: View {
                 model.flow = .setup(nil)
             } label: {
                 Label("New site", systemImage: "plus")
+            }
+            Button {
+                model.showsSites = true
+            } label: {
+                Label("Manage sites", systemImage: "list.bullet")
             }
             if model.index?.site.panels.isEmpty == false {
                 Button {

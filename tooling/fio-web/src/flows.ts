@@ -1,10 +1,12 @@
 import { accountFlows } from "./flows-account"
 import { editorFlows } from "./flows-editor"
+import { siteFlows } from "./flows-sites"
 import { viewerFlows } from "./flows-viewer"
 import type { Flow } from "./types"
 
 const order = [
   "home",
+  "manage-sites",
   "viewer",
   "find-breaker",
   "ask",
@@ -25,6 +27,7 @@ export const flows: readonly Flow[] = [
   ...viewerFlows,
   ...editorFlows,
   ...accountFlows,
+  ...siteFlows,
 ].toSorted((a, b) => rank(a) - rank(b))
 
 export function findFlows(names: readonly string[]) {

@@ -15,6 +15,12 @@ function DropdownMenuTrigger({
   return <MenuPrimitive.MenuTrigger {...props} />
 }
 
+function DropdownMenuContextTrigger({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuContextTrigger>) {
+  return <MenuPrimitive.MenuContextTrigger {...props} />
+}
+
 function DropdownMenuContent({
   align = "start",
   alignOffset = 0,
@@ -245,6 +251,7 @@ function DropdownMenuShortcut({
 export {
   DropdownMenu,
   DropdownMenuTrigger,
+  DropdownMenuContextTrigger,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuLabel,
