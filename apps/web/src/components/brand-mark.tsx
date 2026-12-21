@@ -11,21 +11,10 @@ import {
 
 import { cn } from "@workspace/ui/lib/utils"
 
-export function BrandMark({
-  alt,
-  className = "",
-}: {
-  alt: string
-  className?: string
-}) {
+function Tile() {
   const clip = useId()
   return (
-    <svg
-      role="img"
-      aria-label={alt}
-      viewBox={lockups.filled.viewBox}
-      className={cn("text-primary", className)}
-    >
+    <>
       <clipPath id={clip}>
         <rect width={tileSize} height={tileSize} rx={tileRadius} />
       </clipPath>
@@ -38,6 +27,37 @@ export function BrandMark({
         />
         <path fill="#fff" d={paths.tileLive} />
       </g>
+    </>
+  )
+}
+
+export function BrandGlyph({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox={`0 0 ${tileSize} ${tileSize}`}
+      className={className}
+    >
+      <Tile />
+    </svg>
+  )
+}
+
+export function BrandMark({
+  alt,
+  className = "",
+}: {
+  alt: string
+  className?: string
+}) {
+  return (
+    <svg
+      role="img"
+      aria-label={alt}
+      viewBox={lockups.filled.viewBox}
+      className={cn("text-primary", className)}
+    >
+      <Tile />
       <path
         fill="currentColor"
         transform={lockups.filled.word}

@@ -3,9 +3,12 @@ import type { Site } from "@workspace/core"
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router"
 import { useCallback, useMemo, useState } from "react"
 
+import { SidebarInset, SidebarProvider } from "@workspace/ui/components/sidebar"
+
 import { CommandPalette } from "@/components/command-palette"
 import { DetailsDrawer, DetailsPane } from "@/components/details-surface"
 import { BottomTabs, DesktopHeader, MobileHeader } from "@/components/site-nav"
+import { SiteSidebar } from "@/components/site-sidebar/site-sidebar"
 import { readSite } from "@/data/reader"
 import { useMediaQuery } from "@/lib/hooks"
 import { isShareToken, readSharedSite } from "@/lib/share-links"
@@ -85,7 +88,15 @@ function SiteNotFound({ loaded }: { loaded: Loaded }) {
   )
 }
 
-function SiteShell({ site, siteId }: { site: Site; siteId: string }) {
+function SiteShell({
+  site,
+  siteId,
+  shared,
+}: {
+  site: Site
+  siteId: string
+  shared: boolean
+}) {
   const index = useMemo(() => buildSiteIndex(site), [site])
   const [paletteOpen, setPaletteOpen] = useState(false)
   const openPalette = useCallback(() => {
@@ -101,16 +112,24 @@ function SiteShell({ site, siteId }: { site: Site; siteId: string }) {
 
   return (
     <SiteContext value={value}>
-      <div className="min-h-svh">
-        <MobileHeader />
-        <DesktopHeader />
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_26rem]">
-          <main className="min-w-0 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
-            <Outlet />
-          </main>
-          <DetailsPane />
-        </div>
-      </div>
+      <SidebarProvider>
+        <SiteSidebar
+          siteId={siteId}
+          siteName={site.name}
+          editable={!shared}
+          editTab={null}
+        />
+        <SidebarInset>
+          <MobileHeader />
+          <DesktopHeader />
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <main className="min-w-0 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
+              <Outlet />
+            </main>
+            <DetailsPane />
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
       <BottomTabs />
       {!isDesktop && <DetailsDrawer />}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
@@ -122,5 +141,5 @@ function SiteLayout() {
   const loaded = Route.useLoaderData()
   const { siteId } = Route.useParams()
   if (!loaded.site) return <SiteNotFound loaded={loaded} />
-  return <SiteShell site={loaded.site} siteId={siteId} />
+  return <SiteShell site={loaded.site} siteId={siteId} shared={loaded.shared} />
 }

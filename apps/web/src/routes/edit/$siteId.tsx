@@ -1,23 +1,12 @@
 import * as React from "react"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@workspace/ui/components/tabs"
 
 import { TabPane } from "@/components/editor/edit-page-panes"
-import {
-  editSearchSchema,
-  tabLabels,
-  tabs,
-} from "@/components/editor/edit-page-tabs"
+import { editSearchSchema } from "@/components/editor/edit-page-tabs"
 import type { EditSearch, Tab } from "@/components/editor/edit-page-tabs"
 import { issueSearch } from "@/components/editor/editor-search"
-import { EditorShell } from "@/components/editor/editor-shell"
+import { EditorSidebarShell } from "@/components/editor/editor-sidebar-shell"
 import type { IssueTarget } from "@/components/editor/review"
-import { SiteLinkButton } from "@/components/editor/site-link-button"
 import { SiteLoader } from "@/components/editor/site-loader"
 import { lenientSearch, patchSearch } from "@/lib/search-params"
 import type { SearchPatch } from "@/lib/search-params"
@@ -66,60 +55,19 @@ function useEditNavigation() {
     },
     [setSearch]
   )
-  const selectTab = React.useCallback(
-    (value: unknown) => {
-      const next = tabs.find((t) => t === value) ?? null
-      if (next !== null) setSearch({ tab: next, module: null }, false)
-    },
-    [setSearch]
-  )
-  return { setSearch, fix, selectTab }
+  return { setSearch, fix }
 }
 
 function Editor({ siteId }: { siteId: string }) {
   const search = Route.useSearch()
   const tab: Tab = search.tab ?? "describe"
-  const { setSearch, fix, selectTab } = useEditNavigation()
-  const actions = React.useMemo(
-    () => (
-      <SiteLinkButton
-        siteId={siteId}
-        target="setup"
-        variant="outline"
-        size="sm"
-        className="hidden sm:inline-flex"
-      >
-        Setup guide
-      </SiteLinkButton>
-    ),
-    [siteId]
-  )
+  const { setSearch, fix } = useEditNavigation()
 
   return (
-    <EditorShell actions={actions}>
-      <Tabs value={tab} onValueChange={selectTab} className="gap-5">
-        <div className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4">
-          <TabsList aria-label="Edit sections">
-            {tabs.map((t) => (
-              <TabsTrigger key={t} value={t} className="px-3">
-                {tabLabels[t]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        {tabs.map((t) => (
-          <TabsContent key={t} value={t} className={tabClasses[t]}>
-            {tab === t && (
-              <TabPane
-                tab={t}
-                search={search}
-                setSearch={setSearch}
-                onFix={fix}
-              />
-            )}
-          </TabsContent>
-        ))}
-      </Tabs>
-    </EditorShell>
+    <EditorSidebarShell siteId={siteId} tab={tab}>
+      <div className={tabClasses[tab]}>
+        <TabPane tab={tab} search={search} setSearch={setSearch} onFix={fix} />
+      </div>
+    </EditorSidebarShell>
   )
 }

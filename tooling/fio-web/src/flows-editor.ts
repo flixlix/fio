@@ -1,9 +1,20 @@
 import { readFileSync } from "node:fs"
 
+import type { Page } from "playwright-core"
+
 import type { Flow } from "./types"
 import { site } from "./flow-paths"
 
 const pdfMagic = "%PDF-"
+
+async function openSection(page: Page, name: string) {
+  const sections = page.getByRole("navigation", { name: "Site sections" })
+  if (!(await sections.isVisible())) {
+    await page.getByRole("button", { name: "Toggle sidebar" }).click()
+  }
+  await sections.getByRole("link", { name }).click()
+  await page.getByRole("heading", { level: 1, name }).waitFor()
+}
 
 export const editorFlows: readonly Flow[] = [
   {
@@ -28,7 +39,7 @@ export const editorFlows: readonly Flow[] = [
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}`)
       await capture("edit")
-      await page.getByRole("tab", { name: "Circuits" }).click()
+      await openSection(page, "Circuits")
       await capture("edit-circuits")
       const label = page.getByRole("textbox", { name: "Label" })
       await label.fill("Garden office")
