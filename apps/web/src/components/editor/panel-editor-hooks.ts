@@ -39,19 +39,13 @@ export function readCodes(text: string): string[] | null {
   }
 }
 
-function direction(key: string, back: string, forward: string) {
-  if (key === back) return -1
-  if (key === forward) return 1
-  return 0
-}
-
-function horizontal(key: string) {
-  return direction(key, "ArrowLeft", "ArrowRight")
-}
-
-function vertical(key: string) {
-  return direction(key, "ArrowUp", "ArrowDown")
-}
+const arrowSteps = new Map([
+  ["ArrowLeft", { across: -1, down: 0 }],
+  ["ArrowRight", { across: 1, down: 0 }],
+  ["ArrowUp", { across: 0, down: -1 }],
+  ["ArrowDown", { across: 0, down: 1 }],
+])
+const noStep = { across: 0, down: 0 }
 
 function moveSwitch(ctx: KeyContext, row: number, index: number) {
   ctx.run({
@@ -65,10 +59,10 @@ function moveSwitch(ctx: KeyContext, row: number, index: number) {
 }
 
 function reorderInRow(ctx: KeyContext) {
-  const delta = horizontal(ctx.event.key)
-  if (!ctx.event.altKey || delta === 0) return false
+  const { across } = arrowSteps.get(ctx.event.key) ?? noStep
+  if (!ctx.event.altKey || across === 0) return false
   ctx.event.preventDefault()
-  const next = ctx.index + delta
+  const next = ctx.index + across
   if (next >= 0 && next < ctx.rowSwitches.length) {
     moveSwitch(ctx, ctx.sw.row, next)
   }
@@ -76,17 +70,16 @@ function reorderInRow(ctx: KeyContext) {
 }
 
 function changeRow(ctx: KeyContext) {
-  const delta = vertical(ctx.event.key)
-  if (!ctx.event.altKey || delta === 0) return false
+  const { down } = arrowSteps.get(ctx.event.key) ?? noStep
+  if (!ctx.event.altKey || down === 0) return false
   ctx.event.preventDefault()
-  const row = ctx.sw.row + delta
+  const row = ctx.sw.row + down
   if (row >= 1) moveSwitch(ctx, row, END_OF_ROW)
   return true
 }
 
 function moveFocus(ctx: KeyContext) {
-  const across = horizontal(ctx.event.key)
-  const down = vertical(ctx.event.key)
+  const { across, down } = arrowSteps.get(ctx.event.key) ?? noStep
   if (across !== 0) {
     ctx.event.preventDefault()
     moveTileFocus(ctx.event.currentTarget, across)

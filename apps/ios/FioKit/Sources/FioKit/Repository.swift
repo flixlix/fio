@@ -30,16 +30,12 @@ public actor InMemorySiteRepository: SiteRepository {
     public func save(_ site: Site) async throws -> Site {
         var saved = site
         saved.version = max(sites[site.id]?.version ?? 0, site.version) + 1
-        saved.updatedAt = Self.timestamp(now())
+        saved.updatedAt = now().formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
         sites[saved.id] = saved
         return saved
     }
 
     public func remove(_ id: SiteID) async throws {
         sites[id] = nil
-    }
-
-    static func timestamp(_ date: Date) -> String {
-        date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
     }
 }

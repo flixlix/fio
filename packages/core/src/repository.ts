@@ -1,7 +1,6 @@
 import { z } from "zod"
-import { OpError } from "./op-types"
 import type { Op } from "./op-types"
-import { applyOps } from "./ops"
+import { applyOpsOrReason } from "./ops"
 import { parseSite } from "./parse"
 import type { Site } from "./schema"
 
@@ -78,15 +77,6 @@ export function summaryOf(site: Site): SiteSummary {
   }
 }
 
-function tryApply(site: Site, ops: Op[]): Site | string {
-  try {
-    return applyOps(site, ops)
-  } catch (error) {
-    if (error instanceof OpError) return error.message
-    throw error
-  }
-}
-
 const tick = Promise.resolve()
 
 export function createRepository(
@@ -131,7 +121,7 @@ export function createRepository(
       if (store.seen(siteId, input.clientMutationId)) {
         return { site: current, version: current.version }
       }
-      const next = tryApply(current, input.ops)
+      const next = applyOpsOrReason(current, input.ops)
       if (typeof next === "string") {
         return {
           conflict: { version: current.version, site: current, error: next },

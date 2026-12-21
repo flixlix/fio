@@ -12,7 +12,7 @@ import { flag, resolveSite, stringOption } from "./command"
 import type { Command, CommandContext } from "./command"
 import { exitCodes, invalid, usageError } from "./errors"
 import { readInput } from "./io"
-import { issueCounts, issueLines } from "./render"
+import { issueCounts } from "./render"
 import { scenarioSchema } from "./scenario-schema"
 
 async function siteFor(context: CommandContext): Promise<Site> {
@@ -68,7 +68,7 @@ export const validate: Command = {
     return {
       data: { site: site.id, valid: !failed, ...counts, issues },
       text: [
-        ...issueLines(issues),
+        ...issues.map((i) => `${i.level}: ${i.code}: ${i.message}`),
         `${site.name}: ${String(counts.errors)} error(s), ${String(counts.warnings)} warning(s)`,
       ].join("\n"),
       exitCode: failed ? exitCodes.failed : 0,

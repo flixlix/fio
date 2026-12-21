@@ -37,10 +37,6 @@ const failed: AiEditProposal = {
   notes: ["Something went wrong. Try again."],
 }
 
-function plural(n: number) {
-  return n === 1 ? "" : "s"
-}
-
 function promptFor(value: string, scopeCode?: string) {
   const scoped = hasText(scopeCode) && !mentionsTarget.test(value)
   return scoped ? `${scopeCode ?? ""} is ${value}` : value
@@ -103,7 +99,11 @@ function useProposal(scope: Scope) {
   const apply = () => {
     if (!proposal) return
     const n = proposal.changes.length
-    if (run(proposal.ops, { undoLabel: `Applied ${n} change${plural(n)}` })) {
+    if (
+      run(proposal.ops, {
+        undoLabel: `Applied ${n} change${n === 1 ? "" : "s"}`,
+      })
+    ) {
       setProposal(null)
       setText("")
     }
@@ -127,7 +127,7 @@ function ProposalAlert({
     <Alert aria-live="polite">
       <AlertTitle>
         {count > 0
-          ? `${count} change${plural(count)} to check`
+          ? `${count} change${count === 1 ? "" : "s"} to check`
           : "No changes found"}
       </AlertTitle>
       <AlertDescription className="flex flex-col gap-3">

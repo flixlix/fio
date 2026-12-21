@@ -55,7 +55,7 @@ export type LocalStorageRepositoryOptions = RepositoryOptions & {
   prefix?: string
 }
 
-function readJson(storage: StorageLike, key: string): unknown {
+export function readStoredJson(storage: StorageLike, key: string): unknown {
   try {
     const raw = storage.getItem(key)
     return raw === null ? null : JSON.parse(raw)
@@ -65,7 +65,7 @@ function readJson(storage: StorageLike, key: string): unknown {
 }
 
 function readSite(storage: StorageLike, key: string): Site | null {
-  const value = readJson(storage, key)
+  const value = readStoredJson(storage, key)
   if (value === null) return null
   try {
     return parseSite(value)
@@ -83,12 +83,13 @@ export function createLocalStorageRepository(
   const siteKey = (id: string) => `${prefix}:site:${id}`
   const mutationKey = (id: string) => `${prefix}:mutations:${id}`
   const readIndex = (): SiteSummary[] =>
-    summaryListSchema.safeParse(readJson(storage, indexKey)).data ?? []
+    summaryListSchema.safeParse(readStoredJson(storage, indexKey)).data ?? []
   const writeIndex = (list: SiteSummary[]) => {
     storage.setItem(indexKey, JSON.stringify(list))
   }
   const readMutations = (id: string): string[] =>
-    stringListSchema.safeParse(readJson(storage, mutationKey(id))).data ?? []
+    stringListSchema.safeParse(readStoredJson(storage, mutationKey(id))).data ??
+    []
   const store: SiteStore = {
     read: (id) => readSite(storage, siteKey(id)),
     write: (site) => {

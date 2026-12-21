@@ -8,7 +8,7 @@ import type {
   CommandResult,
   OptionSpec,
 } from "./command"
-import { findCommand } from "./commands"
+import { commands } from "./commands"
 import { CliError, exitCodes, usageError } from "./errors"
 import { commandHelp, globalOptions, mainHelp } from "./help"
 import type { Io } from "./io"
@@ -151,7 +151,7 @@ function fail(run: Run, error: CliError) {
 }
 
 function requireCommand(name: string) {
-  const command = findCommand(name)
+  const command = commands.find((c) => c.name === name)
   if (!command) {
     throw usageError(`Unknown command "${name}"`, [
       "Run `fio --help` for the list.",

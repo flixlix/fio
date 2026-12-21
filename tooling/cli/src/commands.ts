@@ -23,7 +23,3 @@ export const commands: readonly Command[] = [
   schema,
   storage,
 ]
-
-export function findCommand(name: string) {
-  return commands.find((c) => c.name === name) ?? null
-}

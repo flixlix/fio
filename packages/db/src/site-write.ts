@@ -1,4 +1,4 @@
-import { OpError, applyOps, parseSite } from "@workspace/core"
+import { applyOpsOrReason, parseSite } from "@workspace/core"
 import type { ApplyOpsInput, ApplyOpsResult, Site } from "@workspace/core"
 import { eq } from "drizzle-orm"
 import type { Database } from "./client"
@@ -31,15 +31,6 @@ export class SiteWriteConflictError extends Error {
 
 function stamp(context: WriteContext, site: Site, version: number): Site {
   return parseSite({ ...site, version, updatedAt: context.now().toISOString() })
-}
-
-function tryApply(site: Site, input: ApplyOpsInput): Site | string {
-  try {
-    return applyOps(site, input.ops)
-  } catch (error) {
-    if (error instanceof OpError) return error.message
-    throw error
-  }
 }
 
 export async function createSite(
@@ -121,7 +112,7 @@ async function attemptOps(
   if (await wasApplied(context.db, write.siteId, clientMutationId)) {
     return { site: current, version: current.version }
   }
-  const next = tryApply(current, write.input)
+  const next = applyOpsOrReason(current, write.input.ops)
   if (typeof next === "string") {
     return {
       conflict: { version: current.version, site: current, error: next },

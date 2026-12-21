@@ -1,5 +1,10 @@
 import * as React from "react"
-import { limits, switchTypeLabels, switchTypes } from "@workspace/core"
+import {
+  limits,
+  switchName,
+  switchTypeLabels,
+  switchTypes,
+} from "@workspace/core"
 import type { Panel, Switch, SwitchType } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -44,10 +49,6 @@ const ratingChoices: Record<SwitchType, string[]> = {
 }
 
 const NO_RCD = "none"
-
-function rcdName(rcd: Switch) {
-  return rcd.label === "" ? rcd.code : `${rcd.code} · ${rcd.label}`
-}
 
 export function CodeAndLabel({
   panel,
@@ -152,7 +153,7 @@ export function RcdField({ panel, sw, update }: FieldProps & { panel: Panel }) {
       { value: NO_RCD, label: "No RCD" },
       ...panel.switches
         .filter((m) => m.type === "rcd")
-        .map((r) => ({ value: r.id, label: rcdName(r) })),
+        .map((r) => ({ value: r.id, label: switchName(r) })),
     ],
     [panel.switches]
   )
@@ -175,7 +176,7 @@ export function RcdField({ panel, sw, update }: FieldProps & { panel: Panel }) {
             <SelectItem value={NO_RCD}>No RCD</SelectItem>
             {rcds.map((r) => (
               <SelectItem key={r.id} value={r.id}>
-                {rcdName(r)}
+                {switchName(r)}
               </SelectItem>
             ))}
           </SelectGroup>

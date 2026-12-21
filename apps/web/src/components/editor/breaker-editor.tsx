@@ -1,4 +1,5 @@
 import * as React from "react"
+import { switchName } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -23,7 +24,7 @@ import {
 
 import { isEditableTarget } from "@/lib/hooks"
 import { BreakerCard } from "./breaker-editor-card"
-import { breakerName, circuitsOf } from "./breaker-editor-kinds"
+import { circuitsOf } from "./breaker-editor-kinds"
 import { usePanel } from "./panel-editor-hooks"
 import { PanelSwitcher } from "./panel-editor-switcher"
 
@@ -112,7 +113,7 @@ function BreakerNav({ breakers, current, done, onSwitchChange }: NavProps) {
 
 function BreakerSelect({ breakers, current, onSwitchChange }: NavProps) {
   const items = React.useMemo(
-    () => breakers.map((m) => ({ value: m.id, label: breakerName(m) })),
+    () => breakers.map((m) => ({ value: m.id, label: switchName(m) })),
     [breakers]
   )
   return (
@@ -130,7 +131,7 @@ function BreakerSelect({ breakers, current, onSwitchChange }: NavProps) {
         <SelectGroup>
           {breakers.map((m) => (
             <SelectItem key={m.id} value={m.id}>
-              {breakerName(m)}
+              {switchName(m)}
             </SelectItem>
           ))}
         </SelectGroup>
