@@ -64,7 +64,7 @@ enum AppDependencies {
 @MainActor
 @Observable
 final class AppModel {
-    let repository: any SiteRepository
+    var repository: any SiteRepository
     let usesSingleStack: Bool
     let defaults: UserDefaults
 

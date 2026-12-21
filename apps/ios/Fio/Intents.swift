@@ -4,7 +4,7 @@ import Foundation
 
 enum CurrentSite {
     static func index() async throws -> SiteIndex {
-        let repository = AppDependencies.repository
+        let repository = await Account.shared.repository
         let sites = try await repository.list()
         let preferred = UserDefaults.standard.string(forKey: StorageKeys.lastSiteID)
         guard let id = sites.first(where: { $0.id == preferred })?.id ?? sites.first?.id,

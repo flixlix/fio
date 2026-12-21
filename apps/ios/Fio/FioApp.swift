@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct FioApp: App {
-    @State private var model = AppModel(repository: AppDependencies.repository)
+    @State private var account = Account.shared
+    @State private var model = AppModel(repository: Account.shared.repository)
 
     init() {
         FioAppearance.apply()
@@ -12,6 +13,7 @@ struct FioApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .environment(account)
                 .font(.fio(.body))
         }
     }

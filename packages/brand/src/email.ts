@@ -7,6 +7,7 @@ export type EmailContent = {
   heading: string
   paragraphs: readonly string[]
   action?: EmailAction
+  code?: string
   note?: string
 }
 
@@ -70,6 +71,10 @@ const blocks = {
     className: "fio-body",
     style: `margin:0 0 16px;font-family:${font};font-size:15px;line-height:24px;color:${tone.body}`,
   },
+  code: {
+    className: "fio-ink",
+    style: `margin:8px 0 24px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;font-weight:600;line-height:40px;letter-spacing:8px;color:${tone.ink}`,
+  },
   note: {
     className: "fio-muted",
     style: `margin:24px 0 0;padding-top:20px;border-top:1px solid ${tone.border};font-family:${font};font-size:13px;line-height:20px;color:${tone.muted}`,
@@ -120,9 +125,11 @@ const html = (content: EmailContent, origin: string) => {
     `<tr><td class="fio-card" style="background:${tone.card};border:1px solid ${tone.border};border-radius:20px;padding:36px 32px">` +
     `<h1 class="fio-ink" style="margin:0 0 12px;font-family:${font};font-size:22px;font-weight:600;line-height:30px;letter-spacing:-0.3px;color:${tone.ink}">${escape(content.heading)}</h1>${content.paragraphs
       .map((paragraph) => block("body", paragraph))
-      .join("")}${content.action ? button(content.action) : ""}${
-      note === "" ? "" : block("note", note)
-    }</td></tr>` +
+      .join("")}${
+      (content.code ?? "") === "" ? "" : block("code", content.code ?? "")
+    }${
+      content.action ? button(content.action) : ""
+    }${note === "" ? "" : block("note", note)}</td></tr>` +
     `<tr><td class="fio-muted" style="padding:20px 4px 0;font-family:${font};font-size:12px;line-height:18px;color:${tone.muted}">` +
     `fio maps your electrical panel and network cabinet. <a class="fio-link" href="${escape(home.href)}" style="color:${colors.primary};text-decoration:none">${escape(home.label)}</a>` +
     `</td></tr></table></td></tr></table></body></html>`
@@ -133,6 +140,7 @@ const text = (content: EmailContent) =>
   [
     content.heading,
     ...content.paragraphs,
+    ...((content.code ?? "") ? [content.code ?? ""] : []),
     ...(content.action
       ? [`${content.action.label}:\n${content.action.url}`]
       : []),

@@ -3,6 +3,8 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(Account.self) private var account
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isScanning = false
 
     var body: some View {
@@ -43,6 +45,14 @@ struct RootView: View {
                 .environment(model)
                 .font(.fio(.body))
         }
+        .sheet(isPresented: Bindable(account).isShowing) {
+            AccountView()
+                .environment(model)
+                .environment(account)
+                .font(.fio(.body))
+                .presentationDetents([.medium, .large])
+                .presentationBackground(Color(.systemGroupedBackground))
+        }
         .fullScreenCover(item: $model.flow) { flow in
             FlowView(flow: flow)
                 .environment(model)
@@ -62,6 +72,10 @@ struct RootView: View {
         }
         .onChange(of: model.siteID) {
             FioShortcuts.updateAppShortcutParameters()
+        }
+        .onChange(of: scenePhase) {
+            guard scenePhase == .active else { return }
+            Task { await account.refresh(model: model) }
         }
         .onOpenURL { url in
             Task { await model.open(url) }
@@ -100,6 +114,7 @@ extension View {
 
 struct SiteMenu: View {
     @Environment(AppModel.self) private var model
+    @Environment(Account.self) private var account
 
     var body: some View {
         Menu {
@@ -137,6 +152,16 @@ struct SiteMenu: View {
             if let link = model.link() {
                 ShareLink(item: link.universalURL) {
                     Label("Share site link", systemImage: "square.and.arrow.up")
+                }
+            }
+            Divider()
+            Button {
+                account.isShowing = true
+            } label: {
+                if account.isSignedIn {
+                    Label("Account and sync", systemImage: "person.crop.circle")
+                } else {
+                    Label("Sign in to sync", systemImage: "arrow.triangle.2.circlepath")
                 }
             }
         } label: {
