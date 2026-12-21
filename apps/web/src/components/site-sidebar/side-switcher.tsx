@@ -56,10 +56,10 @@ function SideTrigger({ side, siteName }: { side: Side; siteName: string }) {
     (props: React.ComponentProps<"button">) => (
       <SidebarMenuButton
         tooltip={sides[side].name}
-        className="h-12 group-data-[collapsible=icon]:p-0! aria-expanded:bg-sidebar-accent [&_svg]:size-auto"
+        className="h-12 group-data-[collapsible=icon]:p-0! aria-expanded:bg-sidebar-accent"
         {...props}
       >
-        <Glyph className="size-8 shrink-0" />
+        <Glyph className="size-8! shrink-0" />
         <span className="grid min-w-0 flex-1 leading-tight">
           <span className="truncate font-medium">{sides[side].name}</span>
           <span className="truncate text-xs text-sidebar-foreground/70">
