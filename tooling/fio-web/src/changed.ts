@@ -41,7 +41,7 @@ const rules: readonly Rule[] = [
   {
     pattern:
       /^apps\/web\/src\/(?:routes\/edit\/|components\/editor\/|lib\/editor)/u,
-    flows: ["edit-breaker", "labels"],
+    flows: ["edit-breaker", "edit-rooms", "labels"],
   },
   {
     pattern:

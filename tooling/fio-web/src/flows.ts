@@ -169,6 +169,22 @@ export const flows: readonly Flow[] = [
     },
   },
   {
+    name: "edit-rooms",
+    summary:
+      "Add a room named like one on another floor, and one already on this floor",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`/edit/${site}?tab=rooms`)
+      const add = page.getByRole("textbox", {
+        name: "Add rooms to Ground floor",
+      })
+      await add.fill("Office, Kitchen")
+      await add.press("Enter")
+      await page.getByRole("list", { name: "Rooms on Ground floor" }).waitFor()
+      await capture("edit-rooms-added")
+    },
+  },
+  {
     name: "sign-in",
     summary: "Sign in with email and password (needs --db)",
     variants: "all",

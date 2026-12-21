@@ -21,6 +21,46 @@ import { CommitInput, QuickAdd } from "./fields"
 import { splitList } from "./fields-text"
 import { RoomChip } from "./site-editor-room"
 
+type Run = ReturnType<typeof useEditor>["run"]
+
+function alreadyOn(names: string[], floorName: string) {
+  const last = names.at(-1) ?? ""
+  const list =
+    names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${last}` : last
+  return names.length === 1
+    ? `${list} is already on ${floorName}.`
+    : `${list} are already on ${floorName}.`
+}
+
+function addRoomsTo(floor: Floor, run: Run, text: string) {
+  const taken = new Set(floor.rooms.map((r) => r.name.toLowerCase()))
+  const skipped: string[] = []
+  const names = splitList(text).filter((n) => {
+    const key = n.toLowerCase()
+    if (taken.has(key)) {
+      skipped.push(n)
+      return false
+    }
+    taken.add(key)
+    return true
+  })
+  if (names.length > 0) {
+    const added = run(
+      names.map((name): Op => ({
+        type: "room.add",
+        floorId: floor.id,
+        room: newRoom(name),
+      }))
+    )
+    if (!added) return false
+  }
+  if (skipped.length === 0) return true
+  return {
+    keep: skipped.join(", "),
+    error: alreadyOn(skipped, floor.name),
+  }
+}
+
 function FloorActions({
   floor,
   index,
@@ -81,26 +121,8 @@ export function FloorCard({
   index: number
   count: number
 }) {
-  const { site, run } = useEditor()
-  const addRooms = (text: string) => {
-    const taken = new Set(
-      site.floors.flatMap((f) => f.rooms.map((r) => r.name.toLowerCase()))
-    )
-    const names = splitList(text).filter((n) => {
-      const key = n.toLowerCase()
-      if (taken.has(key)) return false
-      taken.add(key)
-      return true
-    })
-    if (names.length === 0) return false
-    return run(
-      names.map((name): Op => ({
-        type: "room.add",
-        floorId: floor.id,
-        room: newRoom(name),
-      }))
-    )
-  }
+  const { run } = useEditor()
+  const addRooms = (text: string) => addRoomsTo(floor, run, text)
   return (
     <Card size="sm">
       <CardHeader>
