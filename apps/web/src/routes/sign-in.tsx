@@ -23,6 +23,17 @@ function SignIn() {
       <div className="flex flex-1 flex-col justify-center py-10">
         <SignInForm />
       </div>
+      <p className="text-center text-sm text-balance text-muted-foreground">
+        By continuing you agree to the{" "}
+        <Link to="/terms" className="underline underline-offset-4">
+          terms
+        </Link>{" "}
+        and the{" "}
+        <Link to="/privacy" className="underline underline-offset-4">
+          privacy policy
+        </Link>
+        .
+      </p>
     </main>
   )
 }

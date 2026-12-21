@@ -48,6 +48,19 @@ export const viewerFlows: readonly Flow[] = [
     },
   },
   {
+    name: "legal",
+    summary: "Privacy policy, legal notice and terms",
+    variants: "all",
+    run: async ({ visit, capture }) => {
+      await visit("/privacy")
+      await capture("privacy")
+      await visit("/legal")
+      await capture("legal")
+      await visit("/terms")
+      await capture("terms")
+    },
+  },
+  {
     name: "viewer",
     summary:
       "Viewer pages: site, panel, ports, rooms, a breaker, a port, a room",

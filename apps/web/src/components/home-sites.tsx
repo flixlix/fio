@@ -4,6 +4,7 @@ import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 
+import { LegalLinks } from "@/components/legal-page"
 import { AccountBar } from "@/components/account-bar"
 import { SiteActionsMenu } from "@/components/site-actions-menu"
 import { SiteAvatar } from "@/components/site-avatar"
@@ -116,6 +117,7 @@ export function HomeSites({ sites }: { sites: HomeSite[] }) {
         <div className={cn(RISE, riseDelay(after + 1), "pt-2")}>
           <AccountBar />
         </div>
+        <LegalLinks className={cn(RISE, riseDelay(after + 2), "pt-4")} />
       </div>
     </section>
   )

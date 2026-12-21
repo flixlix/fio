@@ -28,6 +28,12 @@ const rules: readonly Rule[] = [
   { pattern: /^apps\/web\/src\/routes\/setup\//u, flows: ["setup"] },
   {
     pattern:
+      /^apps\/web\/src\/(?:routes\/(?:privacy|legal|terms)\.tsx|components\/legal-page|lib\/legal)/u,
+    flows: ["legal", "home"],
+  },
+  { pattern: /^apps\/web\/src\/routes\/account\.tsx$/u, flows: ["legal"] },
+  {
+    pattern:
       /^apps\/web\/src\/(?:lib\/share-links|components\/editor\/(?:share-links-card|labels-card|data-card))/u,
     flows: ["labels", "share-link"],
   },
