@@ -1,9 +1,9 @@
-import { Link, useRouter } from "@tanstack/react-router"
-import { Button, buttonVariants } from "@workspace/ui/components/button"
+import { Link } from "@tanstack/react-router"
+import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { authClient } from "@/lib/auth-client"
-import { repositoryMode, setRepositoryMode } from "@/lib/repository"
+import { repositoryMode } from "@/lib/repository"
 
 function LocalAccount() {
   return (
@@ -22,7 +22,6 @@ function LocalAccount() {
 }
 
 function RemoteAccount() {
-  const router = useRouter()
   const { data, isPending } = authClient.useSession()
   if (isPending) return <div className="h-11" />
   if (!data) return <LocalAccount />
@@ -31,19 +30,12 @@ function RemoteAccount() {
       <p className="truncate text-sm text-muted-foreground">
         Synced as {data.user.email}
       </p>
-      <Button
-        variant="ghost"
-        className="h-11"
-        onClick={() => {
-          void (async () => {
-            await authClient.signOut()
-            setRepositoryMode("local")
-            await router.invalidate()
-          })()
-        }}
+      <Link
+        to="/account"
+        className={cn(buttonVariants({ variant: "ghost" }), "h-11")}
       >
-        Sign out
-      </Button>
+        Account
+      </Link>
     </div>
   )
 }

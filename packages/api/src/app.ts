@@ -3,6 +3,7 @@ import { SiteNotFoundError } from "@workspace/core"
 import { SiteWriteConflictError } from "@workspace/db"
 import { HTTPException } from "hono/http-exception"
 import type { ApiDeps } from "./context"
+import { accountRoutes } from "./routes-account"
 import { memberRoutes } from "./routes-members"
 import { opsRoutes } from "./routes-ops"
 import { shareLinkRoutes } from "./routes-share-links"
@@ -40,6 +41,7 @@ export function createApi(deps: ApiDeps) {
   app.route("/", opsRoutes(deps))
   app.route("/", shareLinkRoutes(deps))
   app.route("/", memberRoutes(deps))
+  app.route("/", accountRoutes(deps))
   app.doc31("/openapi.json", apiInfo)
   return app
 }

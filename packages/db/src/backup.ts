@@ -58,3 +58,17 @@ export async function backupSites(
   )
   return { prefix, sites: count }
 }
+
+export const backupKeepDays = 30
+
+const dayMs = 86_400_000
+
+export function expiredBackupPrefixes(prefixes: string[], now: Date): string[] {
+  const cutoff = now.getTime() - backupKeepDays * dayMs
+  return prefixes.filter((prefix) => {
+    const day = /backups\/(?<day>\d{4}-\d{2}-\d{2})\//u.exec(prefix)?.groups?.[
+      "day"
+    ]
+    return typeof day === "string" && Date.parse(day) < cutoff
+  })
+}

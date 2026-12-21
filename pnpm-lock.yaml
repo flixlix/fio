@@ -368,6 +368,9 @@ importers:
       '@types/node':
         specifier: ^26
         version: 26.6.12
+      '@workspace/core':
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
