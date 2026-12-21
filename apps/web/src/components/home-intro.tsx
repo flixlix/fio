@@ -2,23 +2,29 @@ import * as React from "react"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { BrandMark } from "@/components/brand-mark"
+import { TipArt } from "@/components/tip-art"
+import type { TipArtName } from "@/components/tip-art"
 import { useMediaQuery, usePageVisible } from "@/lib/hooks"
 import { RISE } from "@/lib/motion"
 
-const TIPS = [
+const TIPS: { art: TipArtName; lead: string; rest: string }[] = [
   {
+    art: "search",
     lead: "Something went dark?",
     rest: "Search what stopped, like “kitchen oven”, and fio shows the breaker.",
   },
   {
+    art: "qr",
     lead: "Label the panel.",
     rest: "Print the labels and stick the QR code on the door. Scanning it opens this site.",
   },
   {
+    art: "share",
     lead: "Not at home?",
     rest: "Send a share link, so whoever stands at the panel sees the same map.",
   },
   {
+    art: "ports",
     lead: "Network cabinets too.",
     rest: "Note which port goes to which room, right next to your breakers.",
   },
@@ -52,15 +58,18 @@ export function HomeIntro() {
       >
         <div className="grid">
           {TIPS.map((tip, i) => (
-            <p
+            <div
               key={tip.lead}
               aria-hidden={i !== index}
               data-tip={tipState(i, index, prev)}
-              className="col-start-1 row-start-1 text-2xl leading-snug font-semibold tracking-tight text-balance transition-[opacity,translate,filter] ease-[cubic-bezier(0.23,1,0.32,1)] data-[tip=leaving]:pointer-events-none data-[tip=leaving]:-translate-y-2 data-[tip=leaving]:opacity-0 data-[tip=leaving]:blur-[2px] data-[tip=leaving]:duration-200 data-[tip=shown]:delay-100 data-[tip=shown]:duration-500 data-[tip=waiting]:pointer-events-none data-[tip=waiting]:translate-y-2 data-[tip=waiting]:opacity-0 data-[tip=waiting]:blur-[2px] data-[tip=waiting]:duration-0 lg:text-3xl"
+              className="group/tip col-start-1 row-start-1 flex flex-col gap-6 transition-[opacity,translate,filter] ease-[cubic-bezier(0.23,1,0.32,1)] data-[tip=leaving]:pointer-events-none data-[tip=leaving]:-translate-y-2 data-[tip=leaving]:opacity-0 data-[tip=leaving]:blur-[2px] data-[tip=leaving]:duration-200 data-[tip=shown]:delay-100 data-[tip=shown]:duration-500 data-[tip=waiting]:pointer-events-none data-[tip=waiting]:translate-y-2 data-[tip=waiting]:opacity-0 data-[tip=waiting]:blur-[2px] data-[tip=waiting]:duration-0"
             >
-              {tip.lead}{" "}
-              <span className="text-muted-foreground">{tip.rest}</span>
-            </p>
+              <TipArt name={tip.art} />
+              <p className="text-xl leading-snug font-semibold tracking-tight text-balance lg:text-2xl">
+                {tip.lead}{" "}
+                <span className="text-muted-foreground">{tip.rest}</span>
+              </p>
+            </div>
           ))}
         </div>
         <div className="-mx-2 flex">
