@@ -10,6 +10,7 @@ import {
 import type { SetupDraft } from "@/components/setup/use-setup-draft"
 
 const maxWidth = 4
+const clicked = { animate: true }
 const widths = Array.from({ length: maxWidth }, (_, i) => i + 1)
 
 export function SetupInspector({ setup }: { setup: SetupDraft }) {
@@ -41,7 +42,7 @@ export function SetupInspector({ setup }: { setup: SetupDraft }) {
         value={typeValue}
         onValueChange={(v) => {
           const type = switchTypes.find((t) => t === v[0])
-          if (type && type !== sw.type) reshape({ id: sw.id, type })
+          if (type && type !== sw.type) reshape({ id: sw.id, type }, clicked)
         }}
         aria-label="Type"
         className="flex-wrap"
@@ -60,7 +61,9 @@ export function SetupInspector({ setup }: { setup: SetupDraft }) {
           value={widthValue}
           onValueChange={(v) => {
             const slots = Number(v[0])
-            if (slots > 0 && slots !== sw.slots) reshape({ id: sw.id, slots })
+            if (slots > 0 && slots !== sw.slots) {
+              reshape({ id: sw.id, slots }, clicked)
+            }
           }}
           aria-label="Width in slots"
         >

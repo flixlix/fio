@@ -36,7 +36,7 @@ function Preset({
 }
 
 export function SetupPresets({ setup }: { setup: SetupDraft }) {
-  const { draft, setPresets } = setup
+  const { draft, togglePreset } = setup
   return (
     <div className="flex flex-col gap-3">
       <h2 className="text-sm font-medium text-muted-foreground">
@@ -47,8 +47,8 @@ export function SetupPresets({ setup }: { setup: SetupDraft }) {
         title="Main switch top left"
         detail="3 slots wide."
         checked={draft.presets.main}
-        onChange={(main) => {
-          setPresets({ main })
+        onChange={(on) => {
+          togglePreset("main", on)
         }}
       />
       <Preset
@@ -56,8 +56,8 @@ export function SetupPresets({ setup }: { setup: SetupDraft }) {
         title="An RCD starts each row"
         detail="2 slots wide. Which breakers it protects can wait."
         checked={draft.presets.rcdEachRow}
-        onChange={(rcdEachRow) => {
-          setPresets({ rcdEachRow })
+        onChange={(on) => {
+          togglePreset("rcdEachRow", on)
         }}
       />
     </div>

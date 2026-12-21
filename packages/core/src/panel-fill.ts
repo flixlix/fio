@@ -105,3 +105,46 @@ export function dropSwitch(
     letter
   )
 }
+
+export type Preset = keyof FillPresets
+
+const presetTypes: Record<Preset, SwitchType> = {
+  main: "main",
+  rcdEachRow: "rcd",
+}
+
+function presetTarget(row: Switch[], preset: Preset, on: boolean) {
+  const start = row[0]?.type === "main" && preset === "rcdEachRow" ? 1 : 0
+  const sw = row[start]
+  const wanted = presetTypes[preset]
+  if (!sw) return null
+  if (on) return sw.type === "breaker" ? sw : null
+  return sw.type === wanted ? sw : null
+}
+
+function fits(row: Switch[], target: Switch, type: SwitchType) {
+  const fixed = row.filter((sw) => sw !== target && sw.type !== "breaker")
+  return used(fixed) + defaultSlots(type) <= used(row)
+}
+
+export function setPreset(
+  panel: Panel,
+  change: { preset: Preset; on: boolean },
+  letter: string
+): Panel {
+  const { preset, on } = change
+  const type: SwitchType = on ? presetTypes[preset] : "breaker"
+  let next = panel
+  const rows =
+    preset === "main"
+      ? [1]
+      : Array.from({ length: panel.rowCount }, (_, i) => i + 1)
+  for (const n of rows) {
+    const row = next.switches.filter((sw) => sw.row === n)
+    const target = presetTarget(row, preset, on)
+    if (target && fits(row, target, type)) {
+      next = reshapeSwitch(next, { id: target.id, type }, letter)
+    }
+  }
+  return next
+}
