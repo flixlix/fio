@@ -51,6 +51,7 @@ struct RootView: View {
                 .environment(account)
                 .font(.fio(.body))
                 .presentationDetents([.medium, .large])
+                .presentationBackground(Color(.systemGroupedBackground))
         }
         .fullScreenCover(item: $model.flow) { flow in
             FlowView(flow: flow)

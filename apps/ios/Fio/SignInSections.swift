@@ -17,7 +17,7 @@ struct SignInSections: View {
         }
     }
 
-    private var emailSection: some View {
+    @ViewBuilder private var emailSection: some View {
         Section {
             TextField("Email", text: $email)
                 .textContentType(.emailAddress)
@@ -27,25 +27,18 @@ struct SignInSections: View {
                 .submitLabel(.send)
                 .focused($focused)
                 .onSubmit(send)
-            Button(action: send) {
-                HStack(spacing: 8) {
-                    if account.isWorking { ProgressView().tint(Color.fioAccentInk) }
-                    Text("Email me a code").font(.fio(.body, .medium)).foregroundStyle(Color.fioAccentInk)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(.fioAccent)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-            .disabled(email.trimmingCharacters(in: .whitespaces).isEmpty)
         } header: {
             Text("Keep your sites in your fio account. They sync with fio on the web and your other devices.")
                 .textCase(nil)
                 .font(.fio(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 8)
+        }
+        Section {
+            PrimaryButton(account.isWorking ? "Sending…" : "Email me a code", action: send)
+                .disabled(email.trimmingCharacters(in: .whitespaces).isEmpty || account.isWorking)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 ProblemText(text: account.problem)
@@ -57,7 +50,7 @@ struct SignInSections: View {
         .onAppear { focused = true }
     }
 
-    private func codeSection(_ address: String) -> some View {
+    @ViewBuilder private func codeSection(_ address: String) -> some View {
         Section {
             TextField("6-digit code", text: $code)
                 .textContentType(.oneTimeCode)
@@ -67,33 +60,27 @@ struct SignInSections: View {
                 .onChange(of: code) {
                     if code.filter(\.isNumber).count == codeLength { verify() }
                 }
-            Button(action: verify) {
-                HStack(spacing: 8) {
-                    if account.isWorking { ProgressView().tint(Color.fioAccentInk) }
-                    Text("Sign in").font(.fio(.body, .medium)).foregroundStyle(Color.fioAccentInk)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(.fioAccent)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-            .disabled(code.filter(\.isNumber).count != codeLength)
-            Button("Use another email") {
-                code = ""
-                account.problem = nil
-                account.step = .email
-            }
         } header: {
             Text("We emailed a code to \(address). It works for 10 minutes.")
                 .textCase(nil)
                 .font(.fio(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 8)
+        }
+        Section {
+            PrimaryButton(account.isWorking ? "Signing in…" : "Sign in", action: verify)
+                .disabled(code.filter(\.isNumber).count != codeLength || account.isWorking)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 ProblemText(text: account.problem)
+                Button("Use another email") {
+                    code = ""
+                    account.problem = nil
+                    account.step = .email
+                }
+                .font(.fio(.footnote, .medium))
                 Button("Send a new code") {
                     code = ""
                     Task { await account.sendCode(to: address) }
