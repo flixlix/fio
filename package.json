@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "prepare": "vp config --no-agent",
     "dev": "vp run --filter web dev",
     "build": "vp run -r build",
     "check": "vp check && vp run --filter @workspace/lint test && vp run guards && knip",

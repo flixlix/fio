@@ -18,7 +18,11 @@ pnpm fio-web changed --base origin/main --publish
 
 For any other change, the evidence is the test or command that failed before and passes now.
 
-## 2. Body
+## 2. Names
+
+The PR title and every commit message use Conventional Commits: `type(scope): subject`, where type is one of feat, fix, perf, refactor, style, test, docs, build, ci, chore, revert. The `.vite-hooks/commit-msg` hook (installed by `pnpm install`) and the Names workflow reject anything else. The merge commit takes the PR title.
+
+## 3. Body
 
 ```markdown
 ## Summary
