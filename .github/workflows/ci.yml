@@ -275,13 +275,13 @@ jobs:
       - name: Deploy Worker
         working-directory: apps/web
         env:
-          VITE_LANDING_HOST: ${{ vars.LANDING_HOST }}
+          VITE_LANDING_HOST: fio.luca-felix.com
         run: pnpm exec cf deploy --message "${{ github.sha }}"
 
       - name: Check production health
         run: |
           for attempt in 1 2 3 4 5 6; do
-            body=$(curl -sL https://fio.luca-felix.com/api/health || true)
+            body=$(curl -sL https://app.fio.luca-felix.com/api/health || true)
             echo "$body"
             if [ "$(printf '%s' "$body" | jq -r '.database' 2>/dev/null)" = "up" ]; then exit 0; fi
             sleep 10
