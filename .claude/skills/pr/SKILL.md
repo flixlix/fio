@@ -14,7 +14,7 @@ pnpm fio-web changed --base origin/main --publish
 ```
 
 - **Refuse**: fix the cause and run it again. Never open or update a PR on a Refuse.
-- **Accept**: paste the evidence block it prints.
+- **Accept**: paste the evidence block it prints, as printed. It shows the one or two screens that changed most and folds the other changed screens into a collapsed `<details>`.
 
 For any other change, the evidence is the test or command that failed before and passes now.
 
@@ -32,6 +32,15 @@ For any other change, the evidence is the test or command that failed before and
 |            | Before   | After    |
 | ---------- | -------- | -------- |
 | phone /s/x | ![](...) | ![](...) |
+
+<details>
+<summary>3 more changed screens</summary>
+
+|              | Before   | After    |
+| ------------ | -------- | -------- |
+| desktop /s/x | ![](...) | ![](...) |
+
+</details>
 
 console 0 · requests 0 · overflow 0 · layout shift 0 · a11y 0 · 14 screens unchanged
 
@@ -68,5 +77,6 @@ packages/db/
 
 - No preamble. Drop any sentence that a visual already says.
 - Evidence shows only the screens that changed; give the unchanged ones as a count.
+- At most two screenshots stay visible: the main change. Every other verification screenshot goes inside `<details>`, closed by default. The verdict and the summary line stay outside it.
 - One-way doors are migrations, data deletes, public URLs, auth and anything already shipped. Name it and say why.
 - Use the domain words: site, panel, breaker, RCD, point, cabinet, port, share link.
