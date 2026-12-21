@@ -1,14 +1,15 @@
+import { useId } from "react"
+
 import {
-  lockupGeometry,
-  wireShapes,
-  wordmarkPaths,
+  colors,
+  lockups,
+  paths,
+  tileRadius,
+  tileSize,
+  unlitOpacity,
 } from "@workspace/brand/mark"
 
 import { cn } from "@workspace/ui/lib/utils"
-
-const GEOMETRY = lockupGeometry()
-const WIRE = wireShapes()
-const WORD = wordmarkPaths
 
 export function BrandMark({
   alt,
@@ -17,46 +18,31 @@ export function BrandMark({
   alt: string
   className?: string
 }) {
-  const g = GEOMETRY
+  const clip = useId()
   return (
     <svg
       role="img"
       aria-label={alt}
-      viewBox={`0 ${g.top} ${g.width} ${g.height}`}
-      fill="none"
-      className={cn("text-foreground", className)}
+      viewBox={lockups.filled.viewBox}
+      className={cn("text-primary", className)}
     >
-      <g transform={`translate(${g.markX} ${g.markY}) scale(${g.markScale})`}>
+      <clipPath id={clip}>
+        <rect width={tileSize} height={tileSize} rx={tileRadius} />
+      </clipPath>
+      <g clipPath={`url(#${clip})`}>
+        <rect width={tileSize} height={tileSize} fill={colors.primary} />
         <path
-          d={WIRE.path}
-          stroke="currentColor"
-          strokeWidth={WIRE.stroke}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          fill="#fff"
+          fillOpacity={unlitOpacity.onPrimary}
+          d={paths.tileUnlit}
         />
-        <circle
-          cx={WIRE.ring.cx}
-          cy={WIRE.ring.cy}
-          r={WIRE.ring.r}
-          stroke="currentColor"
-          strokeWidth={WIRE.stroke}
-        />
-        <circle
-          cx={WIRE.dot.cx}
-          cy={WIRE.dot.cy}
-          r={WIRE.dot.r}
-          className="fill-brand-accent"
-        />
+        <path fill="#fff" d={paths.tileLive} />
       </g>
-      <g transform={`translate(${g.wordX} 0)`}>
-        <path fill="currentColor" d={`${WORD.f}${WORD.i}${WORD.o}`} />
-        <circle
-          cx={WORD.dot.cx}
-          cy={WORD.dot.cy}
-          r={WORD.dot.r}
-          className="fill-brand-accent"
-        />
-      </g>
+      <path
+        fill="currentColor"
+        transform={lockups.filled.word}
+        d={paths.word}
+      />
     </svg>
   )
 }
