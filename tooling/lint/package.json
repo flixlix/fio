@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "vp test run"
+    "test": "vp test run --fsModuleCache=false"
   },
   "devDependencies": {
     "@types/node": "^26",

@@ -19,9 +19,26 @@ env:
 
 jobs:
   check:
-    name: Check and test
+    name: Lint, types and unused code
     if: github.event_name == 'push' || github.event.action != 'closed'
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm check
+
+  test:
+    name: Test ${{ matrix.shard }}
+    if: github.event_name == 'push' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: packages
+            filter: "--filter ./packages/* --filter ./apps/*"
+          - shard: tooling
+            filter: "--filter ./tooling/*"
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
@@ -31,19 +48,20 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: node_modules/.vite/task-cache
-          key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-
-
-      - run: pnpm check
+          key: vite-task-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: vite-task-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Plan tests
         id: plan
+        env:
+          FILTER: ${{ matrix.filter }}
         run: |
-          pnpm exec vp run --dry-run -r --cache test | tee "$RUNNER_TEMP/plan.txt"
-          if grep -F 'tooling/fio-web$' "$RUNNER_TEMP/plan.txt" | grep -q 'cache hit'; then
-            echo "browser=false" >> "$GITHUB_OUTPUT"
-          else
+          set -f
+          pnpm exec vp run --dry-run --parallel $FILTER --cache test | tee "$RUNNER_TEMP/plan.txt"
+          if grep -F 'tooling/fio-web$' "$RUNNER_TEMP/plan.txt" | grep -qv 'cache hit'; then
             echo "browser=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "browser=false" >> "$GITHUB_OUTPUT"
           fi
           echo "playwright=$(pnpm --dir tooling/fio-web exec node -p 'require("playwright-core/package.json").version')" >> "$GITHUB_OUTPUT"
 
@@ -59,14 +77,18 @@ jobs:
         run: pnpm --dir tooling/fio-web exec playwright-core install --only-shell chromium
 
       - name: Test
-        run: pnpm exec vp run -r --cache test
+        env:
+          FILTER: ${{ matrix.filter }}
+        run: |
+          set -f
+          pnpm exec vp run --parallel $FILTER --cache test
 
       - name: Save test results
         if: success()
         uses: actions/cache/save@v6
         with:
           path: node_modules/.vite/task-cache
-          key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: vite-task-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   preview:
     name: Preview
@@ -208,7 +230,7 @@ jobs:
 
   deploy:
     name: Deploy production
-    needs: check
+    needs: [check, test]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:

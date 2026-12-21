@@ -7,7 +7,7 @@
     "fio": "./bin/fio"
   },
   "scripts": {
-    "test": "vp test run"
+    "test": "vp test run --fsModuleCache=false"
   },
   "dependencies": {
     "@workspace/core": "workspace:*",
