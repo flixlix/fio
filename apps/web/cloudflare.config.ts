@@ -7,6 +7,7 @@ const production = {
   backups: "fio-backups",
   email: "fio-email",
   previewUrls: false,
+  domains: ["app.fio.how"],
   triggers: [
     triggers.scheduled({
       schedule: "17 3 * * *",
@@ -23,6 +24,7 @@ const preview = {
   backups: "fio-preview-backups",
   email: "fio-email-preview",
   previewUrls: true,
+  domains: [],
   triggers: [],
 }
 
@@ -40,6 +42,7 @@ export default defineConfig({
     },
     workersDev: true,
     previewUrls: target.previewUrls,
+    domains: target.domains,
     triggers: target.triggers,
     env: {
       BACKUPS: bindings.r2({

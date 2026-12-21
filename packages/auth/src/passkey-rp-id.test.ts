@@ -4,9 +4,7 @@ import { passkeyRpId } from "./auth"
 
 describe(passkeyRpId, () => {
   it("keeps passkeys on the landing domain when the app moves to app.*", () => {
-    expect(passkeyRpId("https://app.fio.luca-felix.com")).toBe(
-      "fio.luca-felix.com"
-    )
+    expect(passkeyRpId("https://app.fio.how")).toBe("fio.how")
   })
 
   it("uses the host as is everywhere else", () => {

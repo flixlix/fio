@@ -2,8 +2,8 @@ import Foundation
 
 public struct DeepLink: Hashable, Sendable {
     public static let scheme = "fio"
-    public static let universalHost = "fio.app"
-    public static let universalHosts: Set<String> = [universalHost, "www." + universalHost]
+    public static let universalHost = "app.fio.how"
+    public static let universalHosts: Set<String> = [universalHost, "fio.how", "www.fio.how"]
     static let sitePathPrefixes: Set<String> = ["s", "site"]
 
     public var site: SiteID
