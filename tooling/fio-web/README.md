@@ -63,8 +63,7 @@ working tree ──────────────────────�
                                                                          ├─ fio storage site_seed → localStorage
    flows × phone/desktop × light/dark ─ screenshot + probes ─────────────┘
    pixelmatch (tolerance 0) → report in .fio/web/runs/<time>/{index.html,report.md,summary.json}
-   --publish → commit .evidence/<variant>--<flow>--<screen>--{before,after}.png on the branch,
-               commit their removal, push both; links point at the first commit
+   --publish → R2 bucket fio-evidence, <sha256>.png, linked by its public URL
 ```
 
 Screens are deterministic (fixed clock, seeded state, reduced motion), so unchanged screens match pixel for pixel.

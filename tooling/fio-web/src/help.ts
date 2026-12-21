@@ -18,8 +18,7 @@ Options:
   --db                 Start local Postgres (PGlite, pnpm dev:db) per side, sign up a test user, put
                        site_seed on /api/v1, and run the signed-in flows (sign-in, synced)
   --tolerance <ratio>  Share of pixels that may differ before a screen counts as changed (default 0)
-  --publish            Commit changed screens to .evidence/ on this branch, drop them in a second
-                       commit, push both, and print image links to the first
+  --publish            Upload changed screens to the R2 bucket and print image links
   --out <dir>          Report folder (default .fio/web/runs/<time>)
   --json               Print the whole result as JSON
 
@@ -27,4 +26,6 @@ Refuse when the working tree adds a console error, a failed request, horizontal 
 layout shift above 0.1, a serious or critical axe violation, a broken link, or a flow step
 that fails. Changed pixels alone do not refuse; they are the evidence.
 
-Env: FIO_WEB_CHROMIUM sets the Chromium binary (default /opt/pw-browsers/chromium when present).`
+Env: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and FIO_EVIDENCE_URL (the bucket's
+public URL) are needed for --publish; FIO_EVIDENCE_BUCKET defaults to fio-evidence.
+FIO_WEB_CHROMIUM sets the Chromium binary (default /opt/pw-browsers/chromium when present).`

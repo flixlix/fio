@@ -1,56 +1,60 @@
-import { rmSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { env } from "node:process"
 
-import { exec, sh } from "./app"
-import { inSequence } from "./util"
+import { sh } from "./app"
+import { pool } from "./util"
 import type { Screen } from "./verdict"
 
 export type Published = Map<string, string>
 
-const folder = ".evidence"
+const uploads = 4
 
-async function repoSlug(root: string) {
-  const url = await sh(root, "git", ["remote", "get-url", "origin"])
-  const parts = url.replace(/\.git$/u, "").split(/[/:]/u)
-  return parts.slice(-2).join("/")
+type Store = {
+  endpoint: string
+  publicUrl: string
+  config: string
 }
 
-function entries(screens: readonly Screen[]) {
-  const files: [string, string][] = []
-  for (const s of screens) {
-    const name = s.id.replaceAll("/", "--")
-    if (s.before) files.push([s.before.file, `${name}--before.png`])
-    files.push([s.after.file, `${name}--after.png`])
+function required(name: string) {
+  const value = env[name] ?? ""
+  if (value === "") throw new Error(`--publish needs ${name}`)
+  return value
+}
+
+function openStore(scratch: string): Store {
+  const account = required("R2_ACCOUNT_ID")
+  const bucket = env["FIO_EVIDENCE_BUCKET"] ?? "fio-evidence"
+  const key = required("R2_ACCESS_KEY_ID")
+  const secret = required("R2_SECRET_ACCESS_KEY")
+  const config = path.join(scratch, "evidence.curlrc")
+  writeFileSync(config, `user = "${key}:${secret}"\n`, { mode: 0o600 })
+  return {
+    endpoint: `https://${account}.r2.cloudflarestorage.com/${bucket}`,
+    publicUrl: required("FIO_EVIDENCE_URL").replace(/\/$/u, ""),
+    config,
   }
-  return files
 }
 
-async function stage(
-  root: string,
-  files: readonly [string, string][],
-  { head, env }: { head: string; env: Record<string, string> }
-) {
-  await exec({ cwd: root, command: "git", args: ["read-tree", head], env })
-  await inSequence(files, async ([file, target]) => {
-    const blob = await sh(root, "git", ["hash-object", "-w", file])
-    const args = [
-      "update-index",
-      "--add",
-      "--cacheinfo",
-      `100644,${blob},${folder}/${target}`,
-    ]
-    await exec({ cwd: root, command: "git", args, env })
-  })
-  return exec({ cwd: root, command: "git", args: ["write-tree"], env })
-}
-
-async function commit(
-  root: string,
-  step: { tree: string; parent: string; message: string }
-) {
-  const args = ["commit-tree", step.tree, "-p", step.parent, "-m", step.message]
-  const sha = await sh(root, "git", args)
-  return sha
+async function upload(root: string, store: Store, file: string) {
+  const hash = createHash("sha256").update(readFileSync(file)).digest("hex")
+  const name = `${hash}.png`
+  await sh(root, "curl", [
+    "--fail-with-body",
+    "--silent",
+    "--show-error",
+    "--config",
+    store.config,
+    "--aws-sigv4",
+    "aws:amz:auto:s3",
+    "--header",
+    "Content-Type: image/png",
+    "--upload-file",
+    file,
+    `${store.endpoint}/${name}`,
+  ])
+  return [file, `${store.publicUrl}/${name}`] as const
 }
 
 export async function publishEvidence(
@@ -58,32 +62,17 @@ export async function publishEvidence(
   screens: readonly Screen[],
   options: { scratch: string }
 ): Promise<Published> {
-  const head = await sh(root, "git", ["rev-parse", "--verify", "HEAD"])
-  const index = path.join(options.scratch, "evidence.index")
-  rmSync(index, { force: true })
-  const files = entries(screens)
-  const tree = await stage(root, files, {
-    head,
-    env: { GIT_INDEX_FILE: index },
-  })
-  const added = await commit(root, {
-    tree,
-    parent: head,
-    message: "chore: add screen evidence",
-  })
-  const original = await sh(root, "git", ["rev-parse", `${head}^{tree}`])
-  const dropped = await commit(root, {
-    tree: original,
-    parent: added,
-    message: "chore: drop screen evidence",
-  })
-  await sh(root, "git", ["update-ref", "HEAD", dropped, head])
-  await sh(root, "git", ["push", "--quiet", "origin", "HEAD"])
-  const slug = await repoSlug(root)
-  return new Map(
-    files.map(([file, target]) => [
-      file,
-      `https://github.com/${slug}/blob/${added}/${folder}/${target}?raw=true`,
-    ])
-  )
+  const store = openStore(options.scratch)
+  try {
+    const pngs = screens.flatMap((s) =>
+      s.before ? [s.before.file, s.after.file] : [s.after.file]
+    )
+    const links = await pool(pngs, uploads, async (file) => {
+      const link = await upload(root, store, file)
+      return link
+    })
+    return new Map(links)
+  } finally {
+    rmSync(store.config, { force: true })
+  }
 }
