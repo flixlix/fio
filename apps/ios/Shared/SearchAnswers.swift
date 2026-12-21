@@ -37,7 +37,7 @@ private struct MatchRow: View {
         switch result.feed {
         case .sw(let id):
             if let sw = index.sw(id: id) {
-                row(CodeBadge(sw: sw, size: .small), title: title(sw), detail: index.location(of: sw))
+                row(CodeBadge(sw: sw, size: .small), title: title(sw), detail: detail(sw))
             }
         case .port(let cabinetID, let n):
             row(
@@ -48,8 +48,14 @@ private struct MatchRow: View {
 
     private func title(_ sw: Switch) -> String {
         guard !result.matches.isEmpty else { return index.title(of: sw) }
-        return Lookup.join(
-            result.matches.map { [$0.room, $0.name].filter { !$0.isEmpty }.joined(separator: " · ") })
+        return Lookup.join(result.matches.map(\.name))
+    }
+
+    private func detail(_ sw: Switch) -> String {
+        let rooms = result.matches.map(\.room).filter { !$0.isEmpty }.reduce(into: [String]()) {
+            if !$0.contains($1) { $0.append($1) }
+        }
+        return ([Lookup.join(rooms)] + [index.location(of: sw)]).filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func row(_ badge: CodeBadge, title: String, detail: String) -> some View {

@@ -65,7 +65,7 @@ private struct LabelsContent: View {
                 Section {
                     Label(
                         "\(Lookup.join(long)) \(long.count == 1 ? "has a long label" : "have long labels") and \(long.count == 1 ? "prints" : "print") smaller.",
-                        systemImage: "textformat.size.smaller")
+                        systemImage: "info.circle")
                 }
             }
             let unnamed = sheet.unnamedCodes
@@ -86,6 +86,7 @@ private struct LabelsContent: View {
                         .pickerStyle(.segmented)
                     }
                     RowStepper(row: $row, count: max(1, panel.rowCount))
+                        .listRowSeparator(.hidden)
                     let strips = sheet.strips(inPanel: panel.id, row: row)
                     if strips.allSatisfy({ $0.cells.isEmpty }) {
                         Text("Nothing in this row yet.").foregroundStyle(.secondary)

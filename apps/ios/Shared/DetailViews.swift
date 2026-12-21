@@ -41,7 +41,7 @@ struct PortDetailView: View {
                     DetailHeader(
                         badge: CodeBadge(port: n, size: .large),
                         title: index.title(ofPort: n, cabinetID: cabinetID),
-                        subtitle: port?.deviceText ?? "Not in use"
+                        subtitle: port?.deviceText ?? "Spare"
                     )
                     Callout(text: callout(port))
                     if let cabinet = index.cabinet(id: cabinetID) {
@@ -65,7 +65,7 @@ struct PortDetailView: View {
     }
 
     private func callout(_ port: Port?) -> String {
-        guard let port else { return "Spare. Nothing is recorded for this port." }
+        guard let port else { return "Nothing is recorded for this port." }
         if port.poe {
             return
                 "Powered over the cable (PoE). Unplugging port \(port.n) switches the \(port.deviceText.lowercased()) off."

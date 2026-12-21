@@ -103,6 +103,6 @@ struct PortTile: View {
             }
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n), free")
+            .accessibilityLabel(inUse ? "Port \(n), in use" : "Port \(n), nothing plugged in")
     }
 }

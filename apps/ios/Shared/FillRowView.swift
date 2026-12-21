@@ -39,16 +39,7 @@ struct FillRowView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(Position.stepper(row, of: panel.rowCount)).font(.fio(.headline, .semibold))
                         Spacer()
-                        if free > 0 {
-                            Text(
-                                "\(plural(free, "slot")) left"
-                            )
-                            .font(.fio(.footnote))
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                            .transition(.opacity)
-                        } else {
+                        if free == 0 {
                             DoneNote(text: "Row \(row) is full", celebrates: justFilled)
                                 .font(.fio(.footnote, .medium))
                                 .foregroundStyle(.secondary)
@@ -83,7 +74,7 @@ struct FillRowView: View {
                     )
                 }
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                     ForEach(palette(panel), id: \.self) { type in
                         PaletteTile(type: type) { add(type, fill) }
                             .disabled(!fill.canAdd(type, row: row))

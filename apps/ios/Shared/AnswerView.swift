@@ -42,7 +42,8 @@ struct AnswerView: View {
             } else {
                 ThingList(
                     title: thingIDs.isEmpty ? "Turns off" : "Also turns off",
-                    things: sw.things.filter { !thingIDs.contains($0.id) }, index: index)
+                    things: sw.things.filter { !thingIDs.contains($0.id) },
+                    roomID: sw.things.first { thingIDs.contains($0.id) }?.roomId, index: index)
             }
             SafetyNote()
             DidNotWork(sw: sw, panel: panel, index: index)
@@ -74,6 +75,7 @@ struct AnswerView: View {
 private struct ThingList: View {
     let title: String
     let things: [Thing]
+    let roomID: String?
     let index: SiteIndex
 
     var body: some View {
@@ -86,7 +88,7 @@ private struct ThingList: View {
                     HStack {
                         Text(thing.name)
                         Spacer()
-                        if let room = index.roomName(thing.roomId) {
+                        if thing.roomId != roomID, let room = index.roomName(thing.roomId) {
                             Text(room).foregroundStyle(.secondary)
                         }
                     }
@@ -155,9 +157,9 @@ private struct DidNotWork: View {
                             Text(
                                 "If \(sw.code) is up, look at \(upstream.code), \(Position.nextTo(upstream, from: sw, in: panel))."
                             )
-                            if let rcd { ResetSteps(code: rcd.code) }
                         }
                     }
+                    if let rcd { ResetSteps(code: rcd.code) }
                     if let main {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Still has power?").font(.fio(.body, .semibold))
