@@ -51,6 +51,7 @@ Production runs at https://fio.luca-felix.com: the Worker `fio` on Cloudflare, s
 - Previews upload to a separate Worker, `fio-preview`, so a production deploy never inherits a preview's secrets. `FIO_DEPLOY_TARGET=preview` switches `cloudflare.config.ts` to it: its own queue (`fio-email-preview`, no consumer, so previews never send email) and bucket (`fio-preview-backups`), and no cron.
 - Each preview version carries its own secrets: the Neon branch URL, a fresh `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` set to `https://pr-<N>-fio-preview.<subdomain>.workers.dev` (so sign-in and passkeys work there) and email and password sign-up on.
 - Repository settings → Secrets and variables → Actions: secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `NEON_API_KEY`, variable `NEON_PROJECT_ID`.
+- Landing page: with the repository variable `LANDING_HOST` set (for example `fio.luca-felix.com`), the build serves the landing page at `/` on that host and sends every app path to `app.<LANDING_HOST>`, which then needs its own custom hostname and route, and `BETTER_AUTH_URL` pointing at it. Unset, the landing page is at `/landing` and `/` is the app. Locally: `VITE_LANDING_HOST=localhost:3000 pnpm dev`, then the app is at http://app.localhost:3000.
 - Routes and the custom hostname are managed in Cloudflare, not in the config; `cf deploy` leaves routes it does not declare in place.
 
 ## Database

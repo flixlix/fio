@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as LandingRouteImport } from './routes/landing'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as EditIndexRouteImport } from './routes/edit/index'
 import { Route as EditSiteIdRouteImport } from './routes/edit/$siteId'
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -110,6 +116,7 @@ const SSiteIdRRoomRoute = SSiteIdRRoomRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/landing': typeof LandingRoute
   '/sign-in': typeof SignInRoute
   '/edit/$siteId': typeof EditSiteIdRoute
   '/s/$siteId': typeof SSiteIdRouteWithChildren
@@ -128,6 +135,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/landing': typeof LandingRoute
   '/sign-in': typeof SignInRoute
   '/edit/$siteId': typeof EditSiteIdRoute
   '/setup/$siteId': typeof SetupSiteIdRoute
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/landing': typeof LandingRoute
   '/sign-in': typeof SignInRoute
   '/edit/$siteId': typeof EditSiteIdRoute
   '/s/$siteId': typeof SSiteIdRouteWithChildren
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/landing'
     | '/sign-in'
     | '/edit/$siteId'
     | '/s/$siteId'
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/landing'
     | '/sign-in'
     | '/edit/$siteId'
     | '/setup/$siteId'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/landing'
     | '/sign-in'
     | '/edit/$siteId'
     | '/s/$siteId'
@@ -220,6 +232,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  LandingRoute: typeof LandingRoute
   SignInRoute: typeof SignInRoute
   EditSiteIdRoute: typeof EditSiteIdRoute
   SSiteIdRoute: typeof SSiteIdRouteWithChildren
@@ -242,6 +255,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -373,6 +393,7 @@ const SSiteIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  LandingRoute: LandingRoute,
   SignInRoute: SignInRoute,
   EditSiteIdRoute: EditSiteIdRoute,
   SSiteIdRoute: SSiteIdRouteWithChildren,
