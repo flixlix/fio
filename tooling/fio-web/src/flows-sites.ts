@@ -10,6 +10,14 @@ async function openMenu(page: Page, name: string) {
   await page.getByRole("menu").waitFor()
 }
 
+async function rightClickRow(page: Page, name: string) {
+  await page
+    .getByRole("link", { name: new RegExp(name, "u") })
+    .first()
+    .click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Open site" }).waitFor()
+}
+
 export const siteFlows: readonly Flow[] = [
   {
     name: "manage-sites",
@@ -17,6 +25,10 @@ export const siteFlows: readonly Flow[] = [
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit("/")
+      await rightClickRow(page, seedName)
+      await capture("site-context-menu")
+      await page.keyboard.press("Escape")
+      await page.getByRole("menu").waitFor({ state: "hidden" })
       await openMenu(page, seedName)
       await capture("site-menu")
       await page.getByRole("menuitem", { name: "Rename" }).click()

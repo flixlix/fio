@@ -6,6 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuContextTrigger,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -14,7 +15,7 @@ import {
 import { toast } from "@workspace/ui/components/toast"
 import {
   RiDeleteBinLine,
-  RiEditLine,
+  RiExternalLinkLine,
   RiLogoutBoxRLine,
   RiMore2Line,
   RiPencilLine,
@@ -32,29 +33,42 @@ function SiteMenu({
   site,
   access,
   onPick,
+  children,
 }: {
   site: Pick<SiteSummary, "id" | "name">
   access: SiteAccess
   onPick: (dialog: Dialog) => void
+  children: React.ReactNode
 }) {
   const navigate = useNavigate()
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={(props) => (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Manage ${site.name}`}
-            className="size-11 shrink-0 rounded-full"
-            {...props}
-          >
-            <RiMore2Line />
-          </Button>
-        )}
-      />
+      <DropdownMenuContextTrigger className="flex items-center pr-2">
+        {children}
+        <DropdownMenuTrigger
+          render={(props) => (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Manage ${site.name}`}
+              className="size-11 shrink-0 rounded-full"
+              {...props}
+            >
+              <RiMore2Line />
+            </Button>
+          )}
+        />
+      </DropdownMenuContextTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuGroup>
+          <DropdownMenuItem
+            onSelect={() => {
+              void navigate({ to: "/s/$siteId", params: { siteId: site.id } })
+            }}
+          >
+            <RiExternalLinkLine />
+            Open site
+          </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
               onPick("rename")
@@ -62,17 +76,6 @@ function SiteMenu({
           >
             <RiPencilLine />
             Rename
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              void navigate({
-                to: "/edit/$siteId",
-                params: { siteId: site.id },
-              })
-            }}
-          >
-            <RiEditLine />
-            Edit site
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -93,9 +96,11 @@ function SiteMenu({
 export function SiteActionsMenu({
   site,
   onChanged,
+  children,
 }: {
   site: Pick<SiteSummary, "id" | "name" | "role">
   onChanged: () => Promise<void>
+  children: React.ReactNode
 }) {
   const [dialog, setDialog] = React.useState<Dialog>(null)
   const access: SiteAccess = canDeleteSite(site) ? "delete" : "leave"
@@ -118,7 +123,9 @@ export function SiteActionsMenu({
   }
   return (
     <>
-      <SiteMenu site={site} access={access} onPick={setDialog} />
+      <SiteMenu site={site} access={access} onPick={setDialog}>
+        {children}
+      </SiteMenu>
       <RenameDialog
         open={dialog === "rename"}
         onOpenChange={close}

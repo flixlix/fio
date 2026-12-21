@@ -16,53 +16,59 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
   const router = useRouter()
   const params = useMemo(() => ({ siteId: site.id }), [site.id])
   const mapped = mappedLine(site.stats)
+  const link = (
+    <Link
+      to="/s/$siteId"
+      params={params}
+      className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-4 pl-4 outline-none focus-visible:bg-muted"
+    >
+      <span
+        aria-hidden
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-foreground/80"
+      >
+        {site.name.slice(0, 1)}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex items-center gap-2">
+          <span className="truncate font-medium">{site.name}</span>
+          {site.demo && (
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground/80">
+              Demo
+            </span>
+          )}
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {mapped === "" ? "" : `${mapped} · `}
+          {editedAgo(site.updatedAt)}
+        </span>
+      </span>
+      {site.demo && (
+        <RiArrowRightSLine
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
+        />
+      )}
+    </Link>
+  )
   return (
     <li
       className={cn(
         RISE,
         riseDelay(FIRST_ROW + index),
-        "flex items-center border-b pr-2 last:border-b-0"
+        "border-b transition-colors last:border-b-0 hover:bg-muted/60 has-data-open:bg-muted/60"
       )}
     >
-      <Link
-        to="/s/$siteId"
-        params={params}
-        className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-2 pl-4 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted"
-      >
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-foreground/80"
-        >
-          {site.name.slice(0, 1)}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex items-center gap-2">
-            <span className="truncate font-medium">{site.name}</span>
-            {site.demo && (
-              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground/80">
-                Demo
-              </span>
-            )}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {mapped === "" ? "" : `${mapped} · `}
-            {editedAgo(site.updatedAt)}
-          </span>
-        </span>
-        {site.demo && (
-          <RiArrowRightSLine
-            aria-hidden
-            className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
-          />
-        )}
-      </Link>
-      {!site.demo && (
+      {site.demo ? (
+        link
+      ) : (
         <SiteActionsMenu
           site={site}
           onChanged={async () => {
             await router.invalidate()
           }}
-        />
+        >
+          {link}
+        </SiteActionsMenu>
       )}
     </li>
   )
