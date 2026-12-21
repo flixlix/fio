@@ -11,7 +11,7 @@ import {
   SidebarMenu,
 } from "@workspace/ui/components/sidebar-menu"
 
-import { BrandGlyph } from "@/components/brand-mark"
+import { BrandGlyph, BrandWordmark } from "@/components/brand-mark"
 import type { Tab } from "@/components/editor/edit-page-tabs"
 import { editOrder } from "@/components/site-sidebar/items"
 import { EditItem, NavItem, ViewItem } from "@/components/site-sidebar/links"
@@ -31,10 +31,8 @@ function SidebarBrand({ siteName }: { siteName: string }) {
         >
           <BrandGlyph className="size-6" />
         </Link>
-        <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-          <span className="font-heading text-sm leading-tight font-semibold">
-            fio
-          </span>
+        <div className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
+          <BrandWordmark className="h-3.5 w-auto self-start" />
           <span className="truncate text-xs text-sidebar-foreground/70">
             {siteName}
           </span>

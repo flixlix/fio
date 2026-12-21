@@ -1,4 +1,4 @@
-import { colors, lockup, tones, wireBody } from "./mark.ts"
+import { colors, filledLogo, paths, unlitOpacity } from "./mark.ts"
 
 export const ogSize = { width: 1200, height: 630 }
 
@@ -12,7 +12,7 @@ export type SiteOgInput = {
 const layout = {
   margin: 80,
   logo: { y: 72, height: 56 },
-  mark: { x: 770, y: 104, scale: 7.5, ink: "#e9e9e9" },
+  mark: { x: 820, y: 96, scale: 3.4, ink: "#e3edf3" },
   muted: "#525252",
   font: `font-family="Geist, sans-serif"`,
   headline: { size: 76, tracking: -2.5, first: 300, second: 386, tagline: 460 },
@@ -74,12 +74,14 @@ const frame = (content: string) => {
   const { width, height } = ogSize
   const { mark, logo, margin } = layout
   const logoSvg = embed({
-    svg: lockup(tones.light),
+    svg: filledLogo(colors.primary, "og-tile"),
     x: margin,
     y: logo.y,
     height: logo.height,
   })
-  const markSvg = wireBody({ ink: mark.ink, accent: colors.copper })
+  const markSvg =
+    `<g transform="translate(-40 -29)"><path fill="${mark.ink}" fill-opacity="${unlitOpacity.plain}" d="${paths.unlit}"/>` +
+    `<path fill="${mark.ink}" d="${paths.live}"/></g>`
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect width="${width}" height="${height}" fill="${colors.paper}"/>`,

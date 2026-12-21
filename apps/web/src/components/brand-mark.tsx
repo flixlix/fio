@@ -1,42 +1,33 @@
+import { useId } from "react"
+
 import {
-  cuts,
-  lockupGeometry,
-  markViewBox,
-  wireShapes,
-  wordmarkPaths,
+  colors,
+  lockups,
+  paths,
+  tileRadius,
+  tileSize,
+  unlitOpacity,
+  wordmarkViewBox,
 } from "@workspace/brand/mark"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-const GEOMETRY = lockupGeometry()
-const WIRE = wireShapes()
-const WORD = wordmarkPaths
-const MARK_BOX = markViewBox(cuts.regular)
-const MARK_VIEW_BOX = `${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.size} ${MARK_BOX.size}`
-
-function Wire() {
+function Tile() {
+  const clip = useId()
   return (
     <>
-      <path
-        d={WIRE.path}
-        stroke="currentColor"
-        strokeWidth={WIRE.stroke}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle
-        cx={WIRE.ring.cx}
-        cy={WIRE.ring.cy}
-        r={WIRE.ring.r}
-        stroke="currentColor"
-        strokeWidth={WIRE.stroke}
-      />
-      <circle
-        cx={WIRE.dot.cx}
-        cy={WIRE.dot.cy}
-        r={WIRE.dot.r}
-        className="fill-brand-accent"
-      />
+      <clipPath id={clip}>
+        <rect width={tileSize} height={tileSize} rx={tileRadius} />
+      </clipPath>
+      <g clipPath={`url(#${clip})`}>
+        <rect width={tileSize} height={tileSize} fill={colors.primary} />
+        <path
+          fill="#fff"
+          fillOpacity={unlitOpacity.onPrimary}
+          d={paths.tileUnlit}
+        />
+        <path fill="#fff" d={paths.tileLive} />
+      </g>
     </>
   )
 }
@@ -45,11 +36,23 @@ export function BrandGlyph({ className = "" }: { className?: string }) {
   return (
     <svg
       aria-hidden
-      viewBox={MARK_VIEW_BOX}
-      fill="none"
-      className={cn("text-foreground", className)}
+      viewBox={`0 0 ${tileSize} ${tileSize}`}
+      className={className}
     >
-      <Wire />
+      <Tile />
+    </svg>
+  )
+}
+
+export function BrandWordmark({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      role="img"
+      aria-label="fio"
+      viewBox={wordmarkViewBox}
+      className={cn("text-primary", className)}
+    >
+      <path fill="currentColor" d={paths.word} />
     </svg>
   )
 }
@@ -61,27 +64,19 @@ export function BrandMark({
   alt: string
   className?: string
 }) {
-  const g = GEOMETRY
   return (
     <svg
       role="img"
       aria-label={alt}
-      viewBox={`0 ${g.top} ${g.width} ${g.height}`}
-      fill="none"
-      className={cn("text-foreground", className)}
+      viewBox={lockups.filled.viewBox}
+      className={cn("text-primary", className)}
     >
-      <g transform={`translate(${g.markX} ${g.markY}) scale(${g.markScale})`}>
-        <Wire />
-      </g>
-      <g transform={`translate(${g.wordX} 0)`}>
-        <path fill="currentColor" d={`${WORD.f}${WORD.i}${WORD.o}`} />
-        <circle
-          cx={WORD.dot.cx}
-          cy={WORD.dot.cy}
-          r={WORD.dot.r}
-          className="fill-brand-accent"
-        />
-      </g>
+      <Tile />
+      <path
+        fill="currentColor"
+        transform={lockups.filled.word}
+        d={paths.word}
+      />
     </svg>
   )
 }

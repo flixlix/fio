@@ -15,7 +15,9 @@
   "exports": {
     "./mark": "./src/mark.ts",
     "./og": "./src/og.ts",
-    "./svg/*": "./svg/*",
-    "./ios/*": "./ios/*"
+    "./logo/*": "./logo/*",
+    "./mark/*": "./mark/*",
+    "./mono/*": "./mono/*",
+    "./wordmark/*": "./wordmark/*"
   }
 }
