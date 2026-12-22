@@ -106,9 +106,9 @@ struct FlipView: View {
                 PrimaryButton("Yes, it’s off") { yes(ref, sw) }
                 SecondaryButton("No, still on", action: no)
                 SecondaryButton("Much more went off") { big = ref }
+                    .modifier(BigSwitchDialog(ref: $big) { outcome = .bigSwitch($0) })
             }
         }
-        .modifier(BigSwitchDialog(ref: $big) { outcome = .bigSwitch($0) })
         .onAppear {
             if order.isEmpty {
                 order = editor.progress.flipOrder(hunch: hunch)

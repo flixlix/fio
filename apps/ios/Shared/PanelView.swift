@@ -36,13 +36,15 @@ private struct BoxPicker: View {
     let site: Site
     @Binding var selection: String
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         let picker = Picker("Panel", selection: $selection) {
             ForEach(site.panels) { Text($0.name).tag($0.id) }
             ForEach(site.cabinets) { Text($0.name).tag($0.id) }
         }
         Section {
-            if site.panels.count + site.cabinets.count > 3 {
+            if site.panels.count + site.cabinets.count > 3 || typeSize.isAccessibilitySize {
                 picker
             } else {
                 picker

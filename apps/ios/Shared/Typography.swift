@@ -110,9 +110,11 @@ enum FioAppearance {
         UINavigationBar.appearance().scrollEdgeAppearance = navigation
         UINavigationBar.appearance().compactAppearance = navigation
 
+        let tabFont = UIFont(name: FioWeight.medium.postScriptName(mono: false), size: 11)
+        let tabLabel = [NSAttributedString.Key.font: tabFont ?? .systemFont(ofSize: 11, weight: .medium)]
         let tabItem = UITabBarItemAppearance()
-        tabItem.normal.titleTextAttributes = [.font: UIFont.fio(.caption2, .medium)]
-        tabItem.selected.titleTextAttributes = [.font: UIFont.fio(.caption2, .medium)]
+        tabItem.normal.titleTextAttributes = tabLabel
+        tabItem.selected.titleTextAttributes = tabLabel
         let tabBar = UITabBarAppearance()
         tabBar.configureWithDefaultBackground()
         tabBar.stackedLayoutAppearance = tabItem

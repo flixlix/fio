@@ -111,6 +111,7 @@ struct WalkView: View {
 
             if things.isEmpty {
                 Button("Much more went off") { big = ref }
+                    .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
             }
 
             PendingSection(ref: ref)
@@ -142,7 +143,6 @@ struct WalkView: View {
             Button("No, add another") { addNew() }
             Button("Cancel", role: .cancel) {}
         }
-        .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
         .sheet(isPresented: $choosingRoom) {
             RoomPicker(
                 site: editor.site,

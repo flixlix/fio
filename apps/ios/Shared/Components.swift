@@ -199,11 +199,17 @@ struct ThingLabel: View {
     let name: String
     let symbol: String
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        Label {
+        if typeSize.isAccessibilitySize {
             Text(name)
-        } icon: {
-            Image(systemName: symbol).foregroundStyle(.secondary)
+        } else {
+            Label {
+                Text(name)
+            } icon: {
+                Image(systemName: symbol).foregroundStyle(.secondary)
+            }
         }
     }
 }

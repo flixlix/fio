@@ -88,9 +88,11 @@ struct RowStrip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var width: CGFloat = 0
     @State private var taps = 0
-    private let minimumSlot: CGFloat = 24
+    @ScaledMetric(relativeTo: .subheadline) private var minimumSlot: CGFloat = 24
+    @ScaledMetric(relativeTo: .subheadline) private var textScale: CGFloat = 1
     private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
+    private var tileHeight: CGFloat { height * max(1, textScale * 0.75) }
     private var switches: [Switch] { panel.switches.filter { $0.row == row } }
     private var used: Int { switches.reduce(0) { $0 + max(1, $1.slots) } }
     private var free: Int { max(0, panel.slotsPerRow - used) }
@@ -107,7 +109,7 @@ struct RowStrip: View {
                 DINRailLayout(columns: columns, spacing: 0) {
                     ForEach(switches) { sw in
                         tile(sw)
-                            .frame(height: height)
+                            .frame(height: tileHeight)
                             .overlay(alignment: .trailing) {
                                 if sw.id != switches.last?.id || showsFree {
                                     Rectangle().fill(Color(.separator)).frame(width: 0.5)
@@ -119,18 +121,18 @@ struct RowStrip: View {
                     }
                     if showsFree {
                         FreeSlots(slots: free)
-                            .frame(height: height)
+                            .frame(height: tileHeight)
                             .layoutValue(key: SwitchSlots.self, value: free)
                     }
                 }
-                .frame(width: contentWidth, height: height)
+                .frame(width: contentWidth, height: tileHeight)
             }
             .scrollDisabled(contentWidth <= width + 1)
             .onAppear { reveal(proxy) }
             .onChange(of: focus) { reveal(proxy) }
             .onChange(of: row) { reveal(proxy) }
         }
-        .frame(height: height)
+        .frame(height: tileHeight)
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
         } action: {
