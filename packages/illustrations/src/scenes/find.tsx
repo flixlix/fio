@@ -66,13 +66,13 @@ export function FindScene() {
         width={124}
         height={146}
         rx={12}
-        className="art-cover art-shut"
+        className="art-body art-shut"
       />
       <g className="art-door">
         <g className="art-lift">
           <path
             d="M300 36 352 24a5 5 0 0 1 6 5V189a5 5 0 0 1 -6 5L300 182Z"
-            className="art-cover"
+            className="art-body"
           />
         </g>
         <rect
