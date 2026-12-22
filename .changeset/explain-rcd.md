@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-The RCD is explained as the one with the test button wherever you first meet it.
+Help now says how to spot the RCD on your panel.
