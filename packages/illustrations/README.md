@@ -27,3 +27,7 @@ src/
 ```
 
 Use a part before drawing a new one.
+
+## iOS
+
+`pnpm --filter @workspace/illustrations generate` renders the intro drawings as layers into the app's asset catalog. `scripts/layers.ts` lists them and `apps/ios/Shared/IntroArt.swift` moves them. Set `FIO_WEB_CHROMIUM` to a Chrome if Playwright has none.

@@ -54,7 +54,7 @@ The phone never shows the whole panel: one row at a time, the position in words 
 
 ## Setup and mapping
 
-A site with no panels opens setup. The very first one starts with a three-step intro (find your panel, show fio what's inside, switch off and see what goes dark) that ends with "I'm at my panel". The Panel menu opens mapping again and adds another panel; Sites starts a new site. The flows run in one full-screen `NavigationStack` (`Shared/FlowView.swift`), edit through `SiteEditor` and never show the whole panel, only one row at a time.
+A site with no panels opens setup. The very first one starts with a three-step intro (find your panel, show fio what's inside, switch off and see what goes dark) that ends with "I'm at my panel". Its drawings are generated from `packages/illustrations`. The Panel menu opens mapping again and adds another panel; Sites starts a new site. The flows run in one full-screen `NavigationStack` (`Shared/FlowView.swift`), edit through `SiteEditor` and never show the whole panel, only one row at a time.
 
 - **Setup** (about 2 minutes): the site's name, rows and slots per row, then each row left to right from a palette (Breaker, RCD, Main switch, Other). Codes are the panel letter plus a counting number (A1, A2…; the second panel is B) and widths come from the type. Mapping the whole panel then asks for rooms, from a search field that also takes free text; looking for one thing doesn't. There's one floor by default.
 - **Pick a way**, which can be switched any time:
