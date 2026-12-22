@@ -112,6 +112,15 @@ struct SiteContent<Content: View>: View {
         } else if let error = model.loadError {
             ContentUnavailableView(
                 "Couldn't load this site", systemImage: "exclamationmark.triangle", description: Text(error))
+        } else if model.hasStarted, model.sites.isEmpty {
+            ContentUnavailableView {
+                Label("Nothing here yet", systemImage: "house")
+            } actions: {
+                if !model.usesSingleStack {
+                    Button("Set up your panel") { model.flow = .setup(nil) }
+                        .buttonStyle(.borderedProminent)
+                }
+            }
         } else {
             ProgressView()
         }

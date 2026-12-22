@@ -67,6 +67,7 @@ final class AppModel {
     var index: SiteIndex?
     var loadError: String?
     var isLoading = false
+    var hasStarted = false
 
     var tab: AppTab = .find
     var findPath: [Route] = []
@@ -88,6 +89,7 @@ final class AppModel {
 
     func start() async {
         guard sites.isEmpty else { return }
+        defer { hasStarted = true }
         do {
             sites = try await repository.list()
             if sites.isEmpty, !usesSingleStack { flow = .setup(nil) }

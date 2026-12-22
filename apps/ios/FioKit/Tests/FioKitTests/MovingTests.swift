@@ -51,7 +51,7 @@ struct MovingTests {
     }
 
     @Test func arrivingClearsALabelThatWouldHideTheThing() throws {
-        for (label, expected) in [("Spare", ""), ("kettle", ""), ("Counter", "Counter")] {
+        for (label, expected) in [("Spare", ""), ("Nothing found", ""), ("kettle", ""), ("Counter", "Counter")] {
             var before = home()
             before.panels[0].switches[0].label = label
             let moved = try before.applying(before.opsToMove(thingID: "thing_dishwasher", to: f1))
@@ -61,15 +61,24 @@ struct MovingTests {
         }
     }
 
-    @Test func onlyAnEmptyUnlabelledSwitchBecomesSpare() throws {
+    @Test func onlyAnEmptyUnlabelledSwitchIsNothingFound() throws {
         let before = home()
-        #expect(before.opsToMarkSpare(f2).isEmpty)
-        let after = try before.applying(before.opsToMarkSpare(g1))
-        #expect(after.sw(g1)?.isSpare == true)
-        #expect(after.opsToMarkSpare(g1).isEmpty)
-        let back = try after.applying(after.opsToUnmarkSpare(g1))
+        #expect(before.opsToMarkNothingFound(f2).isEmpty)
+        let after = try before.applying(before.opsToMarkNothingFound(g1))
+        #expect(after.sw(g1)?.isNothingFound == true)
+        #expect(after.opsToMarkNothingFound(g1).isEmpty)
+        let back = try after.applying(after.opsToCheckAgain(g1))
         #expect(back.sw(g1)?.label.isEmpty == true)
-        #expect(back.opsToUnmarkSpare(f2).isEmpty)
+        #expect(back.opsToCheckAgain(f2).isEmpty)
+    }
+
+    @Test func findsTheRoomInAName() {
+        var home = home()
+        home.floors[0].rooms = ["Hall", "Room", "Living room"].map { Room(id: "room_\(FioText.slug($0))", name: $0) }
+        #expect(home.roomNamed(in: "hall light")?.name == "Hall")
+        #expect(home.roomNamed(in: "Living room lamp")?.name == "Living room")
+        #expect(home.roomNamed(in: "Challenge lamp") == nil)
+        #expect(home.roomNamed(in: "") == nil)
     }
 
     @Test func removingClearsTheLabelToo() throws {

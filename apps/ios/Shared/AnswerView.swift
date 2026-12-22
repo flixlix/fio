@@ -6,7 +6,6 @@ struct AnswerView: View {
     var thingIDs: [String] = []
 
     @Environment(AppModel.self) private var model
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         SiteContent { index in
@@ -58,7 +57,7 @@ struct AnswerView: View {
             }
             SafetyNote()
             AnswerHelp(sw: sw, panel: panel, thingIDs: thingIDs, index: index) { topic in
-                withAnimation { proxy.scrollTo(topic, anchor: typeSize.isAccessibilitySize ? .top : .bottom) }
+                withAnimation { proxy.scrollTo(topic.anchor, anchor: .top) }
             }
             .id(sw.id)
         case .rcd:
@@ -133,13 +132,20 @@ private struct NothingOnSwitch: View {
     let panelID: String
     let siteID: SiteID
 
+    private var isEmpty: Bool { sw.isSpare || sw.isNothingFound }
+
+    private var note: String {
+        if sw.isNothingFound { return "Tried it. Nothing seemed to go off." }
+        return sw.isSpare ? "Nothing is on it." : "Nothing recorded on it yet."
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(sw.isSpare ? "Nothing went dark when it was tried." : "Nothing recorded on it yet.")
+            Text(note)
                 .foregroundStyle(.secondary)
             if !model.usesSingleStack {
-                Button(sw.isSpare ? "Not a spare, check it later" : "Find out what it feeds") {
-                    if sw.isSpare {
+                Button(isEmpty ? "Check it again later" : "Find out what it feeds") {
+                    if isEmpty {
                         Task { await model.checkLater(SwitchRef(panelId: panelID, switchId: sw.id)) }
                     } else {
                         model.flow = .mapping(siteID)

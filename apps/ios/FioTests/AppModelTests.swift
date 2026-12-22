@@ -105,8 +105,10 @@ import Testing
 
     @Test func noSitesOpensSetupForANewOne() async {
         let m = AppModel(repository: InMemorySiteRepository([]), defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        #expect(!m.hasStarted)
         await m.start()
         #expect(m.flow == .setup(nil))
+        #expect(m.hasStarted)
     }
 
     @Test func clipNeverOpensSetup() async {

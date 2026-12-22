@@ -17,7 +17,7 @@ extension AppModel {
     }
 
     func checkLater(_ ref: SwitchRef) async {
-        guard let site = index?.site, let changed = try? site.applying(site.opsToUnmarkSpare(ref)),
+        guard let site = index?.site, let changed = try? site.applying(site.opsToCheckAgain(ref)),
             await store(changed) != nil
         else { return }
         var state = mappingState(for: site.id)

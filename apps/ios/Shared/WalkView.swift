@@ -23,7 +23,8 @@ struct WalkView: View {
     private var sw: Switch? { editor.site.sw(ref) }
     private var code: String { sw?.code ?? "" }
     private var nextCode: String? {
-        editor.progress.nextSwitch(preferring: ref.panelId, skipping: navigator.skipped, besides: ref.switchId)
+        if case .flip = navigator.path.dropLast().last { return nil }
+        return editor.progress.nextSwitch(preferring: ref.panelId, skipping: navigator.skipped, besides: ref.switchId)
             .flatMap { editor.site.sw($0)?.code }
     }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -72,6 +73,8 @@ struct WalkView: View {
             } footer: {
                 if !trimmed.isEmpty, kind == nil, pendingMatch == nil {
                     Text("Is it a socket, a light or an appliance?")
+                } else if trimmed.isEmpty, nameFocused, let last = things.last {
+                    Text("\(last.name) added.")
                 }
             }
 
@@ -115,7 +118,10 @@ struct WalkView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
-        .flowBottomBar(hidden: nameFocused) {
+        .onChange(of: name) {
+            if let room = editor.site.roomNamed(in: name) { navigator.lastRoomID = room.id }
+        }
+        .flowBottomBar(hidden: !trimmed.isEmpty || (nameFocused && things.isEmpty)) {
             PrimaryButton(things.isEmpty ? "Nothing went dark" : nextCode.map { "Next: \($0)" } ?? "Done") {
                 editor.markChecked(ref)
                 navigator.pop()
@@ -197,6 +203,7 @@ struct WalkView: View {
 
     private func finishAdding() {
         name = ""
-        nameFocused = false
+        kind = nil
+        nameFocused = true
     }
 }

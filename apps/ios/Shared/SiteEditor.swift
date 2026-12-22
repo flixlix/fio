@@ -103,8 +103,8 @@ final class SiteEditor {
 
     func markChecked(_ ref: SwitchRef) {
         updateMapping { state in _ = state.checked.insert(ref.switchId) }
-        let spare = site.opsToMarkSpare(ref)
-        if !spare.isEmpty { perform(spare) }
+        let label = site.opsToMarkNothingFound(ref)
+        if !label.isEmpty { perform(label) }
     }
 
     func state(of sw: Switch) -> SwitchState {
@@ -139,6 +139,7 @@ enum FlowStep: Hashable {
 final class FlowNavigator {
     var path: [FlowStep] = []
     var lastRoomID: String?
+    var introDone = false
     private(set) var skipped: [String] = []
 
     func skip(_ ref: SwitchRef) {

@@ -41,7 +41,7 @@ The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm 
 
 ## Screens
 
-The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right"), and the answer before anything else.
+The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right", counted from the left while the row has free slots), and the answer before anything else.
 
 - **Find** opens on search, "The power is out" (which switch to look at and what to do) and the list of rooms. Tap a room, then a thing.
 - **Answer**, the same page for every switch: its code, where it sits, its row, and what else it turns off. "… still has power" names other switches to try, nearest in the same room first, and moves the thing once you know which switch it was. "… has no power" goes from the switch to the RCD upstream, with the reset steps. A label is cleared when it only named the thing that leaves, or would hide the one that arrives. An RCD's page shows the reset steps and what it turns off.
@@ -58,7 +58,7 @@ A site with no panels opens setup. The very first one starts with a three-step i
 
 - **Setup** (about 2 minutes): the site's name, rows and slots per row, then each row left to right from a palette (Breaker, RCD, Main switch, Other). Codes are the panel letter plus a counting number (A1, A2…; the second panel is B) and widths come from the type. Mapping the whole panel then asks for rooms, from a search field that also takes free text; looking for one thing doesn't. There's one floor by default.
 - **Pick a way**, which can be switched any time:
-  - **Start at the panel**: fio picks the next switch that isn't mapped (breakers only) and says where it is in words. Switch it off, then add what went dead. Things named before can be added with one tap; a thing already on another switch is moved only after asking. A switch that turned nothing off is labelled "Spare"; one you're not sure about can be skipped and comes back last. "Much more went off" marks the switch as the main switch or an RCD.
+  - **Start at the panel**: fio picks the next switch that isn't mapped (breakers only) and says where it is in words. Switch it off, then add what went dead. Things named before can be added with one tap; a thing already on another switch is moved only after asking. A switch that turned nothing off is labelled "Nothing found" and can be checked again later; one you're not sure about can be skipped and comes back last. "Much more went off" marks the switch as the main switch or an RCD.
   - **Start at a socket or light**: name the thing, pick Socket, Light or Appliance, optionally a room and a hunch. fio then asks you to flip one switch at a time: the hunch first, then switches that aren't mapped, then mapped ones, then the main switch and RCDs.
 - **What's left**: switches not checked yet, switches with nothing attached and named things without a switch, each with a hint and an action.
 

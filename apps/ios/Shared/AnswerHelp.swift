@@ -5,6 +5,8 @@ struct AnswerHelp: View {
     enum Topic: CaseIterable {
         case stillOn
         case dead
+
+        var anchor: String { "help-\(self)" }
     }
 
     let sw: Switch
@@ -37,7 +39,7 @@ struct AnswerHelp: View {
                             .transition(.opacity)
                     }
                 }
-                .id(topic)
+                .id(topic.anchor)
             }
             Divider()
         }
@@ -112,6 +114,7 @@ struct AnswerHelp: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Is \(sw.code) down? Unplug what you used last, then push it all the way up.")
             if let rcd {
+                Text("If \(rcd.code) drops too, leave \(sw.code) off.")
                 Text("Is \(sw.code) up? Then look at \(rcd.code), \(place(rcd)).")
                 ResetSteps(sw: rcd, protected: index.breakers(protectedBy: rcd))
             } else if let main {
