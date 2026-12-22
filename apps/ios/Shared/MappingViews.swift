@@ -30,11 +30,12 @@ struct NextSwitchView: View {
     @State private var usedRequest = false
     @State private var panelID: String?
     @State private var picking = false
+    @State private var previous: SwitchRef?
 
     private var target: SwitchRef? {
         if let picked { return picked }
         if let requested, !usedRequest { return requested }
-        return editor.progress.nextSwitch(preferring: panelID)
+        return editor.progress.nextSwitch(preferring: panelID, skipping: navigator.skipped)
     }
 
     var body: some View {
@@ -49,17 +50,18 @@ struct NextSwitchView: View {
             VStack(alignment: .leading, spacing: 20) {
                 ProgressHeader(
                     title: "\(mapped) of \(total) switches mapped",
-                    detail: total == mapped ? "All done" : "\(total - mapped) to go",
                     value: Double(mapped) / Double(max(1, total))
                 )
                 if let finishedPanel, let panel {
                     DoneCard(
-                        title: "\(finishedPanel.name) is done",
-                        text: "Next is \(panel.name). Go to that panel and keep going.")
+                        title: progress.mappedCount(in: finishedPanel) == progress.totalCount(in: finishedPanel)
+                            ? "\(finishedPanel.name) is done" : "Next panel",
+                        text: "Go to \(panel.name) and keep going.")
                 } else if let panel, let sw {
+                    if let previous, previous != ref, let code = editor.site.sw(previous)?.code {
+                        BackOn(code: code)
+                    }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Next up").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(
-                            .uppercase)
                         Text("Switch off \(sw.code)").fioHeading(.largeTitle)
                         Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
                     }
@@ -69,8 +71,10 @@ struct NextSwitchView: View {
                         state: { $0.id == sw.id ? .off : editor.state(of: $0) },
                         focus: sw.id
                     )
-                    StepCard(steps: ["Flip \(sw.code) down", "Walk around and note what went dead"])
+                    Text("Then walk around and see what went dark.").font(.fio(.body))
+                    if mapped == 0, previous == nil { SaveWorkNote() }
                 } else {
+                    if let previous, let code = editor.site.sw(previous)?.code { BackOn(code: code) }
                     DoneCard(
                         title: "Every switch is mapped",
                         text: "Each switch has been switched off and checked. See what’s left, or close.")
@@ -87,10 +91,11 @@ struct NextSwitchView: View {
             if finishedPanel != nil, let ref {
                 PrimaryButton("Go on with \(panel?.name ?? "the next panel")") { panelID = ref.panelId }
             } else if let ref, let sw {
-                PrimaryButton("\(sw.code) is off, start walking") {
+                PrimaryButton("\(sw.code) is off") {
                     usedRequest = true
                     picked = nil
                     panelID = ref.panelId
+                    previous = ref
                     navigator.push(.walk(ref))
                 }
                 SecondaryButton("Pick a different switch") { picking = true }

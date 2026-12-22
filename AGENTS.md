@@ -6,6 +6,7 @@ Read a linked doc only when the task touches it.
 
 - `packages/core`: the domain model and `applyOps`. No React, no UI. Put logic here so it is tested.
 - `packages/ui`: generic components. Knows nothing about fio.
+- `packages/illustrations`: every drawing, for web, landing and iOS.
 - `packages/api`, `auth`, `db`, `client`, `print`: server routes, sign-in, Postgres, sync client, PDF labels.
 - `apps/web`: routes and screens. `apps/ios`: the iOS app, with `FioKit` for its logic.
 - `tooling`: the `fio` CLI, `fio-web` screenshots and flows, lint rules.

@@ -48,7 +48,8 @@ struct CodeTests {
     @Test func defaultsMatchCore() {
         #expect(SwitchType.allCases.map(Codes.defaultSlots) == [1, 2, 3, 1])
         #expect(Codes.defaultRating(.rcd) == "40 A 30 mA")
-        #expect(Codes.defaultRating(.other) == "")
+        #expect(Codes.defaultRating(.breaker).isEmpty)
+        #expect(Codes.defaultRating(.other).isEmpty)
     }
 
     @Test func panelLetters() {
@@ -124,22 +125,22 @@ struct MappingTests {
             sw("A6", row: 2),
         ])
 
-    @Test func nextSwitchSkipsMainRCDAndMapped() {
+    @Test func nextSwitchSkipsMappedAndAnythingButBreakers() {
         let m = Mapping(site: site([p]), state: MappingState())
-        #expect(m.nextSwitch(in: p)?.code == "A4")
-        #expect(m.totalCount() == 4)
+        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a4")
+        #expect(m.totalCount() == 3)
         #expect(m.mappedCount() == 1)
     }
 
     @Test func checkedButEmptyCountsAsMapped() {
-        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4", "sw_a5"]))
-        #expect(m.nextSwitch(in: p)?.code == "A6")
-        #expect(m.mappedCount() == 3)
+        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"]))
+        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a6")
+        #expect(m.mappedCount() == 2)
     }
 
     @Test func nextSwitchFinishesOnePanelThenOffersTheNext() {
         let second = panel("panel_b", rows: 1, [sw("B1", row: 1)])
-        let done = MappingState(checked: ["sw_a4", "sw_a5", "sw_a6"])
+        let done = MappingState(checked: ["sw_a4", "sw_a6"])
         let m = Mapping(site: site([p, second]), state: done)
         #expect(m.nextSwitch(preferring: "panel_a") == SwitchRef(panelId: "panel_b", switchId: "sw_b1"))
         let fresh = Mapping(site: site([p, second]), state: MappingState())
@@ -147,14 +148,33 @@ struct MappingTests {
         #expect(fresh.nextSwitch(preferring: nil)?.switchId == "sw_a4")
     }
 
+    @Test func skippedSwitchesComeBackLast() {
+        let many = panel(rows: 1, [sw("A1", row: 1), sw("A2", row: 1), sw("A3", row: 1)])
+        let m = Mapping(site: site([many]), state: MappingState())
+        #expect(m.nextSwitch(preferring: nil, besides: "sw_a1")?.switchId == "sw_a2")
+        #expect(m.nextSwitch(preferring: nil, skipping: ["sw_a1"])?.switchId == "sw_a2")
+        #expect(m.nextSwitch(preferring: nil, skipping: ["sw_a2", "sw_a3", "sw_a1"])?.switchId == "sw_a2")
+        let last = Mapping(site: site([many]), state: MappingState(checked: ["sw_a1", "sw_a2"]))
+        #expect(last.nextSwitch(preferring: nil, besides: "sw_a3") == nil)
+    }
+
+    @Test func spareCountsAsMapped() {
+        var spare = sw("A1", row: 1)
+        spare.label = "Spare"
+        let m = Mapping(site: site([panel(rows: 1, [spare, sw("A2", row: 1)])]), state: MappingState())
+        #expect(m.mappedCount() == 1)
+        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a2")
+        #expect(m.open == [.notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a2"), code: "A2")])
+    }
+
     @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenMainAndRCDs() {
-        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a5"]))
+        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"]))
         let codes = m.flipOrder(hunch: SwitchRef(panelId: "panel_a", switchId: "sw_a6")).compactMap {
             m.site.sw($0)?.code
         }
-        #expect(codes == ["A6", "A4", "A3", "A5", "A1", "A2"])
+        #expect(codes == ["A6", "A3", "A4", "A1", "A2"])
         let noHunch = m.flipOrder().compactMap { m.site.sw($0)?.code }
-        #expect(noHunch == ["A4", "A6", "A3", "A5", "A1", "A2"])
+        #expect(noHunch == ["A6", "A3", "A4", "A1", "A2"])
     }
 
     @Test func findsTheOwnerOfANamedThing() {
@@ -169,7 +189,6 @@ struct MappingTests {
         #expect(
             m.open == [
                 .nothingAttached(SwitchRef(panelId: "panel_a", switchId: "sw_a4"), code: "A4"),
-                .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a5"), code: "A5"),
                 .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a6"), code: "A6"),
                 .thingWithoutSwitch(thing),
             ])

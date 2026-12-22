@@ -41,6 +41,7 @@ const rules: readonly Rule[] = [
     pattern: /^apps\/web\/src\/components\/editor\/data-card\.tsx$/u,
     flows: ["manage-sites"],
   },
+  { pattern: /^packages\/illustrations\//u, flows: ["home"] },
   { pattern: /^packages\/print\//u, flows: ["labels"] },
   { pattern: /^apps\/web\/src\/lib\/labels\.ts$/u, flows: ["labels"] },
   {

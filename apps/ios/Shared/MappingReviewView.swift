@@ -132,10 +132,11 @@ struct NameThingView: View {
                     }
                 }
             }
-            Section("It’s a") {
-                KindPicker(kind: $kind)
-            }
             Section {
+                KindPicker(kind: $kind)
+                if !trimmed.isEmpty, kind == nil {
+                    Text("Is it a socket, a light or an appliance?").foregroundStyle(.secondary)
+                }
                 Button {
                     choosingRoom = true
                 } label: {
@@ -158,10 +159,8 @@ struct NameThingView: View {
                     }
                     .padding(.vertical, 8)
                 } label: {
-                    Text("Have a hunch which switch it is?").font(.fio(.body, .medium))
+                    Text("I have a hunch which switch it is").font(.fio(.body, .medium))
                 }
-            } footer: {
-                Text("Optional. Without one, fio starts with the switches that aren’t mapped yet, in panel order.")
             }
         }
         .navigationTitle("Start at a thing")
@@ -173,6 +172,14 @@ struct NameThingView: View {
         .flowBottomBar {
             PrimaryButton("Go to the panel", action: go)
                 .disabled(trimmed.isEmpty || kind == nil)
+        }
+        .onChange(of: name) {
+            if let room = editor.site.roomNamed(in: name) { roomID = room.id }
+        }
+        .onAppear {
+            let rooms = editor.site.floors.flatMap(\.rooms)
+            guard trimmed.isEmpty, roomID == nil else { return }
+            roomID = rooms.count == 1 ? rooms[0].id : editor.site.room(id: navigator.lastRoomID)?.id
         }
         .sheet(isPresented: $choosingRoom) {
             RoomPicker(
@@ -188,6 +195,7 @@ struct NameThingView: View {
         guard let kind, !trimmed.isEmpty else { return }
         let thing = PendingThing(id: thingID, name: trimmed, kind: kind, roomId: roomID)
         editor.remember(thing)
+        navigator.lastRoomID = roomID
         navigator.push(.flip(thing, hunch: hunch))
     }
 }

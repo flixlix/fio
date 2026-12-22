@@ -12,22 +12,12 @@ struct RootView: View {
         TabView(selection: $model.tab) {
             Tab("Find", systemImage: "magnifyingglass", value: AppTab.find) {
                 NavigationStack(path: $model.findPath) {
-                    FindView().browseChrome(isScanning: $isScanning)
+                    FindView().browseChrome { SiteMenu(isScanning: $isScanning) }
                 }
             }
             Tab("Panel", systemImage: "square.grid.3x2", value: AppTab.panel) {
                 NavigationStack(path: $model.panelPath) {
-                    PanelView().browseChrome(isScanning: $isScanning)
-                }
-            }
-            Tab("Rooms", systemImage: "house", value: AppTab.rooms) {
-                NavigationStack(path: $model.roomsPath) {
-                    RoomsView().browseChrome(isScanning: $isScanning)
-                }
-            }
-            Tab("Network", systemImage: "network", value: AppTab.network) {
-                NavigationStack(path: $model.networkPath) {
-                    NetworkView().browseChrome(isScanning: $isScanning)
+                    PanelView().browseChrome { PanelMenu() }
                 }
             }
         }
@@ -40,7 +30,7 @@ struct RootView: View {
                 .environment(model)
                 .font(.fio(.body))
         }
-        .sheet(isPresented: $model.showsSites, onDismiss: startOverIfEmpty) {
+        .sheet(isPresented: $model.showsSites, onDismiss: startOver) {
             SitesView()
                 .environment(model)
                 .font(.fio(.body))
@@ -82,42 +72,30 @@ struct RootView: View {
         }
     }
 
-    private func startOverIfEmpty() {
-        if model.sites.isEmpty, model.flow == nil { model.flow = .setup(nil) }
+    private func startOver() {
+        if model.wantsNewSite || model.sites.isEmpty, model.flow == nil { model.flow = .setup(nil) }
+        model.wantsNewSite = false
     }
 }
 
-private struct BrowseChrome: ViewModifier {
-    @Binding var isScanning: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .navigationDestination(for: Route.self) { RouteDestination(route: $0) }
+extension View {
+    fileprivate func browseChrome(@ViewBuilder menu: @escaping () -> some View) -> some View {
+        navigationDestination(for: Route.self) { RouteDestination(route: $0) }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { SiteMenu() }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        isScanning = true
-                    } label: {
-                        Label("Scan", systemImage: "qrcode.viewfinder")
-                    }
+                    Menu(content: menu) { Label("More", systemImage: "ellipsis") }
                 }
             }
     }
 }
 
-extension View {
-    func browseChrome(isScanning: Binding<Bool>) -> some View {
-        modifier(BrowseChrome(isScanning: isScanning))
-    }
-}
-
-struct SiteMenu: View {
+private struct SiteMenu: View {
     @Environment(AppModel.self) private var model
     @Environment(Account.self) private var account
+    @Binding var isScanning: Bool
 
     var body: some View {
-        Menu {
+        if model.sites.count > 1 {
             Picker(
                 "Site",
                 selection: Binding(
@@ -132,41 +110,31 @@ struct SiteMenu: View {
                     Text(site.name).tag(Optional(site.id))
                 }
             }
-            Button {
-                model.flow = .setup(nil)
-            } label: {
-                Label("New site", systemImage: "plus")
+        }
+        Button("Scan a code", systemImage: "qrcode.viewfinder") { isScanning = true }
+        if let link = model.link() {
+            ShareLink(item: link.universalURL) {
+                Label("Share link", systemImage: "square.and.arrow.up")
             }
-            Button {
-                model.showsSites = true
-            } label: {
-                Label("Manage sites", systemImage: "list.bullet")
+        }
+        Button("Sites", systemImage: "house") { model.showsSites = true }
+        Button(
+            account.isSignedIn ? "Account" : "Sign in to sync",
+            systemImage: account.isSignedIn ? "person.crop.circle" : "arrow.triangle.2.circlepath"
+        ) { account.isShowing = true }
+    }
+}
+
+private struct PanelMenu: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let site = model.index?.site {
+            if !site.panels.isEmpty {
+                Button("Print labels", systemImage: "printer") { model.showsLabels = true }
+                Button("Map the switches", systemImage: "checklist") { model.flow = .mapping(site.id) }
             }
-            if model.index?.site.panels.isEmpty == false {
-                Button {
-                    model.showsLabels = true
-                } label: {
-                    Label("Print labels", systemImage: "printer")
-                }
-            }
-            if let link = model.link() {
-                ShareLink(item: link.universalURL) {
-                    Label("Share site link", systemImage: "square.and.arrow.up")
-                }
-            }
-            Divider()
-            Button {
-                account.isShowing = true
-            } label: {
-                if account.isSignedIn {
-                    Label("Account and sync", systemImage: "person.crop.circle")
-                } else {
-                    Label("Sign in to sync", systemImage: "arrow.triangle.2.circlepath")
-                }
-            }
-        } label: {
-            Label(model.index?.site.name ?? "Site", systemImage: "house.lodge")
-                .labelStyle(.titleAndIcon)
+            Button("Add a panel", systemImage: "plus") { model.flow = .setup(site.id) }
         }
     }
 }

@@ -11,12 +11,12 @@ struct FindView: View {
                 if model.query.trimmingCharacters(in: .whitespaces).isEmpty {
                     start(index)
                 } else {
-                    SearchAnswers(need: .job, query: model.query, index: index)
+                    SearchAnswers(query: model.query, index: index)
                 }
             }
             .listStyle(.insetGrouped)
         }
-        .navigationTitle(model.usesSingleStack ? (model.index?.site.name ?? "fio") : "Find")
+        .navigationTitle(model.index?.site.name ?? "fio")
         .searchable(
             text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Light, socket, room or switch"
@@ -27,49 +27,77 @@ struct FindView: View {
 
     @ViewBuilder
     private func start(_ index: SiteIndex) -> some View {
-        if model.usesSingleStack {
-            Section {
-                Label("Shared with you · read only", systemImage: "eye")
-                    .font(.fio(.subheadline))
-                    .foregroundStyle(.secondary)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
-            }
+        if index.entries.isEmpty {
+            NothingMapped(index: index)
         }
-        Section {
-            ForEach(Need.order, id: \.self) { need in
-                NavigationLink(value: Route.need(need)) { NeedCard(need: need) }
-            }
-        } header: {
-            Text("What do you need?")
-        }
-
-        let rooms = index.roomsInUse.filter { index.contents(ofRoom: $0.id)?.breakers.isEmpty == false }
-        if !rooms.isEmpty {
+        if !index.site.panels.isEmpty {
             Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(rooms) { room in
-                            NavigationLink(value: Route.things(.job, roomID: room.id)) {
-                                Text(room.name)
-                                    .font(.fio(.subheadline, .medium))
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 8)
-                                    .background(Color(.tertiarySystemFill), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.vertical, 4)
+                NavigationLink(value: Route.powerOut) {
+                    Label("The power is out", systemImage: "bolt.slash")
                 }
-                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-            } header: {
-                Text("Or go to a room")
             }
         }
+        ForEach(index.site.floors) { floor in
+            let rooms = floor.rooms.filter { index.contents(ofRoom: $0.id)?.isEmpty == false }
+            if !rooms.isEmpty {
+                Section(index.site.floors.count > 1 ? floor.name : "Rooms") {
+                    ForEach(rooms) { room in
+                        NavigationLink(room.name, value: Route.room(room.id))
+                    }
+                }
+            }
+        }
+        let loose = index.breakers.flatMap { sw in
+            sw.things.filter { index.room(id: $0.roomId) == nil }.map { (sw, $0) }
+        }
+        if !loose.isEmpty {
+            Section("Not in a room") {
+                ForEach(loose, id: \.1.id) { sw, thing in
+                    ThingLink(sw: sw, thing: thing)
+                }
+            }
+        }
+        if model.usesSingleStack, !index.site.panels.isEmpty {
+            Section {
+                NavigationLink("Look at the panel", value: Route.panel)
+            }
+        }
+    }
+}
 
-        Section {
-            SafetyNote()
+private struct NothingMapped: View {
+    @Environment(AppModel.self) private var model
+    let index: SiteIndex
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Nothing mapped yet", systemImage: "lightbulb")
+        } description: {
+            Text("Switch one switch off and note what goes dark. Then you can find it here.")
+        } actions: {
+            if !model.usesSingleStack {
+                Button(index.site.panels.isEmpty ? "Set up a panel" : "Start mapping") {
+                    model.flow = index.site.panels.isEmpty ? .setup(index.site.id) : .mapping(index.site.id)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .listRowBackground(Color.clear)
+    }
+}
+
+struct ThingLink: View {
+    let sw: Switch
+    let thing: Thing
+
+    var body: some View {
+        NavigationLink(value: Route.answer(switchID: sw.id, thingIDs: [thing.id])) {
+            HStack {
+                ThingLabel(name: thing.name, symbol: thing.kind.symbol)
+                Spacer(minLength: 8)
+                Text(sw.code)
+                    .font(.fio(.body, .semibold, mono: true))
+            }
         }
     }
 }
@@ -84,6 +112,15 @@ struct SiteContent<Content: View>: View {
         } else if let error = model.loadError {
             ContentUnavailableView(
                 "Couldn't load this site", systemImage: "exclamationmark.triangle", description: Text(error))
+        } else if model.hasStarted, model.sites.isEmpty {
+            ContentUnavailableView {
+                Label("Nothing here yet", systemImage: "house")
+            } actions: {
+                if !model.usesSingleStack {
+                    Button("Set up your panel") { model.flow = .setup(nil) }
+                        .buttonStyle(.borderedProminent)
+                }
+            }
         } else {
             ProgressView()
         }

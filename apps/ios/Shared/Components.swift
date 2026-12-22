@@ -56,7 +56,7 @@ extension SwitchType {
 }
 
 func plural(_ count: Int, _ word: String) -> String {
-    "\(count) \(word)\(count == 1 ? "" : "s")"
+    "\(count) \(count == 1 ? word : word + "s")"
 }
 
 extension SiteIndex {
@@ -65,13 +65,12 @@ extension SiteIndex {
         return sw.type == .breaker ? "Breaker \(sw.code)" : sw.code
     }
 
-    func range(of rcd: Switch) -> String {
-        let codes = breakers(protectedBy: rcd).map(\.code)
-        switch codes.count {
-        case 0: return "its breakers"
-        case 1, 2: return codes.joined(separator: " and ")
-        default: return "\(codes.first!)–\(codes.last!)"
+    func summary(of sw: Switch) -> String {
+        if sw.type == .breaker {
+            let feeds = Lookup.feeds(sw)
+            return feeds.isEmpty ? "Nothing recorded yet" : feeds
         }
+        return sw.label.isEmpty ? sw.type.title : sw.label
     }
 
     func title(ofPort n: Int, cabinetID: String) -> String {
@@ -197,18 +196,20 @@ struct DetailHeader: View {
 }
 
 struct ThingLabel: View {
-    let room: String?
     let name: String
     let symbol: String
-    var emphasized = false
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Label {
-            Text([room, name].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · "))
-                .font(emphasized ? Font.fio(.body, .medium) : nil)
-        } icon: {
-            Image(systemName: symbol)
-                .foregroundStyle(emphasized ? Color.primary : Color.secondary)
+        if typeSize.isAccessibilitySize {
+            Text(name)
+        } else {
+            Label {
+                Text(name)
+            } icon: {
+                Image(systemName: symbol).foregroundStyle(.secondary)
+            }
         }
     }
 }
