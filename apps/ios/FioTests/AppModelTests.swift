@@ -47,6 +47,11 @@ import Testing
         #expect(app.panelPath == [.sw("sw_f1")])
         #expect(app.findPath.isEmpty)
 
+        app.tab = .ask
+        app.push(.sw("sw_f2"))
+        #expect(app.askPath == [.sw("sw_f2")])
+        #expect(app.panelPath == [.sw("sw_f1")])
+
         let clip = make(single: true)
         clip.tab = .panel
         clip.push(.sw("sw_f1"))

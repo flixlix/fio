@@ -48,7 +48,8 @@ The phone never shows the whole panel: one row at a time, the position in words 
 - **The whole room** lists every switch to turn off for a job, and the shared RCD to check first when everything went dark.
 - **Panel**: one row at a time with a row stepper; tap a switch for its answer. With more than one panel, or a network cabinet, a picker at the top switches between them. A cabinet shows its ports. "Map A4 next" with the count so far shows until every switch is mapped.
 - **Print labels** (Panel menu): an A4 PDF with a strip per row at 17.5 mm per slot, then the QR code and the full table. Long labels and switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device). Print with AirPrint or save and send the PDF.
-- Each tab has one menu. Find's is about the site: switch site, scan a code, share link, Sites, account. Panel's is about the panel: print labels, map the switches, add a panel.
+- **AI** (its own button, right of Find and Panel): ask in your own words, such as "Which switch turns off the oven?", and open the switch from the answer. It uses the same lookup as Siri, on the phone, with no AI model behind it yet. The tab has the search role, which is what makes iOS 26 set it apart; on iOS 18 it is a third tab.
+- Find and Panel have one menu each. Find's is about the site: switch site, scan a code, share link, Sites, account. Panel's is about the panel: print labels, map the switches, add a panel.
 - The App Clip shows Find with "Look at the panel" below the rooms.
 - **Sites** (Find menu): New site, and every site with when it last changed. Tap one to open it; swipe or long-press to rename or delete it. Delete site asks first and also forgets that site's mapping notes and print record on the device. Deleting the last site starts setup for a new one.
 

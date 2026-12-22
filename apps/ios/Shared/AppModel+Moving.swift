@@ -8,11 +8,7 @@ extension AppModel {
         guard !ops.isEmpty, let moved = try? site.applying(ops), await store(moved) != nil else { return false }
         movedThingID = thingID
         let route = Route.answer(switchID: target.switchId, thingIDs: [thingID])
-        if tab == .panel, !usesSingleStack {
-            panelPath = panelPath.dropLast() + [route]
-        } else {
-            findPath = findPath.dropLast() + [route]
-        }
+        openPath = openPath.dropLast() + [route]
         return true
     }
 

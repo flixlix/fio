@@ -20,6 +20,12 @@ struct RootView: View {
                     PanelView().browseChrome { PanelMenu() }
                 }
             }
+            Tab("AI", systemImage: "sparkles", value: AppTab.ask, role: .search) {
+                NavigationStack(path: $model.askPath) {
+                    AskView()
+                        .navigationDestination(for: Route.self) { RouteDestination(route: $0) }
+                }
+            }
         }
         .tint(.fioAccent)
         .sheet(isPresented: $isScanning) {

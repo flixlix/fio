@@ -65,7 +65,7 @@ struct FindView: View {
     }
 }
 
-private struct NothingMapped: View {
+struct NothingMapped: View {
     @Environment(AppModel.self) private var model
     let index: SiteIndex
 
