@@ -2,7 +2,8 @@ import { capitalize, cleanItem, findRoomIn } from "./ai-text"
 import type { ClauseContext } from "./ai-types"
 import { expandNumbers } from "./codes"
 import type { PortPatch } from "./op-types"
-import type { Site } from "./schema"
+import { portInUse } from "./derive"
+import type { Cabinet, Site } from "./schema"
 
 const portPattern =
   /\bports?\s*#?\s*(?<numbers>\d+(?:\s*(?:-|–|to|\.\.)\s*\d+)?(?:\s*(?:,|and)\s*\d+)*)/iu
@@ -21,6 +22,10 @@ const deviceRename: Record<string, string> = {
   pc: "PC",
   nas: "NAS",
 }
+
+const portMove =
+  /\bport\s*#?\s*(?<from>\d+)\s*(?:to|→|->|onto|into)\s*(?:port\s*#?\s*)?(?<to>\d+)\b/iu
+const moveWord = /\b(?:mov(?:e|ed|es)|from|swap(?:ped)?|unplug(?:ged)?)\b/iu
 
 type PortDraft = { rest: string; patch: PortPatch; roomName: string | null }
 
@@ -69,18 +74,29 @@ function describe(draft: PortDraft): string {
     .join(" · ")
 }
 
-export function proposePorts(ctx: ClauseContext): boolean {
-  const match = portPattern.exec(ctx.clause)
-  if (!match) return false
-  const cabinet =
-    ctx.site.cabinets.find((c) => c.id === ctx.cabinetId) ??
-    ctx.site.cabinets[0]
-  if (!cabinet) {
-    ctx.out.notes.push(
-      `“${ctx.clause}” mentions a port, but there is no network cabinet yet.`
-    )
+function proposePortMove(ctx: ClauseContext, cabinet: Cabinet): boolean {
+  const { from = "", to = "" } = portMove.exec(ctx.clause)?.groups ?? {}
+  if (from === "" || !moveWord.test(ctx.clause)) return false
+  const port = cabinet.ports.find((p) => p.n === Number(from))
+  if (!port || !portInUse(port)) {
+    ctx.out.notes.push(`Nothing is noted on port ${from} yet.`)
     return true
   }
+  const { n, ...patch } = port
+  ctx.out.ops.push(
+    { type: "port.set", cabinetId: cabinet.id, n: Number(to), patch },
+    { type: "port.clear", cabinetId: cabinet.id, ns: [n] }
+  )
+  const what = port.device === "" ? "What's on it" : port.device
+  ctx.out.changes.push(`${what} moves from port ${n} to port ${to}`)
+  return true
+}
+
+function proposePortPatch(
+  ctx: ClauseContext,
+  cabinet: Cabinet,
+  match: RegExpExecArray
+) {
   const { numbers = "" } = match.groups ?? {}
   const ns = expandNumbers(numbers.replaceAll(/\band\b/giu, ","))
   const draft: PortDraft = {
@@ -94,7 +110,7 @@ export function proposePorts(ctx: ClauseContext): boolean {
   takeDevice(draft)
   if (Object.keys(draft.patch).length === 0) {
     ctx.out.notes.push(`Not sure what to change on port ${ns.join(", ")}.`)
-    return true
+    return
   }
   for (const n of ns) {
     ctx.out.ops.push({
@@ -105,5 +121,20 @@ export function proposePorts(ctx: ClauseContext): boolean {
     })
     ctx.out.changes.push(`Port ${n} → ${describe(draft)}`)
   }
+}
+
+export function proposePorts(ctx: ClauseContext): boolean {
+  const match = portPattern.exec(ctx.clause)
+  if (!match) return false
+  const cabinet =
+    ctx.site.cabinets.find((c) => c.id === ctx.cabinetId) ??
+    ctx.site.cabinets[0]
+  if (!cabinet) {
+    ctx.out.notes.push(
+      `“${ctx.clause}” mentions a port, but there is no network cabinet yet.`
+    )
+    return true
+  }
+  if (!proposePortMove(ctx, cabinet)) proposePortPatch(ctx, cabinet, match)
   return true
 }

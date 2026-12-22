@@ -146,10 +146,8 @@ describe("protection lists", () => {
   it("lists breakers exactly when they are not contiguous", () => {
     const index = buildSiteIndex(createSeedSite())
     const fi2 = must(index.byKey.get("FI2"))
-    const range = protectsRange(fi2, index)
-    const missing = fi2.protects.filter((m) => !range.includes(m.code))
-    expect(missing).toStrictEqual([])
-    expect(range).not.toContain("F16")
+    const range = protectsRange(fi2, must(index.panels[0]))
+    expect(range).toBe("F8 to F15 and F19")
   })
 })
 

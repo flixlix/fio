@@ -67,17 +67,6 @@ export function defaultSlots(type: SwitchType): number {
   return slots[type]
 }
 
-const ratings: Record<SwitchType, string> = {
-  breaker: "B16",
-  rcd: "40 A 30 mA",
-  main: "63 A",
-  other: "",
-}
-
-export function defaultRating(type: SwitchType): string {
-  return ratings[type]
-}
-
 export function splitCode(code: string): { prefix: string; n: number | null } {
   const groups = /^(?<prefix>.*?)(?<n>\d+)$/u.exec(code.trim())?.groups
   if (!groups) return { prefix: code.trim(), n: null }

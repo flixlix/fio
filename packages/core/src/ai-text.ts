@@ -7,7 +7,7 @@ const lightWords =
 const socketWords =
   /\b(?:sockets?|outlets?|plugs?|receptacles?|power things?)\b/iu
 const fillerWords =
-  /^(?:the|a|an|all|also|some|two|three|both|its|their|my|our)\s+/iu
+  /^(?:the|a|an|all|also|now|then|just|only|still|together|some|two|three|both|its|their|my|our)\s+/iu
 
 export function guessThingKind(text: string): ThingKind {
   if (socketWords.test(text)) return "socket"

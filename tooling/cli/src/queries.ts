@@ -21,16 +21,17 @@ function switchItem(
   hits: IndexEntry[]
 ) {
   const m = item.sw
+  const panel = indexPanelOf(index, m)
   return {
     type: m.type,
     key: item.key,
     code: m.code,
     label: m.label,
     rating: m.rating,
-    panel: indexPanelOf(index, m)?.panel.name ?? "",
+    panel: panel?.panel.name ?? "",
     location: locationOf(m),
     rcd: m.upstream?.code ?? null,
-    rcdProtects: m.upstream ? protectsRange(m.upstream, index) : null,
+    rcdProtects: m.upstream && panel ? protectsRange(m.upstream, panel) : null,
     protects: m.type === "rcd" ? m.protects.map((x) => x.code) : [],
     matched: hits.filter((h) => h.sw !== null).map((h) => thingOf(h)),
     feeds: m.things.map((p) => thingOf(p)),

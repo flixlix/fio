@@ -6,6 +6,14 @@ import { z } from "zod"
 
 import { harness, smallFlat } from "./testing"
 
+const unlabelSpare = JSON.stringify([
+  {
+    type: "switch.update",
+    panelId: "panel_main",
+    switchId: "sw_f19",
+    patch: { label: "" },
+  },
+])
 const dupe =
   '{"type":"switch.update","panelId":"panel_main","switchId":"sw_f2","patch":{"code":"F1"}}'
 
@@ -65,13 +73,15 @@ describe("fio queries", () => {
 })
 
 describe("fio validate", () => {
-  it("passes the seed site and fails it with --strict", async () => {
+  it("passes the seed site and fails a warning with --strict", async () => {
     const { data, code } = harness()
     await data(["seed"])
     await expect(data(["validate", "site_seed"])).resolves.toMatchObject({
       errors: 0,
-      warnings: 1,
+      warnings: 0,
     })
+    await data(["apply", "site_seed", unlabelSpare])
+    await expect(code(["validate", "site_seed"])).resolves.toBe(0)
     await expect(code(["validate", "site_seed", "--strict"])).resolves.toBe(1)
   })
 

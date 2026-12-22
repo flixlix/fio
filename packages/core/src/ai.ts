@@ -1,3 +1,4 @@
+import { proposeCorrection } from "./ai-corrections"
 import { proposeSwitch } from "./ai-switches"
 import { proposePorts } from "./ai-ports"
 import { splitClauses } from "./ai-text"
@@ -29,6 +30,7 @@ function proposeClause(
   if (proposePorts(ctx)) return
   const panel =
     site.panels.find((p) => p.id === request.panelId) ?? site.panels[0]
+  if (panel && proposeCorrection({ ...ctx, panel })) return
   if (panel && proposeSwitch({ ...ctx, panel })) return
   out.notes.push(`Couldn't tell which breaker or port “${clause}” is about.`)
 }

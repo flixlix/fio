@@ -1,3 +1,5 @@
+import type { Site } from "./schema"
+import { buildSiteIndex } from "./site-index"
 import type { PanelIndex, PanelSwitch } from "./site-types"
 
 export const SPARE_LABEL = "Spare"
@@ -16,4 +18,12 @@ export function nextUnmapped(
   const left = unmappedSwitches(panel).filter((sw) => sw.id !== from.id)
   const start = panel.switches.findIndex((sw) => sw.id === from.id)
   return left.find((sw) => at(sw) > start) ?? left[0] ?? null
+}
+
+export function firstUnmapped(site: Site): PanelSwitch | null {
+  for (const panel of buildSiteIndex(site).panels) {
+    const [first] = unmappedSwitches(panel)
+    if (first) return first
+  }
+  return null
 }

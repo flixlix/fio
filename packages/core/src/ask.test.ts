@@ -32,4 +32,24 @@ describe(answerFor, () => {
   it("names a spare", () => {
     expect(answerFor(emptyPanel(), "A2")).toContain("(far right): Spare.")
   })
+
+  it.each([
+    "My hair dryer smells burnt, who do I call?",
+    "there are sparks at the dishwasher",
+  ])("puts safety first for “%s”", (question) => {
+    const answer = answerFor(home, question)
+    expect(answer).toContain("call an electrician")
+    expect(answer).not.toContain("F13")
+  })
+
+  it.each(["everything is dark upstairs", "the lights went out", "no power"])(
+    "explains the RCDs for “%s”",
+    (question) => {
+      expect(answerFor(home, question)).toContain("push it all the way up")
+    }
+  )
+
+  it("still finds a light by name", () => {
+    expect(answerFor(home, "how do I turn off the oven")).toContain("**F4**")
+  })
 })

@@ -1,9 +1,4 @@
-import {
-  defaultRating,
-  defaultSlots,
-  guessSwitchType,
-  splitCode,
-} from "./codes"
+import { defaultSlots, guessSwitchType, splitCode } from "./codes"
 import { createId } from "./ids"
 import type { Op } from "./op-types"
 import { SCHEMA_VERSION } from "./schema"
@@ -72,7 +67,7 @@ export function newSwitch(
     id: createId("sw"),
     code: code.trim(),
     type,
-    rating: defaultRating(type),
+    rating: "",
     label: "",
     row,
     slots: defaultSlots(type),
@@ -114,7 +109,6 @@ export function addSwitchesOp(
           ? {
               type: options.type,
               slots: defaultSlots(options.type),
-              rating: defaultRating(options.type),
             }
           : {}
       )
