@@ -173,6 +173,9 @@ struct NameThingView: View {
             PrimaryButton("Go to the panel", action: go)
                 .disabled(trimmed.isEmpty || kind == nil)
         }
+        .onChange(of: name) {
+            if let room = editor.site.roomNamed(in: name) { roomID = room.id }
+        }
         .onAppear {
             let rooms = editor.site.floors.flatMap(\.rooms)
             guard trimmed.isEmpty, roomID == nil else { return }

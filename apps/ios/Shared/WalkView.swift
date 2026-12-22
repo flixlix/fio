@@ -115,6 +115,9 @@ struct WalkView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
+        .onChange(of: name) {
+            if let room = editor.site.roomNamed(in: name) { navigator.lastRoomID = room.id }
+        }
         .flowBottomBar(hidden: nameFocused) {
             PrimaryButton(things.isEmpty ? "Nothing went dark" : nextCode.map { "Next: \($0)" } ?? "Done") {
                 editor.markChecked(ref)

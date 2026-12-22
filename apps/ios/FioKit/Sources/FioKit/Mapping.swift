@@ -105,7 +105,7 @@ public struct Mapping: Sendable {
     public var switches: [Switch] { site.panels.flatMap(switches(in:)) }
 
     public func isMapped(_ sw: Switch) -> Bool {
-        !sw.things.isEmpty || sw.isSpare || state.checked.contains(sw.id)
+        !sw.things.isEmpty || sw.saysEmpty || state.checked.contains(sw.id)
     }
 
     public func mappedCount(in panel: Panel? = nil) -> Int {
@@ -164,7 +164,7 @@ public struct Mapping: Sendable {
     public var open: [Open] {
         var items: [Open] = []
         for panel in site.panels {
-            for sw in switches(in: panel) where sw.things.isEmpty {
+            for sw in switches(in: panel) where sw.things.isEmpty && !sw.isSpare {
                 let ref = SwitchRef(panelId: panel.id, switchId: sw.id)
                 items.append(
                     isMapped(sw)

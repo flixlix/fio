@@ -164,6 +164,7 @@ struct MappingTests {
         let m = Mapping(site: site([panel(rows: 1, [spare, sw("A2", row: 1)])]), state: MappingState())
         #expect(m.mappedCount() == 1)
         #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a2")
+        #expect(m.open == [.notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a2"), code: "A2")])
     }
 
     @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenMainAndRCDs() {

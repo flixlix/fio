@@ -1,11 +1,16 @@
 import Foundation
 
 extension Switch {
-    public static let spareLabel = "Spare"
+    static let nothingFoundLabel = "Nothing found"
+    static let spareLabel = "Spare"
 
-    public var isSpare: Bool { things.isEmpty && hasSpareLabel }
+    public var isNothingFound: Bool { things.isEmpty && isLabelled(Switch.nothingFoundLabel) }
 
-    var hasSpareLabel: Bool { FioText.normalize(label) == FioText.normalize(Switch.spareLabel) }
+    public var isSpare: Bool { things.isEmpty && isLabelled(Switch.spareLabel) }
+
+    var saysEmpty: Bool { isLabelled(Switch.nothingFoundLabel) || isLabelled(Switch.spareLabel) }
+
+    private func isLabelled(_ text: String) -> Bool { FioText.normalize(label) == FioText.normalize(text) }
 
     func labelNames(_ thing: Thing) -> Bool {
         !label.isEmpty && FioText.normalize(thing.name).contains(FioText.normalize(label))
@@ -51,13 +56,13 @@ extension Site {
             + opsToClearLabel(arrivingAt: target)
     }
 
-    public func opsToMarkSpare(_ ref: SwitchRef) -> [SiteOp] {
+    public func opsToMarkNothingFound(_ ref: SwitchRef) -> [SiteOp] {
         guard let sw = sw(ref), sw.things.isEmpty, sw.label.isEmpty else { return [] }
-        return [setLabel(Switch.spareLabel, of: ref)]
+        return [setLabel(Switch.nothingFoundLabel, of: ref)]
     }
 
-    public func opsToUnmarkSpare(_ ref: SwitchRef) -> [SiteOp] {
-        sw(ref)?.isSpare == true ? [setLabel("", of: ref)] : []
+    public func opsToCheckAgain(_ ref: SwitchRef) -> [SiteOp] {
+        sw(ref)?.saysEmpty == true ? [setLabel("", of: ref)] : []
     }
 
     private func opsToClearLabel(leaving source: SwitchRef, _ thing: Thing) -> [SiteOp] {
@@ -67,7 +72,7 @@ extension Site {
     private func opsToClearLabel(arrivingAt target: SwitchRef) -> [SiteOp] {
         guard let sw = sw(target) else { return [] }
         let namesItsOnlyThing = sw.things.count == 1 && sw.labelNames(sw.things[0])
-        return sw.hasSpareLabel || namesItsOnlyThing ? [setLabel("", of: target)] : []
+        return sw.saysEmpty || namesItsOnlyThing ? [setLabel("", of: target)] : []
     }
 
     private func setLabel(_ label: String, of ref: SwitchRef) -> SiteOp {
@@ -106,5 +111,17 @@ extension Lookup {
             last = code
         }
         return join(runs.flatMap { $0.count > 2 ? ["\($0[0]) to \($0[$0.count - 1])"] : $0 })
+    }
+}
+
+extension Site {
+    public func roomNamed(in text: String) -> Room? {
+        let words = FioText.words(text)
+        let named = floors.flatMap(\.rooms).filter { room in
+            let name = FioText.words(room.name)
+            return !name.isEmpty && words.count >= name.count
+                && (0...words.count - name.count).contains { Array(words[$0..<$0 + name.count]) == name }
+        }
+        return named.max { FioText.words($0.name).count < FioText.words($1.name).count }
     }
 }
