@@ -1,0 +1,54 @@
+.art {
+  --art-live: #0069a8;
+  --art-on-live: #ffffff;
+  --art-socket: #42505b;
+  --art-ground: #dae1e7;
+  --art-cover: #e7ecf0;
+  --art-edge: #c9d3db;
+  --art-recess: #bdc8d1;
+  --art-metal: #b9c4cc;
+  --art-body: #eef2f5;
+  --art-face: #ffffff;
+  --art-hole: #c3cdd5;
+  --art-knob: #42505b;
+  --art-paper: #ffffff;
+  --art-ink: #1b2730;
+  --art-soft: #6b7a86;
+  --art-seam: rgb(27 39 48 / 0.12);
+  --art-shade: rgb(27 39 48 / 0.12);
+  --art-cable: #a9b6c0;
+  --art-bezel: #1b2730;
+  --art-screen: #ffffff;
+  --art-cell: #e4eaef;
+  --art-beam: rgb(255 255 255 / 0.75);
+  --art-bulb-off: #b9c4cc;
+  --art-lift: rgb(27 39 48 / 0.2);
+
+  display: block;
+  background: var(--art-ground);
+}
+
+:is(.dark .art, .art.dark) {
+  --art-live: #00a6f4;
+  --art-on-live: #061822;
+  --art-socket: #0c1114;
+  --art-ground: #12181d;
+  --art-cover: #232c33;
+  --art-edge: #1a2127;
+  --art-recess: #0c1114;
+  --art-metal: #35414a;
+  --art-body: #3a4650;
+  --art-face: #45525d;
+  --art-hole: #1f282f;
+  --art-knob: #aebac4;
+  --art-paper: #eef2f5;
+  --art-seam: rgb(0 0 0 / 0.28);
+  --art-shade: rgb(0 0 0 / 0.3);
+  --art-cable: #5a6974;
+  --art-bezel: #4b5963;
+  --art-screen: #1c242a;
+  --art-cell: #36424b;
+  --art-beam: rgb(255 255 255 / 0.1);
+  --art-bulb-off: #4b5963;
+  --art-lift: rgb(0 0 0 / 0.55);
+}

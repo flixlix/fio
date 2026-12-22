@@ -29,36 +29,6 @@
   }
 }
 
-@keyframes landing-pick {
-  0%,
-  15% {
-    border-color: var(--color-border);
-    color: var(--color-foreground);
-  }
-  20%,
-  90% {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-  }
-  95%,
-  100% {
-    border-color: var(--color-border);
-    color: var(--color-foreground);
-  }
-}
-
-@keyframes landing-press {
-  0%,
-  60%,
-  68%,
-  100% {
-    scale: 1;
-  }
-  63% {
-    scale: 0.97;
-  }
-}
-
 .landing-enter {
   animation: landing-enter var(--enter-duration, 500ms)
     cubic-bezier(0.23, 1, 0.32, 1) var(--enter-delay, 0ms) both;
@@ -71,15 +41,6 @@
 
 .landing-fill {
   animation: landing-fill 1.2s cubic-bezier(0.23, 1, 0.32, 1) 1.2s both;
-}
-
-.landing-pick {
-  animation: landing-pick 4s cubic-bezier(0.23, 1, 0.32, 1)
-    var(--pick-delay, 0s) infinite both;
-}
-
-.landing-press {
-  animation: landing-press 4s ease-out infinite;
 }
 
 @supports (animation-timeline: view()) {
@@ -103,8 +64,6 @@
   .landing-enter,
   .landing-float,
   .landing-fill,
-  .landing-pick,
-  .landing-press,
   .landing-reveal {
     animation: none !important;
   }
