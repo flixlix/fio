@@ -37,11 +37,8 @@ struct SwitchPicker: View {
         }
         .onAppear(perform: showStart)
         .onChange(of: panelID) {
-            if let selection, selection.panelId == panelID, let sw = site.sw(selection) {
-                row = sw.row
-            } else {
-                row = 1
-            }
+            let shown = [selection, start].compactMap { $0 }.first { $0.panelId == panelID }
+            row = shown.flatMap { site.sw($0)?.row } ?? 1
         }
     }
 

@@ -18,7 +18,7 @@ Schemas are zod (`siteSchema` and friends); types are inferred from them.
 
 ## Editing
 
-Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchema` / `opsSchema` validate ops from untrusted clients. Each op type has its handler in `ops-site.ts`, `ops-panel.ts` or `ops-things.ts`;, which returns a new site and throws `OpError` on bad references. The editor, undo history and AI proposals all use ops. Builders in `actions.ts` create ops with fresh ids (`addSwitchesOp`, `duplicateSwitchOp`, `newSite`, …). `expandCodes("F1-F20, FI1 FI2")` handles bulk entry.
+Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchema` / `opsSchema` validate ops from untrusted clients. Each op type has its handler in `ops-site.ts`, `ops-panel.ts` or `ops-things.ts`;, which returns a new site and throws `OpError` on bad references. The editor, undo history and AI proposals all use ops. Builders in `actions.ts` create ops with fresh ids (`addSwitchesOp`, `duplicateSwitchOp`, `newSite`, …). `siteWithOneThing` starts a home from one counted switch. `expandCodes("F1-F20, FI1 FI2")` handles bulk entry.
 
 ## Reading
 

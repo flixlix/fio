@@ -22,7 +22,7 @@ struct PositionWordsTests {
         #expect(Position.words(row.switches[1], in: row) == "top row, 2nd from the left")
         #expect(Position.words(row.switches[3], in: row) == "top row, 2nd from the right")
         #expect(Position.words(row.switches[4], in: row) == "top row, far right")
-        #expect(Position.words(row.switches[5], in: row) == "middle row, the only switch")
+        #expect(Position.words(row.switches[5], in: row) == "middle row, far left")
         #expect(Position.words(row.switches[7], in: row) == "bottom row, 2nd from the left")
     }
 

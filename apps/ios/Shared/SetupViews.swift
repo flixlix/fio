@@ -13,6 +13,7 @@ struct StartView: View {
     @State private var loaded = false
 
     private var trimmedHome: String { home.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var isFirstPanel: Bool { editor.site.panels.allSatisfy { $0.id == panelID } }
     private var trimmedPanel: String { panelName.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
@@ -36,11 +37,14 @@ struct StartView: View {
                 }
             }
         }
-        .navigationTitle(editor.site.panels.isEmpty ? "New home" : "Another panel")
+        .navigationTitle(isFirstPanel ? "New home" : "Another panel")
         .flowChrome()
         .flowBottomBar {
             PrimaryButton("Continue", action: next)
                 .disabled(trimmedHome.isEmpty || trimmedPanel.isEmpty)
+            if editor.isDraft {
+                SecondaryButton("Map just one thing") { navigator.push(.oneThing) }
+            }
         }
         .sheet(isPresented: $choosingRoom) {
             RoomPicker(

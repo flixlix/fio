@@ -48,7 +48,7 @@ export function rowPlace(panel: PanelIndex, sw: PanelSwitch): RowPlace {
 }
 
 export function placeInWords({ index, count, isFull }: RowPlace): string {
-  if (count <= 1) return "the only switch"
+  if (count <= 1 && isFull) return "the only switch"
   if (index === 0) return "far left"
   if (!isFull) return `${ordinal(index + 1)} from the left`
   if (index === count - 1) return "far right"

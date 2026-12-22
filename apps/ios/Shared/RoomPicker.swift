@@ -89,14 +89,22 @@ struct RoomPicker: View {
 
 struct KindPicker: View {
     @Binding var kind: ThingKind?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if typeSize.isAccessibilitySize {
+            picker.pickerStyle(.inline).labelsHidden()
+        } else {
+            picker.pickerStyle(.segmented)
+        }
+    }
+
+    private var picker: some View {
         Picker("It's a", selection: $kind) {
             ForEach(ThingKind.choices, id: \.self) { kind in
                 Text(kind.title).tag(Optional(kind))
             }
         }
-        .pickerStyle(.segmented)
     }
 }
 
