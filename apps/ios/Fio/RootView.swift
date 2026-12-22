@@ -50,7 +50,7 @@ struct RootView: View {
                 .font(.fio(.body))
         }
         .alert(
-            "Can't open that site",
+            "Can't open that home",
             isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })
         ) {
             Button("OK", role: .cancel) {}
@@ -98,7 +98,7 @@ private struct SiteMenu: View {
     var body: some View {
         if model.sites.count > 1 {
             Picker(
-                "Site",
+                "Home",
                 selection: Binding(
                     get: { model.siteID },
                     set: { id in
@@ -118,7 +118,7 @@ private struct SiteMenu: View {
                 Label("Share link", systemImage: "square.and.arrow.up")
             }
         }
-        Button("Sites", systemImage: "house") { model.showsSites = true }
+        Button("Homes", systemImage: "house") { model.showsSites = true }
         Button(
             account.isSignedIn ? "Account" : "Sign in to sync",
             systemImage: account.isSignedIn ? "person.crop.circle" : "arrow.triangle.2.circlepath"

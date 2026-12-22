@@ -128,7 +128,7 @@ final class AppModel {
         if sites.isEmpty { await start() }
         await select(site: link.site)
         guard siteID == link.site else {
-            notice = "This code is for a site that isn’t available in the app yet."
+            notice = "This code is for a home that isn’t available in the app yet."
             return
         }
         guard let key = link.key, let index, let target = index.target(forKey: key) else { return }

@@ -40,8 +40,8 @@ function AccountData() {
           the account ID from Google or Apple if you use them.
         </li>
         <li>
-          <strong>Your sites</strong>: panels, switches, rooms, things, cabinets
-          and ports, plus who you share each site with.
+          <strong>Your homes</strong>: panels, switches, rooms, things, cabinets
+          and ports, plus who you share each home with.
         </li>
         <li>
           <strong>Sessions</strong>: the IP address and browser of each
@@ -50,7 +50,7 @@ function AccountData() {
       </ul>
       <p>
         The legal basis is the contract between us: fio can&apos;t sync your
-        sites without this. Security logs and rate limits rely on our legitimate
+        homes without this. Security logs and rate limits rely on our legitimate
         interest in keeping fio safe.
       </p>
     </LegalSection>
@@ -80,10 +80,10 @@ function Rights() {
   return (
     <LegalSection title="Your rights">
       <p>
-        You can see, correct, export and delete your data. Download a site from
+        You can see, correct, export and delete your data. Download a home from
         the editor, and delete your account on the{" "}
-        <Link to="/account">account page</Link>. That deletes every site only
-        you are on; sites you share stay with the other members. For anything
+        <Link to="/account">account page</Link>. That deletes every home only
+        you are on; homes you share stay with the other members. For anything
         else, write to <ContactEmail />.
       </p>
       <p>
@@ -98,7 +98,7 @@ function Privacy() {
   return (
     <LegalPage
       title="Privacy policy"
-      intro="fio keeps as little about you as it can. Without an account, your sites never leave your device."
+      intro="fio keeps as little about you as it can. Without an account, your homes never leave your device."
     >
       <LegalSection title="Who is responsible">
         <p>
@@ -110,7 +110,7 @@ function Privacy() {
 
       <LegalSection title="Without an account">
         <p>
-          The sites you set up are saved in your browser only. fio&apos;s
+          The homes you set up are saved in your browser only. fio&apos;s
           servers never receive them. Clearing your browser data deletes them.
         </p>
       </LegalSection>
@@ -118,7 +118,7 @@ function Privacy() {
       <AccountData />
       <LegalSection title="Share links">
         <p>
-          Anyone with a share link can read that site without signing in. Delete
+          Anyone with a share link can read that home without signing in. Delete
           the link in the editor to stop it working.
         </p>
       </LegalSection>
@@ -126,7 +126,7 @@ function Privacy() {
       <LegalSection title="Cookies and storage">
         <p>
           fio uses one cookie to keep you signed in, and your browser&apos;s
-          storage to save your sites. Both are needed for fio to work, so there
+          storage to save your homes. Both are needed for fio to work, so there
           is no cookie banner. There are no ads and no tracking across sites.
         </p>
       </LegalSection>
@@ -134,7 +134,7 @@ function Privacy() {
       <Processors />
       <LegalSection title="How long we keep it">
         <ul>
-          <li>Your account and sites: until you delete them.</li>
+          <li>Your account and homes: until you delete them.</li>
           <li>Backups: 30 days, then they are deleted.</li>
           <li>Sign-in links: 5 minutes. Sessions: 7 days without use.</li>
           <li>Error reports and server logs: up to 30 days.</li>

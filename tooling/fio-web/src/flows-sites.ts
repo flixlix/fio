@@ -30,13 +30,13 @@ async function rightClickRow(page: Page, name: string) {
     .getByRole("link", { name: new RegExp(name, "u") })
     .first()
     .click({ button: "right" })
-  await page.getByRole("menuitem", { name: "Open site" }).waitFor()
+  await page.getByRole("menuitem", { name: "Open home" }).waitFor()
 }
 
 export const siteFlows: readonly Flow[] = [
   {
     name: "manage-sites",
-    summary: "Rename a site from the home list, then delete it",
+    summary: "Rename a home from the start page, then delete it",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit("/")
@@ -51,7 +51,7 @@ export const siteFlows: readonly Flow[] = [
       await renameTo(page, newName)
       await capture("site-renamed")
       await openMenu(page, newName)
-      await page.getByRole("menuitem", { name: "Delete site" }).click()
+      await page.getByRole("menuitem", { name: "Delete home" }).click()
       await page.getByRole("alertdialog").waitFor()
       await capture("site-delete-confirm")
       await page.getByRole("button", { name: "Delete", exact: true }).click()

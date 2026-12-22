@@ -24,14 +24,14 @@ function Terms() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Your account and your sites">
+      <LegalSection title="Your account and your homes">
         <ul>
           <li>Keep your sign-in details to yourself.</li>
           <li>
-            Your sites are yours. fio only uses them to run the service for you.
+            Your homes are yours. fio only uses them to run the service for you.
           </li>
           <li>
-            You decide who sees a site. Anyone with a share link can read it.
+            You decide who sees a home. Anyone with a share link can read it.
           </li>
           <li>
             Don&apos;t use fio to break the law, attack the service or store
@@ -44,7 +44,7 @@ function Terms() {
         <p>
           fio is offered as it is, with no promise that it is always available
           or free of mistakes. Features can change or end. If fio shuts down,
-          you get at least 30 days&apos; notice to download your sites.
+          you get at least 30 days&apos; notice to download your homes.
         </p>
         <p>
           fio may suspend accounts that break these terms. You can stop at any

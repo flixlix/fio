@@ -29,7 +29,7 @@ import Testing
         let m = make()
         await m.start()
         #expect(await m.rename(site: SeedData.homeID, to: " ") == false)
-        #expect(m.siteProblem == "A site needs a name.")
+        #expect(m.siteProblem == "A home needs a name.")
     }
 
     @Test func deletingTheOpenSiteOpensTheNextOne() async {

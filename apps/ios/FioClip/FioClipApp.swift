@@ -38,7 +38,7 @@ struct ClipRootView: View {
             SKOverlay.AppClipConfiguration(position: .bottom)
         }
         .alert(
-            "Can't open that site",
+            "Can't open that home",
             isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })
         ) {
             Button("OK", role: .cancel) {}

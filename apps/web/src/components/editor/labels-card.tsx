@@ -65,7 +65,7 @@ function QrSwitch({
       <div className="flex flex-col gap-1">
         <FieldLabel htmlFor="labels-qr">Add QR code</FieldLabel>
         <FieldDescription>
-          Scanning it opens a read-only view of this site. Each download with a
+          Scanning it opens a read-only view of this home. Each download with a
           QR code creates a new share link.
         </FieldDescription>
       </div>

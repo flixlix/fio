@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-Rename, delete or leave a site from its menu in your site list.
+Rename, delete or leave a home from its menu in your list.

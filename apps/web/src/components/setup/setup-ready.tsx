@@ -56,7 +56,7 @@ function NextLinks({ params }: { params: { siteId: string } }) {
         Add a network cabinet
       </Link>
       <Link to="/s/$siteId" params={params} className={linkClass}>
-        Open the site
+        Open the home
       </Link>
     </nav>
   )

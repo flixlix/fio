@@ -16,7 +16,7 @@ const TIPS: { art: IllustrationName; lead: string; rest: string }[] = [
   {
     art: "scan",
     lead: "Label the panel.",
-    rest: "Print the labels and stick the QR code on the door. Scanning it opens this site.",
+    rest: "Print the labels and stick the QR code on the door. Scanning it opens this home.",
   },
   {
     art: "share",

@@ -25,7 +25,7 @@ export function FindSearchField({
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          aria-label="Search this site"
+          aria-label="Search this home"
           placeholder="Light, socket, room or switch"
           value={query}
           onChange={(event) => {

@@ -110,7 +110,7 @@ export function createAuth(options: AuthOptions) {
                 subject: "Your fio account is deleted",
                 heading: "Your account is deleted",
                 paragraphs: [
-                  "Your fio account and its data are deleted. Sites you shared with others stay with them.",
+                  "Your fio account and its data are deleted. Homes you shared with others stay with them.",
                 ],
               },
               settings.baseURL

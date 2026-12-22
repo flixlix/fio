@@ -16,7 +16,7 @@ export type SiteAccess = "delete" | "leave"
 
 async function leaveSite(siteId: string): Promise<void> {
   const { data } = await authClient.getSession()
-  if (!data) throw new Error("Sign in again to leave this site.")
+  if (!data) throw new Error("Sign in again to leave this home.")
   await remoteRepository().leave(siteId, data.user.id)
 }
 

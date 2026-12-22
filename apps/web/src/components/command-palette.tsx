@@ -155,7 +155,7 @@ export function CommandPalette({
     <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Search this site"
+      title="Search this home"
       description="Find a switch, port, room, light or socket"
       className="sm:max-w-xl"
     >

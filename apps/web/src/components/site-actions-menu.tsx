@@ -66,7 +66,7 @@ function SiteMenu({
             }}
           >
             <RiExternalLinkLine />
-            Open site
+            Open home
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
@@ -85,7 +85,7 @@ function SiteMenu({
           }}
         >
           {access === "leave" ? <RiLogoutBoxRLine /> : <RiDeleteBinLine />}
-          {access === "leave" ? "Leave site" : "Delete site"}
+          {access === "leave" ? "Leave home" : "Delete home"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -126,7 +126,7 @@ export function SiteActionsMenu({
       <RenameDialog
         open={dialog === "rename"}
         onOpenChange={close}
-        title="Rename site"
+        title="Rename home"
         label="Name"
         value={site.name}
         onSubmit={rename}

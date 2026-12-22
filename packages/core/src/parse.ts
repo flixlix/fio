@@ -15,7 +15,7 @@ export function parseSite(value: unknown): Site {
   const result = siteSchema.safeParse(value)
   if (!result.success) {
     throw new ImportError(
-      "This file is not a valid fio site.",
+      "This file is not a valid fio home.",
       result.error.issues.map(
         (i) => `${i.path.length > 0 ? i.path.join(".") : "site"}: ${i.message}`
       )

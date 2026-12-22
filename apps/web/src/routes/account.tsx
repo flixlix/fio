@@ -28,7 +28,7 @@ function SignedOut() {
   return (
     <div className="flex flex-col items-start gap-4">
       <p className="text-muted-foreground">
-        You&apos;re not signed in. Sites are saved on this device only.
+        You&apos;re not signed in. Homes are saved on this device only.
       </p>
       <Link
         to="/sign-in"
@@ -48,7 +48,7 @@ function SignOutCard() {
       <CardHeader>
         <CardTitle>Sign out</CardTitle>
         <CardDescription>
-          Removes your synced sites from this device. They stay in your account.
+          Removes your synced homes from this device. They stay in your account.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -83,8 +83,8 @@ function DeleteCard() {
       <CardHeader>
         <CardTitle>Delete account</CardTitle>
         <CardDescription>
-          Deletes your account and every site only you are on. Sites you share
-          stay with the other members. Download a site first if you want a copy.
+          Deletes your account and every home only you are on. Homes you share
+          stay with the other members. Download a home first if you want a copy.
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -4,7 +4,7 @@ import type { SiteRepository, SiteSummary } from "./repository"
 
 export class SiteNameError extends Error {
   public constructor() {
-    super("A site needs a name.")
+    super("A home needs a name.")
     this.name = "SiteNameError"
   }
 }

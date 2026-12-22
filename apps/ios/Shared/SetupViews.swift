@@ -36,7 +36,7 @@ struct StartView: View {
                 }
             }
         }
-        .navigationTitle(editor.site.panels.isEmpty ? "New site" : "Another panel")
+        .navigationTitle(editor.site.panels.isEmpty ? "New home" : "Another panel")
         .flowChrome()
         .flowBottomBar {
             PrimaryButton("Continue", action: next)

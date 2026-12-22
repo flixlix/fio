@@ -16,7 +16,7 @@ Write for the person labelling their panel, not for a developer. Say what they n
 | ----------------------------------- | ------------------------------------------------------- |
 | Fix `applyOps` ordering.            | Undo no longer brings back a breaker you deleted.       |
 | Refactor the label print component. | Labels print in colour.                                 |
-| Fixes a bug with share links.       | Share links open on the panel you shared, not the site. |
+| Fixes a bug with share links.       | Share links open on the panel you shared, not the home. |
 | Various improvements.               | Breaker names no longer wrap on small phones.           |
 
 `pnpm check` enforces this:
@@ -40,7 +40,7 @@ _:
   author: flixlix
 ---
 
-Share links open on the panel you shared, not the site.
+Share links open on the panel you shared, not the home.
 ```
 
 `pnpm check` rejects anything but a pull request number, a commit hash and GitHub logins.
@@ -58,7 +58,7 @@ Share links open on the panel you shared, not the site.
 
 ### Fixes and polish
 
-- Share links open on the panel you shared, not the site. ([#56](https://github.com/flixlix/fio/pull/56))
+- Share links open on the panel you shared, not the home. ([#56](https://github.com/flixlix/fio/pull/56))
 ```
 
 Breaking changes come first, then New, then Fixes and polish.

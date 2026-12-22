@@ -8,7 +8,7 @@ import { site } from "./flow-paths"
 const pdfMagic = "%PDF-"
 
 async function openSection(page: Page, name: string) {
-  const sections = page.getByRole("navigation", { name: "Site sections" })
+  const sections = page.getByRole("navigation", { name: "Home sections" })
   if (!(await sections.isVisible())) {
     await page
       .getByRole("button", { name: /^(?:Toggle sidebar|Menu)$/u })
@@ -22,7 +22,7 @@ export const editorFlows: readonly Flow[] = [
   {
     name: "setup",
     summary:
-      "Start a new site: size the panel, mark the main switch and RCDs, finish",
+      "Start a new home: size the panel, mark the main switch and RCDs, finish",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit("/setup")

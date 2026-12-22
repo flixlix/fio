@@ -156,16 +156,16 @@ final class Account {
 
     static func describe(_ report: AdoptReport) -> String? {
         if report.offline {
-            return "fio couldn’t reach your account. Sites on this phone move there once you’re back online."
+            return "fio couldn’t reach your account. Homes on this phone move there once you’re back online."
         }
         if report.sites.contains(.kept) {
-            return "Some sites couldn’t move to your account. They’re still on this phone and show when you sign out."
+            return "Some homes couldn’t move to your account. They’re still on this phone and show when you sign out."
         }
         let moved = report.sites.filter { $0 != .kept }.count
         switch moved {
         case 0: return nil
-        case 1: return "Your site on this phone is now in your account."
-        default: return "Your \(moved) sites on this phone are now in your account."
+        case 1: return "Your home on this phone is now in your account."
+        default: return "Your \(moved) homes on this phone are now in your account."
         }
     }
 }

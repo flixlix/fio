@@ -75,7 +75,7 @@ export function HomeSites({ sites }: { sites: HomeSite[] }) {
           )}
         >
           <h2 id="your-sites" className="text-lg font-semibold tracking-tight">
-            Your sites
+            Your homes
           </h2>
           <span className="text-sm text-muted-foreground tabular-nums">
             {sites.length}
@@ -89,7 +89,7 @@ export function HomeSites({ sites }: { sites: HomeSite[] }) {
               "rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-balance text-muted-foreground"
             )}
           >
-            No sites yet. Set one up, or try fio with example data.
+            No homes yet. Set one up, or try fio with example data.
           </p>
         ) : (
           <ul className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs">
@@ -111,7 +111,7 @@ export function HomeSites({ sites }: { sites: HomeSite[] }) {
           )}
         >
           <RiAddLine data-icon="inline-start" />
-          Set up a new site
+          Set up a new home
         </Link>
         <div className={cn(RISE, riseDelay(after + 1), "pt-2")}>
           <AccountBar />

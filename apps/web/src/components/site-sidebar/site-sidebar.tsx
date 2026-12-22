@@ -49,7 +49,7 @@ export function SiteSidebar({
 }) {
   const params = React.useMemo(() => ({ siteId }), [siteId])
   return (
-    <Sidebar label="Site sections" collapsible="icon">
+    <Sidebar label="Home sections" collapsible="icon">
       <SiteHeading siteId={siteId} siteName={siteName} />
       <SidebarContent>
         <SidebarGroup>

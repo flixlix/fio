@@ -46,7 +46,7 @@ function NoCabinet() {
         <EmptyDescription>
           {canEdit
             ? "Add one to note where each network cable goes."
-            : "The owner hasn't added network ports to this site."}
+            : "The owner hasn't added network ports to this home."}
         </EmptyDescription>
       </EmptyHeader>
       {canEdit && (

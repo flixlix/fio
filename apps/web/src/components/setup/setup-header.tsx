@@ -22,7 +22,7 @@ export function SetupHeader({
           /
         </span>
         <span className="truncate text-sm font-medium">
-          {siteName.trim() || "New site"}
+          {siteName.trim() || "New home"}
         </span>
       </div>
       <ol className="order-last flex w-full gap-5 text-sm text-muted-foreground sm:order-none sm:w-auto">

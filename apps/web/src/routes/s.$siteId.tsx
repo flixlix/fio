@@ -62,7 +62,7 @@ export const Route = createFileRoute("/s/$siteId")({
 function notFoundText({ shared, failed }: Loaded) {
   if (failed) {
     return {
-      title: "Couldn't open this site",
+      title: "Couldn't open this home",
       body: "Check your connection and scan the code again.",
       link: "Open fio",
     }
@@ -75,9 +75,9 @@ function notFoundText({ shared, failed }: Loaded) {
     }
   }
   return {
-    title: "Site not found",
-    body: "This link doesn't match a site saved on this device.",
-    link: "See your sites",
+    title: "Home not found",
+    body: "This link doesn't match a home saved on this device.",
+    link: "See your homes",
   }
 }
 

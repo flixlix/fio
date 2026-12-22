@@ -13,6 +13,7 @@ Status: Accepted, 2026-12-21
 - Ops on a panel's contents are `switch.add`, `switch.update`, `switch.remove`, `switch.move`, `thing.add`, `thing.update`, `thing.remove` and `thing.move`.
 - New ids start with `sw_` for a **Switch** and `thing_` for a **Thing**.
 - New words go into GLOSSARY.md first, then into code.
+- One exception since 2026-12-22: people read "home" where the code says **Site**, because test users took "site" for a website. Code, stored documents, the API and links keep `site`, since fio is live and renaming them would need a migration.
 
 ## Consequences
 
