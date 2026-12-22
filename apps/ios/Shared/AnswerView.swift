@@ -40,7 +40,7 @@ struct AnswerView: View {
         switch sw.type {
         case .breaker:
             if sw.things.isEmpty {
-                NothingOnSwitch(sw: sw, siteID: index.site.id)
+                NothingOnSwitch(sw: sw, panelID: panel.id, siteID: index.site.id)
             } else {
                 ThingList(
                     title: thingIDs.isEmpty ? "Turns off" : "Also turns off",
@@ -108,6 +108,7 @@ private struct ThingList: View {
 private struct NothingOnSwitch: View {
     @Environment(AppModel.self) private var model
     let sw: Switch
+    let panelID: String
     let siteID: SiteID
 
     var body: some View {
@@ -115,8 +116,14 @@ private struct NothingOnSwitch: View {
             Text(sw.isSpare ? "Nothing went dark when it was tried." : "Nothing recorded on it yet.")
                 .foregroundStyle(.secondary)
             if !model.usesSingleStack {
-                Button(sw.isSpare ? "Try it again" : "Find out what it feeds") { model.flow = .mapping(siteID) }
-                    .font(.fio(.body, .medium))
+                Button(sw.isSpare ? "Not a spare, check it later" : "Find out what it feeds") {
+                    if sw.isSpare {
+                        Task { await model.checkLater(SwitchRef(panelId: panelID, switchId: sw.id)) }
+                    } else {
+                        model.flow = .mapping(siteID)
+                    }
+                }
+                .font(.fio(.body, .medium))
             }
         }
     }

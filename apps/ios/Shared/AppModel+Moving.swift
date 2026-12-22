@@ -14,4 +14,13 @@ extension AppModel {
         }
         return true
     }
+
+    func checkLater(_ ref: SwitchRef) async {
+        guard let site = index?.site, let changed = try? site.applying(site.opsToUnmarkSpare(ref)),
+            await store(changed) != nil
+        else { return }
+        var state = mappingState(for: site.id)
+        state.checked.remove(ref.switchId)
+        setMappingState(state, for: site.id)
+    }
 }

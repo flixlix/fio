@@ -5,7 +5,7 @@ struct WrongSwitchSheet: View {
     let sw: Switch
     let panel: Panel
     let things: [Thing]
-    let site: Site
+    let index: SiteIndex
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -13,14 +13,15 @@ struct WrongSwitchSheet: View {
     @State private var target: SwitchRef?
     @State private var failed = false
 
-    init(sw: Switch, panel: Panel, things: [Thing], site: Site) {
+    init(sw: Switch, panel: Panel, things: [Thing], index: SiteIndex) {
         self.sw = sw
         self.panel = panel
         self.things = things
-        self.site = site
+        self.index = index
         _thingID = State(initialValue: things.count == 1 ? things.first?.id : nil)
     }
 
+    private var site: Site { index.site }
     private var thing: Thing? { things.first { $0.id == thingID } }
 
     var body: some View {
@@ -28,16 +29,35 @@ struct WrongSwitchSheet: View {
             Form {
                 if things.count > 1 {
                     Section("What went off?") {
-                        ForEach(things) { choice($0) }
+                        ForEach(things) { thing in
+                            choice(isOn: thing.id == thingID) {
+                                thingID = thing.id
+                            } label: {
+                                Text(thing.name)
+                            }
+                        }
                     }
                 }
                 Section("Which switch did it?") {
+                    ForEach(index.othersToTry(insteadOf: sw, for: thing.map { [$0] } ?? things)) { other in
+                        choice(isOn: target?.switchId == other.id) {
+                            target = SwitchRef(panelId: panel.id, switchId: other.id)
+                        } label: {
+                            SwitchRow(sw: other, title: index.summary(of: other), detail: index.location(of: other))
+                        }
+                    }
+                }
+                Section {
                     SwitchPicker(
                         site: site, selection: $target,
                         canPick: { $0.type == .breaker && $0.id != sw.id },
                         start: SwitchRef(panelId: panel.id, switchId: sw.id)
                     )
                     .padding(.vertical, 8)
+                } header: {
+                    Text("Or find it on the panel")
+                } footer: {
+                    if let unprotected { Text("\(unprotected) isn’t behind an RCD.") }
                 }
             }
             .navigationTitle("Another switch")
@@ -55,7 +75,7 @@ struct WrongSwitchSheet: View {
                 Button("OK", role: .cancel) {}
             }
         }
-        .presentationDetents(things.count > 1 ? [.large] : [.medium, .large])
+        .presentationDetents([.large])
     }
 
     private var action: String {
@@ -63,20 +83,27 @@ struct WrongSwitchSheet: View {
         return "Move \(thing.name) to \(code)"
     }
 
-    private func choice(_ thing: Thing) -> some View {
-        Button {
-            thingID = thing.id
-        } label: {
+    private var unprotected: String? {
+        guard index.rcd(protecting: sw) != nil, let target, let other = site.sw(target),
+            index.rcd(protecting: other) == nil
+        else { return nil }
+        return other.code
+    }
+
+    private func choice(
+        isOn: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> some View
+    ) -> some View {
+        Button(action: action) {
             HStack {
-                Text(thing.name)
+                label()
                 Spacer()
-                if thing.id == thingID {
+                if isOn {
                     Image(systemName: "checkmark").foregroundStyle(Color.fioAccent)
                 }
             }
         }
         .tint(.primary)
-        .accessibilityAddTraits(thing.id == thingID ? .isSelected : [])
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     private func move() {

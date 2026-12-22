@@ -138,6 +138,7 @@ enum FlowStep: Hashable {
 @Observable
 final class FlowNavigator {
     var path: [FlowStep] = []
+    var lastRoomID: String?
     private(set) var skipped: [String] = []
 
     func skip(_ ref: SwitchRef) {

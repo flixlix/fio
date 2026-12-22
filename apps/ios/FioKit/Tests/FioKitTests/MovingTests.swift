@@ -66,6 +66,10 @@ struct MovingTests {
         #expect(before.opsToMarkSpare(f2).isEmpty)
         let after = try before.applying(before.opsToMarkSpare(g1))
         #expect(after.sw(g1)?.isSpare == true)
+        #expect(after.opsToMarkSpare(g1).isEmpty)
+        let back = try after.applying(after.opsToUnmarkSpare(g1))
+        #expect(back.sw(g1)?.label.isEmpty == true)
+        #expect(back.opsToUnmarkSpare(f2).isEmpty)
     }
 
     @Test func removingClearsTheLabelToo() throws {
