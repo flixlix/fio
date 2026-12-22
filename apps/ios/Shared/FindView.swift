@@ -30,6 +30,13 @@ struct FindView: View {
         if index.entries.isEmpty {
             NothingMapped(index: index)
         }
+        if !index.site.panels.isEmpty {
+            Section {
+                NavigationLink(value: Route.powerOut) {
+                    Label("The power is out", systemImage: "bolt.slash")
+                }
+            }
+        }
         ForEach(index.site.floors) { floor in
             let rooms = floor.rooms.filter { index.contents(ofRoom: $0.id)?.isEmpty == false }
             if !rooms.isEmpty {
@@ -89,8 +96,7 @@ struct ThingLink: View {
                 ThingLabel(name: thing.name, symbol: thing.kind.symbol)
                 Spacer(minLength: 8)
                 Text(sw.code)
-                    .font(.fio(.subheadline, .medium, mono: true))
-                    .foregroundStyle(.secondary)
+                    .font(.fio(.body, .semibold, mono: true))
             }
         }
     }

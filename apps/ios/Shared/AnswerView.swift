@@ -40,7 +40,7 @@ struct AnswerView: View {
         switch sw.type {
         case .breaker:
             if sw.things.isEmpty {
-                NothingOnSwitch(siteID: index.site.id)
+                NothingOnSwitch(sw: sw, siteID: index.site.id)
             } else {
                 ThingList(
                     title: thingIDs.isEmpty ? "Turns off" : "Also turns off",
@@ -52,10 +52,13 @@ struct AnswerView: View {
                 Task { withAnimation { proxy.scrollTo(topic) } }
             }
         case .rcd:
-            ResetSteps(rcd: sw, protected: index.breakers(protectedBy: sw))
+            ResetSteps(sw: sw, protected: index.breakers(protectedBy: sw))
+            SmellNote()
             ProtectedList(rcd: sw, index: index)
         case .main:
             Text("Cuts power to everything on this panel.").font(.fio(.body))
+            ResetSteps(sw: sw)
+            SmellNote()
             SafetyNote()
         case .other:
             EmptyView()
@@ -104,13 +107,15 @@ private struct ThingList: View {
 
 private struct NothingOnSwitch: View {
     @Environment(AppModel.self) private var model
+    let sw: Switch
     let siteID: SiteID
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Nothing recorded on it yet.").foregroundStyle(.secondary)
+            Text(sw.isSpare ? "Nothing went dark when it was tried." : "Nothing recorded on it yet.")
+                .foregroundStyle(.secondary)
             if !model.usesSingleStack {
-                Button("Find out what it feeds") { model.flow = .mapping(siteID) }
+                Button(sw.isSpare ? "Try it again" : "Find out what it feeds") { model.flow = .mapping(siteID) }
                     .font(.fio(.body, .medium))
             }
         }

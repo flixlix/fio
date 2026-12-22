@@ -127,14 +127,14 @@ struct MappingTests {
 
     @Test func nextSwitchSkipsMappedAndAnythingButBreakers() {
         let m = Mapping(site: site([p]), state: MappingState())
-        #expect(m.nextSwitch(in: p)?.code == "A4")
+        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a4")
         #expect(m.totalCount() == 3)
         #expect(m.mappedCount() == 1)
     }
 
     @Test func checkedButEmptyCountsAsMapped() {
         let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"]))
-        #expect(m.nextSwitch(in: p)?.code == "A6")
+        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a6")
         #expect(m.mappedCount() == 2)
     }
 
@@ -146,6 +146,24 @@ struct MappingTests {
         let fresh = Mapping(site: site([p, second]), state: MappingState())
         #expect(fresh.nextSwitch(preferring: "panel_b")?.switchId == "sw_b1")
         #expect(fresh.nextSwitch(preferring: nil)?.switchId == "sw_a4")
+    }
+
+    @Test func skippedSwitchesComeBackLast() {
+        let many = panel(rows: 1, [sw("A1", row: 1), sw("A2", row: 1), sw("A3", row: 1)])
+        let m = Mapping(site: site([many]), state: MappingState())
+        #expect(m.nextSwitch(preferring: nil, besides: "sw_a1")?.switchId == "sw_a2")
+        #expect(m.nextSwitch(preferring: nil, skipping: ["sw_a1"])?.switchId == "sw_a2")
+        #expect(m.nextSwitch(preferring: nil, skipping: ["sw_a2", "sw_a3", "sw_a1"])?.switchId == "sw_a2")
+        let last = Mapping(site: site([many]), state: MappingState(checked: ["sw_a1", "sw_a2"]))
+        #expect(last.nextSwitch(preferring: nil, besides: "sw_a3") == nil)
+    }
+
+    @Test func spareCountsAsMapped() {
+        var spare = sw("A1", row: 1)
+        spare.label = "Spare"
+        let m = Mapping(site: site([panel(rows: 1, [spare, sw("A2", row: 1)])]), state: MappingState())
+        #expect(m.mappedCount() == 1)
+        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a2")
     }
 
     @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenMainAndRCDs() {

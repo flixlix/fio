@@ -13,7 +13,7 @@ struct RoomsSetupView: View {
         Form {
             Section {
                 LeadText(
-                    "Add the rooms you want to map, or skip this."
+                    "Which rooms do you want to map?"
                 )
             }
             ForEach(editor.site.floors) { floor in
@@ -59,7 +59,7 @@ struct RoomsSetupView: View {
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
         .flowBottomBar {
-            PrimaryButton("Start mapping") { navigator.push(.choose) }
+            PrimaryButton(editor.site.roomNames.isEmpty ? "Skip" : "Start mapping") { navigator.push(.nextSwitch(nil)) }
         }
         .alert(
             "Rename floor",
@@ -123,7 +123,7 @@ struct ChooseWayView: View {
                         title: "At the panel",
                         text: "Switch one off and note everything that goes dark. Best for the whole home.",
                         symbol: "square.grid.3x2"
-                    ) { navigator.push(.nextSwitch(nil)) }
+                    ) { navigator.push(mapped == 0 && editor.site.roomNames.isEmpty ? .rooms : .nextSwitch(nil)) }
                     WayCard(
                         title: "At a socket or light",
                         text: "Flip switches until it goes off. Best for one quick answer.",

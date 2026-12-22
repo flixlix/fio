@@ -1,5 +1,17 @@
 import Foundation
 
+extension Switch {
+    public static let spareLabel = "Spare"
+
+    public var isSpare: Bool { things.isEmpty && hasSpareLabel }
+
+    var hasSpareLabel: Bool { FioText.normalize(label) == FioText.normalize(Switch.spareLabel) }
+
+    func labelNames(_ thing: Thing) -> Bool {
+        !label.isEmpty && FioText.normalize(thing.name).contains(FioText.normalize(label))
+    }
+}
+
 extension Site {
     public func ref(ofThing thingID: String) -> SwitchRef? {
         for panel in panels {
@@ -14,7 +26,7 @@ extension Site {
         guard let source = ref(ofThing: thingID), source != target,
             let thing = sw(source)?.things.first(where: { $0.id == thingID }), let destination = sw(target)
         else { return [] }
-        let cleared = opsToClearLabel(of: source, naming: thing)
+        let cleared = opsToClearLabel(leaving: source, thing) + opsToClearLabel(arrivingAt: target)
         if source.panelId == target.panelId {
             let end = destination.things.count
             return [.thingMove(panelId: target.panelId, thingId: thingID, toSwitchId: target.switchId, index: end)]
@@ -31,14 +43,31 @@ extension Site {
             let thing = sw(source)?.things.first(where: { $0.id == thingID })
         else { return [] }
         return [.thingRemove(panelId: source.panelId, switchId: source.switchId, thingId: thingID)]
-            + opsToClearLabel(of: source, naming: thing)
+            + opsToClearLabel(leaving: source, thing)
     }
 
-    private func opsToClearLabel(of source: SwitchRef, naming thing: Thing) -> [SiteOp] {
-        guard let label = sw(source)?.label, !label.isEmpty,
-            FioText.normalize(label) == FioText.normalize(thing.name)
-        else { return [] }
-        return [.switchUpdate(panelId: source.panelId, switchId: source.switchId, patch: SwitchPatch(label: ""))]
+    public func opsToAdd(_ thing: Thing, to target: SwitchRef) -> [SiteOp] {
+        [.thingAdd(panelId: target.panelId, switchId: target.switchId, things: [thing])]
+            + opsToClearLabel(arrivingAt: target)
+    }
+
+    public func opsToMarkSpare(_ ref: SwitchRef) -> [SiteOp] {
+        guard let sw = sw(ref), sw.things.isEmpty, sw.label.isEmpty else { return [] }
+        return [setLabel(Switch.spareLabel, of: ref)]
+    }
+
+    private func opsToClearLabel(leaving source: SwitchRef, _ thing: Thing) -> [SiteOp] {
+        sw(source)?.labelNames(thing) == true ? [setLabel("", of: source)] : []
+    }
+
+    private func opsToClearLabel(arrivingAt target: SwitchRef) -> [SiteOp] {
+        guard let sw = sw(target) else { return [] }
+        let namesItsOnlyThing = sw.things.count == 1 && sw.labelNames(sw.things[0])
+        return sw.hasSpareLabel || namesItsOnlyThing ? [setLabel("", of: target)] : []
+    }
+
+    private func setLabel(_ label: String, of ref: SwitchRef) -> SiteOp {
+        .switchUpdate(panelId: ref.panelId, switchId: ref.switchId, patch: SwitchPatch(label: label))
     }
 }
 

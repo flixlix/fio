@@ -35,7 +35,7 @@ struct NextSwitchView: View {
     private var target: SwitchRef? {
         if let picked { return picked }
         if let requested, !usedRequest { return requested }
-        return editor.progress.nextSwitch(preferring: panelID)
+        return editor.progress.nextSwitch(preferring: panelID, skipping: navigator.skipped)
     }
 
     var body: some View {
@@ -54,9 +54,13 @@ struct NextSwitchView: View {
                 )
                 if let finishedPanel, let panel {
                     DoneCard(
-                        title: "\(finishedPanel.name) is done",
-                        text: "Next is \(panel.name). Go to that panel and keep going.")
+                        title: progress.mappedCount(in: finishedPanel) == progress.totalCount(in: finishedPanel)
+                            ? "\(finishedPanel.name) is done" : "Next panel",
+                        text: "Go to \(panel.name) and keep going.")
                 } else if let panel, let sw {
+                    if let previous, previous != ref, let code = editor.site.sw(previous)?.code {
+                        BackOn(code: code)
+                    }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Switch off \(sw.code)").fioHeading(.largeTitle)
                         Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
@@ -68,10 +72,9 @@ struct NextSwitchView: View {
                         focus: sw.id
                     )
                     Text("Then walk around and see what went dark.").font(.fio(.body))
-                    if let previous, previous != ref, let code = editor.site.sw(previous)?.code {
-                        Text("Is \(code) back on?").font(.fio(.body)).foregroundStyle(.secondary)
-                    }
+                    if mapped == 0, previous == nil { SaveWorkNote() }
                 } else {
+                    if let previous, let code = editor.site.sw(previous)?.code { BackOn(code: code) }
                     DoneCard(
                         title: "Every switch is mapped",
                         text: "Each switch has been switched off and checked. See what’s left, or close.")
