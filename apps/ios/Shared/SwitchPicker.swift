@@ -6,6 +6,7 @@ struct SwitchPicker: View {
     @Binding var selection: SwitchRef?
     var state: (Switch) -> SwitchState = { _ in .todo }
     var canPick: (Switch) -> Bool = { $0.type.isMappable }
+    var start: SwitchRef?
 
     @State private var panelID = ""
     @State private var row = 1
@@ -22,9 +23,6 @@ struct SwitchPicker: View {
             }
             if let panel {
                 RowStepper(row: $row, count: max(1, panel.rowCount))
-                Text("Tap the switch.")
-                    .font(.fio(.footnote))
-                    .foregroundStyle(.secondary)
                 RowStrip(
                     panel: panel,
                     row: row,
@@ -37,7 +35,7 @@ struct SwitchPicker: View {
                 )
             }
         }
-        .onAppear(perform: start)
+        .onAppear(perform: showStart)
         .onChange(of: panelID) {
             if let selection, selection.panelId == panelID, let sw = site.sw(selection) {
                 row = sw.row
@@ -52,37 +50,14 @@ struct SwitchPicker: View {
         return canPick(sw) ? state(sw) : .dimmed
     }
 
-    private func start() {
-        if let selection, let sw = site.sw(selection) {
-            panelID = selection.panelId
+    private func showStart() {
+        if let shown = selection ?? start, let sw = site.sw(shown) {
+            panelID = shown.panelId
             row = sw.row
         } else {
             panelID = site.panels.first?.id ?? ""
             row = 1
         }
-    }
-}
-
-struct StepCard: View {
-    let steps: [String]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(Array(steps.enumerated()), id: \.offset) { offset, step in
-                HStack(spacing: 12) {
-                    Text("\(offset + 1)")
-                        .font(.fio(.subheadline, .semibold))
-                        .foregroundStyle(Color(.systemBackground))
-                        .frame(width: 28, height: 28)
-                        .background(Color.primary, in: Circle())
-                    Text(step).font(.fio(.body))
-                }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 

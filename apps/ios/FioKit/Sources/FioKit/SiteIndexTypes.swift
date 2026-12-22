@@ -30,7 +30,6 @@ enum EntryKind: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct Entry: Hashable, Sendable {
-    public var roomId: String?
     public var room: String
     public var name: String
     public var feed: Feed

@@ -53,7 +53,7 @@ public struct SiteIndex: Sendable {
                 ]
                 entries.append(
                     SiteIndex.entry(
-                        roomId: thing.roomId, room: ref?.room.name ?? "", name: thing.name, feed: .sw(sw.id),
+                        room: ref?.room.name ?? "", name: thing.name, feed: .sw(sw.id),
                         thingID: thing.id, text: text))
             }
         }
@@ -67,19 +67,17 @@ public struct SiteIndex: Sendable {
                 ]
                 entries.append(
                     SiteIndex.entry(
-                        roomId: port.roomId, room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack,
+                        room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack,
                         feed: .port(cabinetID: cabinet.id, n: port.n), thingID: nil, text: text))
             }
         }
         self.entries = entries
     }
 
-    private static func entry(roomId: String?, room: String, name: String, feed: Feed, thingID: String?, text: [String])
-        -> Entry
-    {
+    private static func entry(room: String, name: String, feed: Feed, thingID: String?, text: [String]) -> Entry {
         let words = FioText.words(text.joined(separator: " "))
         return Entry(
-            roomId: roomId, room: room, name: name, feed: feed, thingID: thingID,
+            room: room, name: name, feed: feed, thingID: thingID,
             haystack: words.joined(separator: " "), words: Set(words))
     }
 
@@ -151,11 +149,6 @@ public struct SiteIndex: Sendable {
     public func room(id: String?) -> RoomRef? { id.flatMap { roomByID[$0] } }
 
     public func roomName(_ id: String?) -> String? { room(id: id)?.room.name }
-
-    public var roomsInUse: [Room] {
-        let used = Set(entries.compactMap(\.roomId))
-        return site.floors.flatMap(\.rooms).filter { used.contains($0.id) }
-    }
 
     public func contents(ofRoom id: String) -> RoomContents? {
         guard let ref = roomByID[id] else { return nil }

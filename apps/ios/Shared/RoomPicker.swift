@@ -102,16 +102,11 @@ struct KindPicker: View {
 
 struct ProgressHeader: View {
     let title: String
-    let detail: String
     let value: Double
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(title).font(.fio(.subheadline, .semibold))
-                Spacer()
-                Text(detail).font(.fio(.subheadline)).foregroundStyle(.secondary).monospacedDigit()
-            }
+            Text(title).font(.fio(.subheadline, .medium)).foregroundStyle(.secondary).monospacedDigit()
             ProgressView(value: min(1, max(0, value)))
                 .tint(.primary)
         }
@@ -120,13 +115,15 @@ struct ProgressHeader: View {
 }
 
 extension View {
-    func flowBottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+    func flowBottomBar<Bar: View>(hidden: Bool = false, @ViewBuilder _ bar: () -> Bar) -> some View {
         safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) { bar() }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .background(.bar)
+            if !hidden {
+                VStack(spacing: 8) { bar() }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+                    .background(.bar)
+            }
         }
     }
 }

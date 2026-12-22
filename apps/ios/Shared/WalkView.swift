@@ -10,17 +10,23 @@ struct WalkView: View {
     @State private var kind: ThingKind?
     @State private var moveAsk: MoveAsk?
     @State private var roomFor: Thing?
+    @State private var choosingRoom = false
+    @State private var big: SwitchRef?
     @FocusState private var nameFocused: Bool
 
     private struct MoveAsk: Identifiable {
         var thing: Thing
-        var from: SwitchRef
         var code: String
         var id: String { thing.id }
     }
 
     private var sw: Switch? { editor.site.sw(ref) }
     private var code: String { sw?.code ?? "" }
+    private var nextCode: String? {
+        if case .flip = navigator.path.dropLast().last { return nil }
+        return editor.progress.nextSwitch(preferring: ref.panelId, skipping: navigator.skipped, besides: ref.switchId)
+            .flatMap { editor.site.sw($0)?.code }
+    }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var pendingMatch: PendingThing? {
@@ -37,13 +43,8 @@ struct WalkView: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Circle().fill(Color.fioAccent).frame(width: 10, height: 10)
-                        Text("Switched off").font(.fio(.footnote, .semibold)).foregroundStyle(.secondary).textCase(
-                            .uppercase)
-                    }
-                    Text(code).font(.fio(.largeTitle, .semibold, mono: true))
-                    Text("Walk around. Add each thing that went dead.").font(.fio(.callout)).foregroundStyle(.secondary)
+                    Text("\(code) is off").fioHeading(.largeTitle)
+                    Text("Add each thing that went dark.").font(.fio(.callout)).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.clear)
             }
@@ -59,29 +60,21 @@ struct WalkView: View {
                         .disabled(!canAdd)
                 }
                 KindPicker(kind: $kind)
-            } header: {
-                Text("What went dead?")
+                if !editor.site.roomNames.isEmpty {
+                    Button {
+                        choosingRoom = true
+                    } label: {
+                        LabeledContent("Room") {
+                            Text(editor.site.room(id: navigator.lastRoomID)?.name ?? "Optional")
+                        }
+                    }
+                    .tint(.primary)
+                }
             } footer: {
                 if !trimmed.isEmpty, kind == nil, pendingMatch == nil {
                     Text("Is it a socket, a light or an appliance?")
-                }
-            }
-
-            if !editor.mapping.pending.isEmpty {
-                Section("Named before, not on a switch yet") {
-                    ForEach(editor.mapping.pending) { thing in
-                        Button {
-                            editor.attach(thing, to: ref)
-                        } label: {
-                            HStack {
-                                Image(systemName: "plus.circle.fill").foregroundStyle(Color.fioAccent)
-                                Text(thing.name)
-                                Spacer()
-                                Text(thing.kind.title).font(.fio(.footnote)).foregroundStyle(.secondary)
-                            }
-                        }
-                        .tint(.primary)
-                    }
+                } else if trimmed.isEmpty, nameFocused, !things.isEmpty {
+                    Text("Added: \(Lookup.join(things.map(\.name))).")
                 }
             }
 
@@ -105,41 +98,58 @@ struct WalkView: View {
                         .tint(.primary)
                     }
                     .onDelete { offsets in
-                        let ids = offsets.map { things[$0].id }
-                        editor.perform(
-                            ids.map { SiteOp.thingRemove(panelId: ref.panelId, switchId: ref.switchId, thingId: $0) })
+                        for id in offsets.map({ things[$0].id }) {
+                            editor.perform(editor.site.opsToRemove(thingID: id))
+                        }
                     }
                 } header: {
-                    Text("Dead on \(code) · \(things.count)")
+                    Text("On \(code)")
                 } footer: {
-                    Text("Tap a thing to add its room. Room is optional. Swipe left to remove one.")
+                    Text("Tap a thing to set its room.")
                 }
             }
+
+            if things.isEmpty {
+                Button("Much more went off") { big = ref }
+                    .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
+            }
+
+            PendingSection(ref: ref)
         }
-        .navigationTitle(code)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
-        .flowBottomBar {
-            PrimaryButton(
-                things.isEmpty ? "Nothing went dead, switch \(code) back on" : "Done with \(code), switch it back on"
-            ) {
+        .onChange(of: name) {
+            if let room = editor.site.roomNamed(in: name) { navigator.lastRoomID = room.id }
+        }
+        .flowBottomBar(hidden: !trimmed.isEmpty || (nameFocused && things.isEmpty)) {
+            PrimaryButton(things.isEmpty ? "Nothing went dark" : nextCode.map { "Next: \($0)" } ?? "Done") {
                 editor.markChecked(ref)
                 navigator.pop()
             }
+            if things.isEmpty, let nextCode {
+                SecondaryButton("Not sure? Skip to \(nextCode)") { navigator.skip(ref) }
+            }
         }
         .confirmationDialog(
-            moveAsk.map { "\($0.thing.name) is on \($0.code) now" } ?? "",
+            moveAsk.map { "\($0.thing.name) is on \($0.code). The same one?" } ?? "",
             isPresented: Binding(get: { moveAsk != nil }, set: { if !$0 { moveAsk = nil } }),
             titleVisibility: .visible,
             presenting: moveAsk
         ) { ask in
-            Button("Move it to \(code)") {
-                if editor.move(thingID: ask.thing.id, from: ask.from, to: ref) { name = "" }
+            Button("Move it here") {
+                if editor.move(thingID: ask.thing.id, to: ref) { finishAdding() }
             }
-            Button("Add another “\(ask.thing.name)”") { addNew() }
+            Button("No, add another") { addNew() }
             Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("If it went dead on \(code), it’s fed from here, not from the switch it was on.")
+        }
+        .sheet(isPresented: $choosingRoom) {
+            RoomPicker(
+                site: editor.site,
+                current: navigator.lastRoomID,
+                onPick: { navigator.lastRoomID = $0 },
+                onAdd: { navigator.lastRoomID = editor.addRoom(named: $0) }
+            )
         }
         .sheet(item: $roomFor) { thing in
             RoomPicker(
@@ -156,6 +166,7 @@ struct WalkView: View {
     }
 
     private func setRoom(_ roomID: String?, of thing: Thing) {
+        navigator.lastRoomID = roomID
         editor.perform(
             .thingUpdate(
                 panelId: ref.panelId, switchId: ref.switchId, thingId: thing.id,
@@ -165,17 +176,17 @@ struct WalkView: View {
     private func add() {
         guard !trimmed.isEmpty else { return }
         if let pendingMatch {
-            if editor.attach(pendingMatch, to: ref) { name = "" }
+            if editor.attach(pendingMatch, to: ref) { finishAdding() }
             return
         }
         guard kind != nil else { return }
         if let found = editor.progress.owner(ofThingNamed: trimmed) {
             let (owner, thing) = found
             if owner.switchId == ref.switchId {
-                name = ""
+                finishAdding()
                 return
             }
-            moveAsk = MoveAsk(thing: thing, from: owner, code: editor.site.sw(owner)?.code ?? "another switch")
+            moveAsk = MoveAsk(thing: thing, code: editor.site.sw(owner)?.code ?? "another switch")
             return
         }
         addNew()
@@ -183,10 +194,16 @@ struct WalkView: View {
 
     private func addNew() {
         guard let kind, !trimmed.isEmpty else { return }
-        let thing = Thing(id: FioID.make("thing"), roomId: nil, name: trimmed, kind: kind)
-        if editor.perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) {
-            name = ""
-            nameFocused = false
+        let room = editor.site.room(id: navigator.lastRoomID)
+        let thing = Thing(id: FioID.make("thing"), roomId: room?.id, name: trimmed, kind: kind)
+        if editor.perform(editor.site.opsToAdd(thing, to: ref)) {
+            finishAdding()
         }
+    }
+
+    private func finishAdding() {
+        name = ""
+        kind = nil
+        nameFocused = true
     }
 }

@@ -40,7 +40,7 @@ private struct LabelsContent: View {
         List {
             Section {
                 LeadText(
-                    "One A4 sheet of strips: cut along the lines and stick each strip under its row. A second page holds the QR code and the full table for the panel door."
+                    "Strips to cut out and stick under each row, plus a page with the QR code and the full table for the panel door."
                 )
             }
             if let record = model.printRecord(for: site.id), site.version > record.version {
@@ -60,17 +60,12 @@ private struct LabelsContent: View {
                     }
                 }
             }
-            Section("On the sheet") {
-                item("ruler", "Strips for each row", "\(plural(sheet.strips.count, "strip")), 17.5 mm per slot")
-                item("qrcode", "QR code for the door", "Opens \(site.name) in fio, no app needed")
-                item("tablecells", "Full table", "For when there’s no signal")
-            }
             let long = sheet.longCodes
             if !long.isEmpty {
                 Section {
                     Label(
                         "\(Lookup.join(long)) \(long.count == 1 ? "has a long label" : "have long labels") and \(long.count == 1 ? "prints" : "print") smaller.",
-                        systemImage: "textformat.size.smaller")
+                        systemImage: "info.circle")
                 }
             }
             let unnamed = sheet.unnamedCodes
@@ -91,6 +86,7 @@ private struct LabelsContent: View {
                         .pickerStyle(.segmented)
                     }
                     RowStepper(row: $row, count: max(1, panel.rowCount))
+                        .listRowSeparator(.hidden)
                     let strips = sheet.strips(inPanel: panel.id, row: row)
                     if strips.allSatisfy({ $0.cells.isEmpty }) {
                         Text("Nothing in this row yet.").foregroundStyle(.secondary)
@@ -100,8 +96,6 @@ private struct LabelsContent: View {
                     }
                 } header: {
                     Text("Preview")
-                } footer: {
-                    Text("Shown smaller than the print. Each box is one slot wide on paper.")
                 }
             }
         }
@@ -123,17 +117,6 @@ private struct LabelsContent: View {
         }
         .onChange(of: panelID) { row = 1 }
         .task(id: site.version) { render() }
-    }
-
-    private func item(_ symbol: String, _ title: String, _ detail: String) -> some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.fio(.body, .medium))
-                Text(detail).font(.fio(.subheadline)).foregroundStyle(.secondary)
-            }
-        } icon: {
-            Image(systemName: symbol).foregroundStyle(Color.fioAccent)
-        }
     }
 
     private func render() {

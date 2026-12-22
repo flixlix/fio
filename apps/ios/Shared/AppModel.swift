@@ -5,24 +5,16 @@ import Observation
 enum AppTab: Hashable {
     case find
     case panel
-    case rooms
-    case network
-}
-
-enum Need: String, Hashable, CaseIterable {
-    case off
-    case job
-    case code
 }
 
 enum Route: Hashable {
     case sw(String)
     case port(cabinetID: String, n: Int)
     case room(String)
-    case need(Need)
-    case things(Need, roomID: String)
-    case wholeRoom(Need, roomID: String)
-    case answer(Need, switchID: String, thingIDs: [String])
+    case wholeRoom(String)
+    case answer(switchID: String, thingIDs: [String])
+    case panel
+    case powerOut
 }
 
 struct PrintRecord: Codable, Hashable {
@@ -41,18 +33,20 @@ enum StorageKeys {
 enum Flow: Hashable, Identifiable {
     case setup(SiteID?)
     case mapping(SiteID)
+    case mapNext(SiteID)
 
     var id: String {
         switch self {
         case .setup(let site): "setup-\(site ?? "new")"
         case .mapping(let site): "mapping-\(site)"
+        case .mapNext(let site): "map-next-\(site)"
         }
     }
 
     var siteID: SiteID? {
         switch self {
         case .setup(let site): site
-        case .mapping(let site): site
+        case .mapping(let site), .mapNext(let site): site
         }
     }
 }
@@ -73,17 +67,18 @@ final class AppModel {
     var index: SiteIndex?
     var loadError: String?
     var isLoading = false
+    var hasStarted = false
 
     var tab: AppTab = .find
     var findPath: [Route] = []
     var panelPath: [Route] = []
-    var roomsPath: [Route] = []
-    var networkPath: [Route] = []
     var query = ""
     var notice: String?
     var flow: Flow?
     var showsLabels = false
     var showsSites = false
+    var wantsNewSite = false
+    var movedThingID: String?
     var siteProblem: String?
 
     init(repository: any SiteRepository, usesSingleStack: Bool = false, defaults: UserDefaults = .standard) {
@@ -94,6 +89,7 @@ final class AppModel {
 
     func start() async {
         guard sites.isEmpty else { return }
+        defer { hasStarted = true }
         do {
             sites = try await repository.list()
             if sites.isEmpty, !usesSingleStack { flow = .setup(nil) }
@@ -143,8 +139,8 @@ final class AppModel {
         case .port(let cabinetID, let n, _) where usesSingleStack:
             findPath = [.port(cabinetID: cabinetID, n: n)]
         case .port(let cabinetID, let n, _):
-            tab = .network
-            networkPath = [.port(cabinetID: cabinetID, n: n)]
+            tab = .panel
+            panelPath = [.port(cabinetID: cabinetID, n: n)]
         }
     }
 
@@ -156,10 +152,18 @@ final class AppModel {
             return DeepLink(site: siteID, key: index?.key(for: sw))
         case .port(let cabinetID, let n):
             return DeepLink(site: siteID, key: index?.key(forPort: n, cabinetID: cabinetID))
-        case .answer(_, let id, _):
+        case .answer(let id, _):
             return link(for: .sw(id))
-        case .room, .need, .things, .wholeRoom, nil:
+        case .room, .wholeRoom, .panel, .powerOut, nil:
             return DeepLink(site: siteID)
+        }
+    }
+
+    func push(_ route: Route) {
+        if tab == .panel, !usesSingleStack {
+            panelPath.append(route)
+        } else {
+            findPath.append(route)
         }
     }
 
@@ -213,8 +217,6 @@ final class AppModel {
     func resetNavigation() {
         findPath = []
         panelPath = []
-        roomsPath = []
-        networkPath = []
         query = ""
     }
 }
