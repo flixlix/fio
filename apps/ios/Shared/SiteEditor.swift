@@ -91,27 +91,20 @@ final class SiteEditor {
     func attach(_ thing: PendingThing, to ref: SwitchRef) -> Bool {
         let roomId = site.room(id: thing.roomId) == nil ? nil : thing.roomId
         let thing = Thing(id: thing.id, roomId: roomId, name: thing.name, kind: thing.kind)
-        guard perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) else { return false }
+        guard perform(site.opsToAdd(thing, to: ref)) else { return false }
         forget(thing.id)
         return true
     }
 
     @discardableResult
-    func move(thingID: String, from source: SwitchRef, to target: SwitchRef) -> Bool {
-        if source.panelId == target.panelId {
-            let count = site.sw(target)?.things.count ?? 0
-            return perform(
-                .thingMove(panelId: target.panelId, thingId: thingID, toSwitchId: target.switchId, index: count))
-        }
-        guard let thing = site.sw(source)?.things.first(where: { $0.id == thingID }) else { return false }
-        return perform([
-            .thingRemove(panelId: source.panelId, switchId: source.switchId, thingId: thingID),
-            .thingAdd(panelId: target.panelId, switchId: target.switchId, things: [thing]),
-        ])
+    func move(thingID: String, to target: SwitchRef) -> Bool {
+        perform(site.opsToMove(thingID: thingID, to: target))
     }
 
     func markChecked(_ ref: SwitchRef) {
         updateMapping { state in _ = state.checked.insert(ref.switchId) }
+        let label = site.opsToMarkNothingFound(ref)
+        if !label.isEmpty { perform(label) }
     }
 
     func state(of sw: Switch) -> SwitchState {
@@ -145,6 +138,14 @@ enum FlowStep: Hashable {
 @Observable
 final class FlowNavigator {
     var path: [FlowStep] = []
+    var lastRoomID: String?
+    var introDone = false
+    private(set) var skipped: [String] = []
+
+    func skip(_ ref: SwitchRef) {
+        skipped = skipped.filter { $0 != ref.switchId } + [ref.switchId]
+        pop()
+    }
 
     func push(_ step: FlowStep) {
         path.append(step)

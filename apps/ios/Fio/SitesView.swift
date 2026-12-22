@@ -20,7 +20,7 @@ struct SitesView: View {
                     if let problem = model.siteProblem {
                         Label(problem, systemImage: "exclamationmark.circle")
                             .foregroundStyle(.primary)
-                    } else {
+                    } else if !model.sites.isEmpty {
                         Text("Swipe a site to rename or delete it.")
                     }
                 }
@@ -28,6 +28,12 @@ struct SitesView: View {
             .navigationTitle("Sites")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("New site", systemImage: "plus") {
+                        model.wantsNewSite = true
+                        dismiss()
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
@@ -37,18 +43,6 @@ struct SitesView: View {
                 Button("Save") { saveName() }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Button("Cancel", role: .cancel) {}
-            }
-            .confirmationDialog(
-                "Delete \(deleting?.name ?? "site")?",
-                isPresented: shown($deleting),
-                titleVisibility: .visible,
-                presenting: deleting
-            ) { site in
-                Button("Delete", role: .destructive) {
-                    Task { await model.delete(site: site.id) }
-                }
-            } message: { _ in
-                Text("Its panels, switches and ports are removed from this device. This can’t be undone.")
             }
         }
         .onAppear { model.siteProblem = nil }
@@ -76,13 +70,24 @@ struct SitesView: View {
         }
         .foregroundStyle(.primary)
         .swipeActions {
-            Button("Delete site", systemImage: "trash", role: .destructive) { deleting = site }
+            Button("Delete site", systemImage: "trash") { deleting = site }.tint(.red)
             Button("Rename", systemImage: "pencil") { startRename(site) }
         }
         .contextMenu {
             Button("Open site", systemImage: "arrow.right.circle") { open(site) }
             Button("Rename", systemImage: "pencil") { startRename(site) }
             Button("Delete site", systemImage: "trash", role: .destructive) { deleting = site }
+        }
+        .confirmationDialog(
+            "Delete \(site.name)?",
+            isPresented: Binding(get: { deleting?.id == site.id }, set: { if !$0 { deleting = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                Task { await model.delete(site: site.id) }
+            }
+        } message: {
+            Text("Its panels, switches and ports are removed from this device. This can’t be undone.")
         }
     }
 

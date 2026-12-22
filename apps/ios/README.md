@@ -9,7 +9,7 @@ Native SwiftUI app for looking up which breaker feeds a light or socket and wher
 | `project.yml` | XcodeGen spec. The `.xcodeproj` is generated and not committed.                                                                                                                                                                              |
 | `FioKit/`     | Swift package with everything that doesn't need UIKit: the data model, the repository protocol and in-memory sample, seed data, search, the "which breaker" answers, deep link parsing and the label parser. Builds and tests on Linux.      |
 | `Shared/`     | SwiftUI views and the app model, used by both the app and the App Clip. Also the asset catalog, with the app icons copied from `packages/brand/ios` (default, dark and tinted) and the brand's sky (shadcn sky preset) as the accent colour. |
-| `Fio/`        | App-only code: tab bar, site switcher, VisionKit scanner, App Intents and Siri shortcuts.                                                                                                                                                    |
+| `Fio/`        | App-only code: tab bar, menus, VisionKit scanner, App Intents and Siri shortcuts.                                                                                                                                                            |
 | `FioClip/`    | App Clip entry point. Opens a site from the cabinet QR code and shows Find without installing the app.                                                                                                                                       |
 | `FioTests/`   | Tests for the app model: start-up, deep link routing in the app and the clip, share links.                                                                                                                                                   |
 
@@ -41,27 +41,24 @@ The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm 
 
 ## Screens
 
-The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right"), and the answer before anything else.
+The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right", counted from the left while the row has free slots), and the answer before anything else.
 
-- **Find** opens on "What do you need?":
-  - **Something went off**: tap the room, then what went off. The answer is the most likely switch, where it sits and, when an RCD is upstream, "Is F4 still up? Then look at FI1, 3 to the left", with the reset steps. "Everything in the kitchen went off" leads to the shared RCD when there is one.
-  - **I need to switch something off**: tap the room and the thing. The answer is the switch to turn off and, as a warning, what else it cuts.
-  - **What does a switch do?**: step to the row and tap the switch. The answer is everything it feeds, grouped by room.
-  - Search answers too: the best match is shown as the answer, the rest below it.
-- **Panel**: one row at a time with a row stepper (or swipe); tap a switch for its answer. Mapping, another panel and Print labels are below it.
-- **Rooms**: floors and rooms, filterable by power or network. Room detail lists things by breaker and the ports in that room.
-- **Network**: the patch panel grid and every port in use. Port detail says where it leads, the device and PoE.
-- **Print labels** (Panel tab or site menu): an A4 PDF with a strip per row at 17.5 mm per slot, then the QR code and the full table. Long labels and switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device). Print with AirPrint or save and send the PDF.
-- Toolbar on every tab: site switcher (with Print labels, a share link, New site and Manage sites) and the scanner.
-- **Manage sites** (site menu): every site with when it last changed. Tap one to open it; swipe or long-press to rename or delete it. Delete site asks first and also forgets that site's mapping notes and print record on the device. Deleting the last site starts setup for a new one.
+- **Find** opens on search, "The power is out" (which switch to look at and what to do) and the list of rooms. Tap a room, then a thing.
+- **Answer**, the same page for every switch: its code, where it sits, its row, and what else it turns off. "… still has power" names other switches to try, nearest in the same room first, and moves the thing once you know which switch it was. "… has no power" goes from the switch to the RCD upstream, with the reset steps. A label is cleared when it only named the thing that leaves, or would hide the one that arrives. An RCD's page shows the reset steps and what it turns off.
+- **The whole room** lists every switch to turn off for a job, and the shared RCD to check first when everything went dark.
+- **Panel**: one row at a time with a row stepper; tap a switch for its answer. With more than one panel, or a network cabinet, a picker at the top switches between them. A cabinet shows its ports. "Map A4 next" with the count so far shows until every switch is mapped.
+- **Print labels** (Panel menu): an A4 PDF with a strip per row at 17.5 mm per slot, then the QR code and the full table. Long labels and switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device). Print with AirPrint or save and send the PDF.
+- Each tab has one menu. Find's is about the site: switch site, scan a code, share link, Sites, account. Panel's is about the panel: print labels, map the switches, add a panel.
+- The App Clip shows Find with "Look at the panel" below the rooms.
+- **Sites** (Find menu): New site, and every site with when it last changed. Tap one to open it; swipe or long-press to rename or delete it. Delete site asks first and also forgets that site's mapping notes and print record on the device. Deleting the last site starts setup for a new one.
 
 ## Setup and mapping
 
-A site with no panels opens setup. The very first one starts with a three-step intro (find your panel, show fio what's inside, switch off and see what goes dark) that ends with "I'm at my panel". The Panel tab opens mapping again and adds another panel; the site menu starts a new site. The flows run in one full-screen `NavigationStack` (`Shared/FlowView.swift`), edit through `SiteEditor` and never show the whole panel, only one row at a time.
+A site with no panels opens setup. The very first one starts with a three-step intro (find your panel, show fio what's inside, switch off and see what goes dark) that ends with "I'm at my panel". The Panel menu opens mapping again and adds another panel; Sites starts a new site. The flows run in one full-screen `NavigationStack` (`Shared/FlowView.swift`), edit through `SiteEditor` and never show the whole panel, only one row at a time.
 
-- **Setup** (about 2 minutes): home and panel name, rows and slots per row, then each row left to right from a palette (Breaker, RCD, Main switch, Other). Codes are the panel letter plus a counting number (A1, A2…; the second panel is B) and widths come from the type. Then rooms, added from a search field that also takes free text. There's one floor by default.
+- **Setup** (about 2 minutes): the site's name, rows and slots per row, then each row left to right from a palette (Breaker, RCD, Main switch, Other). Codes are the panel letter plus a counting number (A1, A2…; the second panel is B) and widths come from the type. Mapping the whole panel then asks for rooms, from a search field that also takes free text; looking for one thing doesn't. There's one floor by default.
 - **Pick a way**, which can be switched any time:
-  - **Start at the panel**: fio picks the next switch that isn't mapped (never the main switch or an RCD) and says where it is in words. Switch it off, then add what went dead. Things named before can be added with one tap; a thing already on another switch is moved only after asking.
+  - **Start at the panel**: fio picks the next switch that isn't mapped (breakers only) and says where it is in words. Switch it off, then add what went dead. Things named before can be added with one tap; a thing already on another switch is moved only after asking. A switch that turned nothing off is labelled "Nothing found" and can be checked again later; one you're not sure about can be skipped and comes back last. "Much more went off" marks the switch as the main switch or an RCD.
   - **Start at a socket or light**: name the thing, pick Socket, Light or Appliance, optionally a room and a hunch. fio then asks you to flip one switch at a time: the hunch first, then switches that aren't mapped, then mapped ones, then the main switch and RCDs.
 - **What's left**: switches not checked yet, switches with nothing attached and named things without a switch, each with a hint and an action.
 
@@ -69,7 +66,7 @@ A site with no panels opens setup. The very first one starts with a three-step i
 
 ## Account and sync
 
-Sites live on the phone (`FileSiteRepository`, JSON files in Application Support) until you sign in. **Sign in to sync** in the site menu asks for an email, sends a 6-digit code (better-auth email OTP) and signs in with it, so it works without universal links or passkeys. The session token goes to the Keychain and every request sends it as `Authorization: Bearer`.
+Sites live on the phone (`FileSiteRepository`, JSON files in Application Support) until you sign in. **Sign in to sync** in the Find menu asks for an email, sends a 6-digit code (better-auth email OTP) and signs in with it, so it works without universal links or passkeys. The session token goes to the Keychain and every request sends it as `Authorization: Bearer`.
 
 On sign-in, sites on the phone move into the account (`SiteAdoption`, the same rules as the web: a site already there is skipped, one with the same id but other content is kept as "… (from this device)"). Signed in, `SyncedSiteRepository` reads from `https://app.fio.how/api/v1`, keeps a copy of each site on the phone and saves the whole site, last write wins like the web's save. Edits made offline wait in an outbox and upload when the app is back online or comes to the front. Signing out or deleting the account clears the account's copy from the phone.
 
@@ -81,7 +78,7 @@ The same URL works everywhere: in the QR code printed on the cabinet, as a unive
 - `https://app.fio.how/s/<site>/<key>` or `https://app.fio.how/s/<site>#<key>` also opens a switch (`f7`, `fi1`) or a port (`p8`).
 - `fio://site/<site>/<key>` is the custom scheme fallback.
 
-A link to a site opens Find on "What do you need?"; a link to a switch opens its answer, in the app and in the App Clip, which shows the site read only.
+A link to a site opens Find; a link to a switch opens its answer, in the app and in the App Clip, which shows the site read only.
 
 The host lives in `DeepLink.universalHost` and in the associated domains in `project.yml`. Universal links and the App Clip also need an `apple-app-site-association` file on those hosts and an App Clip experience in App Store Connect.
 

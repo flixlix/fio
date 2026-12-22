@@ -26,11 +26,11 @@ import Testing
         #expect(m.findPath == [.sw("sw_gh_f2")])
     }
 
-    @Test func portLinkOpensNetwork() async {
+    @Test func portLinkOpensThePanelTab() async {
         let m = make()
         await m.open(URL(string: "fio://site/site_seed/p9")!)
-        #expect(m.tab == .network)
-        #expect(m.networkPath == [.port(cabinetID: "cab_main", n: 9)])
+        #expect(m.tab == .panel)
+        #expect(m.panelPath == [.port(cabinetID: "cab_main", n: 9)])
     }
 
     @Test func clipUsesFindStack() async {
@@ -38,6 +38,46 @@ import Testing
         await m.open(URL(string: "https://app.fio.how/s/site_seed#fi1")!)
         #expect(m.tab == .find)
         #expect(m.findPath == [.sw("sw_fi1")])
+    }
+
+    @Test func pushesOntoTheOpenTab() async {
+        let app = make()
+        app.tab = .panel
+        app.push(.sw("sw_f1"))
+        #expect(app.panelPath == [.sw("sw_f1")])
+        #expect(app.findPath.isEmpty)
+
+        let clip = make(single: true)
+        clip.tab = .panel
+        clip.push(.sw("sw_f1"))
+        #expect(clip.findPath == [.sw("sw_f1")])
+    }
+
+    @Test func movingAThingOpensItsNewSwitch() async throws {
+        let m = make()
+        await m.start()
+        let old = try #require(m.index?.sw(id: "sw_f2"))
+        let thing = try #require(old.things.first)
+        m.findPath = [.room("room_kitchen"), .answer(switchID: old.id, thingIDs: [thing.id])]
+        let panel = try #require(m.index?.panel(of: old))
+        #expect(await m.move(thingID: thing.id, to: SwitchRef(panelId: panel.id, switchId: "sw_f1")))
+        #expect(m.findPath == [.room("room_kitchen"), .answer(switchID: "sw_f1", thingIDs: [thing.id])])
+        #expect(m.index?.sw(id: "sw_f1")?.things.contains { $0.id == thing.id } == true)
+        #expect(m.index?.sw(id: "sw_f2")?.label.isEmpty == true)
+    }
+
+    @Test func aSpareCanBeCheckedLater() async throws {
+        let m = make()
+        await m.start()
+        var site = try #require(m.index?.site)
+        let ref = SwitchRef(panelId: site.panels[0].id, switchId: "sw_f2")
+        try site.apply(.thingRemove(panelId: ref.panelId, switchId: ref.switchId, thingId: site.sw(ref)!.things[0].id))
+        try site.apply(.switchUpdate(panelId: ref.panelId, switchId: ref.switchId, patch: SwitchPatch(label: "Spare")))
+        await m.store(site)
+        m.setMappingState(MappingState(checked: [ref.switchId]), for: site.id)
+        await m.checkLater(ref)
+        #expect(m.index?.sw(id: ref.switchId)?.label.isEmpty == true)
+        #expect(m.mappingState(for: site.id).checked.isEmpty)
     }
 
     @Test func unknownSiteShowsNotice() async {
@@ -65,8 +105,10 @@ import Testing
 
     @Test func noSitesOpensSetupForANewOne() async {
         let m = AppModel(repository: InMemorySiteRepository([]), defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        #expect(!m.hasStarted)
         await m.start()
         #expect(m.flow == .setup(nil))
+        #expect(m.hasStarted)
     }
 
     @Test func clipNeverOpensSetup() async {

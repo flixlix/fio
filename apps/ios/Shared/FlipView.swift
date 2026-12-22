@@ -5,11 +5,13 @@ struct FlipView: View {
     let thing: PendingThing
     let hunch: SwitchRef?
 
+    @Environment(AppModel.self) private var model
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
     @State private var order: [SwitchRef] = []
     @State private var attempt = 0
     @State private var outcome: Outcome?
+    @State private var big: SwitchRef?
 
     private enum Outcome: Equatable {
         case found(SwitchRef)
@@ -19,31 +21,41 @@ struct FlipView: View {
 
     private var current: SwitchRef? { attempt < order.count ? order[attempt] : nil }
 
+    private var previousCode: String? {
+        attempt > 0 && attempt <= order.count ? editor.site.sw(order[attempt - 1])?.code : nil
+    }
+
     var body: some View {
         let ref = current
         let sw = ref.flatMap { editor.site.sw($0) }
         let panel = ref.flatMap { editor.site.panel(id: $0.panelId) }
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                ProgressHeader(
-                    title: thing.name,
-                    detail: "Try \(min(attempt + 1, max(1, order.count)))",
-                    value: Double(min(attempt + 1, order.count)) / Double(max(1, order.count))
-                )
+                if outcome == nil {
+                    ProgressHeader(
+                        title: "Switch \(min(attempt + 1, max(1, order.count))) of \(max(1, order.count))",
+                        value: Double(min(attempt + 1, order.count)) / Double(max(1, order.count))
+                    )
+                }
                 switch outcome {
                 case .found(let found):
                     let code = editor.site.sw(found)?.code ?? ""
+                    let names = (editor.site.sw(found)?.things ?? []).map { "“\($0.name)”" }
                     OutcomeCard(
-                        symbol: "checkmark.circle.fill", title: "Found it",
-                        text: "\(code) feeds “\(thing.name)”. Switch \(code) back on.")
+                        symbol: "checkmark.circle.fill", title: "Switch \(code) back on",
+                        text:
+                            "Found it: \(Lookup.join(names)) \(names.count == 1 ? "is" : "are") on \(code). That’s saved."
+                    )
                 case .bigSwitch(let found):
                     let code = editor.site.sw(found)?.code ?? ""
+                    let kind = editor.site.sw(found)?.type == .main ? "the main switch" : "an RCD"
                     OutcomeCard(
-                        symbol: "exclamationmark.circle.fill", title: "\(code) switches off a lot at once",
+                        symbol: "exclamationmark.circle.fill", title: "Switch \(code) back on",
                         text:
-                            "It’s a bigger switch that protects others, so it isn’t the answer. Switch \(code) back on. “\(thing.name)” stays on your list."
+                            "It’s \(kind), so other switches sit behind it. One of those turns “\(thing.name)” off."
                     )
                 case .notFound:
+                    if let previousCode { BackOn(code: previousCode) }
                     OutcomeCard(
                         symbol: "questionmark.circle.fill", title: "No switch turned it off",
                         text:
@@ -51,6 +63,7 @@ struct FlipView: View {
                     )
                 case nil:
                     if let sw, let panel {
+                        if let previousCode { BackOn(code: previousCode) }
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Switch off \(sw.code)").fioHeading(.largeTitle)
                             Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
@@ -61,8 +74,8 @@ struct FlipView: View {
                             state: { $0.id == sw.id ? .off : .dimmed },
                             focus: sw.id
                         )
-                        StepCard(steps: ["Flip \(sw.code) down", "Check “\(thing.name)”"])
                         Text("Is “\(thing.name)” off now?").fioHeading(.title2)
+                        if attempt == 0 { SaveWorkNote() }
                     }
                 }
             }
@@ -74,10 +87,16 @@ struct FlipView: View {
         .flowChrome()
         .flowBottomBar {
             switch outcome {
-            case .found:
-                PrimaryButton("Check another thing", action: another)
-                SecondaryButton("See what’s left") { navigator.push(.review) }
-            case .bigSwitch, .notFound:
+            case .found(let found):
+                PrimaryButton("Done") { model.flow = nil }
+                SecondaryButton("Something else went off too") { navigator.push(.walk(found)) }
+                SecondaryButton("Check another thing", action: another)
+            case .bigSwitch:
+                PrimaryButton("Keep looking") {
+                    outcome = nil
+                    no()
+                }
+            case .notFound:
                 PrimaryButton("Start over") {
                     attempt = 0
                     outcome = nil
@@ -86,12 +105,8 @@ struct FlipView: View {
             case nil:
                 PrimaryButton("Yes, it’s off") { yes(ref, sw) }
                 SecondaryButton("No, still on", action: no)
-                if let sw {
-                    Text("If it’s still on, switch \(sw.code) back on and fio shows the next one.")
-                        .font(.fio(.footnote))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
+                SecondaryButton("Much more went off") { big = ref }
+                    .modifier(BigSwitchDialog(ref: $big) { outcome = .bigSwitch($0) })
             }
         }
         .onAppear {
