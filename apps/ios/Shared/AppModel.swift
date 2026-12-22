@@ -161,24 +161,6 @@ final class AppModel {
         }
     }
 
-    func push(_ route: Route) {
-        openPath.append(route)
-    }
-
-    var openPath: [Route] {
-        get { self[keyPath: openPathKey] }
-        set { self[keyPath: openPathKey] = newValue }
-    }
-
-    private var openPathKey: ReferenceWritableKeyPath<AppModel, [Route]> {
-        if usesSingleStack { return \.findPath }
-        return switch tab {
-        case .find: \.findPath
-        case .panel: \.panelPath
-        case .ask: \.askPath
-        }
-    }
-
     func makeEditor(for flow: Flow) async -> SiteEditor {
         if let id = flow.siteID, let site = try? await repository.get(id) {
             return SiteEditor(model: self, site: site, isDraft: false)
@@ -224,12 +206,5 @@ final class AppModel {
     func recordPrint(of site: Site, at date: Date = Date()) {
         guard let data = try? JSONEncoder().encode(PrintRecord(version: site.version, date: date)) else { return }
         defaults.set(data, forKey: StorageKeys.printed(site.id))
-    }
-
-    func resetNavigation() {
-        findPath = []
-        panelPath = []
-        askPath = []
-        query = ""
     }
 }
