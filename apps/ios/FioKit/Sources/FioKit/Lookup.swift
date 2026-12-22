@@ -13,8 +13,8 @@ extension Position {
     public static func words(_ sw: Switch, in panel: Panel) -> String {
         let row = panel.switches.filter { $0.row == sw.row }
         let index = row.firstIndex { $0.id == sw.id } ?? 0
-        let isFull = row.reduce(0) { $0 + $1.slots } >= panel.slotsPerRow
-        let place = place(index: index, count: row.count, isFull: isFull)
+        let used = row.reduce(0) { $0 + max(1, $1.slots) }
+        let place = place(index: index, count: row.count, isFull: used >= panel.slotsPerRow)
         guard let rowText = Position.row(sw.row, of: panel.rowCount) else { return place }
         return rowText + ", " + place
     }

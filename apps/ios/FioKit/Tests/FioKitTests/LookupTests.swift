@@ -5,7 +5,7 @@ import Testing
 
 struct PositionWordsTests {
     let row = panel(
-        rows: 3,
+        rows: 3, width: 5,
         [
             sw("A1", .main, row: 1),
             sw("A2", row: 1),
@@ -17,21 +17,21 @@ struct PositionWordsTests {
             sw("A8", row: 3),
         ])
 
-    @Test func countsFromTheLeftWhileARowHasFreeSlots() {
+    @Test func namesTheEndsAndCountsFromTheNearerSide() {
         #expect(Position.words(row.switches[0], in: row) == "top row, far left")
         #expect(Position.words(row.switches[1], in: row) == "top row, 2nd from the left")
-        #expect(Position.words(row.switches[3], in: row) == "top row, 4th from the left")
-        #expect(Position.words(row.switches[4], in: row) == "top row, 5th from the left")
+        #expect(Position.words(row.switches[3], in: row) == "top row, 2nd from the right")
+        #expect(Position.words(row.switches[4], in: row) == "top row, far right")
         #expect(Position.words(row.switches[5], in: row) == "middle row, the only switch")
         #expect(Position.words(row.switches[7], in: row) == "bottom row, 2nd from the left")
     }
 
-    @Test func countsAFullRowFromTheNearerSide() {
-        var full = row
-        full.slotsPerRow = row.switches.filter { $0.row == 1 }.reduce(0) { $0 + $1.slots }
-        #expect(Position.words(full.switches[1], in: full) == "top row, 2nd from the left")
-        #expect(Position.words(full.switches[3], in: full) == "top row, 2nd from the right")
-        #expect(Position.words(full.switches[4], in: full) == "top row, far right")
+    @Test func countsFromTheLeftWhileTheRowHasFreeSlots() {
+        var roomy = row
+        roomy.slotsPerRow = 12
+        #expect(Position.words(roomy.switches[0], in: roomy) == "top row, far left")
+        #expect(Position.words(roomy.switches[3], in: roomy) == "top row, 4th from the left")
+        #expect(Position.words(roomy.switches[4], in: roomy) == "top row, 5th from the left")
     }
 
     @Test func singleRowLeavesTheRowOut() {
