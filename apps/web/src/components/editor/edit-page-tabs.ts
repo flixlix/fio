@@ -29,7 +29,8 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
   },
   rcd: {
     title: "RCDs",
-    description: "Pick an RCD, then the breakers it protects.",
+    description:
+      "Pick an RCD, the one with the test button, then the breakers it protects.",
   },
   rooms: {
     title: "Rooms and floors",

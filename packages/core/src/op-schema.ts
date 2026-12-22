@@ -4,6 +4,7 @@ import {
   floorSchema,
   idSchema,
   panelSchema,
+  phoneSchema,
   portSchema,
   roomSchema,
   switchSchema,
@@ -20,6 +21,7 @@ const nullableId = idSchema.nullable()
 
 const site = [
   z.object({ type: z.literal("site.rename"), name: z.string() }),
+  z.object({ type: z.literal("electrician.set"), phone: phoneSchema }),
   z.object({
     type: z.literal("floor.add"),
     floor: floorSchema,

@@ -12,6 +12,9 @@ extension Site {
         case .siteRename(let name):
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty { self.name = trimmed }
+        case .electricianSet(let phone):
+            let trimmed = phone.trimmingCharacters(in: .whitespacesAndNewlines)
+            electricianPhone = trimmed.isEmpty ? nil : trimmed
         case .floorAdd(let floor, let index):
             floors.insert(floor, at: Self.clamp(index, floors.count))
         case .floorRename(let floorId, let name):

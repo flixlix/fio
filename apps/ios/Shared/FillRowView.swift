@@ -62,6 +62,9 @@ struct FillRowView: View {
                             .disabled(!fill.canAdd(type, row: row))
                     }
                 }
+                Text("The RCD is the one with the test button.")
+                    .font(.fio(.footnote))
+                    .foregroundStyle(.secondary)
 
                 if free > 0 {
                     SecondaryButton("Fill the rest with breakers") {

@@ -72,13 +72,14 @@ export function AddThingForm({
         onMoved={handleMoved}
       />
       <KindToggle named value={draft.kind} onChange={draft.handleKind} />
+      {draft.asksKind && <p>Is it a socket, a light or an appliance?</p>}
       <div className="flex gap-2">
         <RoomPicker
           value={draft.roomId}
           onChange={draft.handleRoom}
           className={`flex-1 ${SELECT_FIELD}`}
         />
-        <Button type="submit" className={FIELD} disabled={!draft.name.trim()}>
+        <Button type="submit" className={FIELD} disabled={!draft.ready}>
           Add
         </Button>
       </div>

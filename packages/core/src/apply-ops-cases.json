@@ -171,6 +171,28 @@
       ]
     },
     {
+      "name": "save the electrician's number",
+      "ops": [
+        {
+          "type": "electrician.set",
+          "phone": " +49 30 1234 "
+        }
+      ]
+    },
+    {
+      "name": "clear the electrician's number",
+      "ops": [
+        {
+          "type": "electrician.set",
+          "phone": "+49 30 1234"
+        },
+        {
+          "type": "electrician.set",
+          "phone": ""
+        }
+      ]
+    },
+    {
       "name": "add floor at index",
       "ops": [
         {

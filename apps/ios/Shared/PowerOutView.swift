@@ -6,7 +6,10 @@ struct PowerOutView: View {
         SiteContent { index in
             let big = index.switches.filter { $0.type == .main || $0.type == .rcd }
             List {
-                Section { SmellNote() }
+                Section {
+                    SmellNote()
+                    ElectricianRow(phone: index.site.electricianPhone ?? "")
+                }
                 if !big.isEmpty {
                     Section {
                         ForEach(big) { sw in
@@ -17,7 +20,10 @@ struct PowerOutView: View {
                     } header: {
                         Text("Is one of these down?")
                     } footer: {
-                        Text("Tap it for the steps.")
+                        Text(
+                            big.contains { $0.type == .rcd }
+                                ? "The RCD is the one with the test button. Tap it for the steps."
+                                : "Tap it for the steps.")
                     }
                 }
                 Section("Is a narrow one down?") {
@@ -32,6 +38,39 @@ struct PowerOutView: View {
         }
         .navigationTitle("The power is out")
         .toolbarTitleDisplayMode(.inline)
+    }
+}
+
+struct ElectricianRow: View {
+    let phone: String
+
+    @Environment(AppModel.self) private var model
+    @State private var editing = false
+    @State private var failed = false
+    @State private var text = ""
+
+    private var call: URL? {
+        phone.isEmpty ? nil : URL(string: "tel:\(phone.filter { "0123456789+*".contains($0) })")
+    }
+
+    var body: some View {
+        if let call {
+            Link(destination: call) { Label("Call \(phone)", systemImage: "phone") }
+        }
+        if !model.usesSingleStack {
+            Button(phone.isEmpty ? "Save your electrician’s number" : "Change the number") {
+                text = phone
+                editing = true
+            }
+            .alert("Your electrician’s number", isPresented: $editing) {
+                TextField("Phone number", text: $text).keyboardType(.phonePad)
+                Button("Save") { Task { failed = await !model.saveElectrician(String(text.prefix(40))) } }
+                Button("Cancel", role: .cancel) {}
+            }
+            .alert("That didn’t save. Try again.", isPresented: $failed) {
+                Button("OK", role: .cancel) {}
+            }
+        }
     }
 }
 

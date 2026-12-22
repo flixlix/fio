@@ -25,7 +25,8 @@ type BodyProps = { sw: PanelSwitch; panel: PanelIndex; picked: ThingView[] }
 function eyebrow(sw: PanelSwitch, picked: ThingView[]) {
   if (picked.length === 0) {
     const name = sw.label === "" ? TYPE_NAMES[sw.type] : sw.label
-    return [name, sw.rating].filter((part) => part !== "").join(" · ")
+    const hint = sw.type === "rcd" ? "the one with the test button" : ""
+    return [name, hint, sw.rating].filter((part) => part !== "").join(" · ")
   }
   return [joinWords(picked.map((thing) => thing.name)), sharedRoom(picked)]
     .filter((part) => part !== "")

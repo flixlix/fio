@@ -22,6 +22,7 @@ function withPort(site: Site): Site {
   if (!cabinet) return site
   return {
     ...site,
+    electricianPhone: "+49 30 1234",
     cabinets: [
       {
         ...cabinet,
@@ -58,19 +59,24 @@ describe("share links", { timeout: pgliteTestTimeout }, () => {
     expect(shared.headers.get("cache-control")).toContain("s-maxage=60")
     await expect(shared.json()).resolves.toMatchObject({
       visibility: "full",
-      site: { cabinets: [{ ports: [{ device: "Camera" }] }] },
+      site: {
+        electricianPhone: "+49 30 1234",
+        cabinets: [{ ports: [{ device: "Camera" }] }],
+      },
     })
   })
 
-  it("hides device names on public links", async () => {
+  it("hides device names and the electrician's number on public links", async () => {
     const { call, link } = await withLink("public")
     const shared = await call(null, {
       method: "GET",
       path: `/shared/${link.token}`,
     })
-    await expect(shared.json()).resolves.toMatchObject({
+    const body: unknown = await shared.json()
+    expect(body).toMatchObject({
       site: { cabinets: [{ ports: [{ device: "", jack: "Desk" }] }] },
     })
+    expect(body).not.toHaveProperty("site.electricianPhone")
   })
 
   it("stops working once revoked", async () => {

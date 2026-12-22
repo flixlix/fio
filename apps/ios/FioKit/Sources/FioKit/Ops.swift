@@ -46,6 +46,7 @@ public struct ThingPatch: Hashable, Sendable {
 
 public enum SiteOp: Hashable, Sendable {
     case siteRename(name: String)
+    case electricianSet(phone: String)
     case floorAdd(floor: Floor, index: Int? = nil)
     case floorRename(floorId: String, name: String)
     case roomAdd(floorId: String, room: Room, index: Int? = nil)
@@ -63,6 +64,7 @@ public enum SiteOp: Hashable, Sendable {
     public var type: String {
         switch self {
         case .siteRename: "site.rename"
+        case .electricianSet: "electrician.set"
         case .floorAdd: "floor.add"
         case .floorRename: "floor.rename"
         case .roomAdd: "room.add"

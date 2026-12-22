@@ -11,6 +11,7 @@ const order = [
   "find-breaker",
   "ask",
   "add-on-switch",
+  "power-out",
   "setup",
   "edit-breaker",
   "edit-rooms",

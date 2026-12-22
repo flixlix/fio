@@ -77,7 +77,8 @@ struct AnswerView: View {
     private func eyebrow(_ sw: Switch, _ index: SiteIndex) -> String {
         let picked = sw.things.filter { thingIDs.contains($0.id) }
         guard let first = picked.first else {
-            return [sw.label.isEmpty ? sw.type.title : sw.label, sw.rating].filter { !$0.isEmpty }
+            let hint = sw.type == .rcd ? "the one with the test button" : ""
+            return [sw.label.isEmpty ? sw.type.title : sw.label, hint, sw.rating].filter { !$0.isEmpty }
                 .joined(separator: " · ")
         }
         let names = Lookup.join(picked.map(\.name))

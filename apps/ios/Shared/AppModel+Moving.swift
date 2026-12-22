@@ -16,6 +16,13 @@ extension AppModel {
         return true
     }
 
+    func saveElectrician(_ phone: String) async -> Bool {
+        guard let site = index?.site, let changed = try? site.applying([.electricianSet(phone: phone)]) else {
+            return false
+        }
+        return await store(changed) != nil
+    }
+
     func checkLater(_ ref: SwitchRef) async {
         guard let site = index?.site, let changed = try? site.applying(site.opsToCheckAgain(ref)),
             await store(changed) != nil

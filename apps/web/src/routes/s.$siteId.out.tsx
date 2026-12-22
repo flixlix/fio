@@ -3,6 +3,7 @@ import { positionSentence } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 
 import { BurningSmell } from "@/components/answer-help"
+import { Electrician } from "@/components/electrician"
 import { BackLabel } from "@/components/back-link"
 import { BACK_LINK } from "@/components/list-row"
 import { ListSection } from "@/components/list-section"
@@ -40,6 +41,9 @@ function WideSwitches({ panel }: { panel: PanelIndex }) {
 
 function PowerOut() {
   const { index, params } = useSite()
+  const hasRcd = index.panels.some((panel) =>
+    panel.switches.some((sw) => sw.type === "rcd")
+  )
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8 px-4 pt-4 lg:px-8 lg:pt-10">
       <div className="flex flex-col gap-2">
@@ -54,6 +58,7 @@ function PowerOut() {
         <h2 className="text-lg font-semibold">
           Is one of these down? Tap it for the steps.
         </h2>
+        {hasRcd && <p>The RCD is the one with the test button.</p>}
         {index.panels.map((panel) => (
           <WideSwitches key={panel.panel.id} panel={panel} />
         ))}
@@ -72,7 +77,10 @@ function PowerOut() {
           company.
         </p>
       </section>
-      <BurningSmell />
+      <section className="flex flex-col gap-3">
+        <BurningSmell />
+        <Electrician />
+      </section>
     </div>
   )
 }
