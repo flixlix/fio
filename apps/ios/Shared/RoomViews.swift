@@ -88,12 +88,13 @@ struct SwitchRow: View {
     let sw: Switch
     let title: String
     var detail: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 12) {
             CodeBadge(sw: sw, size: .small)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).lineLimit(2)
+                Text(title).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 if let detail {
                     Text(detail).font(.fio(.footnote)).foregroundStyle(.secondary)
                 }

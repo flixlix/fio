@@ -20,6 +20,10 @@ describe("a home with one thing", () => {
     expect(siteSchema.parse(site)).toStrictEqual(site)
   })
 
+  it("does not call the first switch the only one", () => {
+    expect(whereIs({ rowCount: 1, row: 1, nth: 1 })).toBe("Far left.")
+  })
+
   it("says the place the way it was counted, also far to the right", () => {
     expect(whereIs({ rowCount: 3, row: 2, nth: 4 })).toBe(
       "Middle row, 4th from the left."

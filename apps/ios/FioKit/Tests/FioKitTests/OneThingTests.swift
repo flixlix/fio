@@ -13,6 +13,11 @@ struct OneThingTests {
         #expect(found.map { Position.describe($0, in: panel) } == "Middle row, the 4th switch from the left.")
     }
 
+    @Test func theFirstSwitchIsNotCalledTheOnlyOne() {
+        let panel = Panel.upTo(OneThingPlace(), with: heater)
+        #expect(Position.words(panel.switches[0], in: panel) == "far left")
+    }
+
     @Test func aFarRightSwitchIsStillCountedFromTheLeft() {
         let panel = Panel.upTo(OneThingPlace(nth: 12), with: heater)
         #expect(panel.slotsPerRow == 13)

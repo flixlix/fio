@@ -2,7 +2,7 @@ import Foundation
 
 extension Position {
     public static func place(index: Int, count: Int, isFull: Bool) -> String {
-        if count <= 1 { return "the only switch" }
+        if count <= 1, isFull { return "the only switch" }
         if index <= 0 { return "far left" }
         guard isFull else { return "\(ordinal(index + 1)) from the left" }
         if index >= count - 1 { return "far right" }

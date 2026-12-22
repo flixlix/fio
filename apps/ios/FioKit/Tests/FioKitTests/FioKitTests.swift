@@ -185,7 +185,7 @@ struct MultiPanelTests {
     }
 
     @Test func locationNamesThePanel() {
-        #expect(index.location(of: index.sw(id: "sw_attic_f1")!) == "Attic panel, the only switch")
+        #expect(index.location(of: index.sw(id: "sw_attic_f1")!) == "Attic panel, far left")
     }
 
     @Test func rcdMustBeInTheSamePanel() {

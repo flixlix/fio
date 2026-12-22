@@ -87,11 +87,13 @@ extension Font {
 }
 
 extension UIFont {
-    static func fio(_ style: Font.TextStyle, _ weight: FioWeight = .regular) -> UIFont {
+    static func fio(
+        _ style: Font.TextStyle, _ weight: FioWeight = .regular, maximum: CGFloat = .infinity
+    ) -> UIFont {
         let base =
             UIFont(name: weight.postScriptName(mono: false), size: style.defaultSize)
             ?? .systemFont(ofSize: style.defaultSize, weight: weight.systemWeight)
-        return UIFontMetrics(forTextStyle: style.uiTextStyle).scaledFont(for: base)
+        return UIFontMetrics(forTextStyle: style.uiTextStyle).scaledFont(for: base, maximumPointSize: maximum)
     }
 }
 
@@ -123,6 +125,7 @@ enum FioAppearance {
         UITabBar.appearance().standardAppearance = tabBar
         UITabBar.appearance().scrollEdgeAppearance = tabBar
 
-        UISegmentedControl.appearance().setTitleTextAttributes([.font: UIFont.fio(.subheadline, .medium)], for: .normal)
+        let segment = UIFont.fio(.subheadline, .medium, maximum: 19)
+        UISegmentedControl.appearance().setTitleTextAttributes([.font: segment], for: .normal)
     }
 }
