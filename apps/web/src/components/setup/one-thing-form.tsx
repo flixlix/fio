@@ -102,7 +102,7 @@ export function OneThingForm({ onSave }: { onSave: (site: Site) => void }) {
           </FieldLabel>
           <Input
             id="one-thing"
-            className="h-11 bg-card"
+            className="h-11"
             placeholder="Water heater, kitchen lamp…"
             value={name}
             onChange={(event) => {
