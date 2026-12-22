@@ -1,13 +1,7 @@
-import * as React from "react"
-import { thingKindLabels, thingKinds } from "@workspace/core"
-import type { Panel, Switch, Thing, ThingKind } from "@workspace/core"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@workspace/ui/components/toggle-group"
+import type { Panel, Switch, Thing } from "@workspace/core"
 import { useEditor } from "@/lib/editor"
-import { kindIcon } from "./breaker-editor-kinds"
 import { CommitInput } from "./fields"
+import { KindToggle } from "./kind-toggle"
 import { RoomPicker } from "./room-picker"
 import { ThingMenu } from "./breaker-editor-thing-menu"
 
@@ -16,46 +10,6 @@ export type ThingProps = {
   sw: Switch
   thing: Thing
   index: number
-}
-
-export function KindToggle({
-  value,
-  onChange,
-  size = "default",
-}: {
-  value: ThingKind
-  onChange: (kind: ThingKind) => void
-  size?: "sm" | "default"
-}) {
-  const selected = React.useMemo(() => [value], [value])
-  return (
-    <ToggleGroup
-      variant="outline"
-      spacing={0}
-      size={size}
-      deselectable={false}
-      value={selected}
-      onValueChange={(v) => {
-        const kind = thingKinds.find((k) => k === v[0]) ?? null
-        if (kind !== null) onChange(kind)
-      }}
-      aria-label="Kind"
-    >
-      {thingKinds.map((k) => {
-        const Icon = kindIcon[k]
-        return (
-          <ToggleGroupItem
-            key={k}
-            value={k}
-            aria-label={thingKindLabels[k]}
-            title={thingKindLabels[k]}
-          >
-            <Icon />
-          </ToggleGroupItem>
-        )
-      })}
-    </ToggleGroup>
-  )
 }
 
 export function ThingRow(props: ThingProps) {

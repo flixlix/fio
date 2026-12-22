@@ -1,5 +1,6 @@
 import { layoutPanel, roomIndex } from "./derive"
 import type { Cabinet, Panel, Site, Switch } from "./schema"
+import { saysEmpty } from "./unmapped"
 
 export type IssueLevel = "error" | "warning"
 
@@ -87,6 +88,7 @@ function thingRoomIssues(panel: Panel, m: Switch, rooms: Set<string>): Issue[] {
 
 function emptyBreakerIssue(panel: Panel, m: Switch): Issue[] {
   if (m.type !== "breaker" || m.things.length > 0) return []
+  if (saysEmpty(m.label)) return []
   const labelled = m.label !== ""
   return [
     {

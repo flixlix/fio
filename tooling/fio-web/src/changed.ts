@@ -66,7 +66,7 @@ const rules: readonly Rule[] = [
   },
   {
     pattern:
-      /^apps\/web\/src\/(?:components\/(?:command-palette|result-card)|lib\/search-params)/u,
+      /^apps\/web\/src\/(?:components\/(?:command-palette|find-results)|lib\/search-params)/u,
     flows: ["find-breaker"],
   },
   {

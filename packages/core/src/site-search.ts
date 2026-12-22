@@ -1,5 +1,7 @@
 import { isUnplaced } from "./site-entries"
 import { NO_ROOM, portKey } from "./site-index"
+import { joinWords } from "./position"
+import type { PanelIndex } from "./site-types"
 import type { IndexEntry, PanelSwitch, PortView, SiteIndex } from "./site-index"
 import { normalizeText } from "./text"
 
@@ -162,18 +164,19 @@ export function entriesForRoom(index: SiteIndex, roomId: string) {
   return index.entries.filter((e) => e.roomId === roomId)
 }
 
-export function protectsRange(rcd: PanelSwitch, index: SiteIndex) {
-  const list = rcd.protects
-  const [head] = list
-  const tail = list.at(-1)
-  if (!head || !tail) return ""
-  if (list.length <= 2) return list.map((m) => m.code).join(" and ")
-  const breakers = index.breakers.filter((m) => m.panelId === rcd.panelId)
-  const first = breakers.indexOf(head)
-  const contiguous = list.every((m, i) => breakers[first + i] === m)
-  return contiguous
-    ? `${head.code}–${tail.code}`
-    : list.map((m) => m.code).join(", ")
+export function protectsRange(rcd: PanelSwitch, panel: PanelIndex) {
+  const breakers = panel.switches.filter((m) => m.type === "breaker")
+  const behind = new Set(rcd.protects.map((m) => m.id))
+  const runs: string[][] = [[]]
+  for (const m of breakers) {
+    if (behind.has(m.id)) runs.at(-1)?.push(m.code)
+    else runs.push([])
+  }
+  return joinWords(
+    runs.flatMap((run) =>
+      run.length > 2 ? [`${run[0] ?? ""} to ${run.at(-1) ?? ""}`] : run
+    )
+  )
 }
 
 export function locationOf(m: PanelSwitch) {

@@ -2,8 +2,10 @@ import type { PanelIndex } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useLayoutEffect, useMemo, useRef } from "react"
 
+import { ItemLink } from "@/components/item-link"
+
 const SLOT = "1.5rem"
-const SCROLLS_AFTER = 12
+const CODE = "relative text-xs font-semibold tabular-nums"
 
 function centerActive(list: HTMLElement | null, key: string) {
   const active = list?.querySelector<HTMLElement>(`[data-key="${key}"]`)
@@ -16,10 +18,12 @@ export function RowStrip({
   panel,
   row,
   activeKey,
+  interactive = false,
 }: {
   panel: PanelIndex
   row: number
   activeKey: string
+  interactive?: boolean
 }) {
   const list = useRef<HTMLUListElement>(null)
   const switches = useMemo(
@@ -37,29 +41,23 @@ export function RowStrip({
   }, [activeKey])
 
   return (
-    <figure className="flex flex-col gap-2">
-      <figcaption className="flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">
-          Row {row} of {panel.panel.rowCount}
-        </span>
-        {panel.cols > SCROLLS_AFTER && <span>Swipe to see the rest</span>}
-      </figcaption>
-      <ul
-        ref={list}
-        className="relative grid [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-2xl border bg-card shadow-xs"
-        style={style}
-      >
-        {switches.map((m) => (
-          <StripCell
-            key={m.id}
-            itemKey={m.key}
-            code={m.code}
-            slots={m.slots}
-            active={m.key === activeKey}
-          />
-        ))}
-      </ul>
-    </figure>
+    <ul
+      ref={list}
+      aria-label={`Row ${row}`}
+      className="relative grid [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-2xl border bg-card"
+      style={style}
+    >
+      {switches.map((m) => (
+        <StripCell
+          key={m.id}
+          itemKey={m.key}
+          code={m.code}
+          slots={m.slots}
+          active={m.key === activeKey}
+          interactive={interactive}
+        />
+      ))}
+    </ul>
   )
 }
 
@@ -68,21 +66,22 @@ function StripCell({
   code,
   slots,
   active,
+  interactive,
 }: {
   itemKey: string
   code: string
   slots: number
   active: boolean
+  interactive: boolean
 }) {
   const style = useMemo(() => ({ gridColumn: `span ${slots}` }), [slots])
   return (
     <li
       data-key={itemKey}
-      aria-current={active}
       style={style}
       className={cn(
-        "relative flex h-14 items-center justify-center border-r text-foreground/70 last:border-r-0",
-        active && "z-10 font-semibold text-foreground"
+        "relative flex h-14 border-r text-foreground/70 last:border-r-0",
+        active && "z-10 text-primary"
       )}
     >
       {active && (
@@ -91,9 +90,19 @@ function StripCell({
           className="absolute inset-0 animate-in rounded-lg ring-2 ring-primary duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] animation-delay-150 fill-mode-both zoom-in-95 fade-in ring-inset"
         />
       )}
-      <span className="relative text-xs font-semibold tabular-nums">
-        {code}
-      </span>
+      {interactive ? (
+        <ItemLink
+          itemKey={itemKey}
+          aria-current={active}
+          className="flex flex-1 items-center justify-center outline-none hover:bg-muted focus-visible:bg-muted"
+        >
+          <span className={CODE}>{code}</span>
+        </ItemLink>
+      ) : (
+        <span className="flex flex-1 items-center justify-center">
+          <span className={CODE}>{code}</span>
+        </span>
+      )}
     </li>
   )
 }

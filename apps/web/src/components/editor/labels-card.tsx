@@ -1,4 +1,5 @@
 import * as React from "react"
+import { buildSiteIndex, siteText } from "@workspace/core"
 import type { Site } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -20,7 +21,8 @@ import { RiPrinterLine } from "@remixicon/react"
 
 import { downloadLabels } from "@/lib/labels"
 import { remoteRepository, repositoryMode } from "@/lib/repository"
-import { createLabelsShareLink } from "@/lib/share-links"
+import { createShareLink } from "@/lib/share-links"
+import { CopyListButton } from "@/components/copy-list-button"
 
 async function qrUrl(
   site: Site,
@@ -30,7 +32,7 @@ async function qrUrl(
   if (!wanted) return null
   try {
     await remoteRepository().flush()
-    const url = await createLabelsShareLink(site.id)
+    const url = await createShareLink(site.id, "Printed labels")
     onLinkCreated()
     return url
   } catch {
@@ -99,20 +101,22 @@ export function LabelsCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {signedIn && <QrSwitch checked={withQr} onChange={setWithQr} />}
-        <Button
-          className="self-start"
-          disabled={busy}
-          onClick={() => {
-            void download()
-          }}
-        >
-          {busy ? (
-            <Spinner data-icon="inline-start" />
-          ) : (
-            <RiPrinterLine data-icon="inline-start" />
-          )}
-          Download labels
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            disabled={busy}
+            onClick={() => {
+              void download()
+            }}
+          >
+            {busy ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <RiPrinterLine data-icon="inline-start" />
+            )}
+            Download labels
+          </Button>
+          <CopyListButton text={siteText(buildSiteIndex(site))} />
+        </div>
       </CardContent>
     </Card>
   )

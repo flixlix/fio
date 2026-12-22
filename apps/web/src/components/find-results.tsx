@@ -1,106 +1,165 @@
 import { RiSparkling2Line } from "@remixicon/react"
-import { searchSite } from "@workspace/core"
-import type { SearchResult, SiteItem } from "@workspace/core"
+import {
+  feedsInWords,
+  firstUnmapped,
+  indexPanelOf,
+  joinWords,
+  positionSentence,
+  roomSwitches,
+  searchSite,
+  slugify,
+} from "@workspace/core"
+import type {
+  PanelSwitch,
+  RoomView,
+  SearchResult,
+  SiteIndex,
+} from "@workspace/core"
 import { Link } from "@tanstack/react-router"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useDeferredValue, useEffect, useMemo } from "react"
-import { AnswerCard } from "@/components/answer-card"
-import { CodeBadge } from "@/components/code-badge"
-import { itemTone } from "@/components/code-tone"
-import { ItemLink } from "@/components/item-link"
-import { ResultCard } from "@/components/result-card"
-import { countOf, track } from "@/lib/analytics"
-import type { Need } from "@/lib/find-needs"
-import { useSite } from "@/lib/site-context"
 
+import { ListSection } from "@/components/list-section"
+import { portDevice, portTitle } from "@/lib/ports"
+import { LIST_ROW } from "@/components/list-row"
+import { Chevron, ItemRow } from "@/components/switch-rows"
+import { countOf, track } from "@/lib/analytics"
+import { StartMapping } from "@/components/switch-edit/start-mapping"
+import { useSite } from "@/lib/site-context"
+import { sharedRoom } from "@/lib/things"
+
+const wholeRoom = { whole: true } as const
+const SEARCH_SETTLE_MS = 1500
 const ASK_LINK = cn(
   buttonVariants({ variant: "outline", size: "lg" }),
   "h-12 justify-start rounded-2xl border-dashed"
 )
 
-function TopAnswer({
-  result,
-  need,
-}: {
-  result: SearchResult
-  need: Need | null
-}) {
-  const { item } = result
-  if (item.type === "sw" && item.sw.type === "breaker") {
-    return <AnswerCard sw={item.sw} result={result} need={need} />
-  }
-  return <ResultCard result={result} />
+function placeOf(index: SiteIndex, sw: PanelSwitch) {
+  const panel = indexPanelOf(index, sw)
+  if (!panel) return ""
+  return positionSentence(panel, sw, index.panels.length).slice(0, -1)
 }
 
-function itemLabel(item: SiteItem) {
-  if (item.type === "port") {
-    return item.port && item.port.device !== ""
-      ? item.port.device
-      : `Patch port ${item.n}`
-  }
-  return item.sw.label === "" ? item.sw.code : item.sw.label
-}
-
-function AlsoFound({ results }: { results: SearchResult[] }) {
-  if (results.length === 0) return null
-  return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-medium text-muted-foreground">
-        Also on this search
-      </h2>
-      <ul className="flex flex-col divide-y overflow-hidden rounded-3xl border">
-        {results.map(({ item }) => (
-          <li key={item.key}>
-            <ItemLink
-              itemKey={item.key}
-              className="flex min-h-14 items-center gap-3 px-4 py-2 outline-none hover:bg-muted focus-visible:bg-muted"
-            >
-              <CodeBadge
-                code={item.type === "port" ? `P${item.n}` : item.sw.code}
-                tone={itemTone(item)}
-                size="sm"
-              />
-              <span className="truncate">{itemLabel(item)}</span>
-            </ItemLink>
-          </li>
-        ))}
-      </ul>
-    </section>
+function hitThings({ item, hits }: SearchResult) {
+  if (item.type !== "sw") return []
+  return item.sw.things.filter((thing) =>
+    hits.some((hit) => hit.roomId === thing.roomId && hit.name === thing.name)
   )
 }
 
-const SEARCH_SETTLE_MS = 1500
+function ResultRow({ result }: { result: SearchResult }) {
+  const { index } = useSite()
+  const matched = useMemo(() => hitThings(result), [result])
+  const things = useMemo(() => matched.map((thing) => thing.id), [matched])
+  const { item } = result
+  if (item.type === "port") {
+    return (
+      <ItemRow
+        itemKey={item.key}
+        code={`P${item.n}`}
+        tone="port"
+        title={portTitle(item.port, item.n)}
+        detail={portDevice(item.port)}
+      />
+    )
+  }
+  const place = placeOf(index, item.sw)
+  const room = sharedRoom(matched)
+  return (
+    <ItemRow
+      itemKey={item.key}
+      code={item.sw.code}
+      tone={item.sw.type}
+      title={
+        joinWords(matched.map((thing) => thing.name)) ||
+        feedsInWords(item.sw) ||
+        item.sw.code
+      }
+      detail={room === "" ? place : `${room} · ${place}`}
+      things={things}
+    />
+  )
+}
 
-function useSearchOutcome(query: string, found: number, need: Need | null) {
+function RoomRow({ room }: { room: RoomView }) {
+  const { siteId } = useSite()
+  const params = useMemo(
+    () => ({ siteId, room: room.slug }),
+    [siteId, room.slug]
+  )
+  return (
+    <li>
+      <Link
+        to="/s/$siteId/r/$room"
+        params={params}
+        search={wholeRoom}
+        className={LIST_ROW}
+      >
+        <span className="min-w-0 flex-1">
+          The whole {room.name.toLowerCase()}
+        </span>
+        <Chevron />
+      </Link>
+    </li>
+  )
+}
+
+function useSearchOutcome(query: string, found: number) {
   useEffect(() => {
     const timer = globalThis.setTimeout(() => {
       if (query.trim() === "") return
-      track("Searched", { results: countOf(found), need: need ?? "none" })
+      track("Searched", { results: countOf(found) })
     }, SEARCH_SETTLE_MS)
     return () => {
       globalThis.clearTimeout(timer)
     }
-  }, [query, found, need])
+  }, [query, found])
 }
 
-export function Results({ query, need }: { query: string; need: Need | null }) {
+function NoMatch({ query }: { query: string }) {
+  const { index, canEdit } = useSite()
+  const unmapped = canEdit && firstUnmapped(index.site) !== null
+  return (
+    <div className="flex flex-col items-start gap-3 py-4">
+      <p>
+        {unmapped
+          ? `“${query}” isn’t written down yet. Switch breakers off one at a time until it goes dark.`
+          : `Nothing matches “${query}”. Try a room name or a switch code.`}
+      </p>
+      <StartMapping />
+    </div>
+  )
+}
+
+export function Results({ query }: { query: string }) {
   const { index, params } = useSite()
   const deferred = useDeferredValue(query)
   const results = useMemo(() => searchSite(index, deferred), [index, deferred])
-  useSearchOutcome(deferred, results.length, need)
+  const room = index.roomBySlug.get(slugify(deferred))
+  useSearchOutcome(deferred, results.length)
   const askSearch = useMemo(() => ({ q: query }), [query])
-  const [top, ...rest] = results
   return (
-    <section aria-live="polite" className="flex flex-col gap-4">
-      {top ? (
-        <TopAnswer result={top} need={need} />
+    <section
+      aria-live="polite"
+      aria-label="Results"
+      className="flex flex-col gap-4"
+    >
+      {results.length > 0 ? (
+        <ListSection
+          title={results.length === 1 ? "1 match" : `${results.length} matches`}
+        >
+          {room && roomSwitches(index, room.id).length > 1 && (
+            <RoomRow room={room} />
+          )}
+          {results.map((result) => (
+            <ResultRow key={result.item.key} result={result} />
+          ))}
+        </ListSection>
       ) : (
-        <p className="py-6 text-muted-foreground">
-          Nothing matches “{query}”. Try a room name or a switch code.
-        </p>
+        <NoMatch query={query} />
       )}
-      <AlsoFound results={rest} />
       <Link
         to="/s/$siteId/ask"
         params={params}

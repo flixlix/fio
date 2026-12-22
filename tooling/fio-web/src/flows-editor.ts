@@ -10,7 +10,9 @@ const pdfMagic = "%PDF-"
 async function openSection(page: Page, name: string) {
   const sections = page.getByRole("navigation", { name: "Site sections" })
   if (!(await sections.isVisible())) {
-    await page.getByRole("button", { name: "Toggle sidebar" }).click()
+    await page
+      .getByRole("button", { name: /^(?:Toggle sidebar|Menu)$/u })
+      .click()
   }
   await sections.getByRole("link", { name }).click()
   await page.getByRole("heading", { level: 1, name }).waitFor()

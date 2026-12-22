@@ -3,7 +3,6 @@ import { configure, event, view } from "onedollarstats"
 const dashboardHost = "fio.how"
 const appHost = `app.${dashboardHost}`
 const pathPrefix = "/app"
-const viewSearchKeys = ["need"] as const
 
 type SignInMethod = "password" | "link" | "passkey"
 type Count = "none" | "one" | "many"
@@ -22,7 +21,7 @@ type Events = {
   "Share link created": Record<string, never>
   "Share link revoked": Record<string, never>
   "Item link copied": { item: "breaker" | "port" }
-  Searched: { results: Count; need: string }
+  Searched: { results: Count }
   Asked: Record<string, never>
 }
 
@@ -50,21 +49,12 @@ export function countOf(n: number): Count {
   return n === 1 ? "one" : "many"
 }
 
-export function trackView(
-  fullPath: string,
-  search: Record<string, unknown>
-): void {
+export function trackView(fullPath: string): void {
   const path = routePath(fullPath)
-  const props: Record<string, string> = {}
-  for (const key of viewSearchKeys) {
-    const value = search[key]
-    if (typeof value === "string") props[key] = value
-  }
-  const key = `${path}?${new URLSearchParams(props).toString()}`
   state.path = path
-  if (key === state.viewed || !start()) return
-  state.viewed = key
-  void view(path, props)
+  if (path === state.viewed || !start()) return
+  state.viewed = path
+  void view(path)
 }
 
 export function track<Name extends EventName>(

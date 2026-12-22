@@ -1,9 +1,10 @@
+import { capitalize } from "./ai-text"
 import type { PanelIndex, PanelSwitch } from "./site-types"
 
 export { capitalize } from "./ai-text"
 
 const SMALL_ROWS: Record<number, readonly string[]> = {
-  1: ["the row"],
+  1: [""],
   2: ["top row", "bottom row"],
   3: ["top row", "middle row", "bottom row"],
 }
@@ -28,10 +29,12 @@ export type RowPlace = {
   rowCount: number
   index: number
   count: number
+  isFull: boolean
 }
 
 export function rowPlace(panel: PanelIndex, sw: PanelSwitch): RowPlace {
   const switches = panel.rows.find((r) => r.row === sw.row)?.switches ?? []
+  const used = switches.reduce((sum, m) => sum + m.slots, 0)
   return {
     row: sw.row,
     rowCount: panel.panel.rowCount,
@@ -40,12 +43,14 @@ export function rowPlace(panel: PanelIndex, sw: PanelSwitch): RowPlace {
       switches.findIndex((m) => m.id === sw.id)
     ),
     count: switches.length,
+    isFull: used >= panel.panel.slotsPerRow,
   }
 }
 
-export function placeInWords({ index, count }: RowPlace): string {
+export function placeInWords({ index, count, isFull }: RowPlace): string {
   if (count <= 1) return "the only switch"
   if (index === 0) return "far left"
+  if (!isFull) return `${ordinal(index + 1)} from the left`
   if (index === count - 1) return "far right"
   const fromRight = count - index
   return fromRight < index + 1
@@ -55,7 +60,20 @@ export function placeInWords({ index, count }: RowPlace): string {
 
 export function positionInWords(panel: PanelIndex, sw: PanelSwitch): string {
   const place = rowPlace(panel, sw)
-  return `${rowInWords(place.row, place.rowCount)}, ${placeInWords(place)}`
+  return [rowInWords(place.row, place.rowCount), placeInWords(place)]
+    .filter((part) => part !== "")
+    .join(", ")
+}
+
+export function positionSentence(
+  panel: PanelIndex,
+  sw: PanelSwitch,
+  panelCount: number
+): string {
+  const where = positionInWords(panel, sw)
+  return panelCount > 1
+    ? `${panel.panel.name}, ${where}.`
+    : `${capitalize(where)}.`
 }
 
 export function nextTo(
@@ -72,9 +90,9 @@ export function nextTo(
   return `${steps} to the ${side}`
 }
 
-function joinWords(parts: readonly string[]): string {
-  if (parts.length <= 2) return parts.join(" and ")
-  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1) ?? ""}`
+export function joinWords(parts: readonly string[], last = "and"): string {
+  if (parts.length <= 2) return parts.join(` ${last} `)
+  return `${parts.slice(0, -1).join(", ")} ${last} ${parts.at(-1) ?? ""}`
 }
 
 const MAX_NAMED = 3

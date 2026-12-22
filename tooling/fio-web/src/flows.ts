@@ -10,7 +10,7 @@ const order = [
   "viewer",
   "find-breaker",
   "ask",
-  "switch-side",
+  "add-on-switch",
   "setup",
   "edit-breaker",
   "edit-rooms",

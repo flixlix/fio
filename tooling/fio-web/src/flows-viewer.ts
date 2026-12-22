@@ -6,15 +6,13 @@ const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
   ["site", viewer, null],
   ["panel", `${viewer}/panel`, null],
   ["ports", `${viewer}/ports`, null],
-  ["rooms", `${viewer}/rooms`, null],
-  ["breaker-f7", `${viewer}/b/F7`, /Switching F7 off/u],
+  ["breaker-f7", `${viewer}/b/F7`, /voltage tester/u],
   ["port-3", `${viewer}/p/3`, /Powered over the cable/u],
   ["room-kitchen", `${viewer}/r/kitchen`, null],
 ]
 
 const crawlLimit = 60
 const needsDbPaths = ["/account"]
-const sidebarWidth = 1024
 
 function localPaths() {
   return [...globalThis.document.querySelectorAll("a[href]")]
@@ -63,8 +61,7 @@ export const viewerFlows: readonly Flow[] = [
   },
   {
     name: "viewer",
-    summary:
-      "Viewer pages: site, panel, ports, rooms, a breaker, a port, a room",
+    summary: "Viewer pages: site, panel, ports, a breaker, a port, a room",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await inSequence(viewerScreens, async ([screen, path, ready]) => {
@@ -87,7 +84,7 @@ export const viewerFlows: readonly Flow[] = [
     run: async ({ page, visit, capture }) => {
       await visit(viewer)
       await page.getByRole("searchbox").fill("dishwasher")
-      const result = page.getByRole("link", { name: /Switch off F2/u })
+      const result = page.getByRole("link", { name: /F2/u })
       await result.waitFor()
       await capture("find-dishwasher")
       await result.click()
@@ -110,30 +107,17 @@ export const viewerFlows: readonly Flow[] = [
     },
   },
   {
-    name: "switch-side",
-    summary: "Switch the sidebar from the electrical panel to the network",
+    name: "add-on-switch",
+    summary: "Write down one more light on a switch from its answer",
     variants: "all",
     run: async ({ page, visit, capture }) => {
-      await visit(`${viewer}/panel`)
-      const trigger = page
-        .getByRole("button", { name: /Electrical panel/u })
-        .filter({ visible: true })
-      if ((page.viewportSize()?.width ?? 0) < sidebarWidth) {
-        await page
-          .getByRole("button", { name: "Toggle sidebar" })
-          .filter({ visible: true })
-          .first()
-          .click()
-      }
-      await trigger.click()
-      const network = page.getByRole("menuitemradio", {
-        name: "Network cabinet",
-      })
-      await network.waitFor()
-      await capture("switch-side-menu")
-      await network.click()
-      await page.waitForURL(/\/ports/u)
-      await capture("switch-side-network")
+      await visit(`${viewer}/panel?item=F7`)
+      await page.getByRole("button", { name: "Edit" }).click()
+      await capture("switch-edit")
+      await page.getByRole("textbox", { name: "What goes dark" }).fill("Lamp")
+      await page.getByRole("button", { name: "Add", exact: true }).click()
+      await page.getByRole("button", { name: /Lamp/u }).waitFor()
+      await capture("switch-edit-added")
     },
   },
   {

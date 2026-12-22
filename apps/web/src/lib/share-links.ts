@@ -93,8 +93,9 @@ export async function revokeShareLink(
   track("Share link revoked", {})
 }
 
-export async function createLabelsShareLink(
+export async function createShareLink(
   siteId: string,
+  kind: "Printed labels" | "Copied link",
   now: Date = new Date()
 ): Promise<string> {
   const response = await globalThis.fetch(linksPath(siteId), {
@@ -102,7 +103,7 @@ export async function createLabelsShareLink(
     credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      name: `Printed labels ${dateFormat.format(now)}`,
+      name: `${kind} ${dateFormat.format(now)}`,
     }),
   })
   if (!response.ok) throw new Error(`Share link failed: ${response.status}`)

@@ -146,9 +146,8 @@ export function CommandPalette({
     const room = groups.rooms.find((o) => o.value === value)
     if (!room) return
     void navigate({
-      to: "/s/$siteId/rooms",
-      params,
-      search: { room: room.target },
+      to: "/s/$siteId/r/$room",
+      params: { ...params, room: room.target },
     })
   }
 
@@ -157,7 +156,7 @@ export function CommandPalette({
       open={open}
       onOpenChange={onOpenChange}
       title="Search this site"
-      description="Find a breaker, port, room, light or socket"
+      description="Find a switch, port, room, light or socket"
       className="sm:max-w-xl"
     >
       <Command onAction={run} filter={matchAll}>

@@ -11,6 +11,7 @@ import type { SwitchClauseContext } from "./ai-types"
 import { findSwitchByCode } from "./derive"
 import type { SwitchPatch } from "./op-types"
 import type { Panel, Switch, Thing } from "./schema"
+import { SPARE_LABEL } from "./unmapped"
 
 const codeToken = /\b(?<code>[A-Z]{1,4}\d{1,3})\b/giu
 const ratingCode = /^[BCD]\d{1,2}$/iu
@@ -22,7 +23,6 @@ const leadPattern =
   /\b(?:is|are|feeds|powers|supplies|for|=|:)\s*(?<body>.*)$/iu
 const sparePattern = /^(?:spare|unused|free|empty)\b/iu
 const trailingPreposition = /\b(?:in|of)\s+(?:the\s+)?(?=[,.]|$)/giu
-const SPARE = "Spare"
 const MAX_LABEL = 60
 
 type Picked = { code: string; sw: Switch | null }
@@ -90,9 +90,9 @@ function takeRating(d: SwitchDraft) {
 }
 
 function markSpare(d: SwitchDraft) {
-  if (d.sw.label === SPARE) return
-  d.patch.label = SPARE
-  d.out.changes.push(`${d.sw.code} label → ${SPARE}`)
+  if (d.sw.label === SPARE_LABEL) return
+  d.patch.label = SPARE_LABEL
+  d.out.changes.push(`${d.sw.code} label → ${SPARE_LABEL}`)
 }
 
 function bodyOf(d: SwitchDraft, room: RoomMatch | null): string {

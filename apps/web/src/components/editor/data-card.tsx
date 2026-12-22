@@ -25,6 +25,7 @@ import { repositoryMode } from "@/lib/repository"
 import { removeSite, useSiteAccess } from "@/lib/site-actions"
 import { LabelsCard } from "./labels-card"
 import { ShareLinksCard } from "./share-links-card"
+import { SignInToShareCard } from "./sign-in-to-share-card"
 import { ImportCard } from "./data-card-import"
 
 async function copySite(site: Site) {
@@ -129,12 +130,14 @@ export function DataCard() {
   return (
     <div className="flex flex-col gap-4">
       <LabelsCard site={site} onLinkCreated={onLinkCreated} />
+      {repositoryMode() === "remote" ? (
+        <ShareLinksCard key={linksVersion} siteId={site.id} />
+      ) : (
+        <SignInToShareCard />
+      )}
       <ExportCard site={site} />
       <ImportCard />
       <DeleteCard site={site} />
-      {repositoryMode() === "remote" && (
-        <ShareLinksCard key={linksVersion} siteId={site.id} />
-      )}
     </div>
   )
 }

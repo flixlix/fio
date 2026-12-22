@@ -1,7 +1,8 @@
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
+import { firstUnmapped } from "@workspace/core"
 import type { Site } from "@workspace/core"
-import { Button } from "@workspace/ui/components/button"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { toast } from "@workspace/ui/components/toast"
 import { RiPrinterLine } from "@remixicon/react"
@@ -34,35 +35,34 @@ function Card({
   )
 }
 
-export function PhoneCard({ site }: { site: Site }) {
+export function StartCard({ site }: { site: Site }) {
   const synced = repositoryMode() === "remote"
+  const first = firstUnmapped(site)
+  const code = first?.code ?? ""
+  const params = React.useMemo(
+    () => ({ siteId: site.id, code }),
+    [site.id, code]
+  )
+  if (code === "") return null
   const url = `${globalThis.location.origin}/s/${site.id}`
   return (
-    <Card title="Map it with your phone" accent>
-      <p className="text-sm text-muted-foreground">
-        Stand at the panel. Switch one off, then tap what went dark. fio
-        suggests the next one.
+    <Card title="Find out what each one does" accent>
+      <p className="text-muted-foreground">
+        Switch one off, look what went dark, write it down.
       </p>
-      {synced ? (
-        <div className="flex items-center gap-4">
+      <Link
+        to="/s/$siteId/b/$code"
+        params={params}
+        className={buttonVariants({ size: "lg", className: "h-12 text-base" })}
+      >
+        Start with {code}
+      </Link>
+      {synced && (
+        <div className="hidden items-center gap-4 sm:flex">
           <QrImage text={url} label={`QR code for ${site.name}`} />
           <p className="text-sm text-muted-foreground">
-            Scan with your phone camera to open this site there.
+            Or scan this and do it on your phone at the panel.
           </p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
-            This site is only in this browser. Sign in to open it on your phone
-            too.
-          </p>
-          <Button
-            variant="outline"
-            className="self-start"
-            render={(props) => <Link {...props} to="/sign-in" />}
-          >
-            Sign in
-          </Button>
         </div>
       )}
     </Card>
@@ -85,11 +85,12 @@ export function LabelsCard({ site }: { site: Site }) {
   return (
     <Card title="Print the code labels">
       <p className="text-sm text-muted-foreground">
-        Stick the {count} codes on the panel today. Names fill in as you map,
-        and you can print again any time.
+        Stick the {count} codes on the panel today. Print again once you know
+        what they do.
       </p>
       <Button
         size="lg"
+        variant="outline"
         className="h-11 self-start"
         disabled={busy || count === 0}
         onClick={() => {

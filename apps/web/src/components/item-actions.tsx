@@ -3,21 +3,23 @@ import {
   RiLayoutGridLine,
   RiLinkM,
   RiRouterLine,
-  RiSparkling2Line,
 } from "@remixicon/react"
 import { Link } from "@tanstack/react-router"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
 import { useMemo, useState } from "react"
 
-import { itemCode } from "@workspace/core"
 import type { SiteItem } from "@workspace/core"
 import { useOnDrawingPage } from "@/lib/drawing-page"
 import { track } from "@/lib/analytics"
+import { useMediaQuery } from "@/lib/hooks"
 import { useSite } from "@/lib/site-context"
 
 const COPIED_MS = 1800
-const ACTION = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")
+const ACTION = buttonVariants({
+  variant: "outline",
+  size: "lg",
+  className: "h-11",
+})
 
 function shortPath(siteId: string, item: SiteItem) {
   const key = encodeURIComponent(
@@ -48,9 +50,9 @@ function CopyLink({ item }: { item: SiteItem }) {
 
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="lg"
-      className="col-span-full h-11"
+      className="h-11"
       onClick={() => {
         void copy()
       }}
@@ -60,7 +62,7 @@ function CopyLink({ item }: { item: SiteItem }) {
       ) : (
         <RiLinkM data-icon="inline-start" />
       )}
-      {copied ? "Link copied" : `Copy link to ${itemCode(item)}`}
+      {copied ? "Link copied" : "Copy link"}
     </Button>
   )
 }
@@ -69,18 +71,14 @@ export function ItemActions({ item }: { item: SiteItem }) {
   const { params } = useSite()
   const isPort = item.type === "port"
   const onPage = useOnDrawingPage(item)
-  const showSearch = useMemo(() => ({ item: item.key }), [item.key])
-  const askSearch = useMemo(
-    () => ({
-      q: isPort
-        ? `What is on ${item.key}?`
-        : `What goes dark when I switch off ${item.key}?`,
-    }),
-    [isPort, item.key]
+  const isDesktop = useMediaQuery("(min-width: 1024px)")
+  const showSearch = useMemo(
+    () => (isDesktop || isPort ? { item: item.key } : { at: item.key }),
+    [isDesktop, isPort, item.key]
   )
 
   return (
-    <div className={cn("grid gap-2", !onPage && "grid-cols-2")}>
+    <div className="flex flex-wrap gap-2 border-t pt-4">
       {!onPage && (
         <Link
           to={isPort ? "/s/$siteId/ports" : "/s/$siteId/panel"}
@@ -93,18 +91,9 @@ export function ItemActions({ item }: { item: SiteItem }) {
           ) : (
             <RiLayoutGridLine data-icon="inline-start" />
           )}
-          {isPort ? "Show on patch panel" : "Show on panel"}
+          {isPort ? "Show all ports" : "Show on panel"}
         </Link>
       )}
-      <Link
-        to="/s/$siteId/ask"
-        params={params}
-        search={askSearch}
-        className={ACTION}
-      >
-        <RiSparkling2Line data-icon="inline-start" />
-        Ask
-      </Link>
       <CopyLink item={item} />
     </div>
   )

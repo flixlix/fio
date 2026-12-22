@@ -24,7 +24,9 @@ export type NavProps = {
 function pickCurrent(breakers: Switch[], switchId: string | undefined) {
   return (
     breakers.find((m) => m.id === switchId) ??
-    breakers.find((m) => m.type === "breaker" && m.things.length === 0) ??
+    breakers.find(
+      (m) => m.type === "breaker" && m.things.length === 0 && m.label === ""
+    ) ??
     breakers[0] ??
     null
   )
@@ -104,8 +106,7 @@ export function BreakerEditor({
     breakers,
     current,
     index,
-    done: breakers.filter((m) => m.things.length > 0 || m.label === "Spare")
-      .length,
+    done: breakers.filter((m) => m.things.length > 0 || m.label !== "").length,
     onSwitchChange,
   }
   return (

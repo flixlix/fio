@@ -76,17 +76,23 @@ function useToggleShortcut(toggle: () => void) {
   }, [toggle])
 }
 
-function useSidebarState(defaultOpen: boolean): SidebarContextProps {
+function useSidebarState(
+  defaultOpen: boolean,
+  crowded: boolean
+): SidebarContextProps {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
-  const [open, setOpen] = React.useState(defaultOpen)
+  const [openAlone, setOpenAlone] = React.useState(defaultOpen)
+  const [openBeside, setOpenBeside] = React.useState(false)
+  const open = crowded ? openBeside : openAlone
+  const setOpen = crowded ? setOpenBeside : setOpenAlone
   const toggleSidebar = React.useCallback(() => {
     if (isMobile) {
       setOpenMobile((value) => !value)
     } else {
       setOpen((value) => !value)
     }
-  }, [isMobile])
+  }, [isMobile, setOpen])
   useToggleShortcut(toggleSidebar)
   return React.useMemo(
     () => ({
@@ -98,18 +104,19 @@ function useSidebarState(defaultOpen: boolean): SidebarContextProps {
       setOpenMobile,
       toggleSidebar,
     }),
-    [open, isMobile, openMobile, toggleSidebar]
+    [open, setOpen, isMobile, openMobile, toggleSidebar]
   )
 }
 
 function SidebarProvider({
   defaultOpen = true,
+  crowded = false,
   className,
   style,
   children,
   ...props
-}: React.ComponentProps<"div"> & { defaultOpen?: boolean }) {
-  const value = useSidebarState(defaultOpen)
+}: React.ComponentProps<"div"> & { defaultOpen?: boolean; crowded?: boolean }) {
+  const value = useSidebarState(defaultOpen, crowded)
   const merged = React.useMemo(() => ({ ...wrapperVars, ...style }), [style])
   return (
     <SidebarContext value={value}>
@@ -163,7 +170,7 @@ function DesktopSidebar({
   return (
     <div
       className={cn(
-        "group peer relative hidden w-(--sidebar-width) shrink-0 overflow-hidden text-sidebar-foreground transition-[width] duration-200 ease-linear motion-reduce:transition-none lg:block",
+        "group peer relative hidden w-(--sidebar-width) shrink-0 overflow-clip text-sidebar-foreground transition-[width] duration-200 ease-linear motion-reduce:transition-none lg:block",
         "border-r bg-sidebar data-[collapsible=icon]:w-(--sidebar-width-icon) data-[collapsible=offcanvas]:w-0 data-[collapsible=offcanvas]:border-r-0"
       )}
       data-state={state}
