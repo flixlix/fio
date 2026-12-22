@@ -37,8 +37,8 @@ struct BigSwitchDialog: ViewModifier {
                 titleVisibility: .visible,
                 presenting: ref
             ) { ref in
-                Button("Everything") { ask(about: ref, as: .main) }
-                Button("Only a part") { ask(about: ref, as: .rcd) }
+                Button("Everything") { confirm(ref, as: .main) }
+                Button("Only a part") { confirm(ref, as: .rcd) }
                 Button("Cancel", role: .cancel) {}
             }
             .alert(
@@ -57,7 +57,7 @@ struct BigSwitchDialog: ViewModifier {
             }
     }
 
-    private func ask(about ref: SwitchRef, as type: SwitchType) {
+    private func confirm(_ ref: SwitchRef, as type: SwitchType) {
         guard let sw = editor.site.sw(ref) else { return }
         let main = type == .main ? editor.site.mainSwitch(besides: ref) : nil
         ask = Ask(ref: ref, type: type, code: sw.code, otherMain: main?.code)
