@@ -6,6 +6,7 @@ struct SwitchPicker: View {
     @Binding var selection: SwitchRef?
     var state: (Switch) -> SwitchState = { _ in .todo }
     var canPick: (Switch) -> Bool = { $0.type.isMappable }
+    var start: SwitchRef?
 
     @State private var panelID = ""
     @State private var row = 1
@@ -34,7 +35,7 @@ struct SwitchPicker: View {
                 )
             }
         }
-        .onAppear(perform: start)
+        .onAppear(perform: showStart)
         .onChange(of: panelID) {
             if let selection, selection.panelId == panelID, let sw = site.sw(selection) {
                 row = sw.row
@@ -49,9 +50,9 @@ struct SwitchPicker: View {
         return canPick(sw) ? state(sw) : .dimmed
     }
 
-    private func start() {
-        if let selection, let sw = site.sw(selection) {
-            panelID = selection.panelId
+    private func showStart() {
+        if let shown = selection ?? start, let sw = site.sw(shown) {
+            panelID = shown.panelId
             row = sw.row
         } else {
             panelID = site.panels.first?.id ?? ""

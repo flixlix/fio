@@ -14,7 +14,7 @@ struct SwitchTile: View {
 
     var body: some View {
         Text(sw.code)
-            .font(.fio(.footnote, .semibold, mono: true))
+            .font(.fio(.subheadline, .semibold, mono: true))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -38,7 +38,7 @@ struct SwitchTile: View {
     private var ink: Color {
         switch state {
         case .off: .fioAccent
-        case .todo, .mapped: .secondary
+        case .todo, .mapped: .primary.opacity(0.7)
         case .dimmed: Color(.tertiaryLabel)
         }
     }

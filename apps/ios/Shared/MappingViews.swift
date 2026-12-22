@@ -30,6 +30,7 @@ struct NextSwitchView: View {
     @State private var usedRequest = false
     @State private var panelID: String?
     @State private var picking = false
+    @State private var previous: SwitchRef?
 
     private var target: SwitchRef? {
         if let picked { return picked }
@@ -67,6 +68,9 @@ struct NextSwitchView: View {
                         focus: sw.id
                     )
                     Text("Then walk around and see what went dark.").font(.fio(.body))
+                    if let previous, previous != ref, let code = editor.site.sw(previous)?.code {
+                        Text("Is \(code) back on?").font(.fio(.body)).foregroundStyle(.secondary)
+                    }
                 } else {
                     DoneCard(
                         title: "Every switch is mapped",
@@ -88,6 +92,7 @@ struct NextSwitchView: View {
                     usedRequest = true
                     picked = nil
                     panelID = ref.panelId
+                    previous = ref
                     navigator.push(.walk(ref))
                 }
                 SecondaryButton("Pick a different switch") { picking = true }
