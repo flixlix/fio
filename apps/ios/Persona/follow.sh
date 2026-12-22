@@ -1,7 +1,18 @@
 set -u
 root=$(git rev-parse --show-toplevel)
-xcodebuild test-without-building -project Fio.xcodeproj -scheme Persona -destination "id=$SIM" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/persona/test.log 2>&1 &
-test=$!
+ios=$PWD
+start() {
+  (cd "$ios" && exec xcodebuild test-without-building -project Fio.xcodeproj -scheme Persona -destination "id=$SIM" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/persona/test.log 2>&1) &
+  test=$!
+}
+fresh() {
+  kill $test 2>/dev/null
+  wait $test 2>/dev/null
+  xcrun simctl terminate "$SIM" app.fio.Fio
+  xcrun simctl uninstall "$SIM" app.fio.Fio
+  start
+}
+start
 
 url=$(git -C "$root" remote get-url origin)
 header=$(git -C "$root" config --get-all http.https://github.com/.extraheader || git -C "$root" config --includes --get-all http.https://github.com/.extraheader)
@@ -12,7 +23,7 @@ git config http.https://github.com/.extraheader "$header"
 git remote add origin "$url"
 
 publish() {
-  for _ in $(seq 240); do
+  for _ in $(seq 1400); do
     [ -f "/tmp/persona/shot-$1.png" ] && break
     kill -0 $test 2>/dev/null || return 1
     sleep 0.25
@@ -27,7 +38,7 @@ publish() {
 publish 0 || { tail -40 /tmp/persona/test.log; exit 1; }
 last=0
 quiet=0
-while kill -0 $test 2>/dev/null && [ $quiet -lt 1500 ]; do
+while kill -0 $test 2>/dev/null && [ $quiet -lt 4200 ]; do
   if git fetch -q --depth 1 origin "+refs/heads/sim/$DEVICE-in:refs/remotes/in" 2>/dev/null; then
     n=$(git show refs/remotes/in:n 2>/dev/null)
     if [ -n "$n" ] && [ "$n" != "$last" ] && [ "$(git show refs/remotes/in:run)" = "$GITHUB_RUN_ID" ]; then
@@ -35,7 +46,8 @@ while kill -0 $test 2>/dev/null && [ $quiet -lt 1500 ]; do
       last=$n
       quiet=0
       grep -q '"quit"' /tmp/persona/step.json && break
-      publish "$n" || break
+      grep -q '"fresh"' /tmp/persona/step.json && fresh
+      publish "$n" || { tail -40 /tmp/persona/test.log; start; }
       continue
     fi
   fi
