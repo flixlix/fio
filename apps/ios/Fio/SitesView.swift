@@ -20,7 +20,7 @@ struct SitesView: View {
                     if let problem = model.siteProblem {
                         Label(problem, systemImage: "exclamationmark.circle")
                             .foregroundStyle(.primary)
-                    } else {
+                    } else if !model.sites.isEmpty {
                         Text("Swipe a site to rename or delete it.")
                     }
                 }

@@ -45,7 +45,15 @@ struct BackOn: View {
     let code: String
 
     var body: some View {
-        Text("Switch \(code) back on.").font(.fio(.title3, .semibold))
+        Label {
+            Text("Switch \(code) back on.").font(.fio(.title3, .semibold))
+        } icon: {
+            Image(systemName: "arrow.uturn.up.circle.fill").font(.title2).foregroundStyle(Color.fioAccent)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 

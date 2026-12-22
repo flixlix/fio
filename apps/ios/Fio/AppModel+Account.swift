@@ -4,6 +4,7 @@ import Foundation
 extension AppModel {
     func use(_ repository: any SiteRepository) async {
         self.repository = repository
+        hasStarted = false
         sites = []
         siteID = nil
         index = nil

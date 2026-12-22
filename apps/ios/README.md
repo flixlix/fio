@@ -41,7 +41,7 @@ The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm 
 
 ## Screens
 
-The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right"), and the answer before anything else.
+The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right", counted from the left while the row has free slots), and the answer before anything else.
 
 - **Find** opens on search, "The power is out" (which switch to look at and what to do) and the list of rooms. Tap a room, then a thing.
 - **Answer**, the same page for every switch: its code, where it sits, its row, and what else it turns off. "… still has power" names other switches to try, nearest in the same room first, and moves the thing once you know which switch it was. "… has no power" goes from the switch to the RCD upstream, with the reset steps. A label is cleared when it only named the thing that leaves, or would hide the one that arrives. An RCD's page shows the reset steps and what it turns off.

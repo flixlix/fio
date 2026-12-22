@@ -8,10 +8,9 @@ struct FlowView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editor: SiteEditor?
     @State private var navigator = FlowNavigator()
-    @State private var introDone = false
 
     private var showsIntro: Bool {
-        guard case .setup = flow, !introDone else { return false }
+        guard case .setup = flow, !navigator.introDone else { return false }
         return model.sites.isEmpty
     }
 
@@ -19,7 +18,7 @@ struct FlowView: View {
         Group {
             if showsIntro {
                 IntroView(
-                    onReady: { withAnimation(.fioSettle) { introDone = true } },
+                    onReady: { withAnimation(.fioSettle) { navigator.introDone = true } },
                     onExample: { Task { await model.addExample() } }
                 )
                 .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
@@ -86,15 +85,24 @@ private struct FlowChrome: ViewModifier {
             .toolbar {
                 if navigator.path.isEmpty {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(editor.isDraft ? "Cancel" : "Close") { model.flow = nil }
+                        Button(editor.isDraft ? "Cancel" : "Close", action: leave)
                     }
                 } else {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(editor.isDraft ? "Cancel" : "Close", systemImage: "xmark") { model.flow = nil }
+                        Button(editor.isDraft ? "Cancel" : "Close", systemImage: "xmark", action: leave)
                             .labelStyle(.iconOnly)
                     }
                 }
             }
+    }
+
+    private func leave() {
+        guard editor.isDraft, model.sites.isEmpty else {
+            model.flow = nil
+            return
+        }
+        navigator.path = []
+        withAnimation(.fioSettle) { navigator.introDone = false }
     }
 }
 

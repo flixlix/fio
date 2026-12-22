@@ -6,7 +6,6 @@ struct AnswerView: View {
     var thingIDs: [String] = []
 
     @Environment(AppModel.self) private var model
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         SiteContent { index in
@@ -58,7 +57,7 @@ struct AnswerView: View {
             }
             SafetyNote()
             AnswerHelp(sw: sw, panel: panel, thingIDs: thingIDs, index: index) { topic in
-                withAnimation { proxy.scrollTo(topic, anchor: typeSize.isAccessibilitySize ? .top : .bottom) }
+                withAnimation { proxy.scrollTo(topic.anchor, anchor: .top) }
             }
             .id(sw.id)
         case .rcd:

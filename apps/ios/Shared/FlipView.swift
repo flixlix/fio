@@ -84,8 +84,9 @@ struct FlipView: View {
         .flowChrome()
         .flowBottomBar {
             switch outcome {
-            case .found:
+            case .found(let found):
                 PrimaryButton("Done") { model.flow = nil }
+                SecondaryButton("Something else went off too") { navigator.push(.walk(found)) }
                 SecondaryButton("Check another thing", action: another)
             case .bigSwitch:
                 PrimaryButton("Keep looking") {
