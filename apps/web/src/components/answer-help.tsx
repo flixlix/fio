@@ -53,9 +53,10 @@ export function ResetSteps({ sw, panel }: HelpProps) {
             <li>Push {sw.code} up.</li>
             <li>Switch them back on one by one.</li>
             <li>
-              Leave off the one that makes {sw.code} drop and call an
-              electrician.
+              Leave off the one that makes {sw.code} drop. Not just one? Leave{" "}
+              {sw.code} off.
             </li>
+            <li>Call an electrician.</li>
           </Steps>
         </>
       )}

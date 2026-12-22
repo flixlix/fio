@@ -43,7 +43,7 @@ function Feeds({
 }
 
 function emptyText(sw: PanelSwitch) {
-  if (sw.things.length > 0) return "Nothing else."
+  if (sw.things.length > 0) return "Nothing else recorded."
   return sw.label === SPARE_LABEL ? "Nothing." : "Nothing recorded yet."
 }
 
