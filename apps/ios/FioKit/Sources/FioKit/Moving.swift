@@ -115,6 +115,10 @@ extension Lookup {
 }
 
 extension Site {
+    public func mainSwitch(besides ref: SwitchRef) -> Switch? {
+        panel(id: ref.panelId)?.switches.first { $0.type == .main && $0.id != ref.switchId }
+    }
+
     public func roomNamed(in text: String) -> Room? {
         let words = FioText.words(text)
         let named = floors.flatMap(\.rooms).filter { room in

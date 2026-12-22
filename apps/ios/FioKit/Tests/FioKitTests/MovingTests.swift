@@ -116,6 +116,14 @@ struct OthersToTryTests {
         #expect(index.othersToTry(insteadOf: p.switches[2], for: [], limit: 2).map(\.code) == ["F1", "F3"])
     }
 
+    @Test func aPanelKnowsItsOtherMainSwitch() {
+        let p = panel(rows: 1, [sw("A1", .main, row: 1), sw("A2", row: 1)])
+        let s = site([p])
+        let refs = p.switches.map { SwitchRef(panelId: p.id, switchId: $0.id) }
+        #expect(s.mainSwitch(besides: refs[1])?.code == "A1")
+        #expect(s.mainSwitch(besides: refs[0]) == nil)
+    }
+
     @Test func codesReadAsRanges() {
         #expect(Lookup.codes(["F1", "F2", "F3", "F4"].map { sw($0, row: 1) }) == "F1 to F4")
         #expect(Lookup.codes(["F1", "F2"].map { sw($0, row: 1) }) == "F1 and F2")

@@ -73,8 +73,8 @@ struct WalkView: View {
             } footer: {
                 if !trimmed.isEmpty, kind == nil, pendingMatch == nil {
                     Text("Is it a socket, a light or an appliance?")
-                } else if trimmed.isEmpty, nameFocused, let last = things.last {
-                    Text("\(last.name) added.")
+                } else if trimmed.isEmpty, nameFocused, !things.isEmpty {
+                    Text("Added: \(Lookup.join(things.map(\.name))).")
                 }
             }
 

@@ -57,31 +57,6 @@ struct BackOn: View {
     }
 }
 
-struct BigSwitchDialog: ViewModifier {
-    @Binding var ref: SwitchRef?
-    let onMark: (SwitchRef) -> Void
-
-    @Environment(SiteEditor.self) private var editor
-
-    func body(content: Content) -> some View {
-        content.confirmationDialog(
-            "How much went off?",
-            isPresented: Binding(get: { ref != nil }, set: { if !$0 { ref = nil } }),
-            titleVisibility: .visible,
-            presenting: ref
-        ) { ref in
-            Button("Everything") { mark(ref, as: .main) }
-            Button("Only a part") { mark(ref, as: .rcd) }
-            Button("Cancel", role: .cancel) {}
-        }
-    }
-
-    private func mark(_ ref: SwitchRef, as type: SwitchType) {
-        let patch = SwitchPatch(type: type)
-        if editor.perform(.switchUpdate(panelId: ref.panelId, switchId: ref.switchId, patch: patch)) { onMark(ref) }
-    }
-}
-
 struct SaveWorkNote: View {
     var body: some View {
         Label(

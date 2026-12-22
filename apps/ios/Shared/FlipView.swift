@@ -40,9 +40,12 @@ struct FlipView: View {
                 switch outcome {
                 case .found(let found):
                     let code = editor.site.sw(found)?.code ?? ""
+                    let names = (editor.site.sw(found)?.things ?? []).map { "“\($0.name)”" }
                     OutcomeCard(
                         symbol: "checkmark.circle.fill", title: "Switch \(code) back on",
-                        text: "Found it: “\(thing.name)” is on \(code). That’s saved.")
+                        text:
+                            "Found it: \(Lookup.join(names)) \(names.count == 1 ? "is" : "are") on \(code). That’s saved."
+                    )
                 case .bigSwitch(let found):
                     let code = editor.site.sw(found)?.code ?? ""
                     let kind = editor.site.sw(found)?.type == .main ? "the main switch" : "an RCD"
