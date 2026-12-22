@@ -42,6 +42,25 @@ export const editorFlows: readonly Flow[] = [
     },
   },
   {
+    name: "one-thing",
+    summary: "Map only the water heater, without drawing the panel",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit("/setup/one")
+      await page.getByRole("textbox", { name: "Name" }).fill("Water heater")
+      await page.getByRole("button", { name: "Appliance", exact: true }).click()
+      const rows = page.getByRole("button", { name: "More rows on the panel" })
+      await rows.click()
+      await rows.click()
+      await page.getByRole("button", { name: /^More its row/u }).click()
+      await page.getByRole("button", { name: /^More switch/u }).click()
+      await capture("one-thing")
+      await page.getByRole("button", { name: "Save", exact: true }).click()
+      await page.getByText("Middle row, 2nd from the left.").first().waitFor()
+      await capture("one-thing-saved")
+    },
+  },
+  {
     name: "edit-breaker",
     summary: "Open the editor, go to Breakers and relabel a breaker",
     variants: "all",

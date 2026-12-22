@@ -20,6 +20,7 @@ import { Route as EditSiteIdRouteImport } from './routes/edit/$siteId'
 import { Route as SSiteIdRouteImport } from './routes/s.$siteId'
 import { Route as SetupIndexRouteImport } from './routes/setup/index'
 import { Route as SetupSiteIdRouteImport } from './routes/setup/$siteId'
+import { Route as SetupOneRouteImport } from './routes/setup/one'
 import { Route as SSiteIdIndexRouteImport } from './routes/s.$siteId.index'
 import { Route as SSiteIdAskRouteImport } from './routes/s.$siteId.ask'
 import { Route as SSiteIdOutRouteImport } from './routes/s.$siteId.out'
@@ -84,6 +85,11 @@ const SetupSiteIdRoute = SetupSiteIdRouteImport.update({
   path: '/setup/$siteId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SetupOneRoute = SetupOneRouteImport.update({
+  id: '/setup/one',
+  path: '/setup/one',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SSiteIdIndexRoute = SSiteIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/edit/$siteId': typeof EditSiteIdRoute
   '/s/$siteId': typeof SSiteIdRouteWithChildren
   '/setup/$siteId': typeof SetupSiteIdRoute
+  '/setup/one': typeof SetupOneRoute
   '/edit/': typeof EditIndexRoute
   '/setup/': typeof SetupIndexRoute
   '/s/$siteId/ask': typeof SSiteIdAskRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/edit/$siteId': typeof EditSiteIdRoute
   '/setup/$siteId': typeof SetupSiteIdRoute
+  '/setup/one': typeof SetupOneRoute
   '/edit': typeof EditIndexRoute
   '/setup': typeof SetupIndexRoute
   '/s/$siteId/ask': typeof SSiteIdAskRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/edit/$siteId': typeof EditSiteIdRoute
   '/s/$siteId': typeof SSiteIdRouteWithChildren
   '/setup/$siteId': typeof SetupSiteIdRoute
+  '/setup/one': typeof SetupOneRoute
   '/edit/': typeof EditIndexRoute
   '/setup/': typeof SetupIndexRoute
   '/s/$siteId/ask': typeof SSiteIdAskRoute
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/edit/$siteId'
     | '/s/$siteId'
     | '/setup/$siteId'
+    | '/setup/one'
     | '/edit/'
     | '/setup/'
     | '/s/$siteId/ask'
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/edit/$siteId'
     | '/setup/$siteId'
+    | '/setup/one'
     | '/edit'
     | '/setup'
     | '/s/$siteId/ask'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/edit/$siteId'
     | '/s/$siteId'
     | '/setup/$siteId'
+    | '/setup/one'
     | '/edit/'
     | '/setup/'
     | '/s/$siteId/ask'
@@ -263,6 +275,7 @@ export interface RootRouteChildren {
   EditSiteIdRoute: typeof EditSiteIdRoute
   SSiteIdRoute: typeof SSiteIdRouteWithChildren
   SetupSiteIdRoute: typeof SetupSiteIdRoute
+  SetupOneRoute: typeof SetupOneRoute
   EditIndexRoute: typeof EditIndexRoute
   SetupIndexRoute: typeof SetupIndexRoute
 }
@@ -344,6 +357,13 @@ declare module '@tanstack/react-router' {
       path: '/setup/$siteId'
       fullPath: '/setup/$siteId'
       preLoaderRoute: typeof SetupSiteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup/one': {
+      id: '/setup/one'
+      path: '/setup/one'
+      fullPath: '/setup/one'
+      preLoaderRoute: typeof SetupOneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$siteId/': {
@@ -440,18 +460,10 @@ const rootRouteChildren: RootRouteChildren = {
   EditSiteIdRoute: EditSiteIdRoute,
   SSiteIdRoute: SSiteIdRouteWithChildren,
   SetupSiteIdRoute: SetupSiteIdRoute,
+  SetupOneRoute: SetupOneRoute,
   EditIndexRoute: EditIndexRoute,
   SetupIndexRoute: SetupIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

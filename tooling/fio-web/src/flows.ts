@@ -13,6 +13,7 @@ const order = [
   "add-on-switch",
   "power-out",
   "setup",
+  "one-thing",
   "edit-breaker",
   "edit-rooms",
   "sign-in",

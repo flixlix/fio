@@ -13,7 +13,7 @@ type Events = {
   "Sign-in link sent": Record<string, never>
   "Signed out": Record<string, never>
   "Account deleted": Record<string, never>
-  "Site created": { from: "setup" | "example" | "file" }
+  "Site created": { from: "setup" | "one thing" | "example" | "file" }
   "Site imported": Record<string, never>
   "Site exported": { as: "file" | "copy" }
   "Site removed": { how: "delete" | "leave" }

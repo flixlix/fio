@@ -123,6 +123,7 @@ final class SiteEditor {
 }
 
 enum FlowStep: Hashable {
+    case oneThing
     case size(panelID: String)
     case fill(panelID: String, row: Int)
     case rooms

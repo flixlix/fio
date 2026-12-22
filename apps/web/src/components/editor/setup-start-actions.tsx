@@ -1,6 +1,7 @@
 import * as React from "react"
-import { Button } from "@workspace/ui/components/button"
-import { RiFlashlightLine, RiUpload2Line } from "@remixicon/react"
+import { Link } from "@tanstack/react-router"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
+import { RiFlashlightLine, RiFocus3Line, RiUpload2Line } from "@remixicon/react"
 
 export function StartActions({
   onImport,
@@ -12,6 +13,13 @@ export function StartActions({
   const fileRef = React.useRef<HTMLInputElement>(null)
   return (
     <div className="grid gap-3">
+      <Link
+        to="/setup/one"
+        className={buttonVariants({ variant: "outline", size: "lg" })}
+      >
+        <RiFocus3Line data-icon="inline-start" />
+        Map just one thing
+      </Link>
       <Button
         variant="outline"
         size="lg"

@@ -16,6 +16,18 @@ extension AppModel {
         return true
     }
 
+    func start(_ draft: Site, with panel: Panel, showing thing: Thing) async -> Bool {
+        let name = draft.name.isEmpty ? "My home" : draft.name
+        guard let sw = panel.switches.last,
+            let site = try? draft.applying([.siteRename(name: name), .panelAdd(panel: panel)]),
+            await store(site) != nil
+        else { return false }
+        flow = nil
+        tab = .find
+        findPath = [.answer(switchID: sw.id, thingIDs: [thing.id])]
+        return true
+    }
+
     func saveElectrician(_ phone: String) async -> Bool {
         guard let site = index?.site, let changed = try? site.applying([.electricianSet(phone: phone)]) else {
             return false

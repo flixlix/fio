@@ -41,6 +41,9 @@ struct StartView: View {
         .flowBottomBar {
             PrimaryButton("Continue", action: next)
                 .disabled(trimmedHome.isEmpty || trimmedPanel.isEmpty)
+            if editor.isDraft {
+                SecondaryButton("Map just one thing") { navigator.push(.oneThing) }
+            }
         }
         .sheet(isPresented: $choosingRoom) {
             RoomPicker(

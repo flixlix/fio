@@ -58,6 +58,7 @@ struct FlowView: View {
     @ViewBuilder
     private func destination(_ step: FlowStep) -> some View {
         switch step {
+        case .oneThing: OneThingView()
         case .size(let panelID): PanelSizeView(panelID: panelID)
         case .fill(let panelID, let row): FillRowView(panelID: panelID, row: row)
         case .rooms: RoomsSetupView()
