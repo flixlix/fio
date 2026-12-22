@@ -30,7 +30,9 @@ describe(answerFor, () => {
   })
 
   it("names a spare", () => {
-    expect(answerFor(emptyPanel(), "A2")).toContain("(far right): Spare.")
+    expect(answerFor(emptyPanel(), "A2")).toContain(
+      "(2nd from the left): Spare."
+    )
   })
 
   it.each([

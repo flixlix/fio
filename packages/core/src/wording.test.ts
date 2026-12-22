@@ -5,15 +5,15 @@ import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
 
-function firstRowOnly(site: Site): Site {
+function fullRowOnly(site: Site): Site {
   return {
     ...site,
     id: "site_one_row",
-    panels: site.panels.map((panel) => ({
-      ...panel,
-      rowCount: 1,
-      switches: panel.switches.filter((sw) => sw.row === 1),
-    })),
+    panels: site.panels.map((panel) => {
+      const switches = panel.switches.filter((sw) => sw.row === 1)
+      const slotsPerRow = switches.reduce((sum, sw) => sum + sw.slots, 0)
+      return { ...panel, rowCount: 1, slotsPerRow, switches }
+    }),
   }
 }
 
@@ -53,7 +53,7 @@ function wordsFor(site: Site) {
 describe("wording fixture for other platforms", () => {
   it("matches the committed words", async () => {
     const seed = createSeedSite()
-    const words = [seed, firstRowOnly(seed), twoPanels(seed)].map((site) =>
+    const words = [seed, fullRowOnly(seed), twoPanels(seed)].map((site) =>
       wordsFor(site)
     )
     await expect(`${JSON.stringify(words, null, 2)}\n`).toMatchFileSnapshot(

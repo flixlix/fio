@@ -29,10 +29,12 @@ export type RowPlace = {
   rowCount: number
   index: number
   count: number
+  isFull: boolean
 }
 
 export function rowPlace(panel: PanelIndex, sw: PanelSwitch): RowPlace {
   const switches = panel.rows.find((r) => r.row === sw.row)?.switches ?? []
+  const used = switches.reduce((sum, m) => sum + m.slots, 0)
   return {
     row: sw.row,
     rowCount: panel.panel.rowCount,
@@ -41,12 +43,14 @@ export function rowPlace(panel: PanelIndex, sw: PanelSwitch): RowPlace {
       switches.findIndex((m) => m.id === sw.id)
     ),
     count: switches.length,
+    isFull: used >= panel.panel.slotsPerRow,
   }
 }
 
-export function placeInWords({ index, count }: RowPlace): string {
+export function placeInWords({ index, count, isFull }: RowPlace): string {
   if (count <= 1) return "the only switch"
   if (index === 0) return "far left"
+  if (!isFull) return `${ordinal(index + 1)} from the left`
   if (index === count - 1) return "far right"
   const fromRight = count - index
   return fromRight < index + 1

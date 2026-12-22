@@ -7,12 +7,25 @@ import {
   positionInWords,
   rowInWords,
 } from "./position"
+import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
 import type { PanelIndex } from "./site-types"
 
-function seedPanel(): PanelIndex {
-  const [panel] = buildSiteIndex(createSeedSite()).panels
+function withFullTopRow(site: Site): Site {
+  return {
+    ...site,
+    panels: site.panels.map((panel) => ({
+      ...panel,
+      slotsPerRow: panel.switches
+        .filter((sw) => sw.row === 1)
+        .reduce((sum, sw) => sum + sw.slots, 0),
+    })),
+  }
+}
+
+function seedPanel(change = (site: Site) => site): PanelIndex {
+  const [panel] = buildSiteIndex(change(createSeedSite())).panels
   if (!panel) throw new Error("seed has no panel")
   return panel
 }
@@ -48,11 +61,21 @@ describe("position in words", () => {
     expect(rowInWords(5, 8)).toBe("row 5 of 8")
   })
 
-  it("counts switches by sw from the nearer side", () => {
+  it("counts from the left while a row has free slots", () => {
     const panel = seedPanel()
     expect(positionInWords(panel, switchOf(panel, "Q1"))).toBe(
       "top row, far left"
     )
+    expect(positionInWords(panel, switchOf(panel, "F1"))).toBe(
+      "top row, 4th from the left"
+    )
+    expect(positionInWords(panel, switchOf(panel, "F14"))).toBe(
+      "bottom row, 3rd from the left"
+    )
+  })
+
+  it("counts a full row from the nearer side", () => {
+    const panel = seedPanel(withFullTopRow)
     expect(positionInWords(panel, switchOf(panel, "F1"))).toBe(
       "top row, 4th from the left"
     )
@@ -61,9 +84,6 @@ describe("position in words", () => {
     )
     expect(positionInWords(panel, switchOf(panel, "F4"))).toBe(
       "top row, far right"
-    )
-    expect(positionInWords(panel, switchOf(panel, "F14"))).toBe(
-      "bottom row, 3rd from the left"
     )
   })
 

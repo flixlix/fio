@@ -788,27 +788,27 @@
       },
       {
         "id": "sw_f8",
-        "position": "Middle row, 4th from the right.",
+        "position": "Middle row, 5th from the left.",
         "feeds": "First floor lights",
-        "fromFirst": "middle row, 4th from the right"
+        "fromFirst": "middle row, 5th from the left"
       },
       {
         "id": "sw_f9",
-        "position": "Middle row, 3rd from the right.",
+        "position": "Middle row, 6th from the left.",
         "feeds": "Bedroom & kids' sockets",
-        "fromFirst": "middle row, 3rd from the right"
+        "fromFirst": "middle row, 6th from the left"
       },
       {
         "id": "sw_f10",
-        "position": "Middle row, 2nd from the right.",
+        "position": "Middle row, 7th from the left.",
         "feeds": "Bathroom",
-        "fromFirst": "middle row, 2nd from the right"
+        "fromFirst": "middle row, 7th from the left"
       },
       {
         "id": "sw_f11",
-        "position": "Middle row, far right.",
+        "position": "Middle row, 8th from the left.",
         "feeds": "Office",
-        "fromFirst": "middle row, far right"
+        "fromFirst": "middle row, 8th from the left"
       },
       {
         "id": "sw_f12",
@@ -836,27 +836,27 @@
       },
       {
         "id": "sw_f16",
-        "position": "Bottom row, 4th from the right.",
+        "position": "Bottom row, 5th from the left.",
         "feeds": "Heating",
-        "fromFirst": "bottom row, 4th from the right"
+        "fromFirst": "bottom row, 5th from the left"
       },
       {
         "id": "sw_f17",
-        "position": "Bottom row, 3rd from the right.",
+        "position": "Bottom row, 6th from the left.",
         "feeds": "Network cabinet",
-        "fromFirst": "bottom row, 3rd from the right"
+        "fromFirst": "bottom row, 6th from the left"
       },
       {
         "id": "sw_f18",
-        "position": "Bottom row, 2nd from the right.",
+        "position": "Bottom row, 7th from the left.",
         "feeds": "Doorbell & smoke detectors",
-        "fromFirst": "bottom row, 2nd from the right"
+        "fromFirst": "bottom row, 7th from the left"
       },
       {
         "id": "sw_f19",
-        "position": "Bottom row, far right.",
+        "position": "Bottom row, 8th from the left.",
         "feeds": "Spare",
-        "fromFirst": "bottom row, far right"
+        "fromFirst": "bottom row, 8th from the left"
       }
     ]
   },
@@ -2540,27 +2540,27 @@
       },
       {
         "id": "sw_f8",
-        "position": "Main panel, middle row, 4th from the right.",
+        "position": "Main panel, middle row, 5th from the left.",
         "feeds": "First floor lights",
-        "fromFirst": "middle row, 4th from the right"
+        "fromFirst": "middle row, 5th from the left"
       },
       {
         "id": "sw_f9",
-        "position": "Main panel, middle row, 3rd from the right.",
+        "position": "Main panel, middle row, 6th from the left.",
         "feeds": "Bedroom & kids' sockets",
-        "fromFirst": "middle row, 3rd from the right"
+        "fromFirst": "middle row, 6th from the left"
       },
       {
         "id": "sw_f10",
-        "position": "Main panel, middle row, 2nd from the right.",
+        "position": "Main panel, middle row, 7th from the left.",
         "feeds": "Bathroom",
-        "fromFirst": "middle row, 2nd from the right"
+        "fromFirst": "middle row, 7th from the left"
       },
       {
         "id": "sw_f11",
-        "position": "Main panel, middle row, far right.",
+        "position": "Main panel, middle row, 8th from the left.",
         "feeds": "Office",
-        "fromFirst": "middle row, far right"
+        "fromFirst": "middle row, 8th from the left"
       },
       {
         "id": "sw_f12",
@@ -2588,27 +2588,27 @@
       },
       {
         "id": "sw_f16",
-        "position": "Main panel, bottom row, 4th from the right.",
+        "position": "Main panel, bottom row, 5th from the left.",
         "feeds": "Heating",
-        "fromFirst": "bottom row, 4th from the right"
+        "fromFirst": "bottom row, 5th from the left"
       },
       {
         "id": "sw_f17",
-        "position": "Main panel, bottom row, 3rd from the right.",
+        "position": "Main panel, bottom row, 6th from the left.",
         "feeds": "Network cabinet",
-        "fromFirst": "bottom row, 3rd from the right"
+        "fromFirst": "bottom row, 6th from the left"
       },
       {
         "id": "sw_f18",
-        "position": "Main panel, bottom row, 2nd from the right.",
+        "position": "Main panel, bottom row, 7th from the left.",
         "feeds": "Doorbell & smoke detectors",
-        "fromFirst": "bottom row, 2nd from the right"
+        "fromFirst": "bottom row, 7th from the left"
       },
       {
         "id": "sw_f19",
-        "position": "Main panel, bottom row, far right.",
+        "position": "Main panel, bottom row, 8th from the left.",
         "feeds": "Spare",
-        "fromFirst": "bottom row, far right"
+        "fromFirst": "bottom row, 8th from the left"
       },
       {
         "id": "sw_q1_garage",
@@ -2678,27 +2678,27 @@
       },
       {
         "id": "sw_f8_garage",
-        "position": "Garage, row 2 of 5, 4th from the right.",
+        "position": "Garage, row 2 of 5, 5th from the left.",
         "feeds": "Ceiling light, Ceiling light and 2 more",
-        "fromFirst": "row 2 of 5, 4th from the right"
+        "fromFirst": "row 2 of 5, 5th from the left"
       },
       {
         "id": "sw_f9_garage",
-        "position": "Garage, row 2 of 5, 3rd from the right.",
+        "position": "Garage, row 2 of 5, 6th from the left.",
         "feeds": "Bedside sockets and Sockets",
-        "fromFirst": "row 2 of 5, 3rd from the right"
+        "fromFirst": "row 2 of 5, 6th from the left"
       },
       {
         "id": "sw_f10_garage",
-        "position": "Garage, row 2 of 5, 2nd from the right.",
+        "position": "Garage, row 2 of 5, 7th from the left.",
         "feeds": "Mirror light, Ceiling spots and 2 more",
-        "fromFirst": "row 2 of 5, 2nd from the right"
+        "fromFirst": "row 2 of 5, 7th from the left"
       },
       {
         "id": "sw_f11_garage",
-        "position": "Garage, row 2 of 5, far right.",
+        "position": "Garage, row 2 of 5, 8th from the left.",
         "feeds": "Desk sockets and Printer",
-        "fromFirst": "row 2 of 5, far right"
+        "fromFirst": "row 2 of 5, 8th from the left"
       },
       {
         "id": "sw_f12_garage",
@@ -2726,27 +2726,27 @@
       },
       {
         "id": "sw_f16_garage",
-        "position": "Garage, row 3 of 5, 4th from the right.",
+        "position": "Garage, row 3 of 5, 5th from the left.",
         "feeds": "Heat pump controller and Circulation pump",
-        "fromFirst": "row 3 of 5, 4th from the right"
+        "fromFirst": "row 3 of 5, 5th from the left"
       },
       {
         "id": "sw_f17_garage",
-        "position": "Garage, row 3 of 5, 3rd from the right.",
+        "position": "Garage, row 3 of 5, 6th from the left.",
         "feeds": "Network cabinet sockets",
-        "fromFirst": "row 3 of 5, 3rd from the right"
+        "fromFirst": "row 3 of 5, 6th from the left"
       },
       {
         "id": "sw_f18_garage",
-        "position": "Garage, row 3 of 5, 2nd from the right.",
+        "position": "Garage, row 3 of 5, 7th from the left.",
         "feeds": "Doorbell transformer and Smoke detector base",
-        "fromFirst": "row 3 of 5, 2nd from the right"
+        "fromFirst": "row 3 of 5, 7th from the left"
       },
       {
         "id": "sw_f19_garage",
-        "position": "Garage, row 3 of 5, far right.",
+        "position": "Garage, row 3 of 5, 8th from the left.",
         "feeds": "",
-        "fromFirst": "row 3 of 5, far right"
+        "fromFirst": "row 3 of 5, 8th from the left"
       }
     ]
   }
