@@ -13,6 +13,7 @@ struct RootView: View {
             Tab("Find", systemImage: "magnifyingglass", value: AppTab.find) {
                 NavigationStack(path: $model.findPath) {
                     FindView().browseChrome { SiteMenu(isScanning: $isScanning) }
+                        .background(LeadingTabBar())
                 }
             }
             Tab("Panel", systemImage: "square.grid.3x2", value: AppTab.panel) {
