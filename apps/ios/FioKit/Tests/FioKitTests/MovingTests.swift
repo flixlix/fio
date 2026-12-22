@@ -1,0 +1,88 @@
+import Foundation
+import Testing
+
+@testable import FioKit
+
+struct MovingTests {
+    let f1 = SwitchRef(panelId: "panel_a", switchId: "sw_f1")
+    let f2 = SwitchRef(panelId: "panel_a", switchId: "sw_f2")
+    let g1 = SwitchRef(panelId: "panel_b", switchId: "sw_g1")
+
+    func home(label: String = "Dishwasher") -> Site {
+        var dishwasher = sw("F2", row: 1, things: [thing("Dishwasher", .appliance)])
+        dishwasher.label = label
+        return site([
+            panel(rows: 1, [sw("F1", row: 1, things: [thing("Kettle", .appliance)]), dishwasher]),
+            panel("panel_b", rows: 1, [sw("G1", row: 1)]),
+        ])
+    }
+
+    @Test func movingClearsALabelThatOnlyNamedTheThing() throws {
+        let before = home()
+        let after = try before.applying(before.opsToMove(thingID: "thing_dishwasher", to: f1))
+        #expect(after.sw(f1)?.things.map(\.name) == ["Kettle", "Dishwasher"])
+        #expect(after.sw(f2)?.things.isEmpty == true)
+        #expect(after.sw(f2)?.label.isEmpty == true)
+    }
+
+    @Test func movingKeepsAnyOtherLabel() throws {
+        let before = home(label: "Kitchen appliances")
+        let after = try before.applying(before.opsToMove(thingID: "thing_dishwasher", to: f1))
+        #expect(after.sw(f2)?.label == "Kitchen appliances")
+    }
+
+    @Test func movesToAnotherPanel() throws {
+        let before = home()
+        let after = try before.applying(before.opsToMove(thingID: "thing_dishwasher", to: g1))
+        #expect(after.sw(g1)?.things.map(\.id) == ["thing_dishwasher"])
+        #expect(after.sw(f2)?.things.isEmpty == true)
+        #expect(after.sw(f2)?.label.isEmpty == true)
+    }
+
+    @Test func movingToTheSameSwitchDoesNothing() {
+        #expect(home().opsToMove(thingID: "thing_dishwasher", to: f2).isEmpty)
+        #expect(home().opsToMove(thingID: "thing_gone", to: f1).isEmpty)
+    }
+
+    @Test func removingClearsTheLabelToo() throws {
+        let before = home(label: "dishwasher")
+        let after = try before.applying(before.opsToRemove(thingID: "thing_dishwasher"))
+        #expect(after.sw(f2)?.things.isEmpty == true)
+        #expect(after.sw(f2)?.label.isEmpty == true)
+    }
+}
+
+struct OthersToTryTests {
+    func placed(_ name: String, _ room: String) -> Thing {
+        Thing(id: "thing_\(FioText.slug(name))", roomId: room, name: name, kind: .socket)
+    }
+
+    @Test func sameRoomFirstAndNearestFirst() {
+        let washer = placed("Dishwasher", "room_kitchen")
+        let p = panel(
+            rows: 2,
+            [
+                sw("Q1", .main, row: 1),
+                sw("F1", row: 1, things: [placed("Counter", "room_kitchen")]),
+                sw("F2", row: 1, things: [placed("Desk", "room_office")]),
+                sw("F3", row: 1, things: [washer]),
+                sw("F4", row: 2, things: [placed("Oven", "room_kitchen")]),
+            ])
+        let index = SiteIndex(site([p]))
+        #expect(index.othersToTry(insteadOf: p.switches[3], for: [washer]).map(\.code) == ["F4", "F1"])
+    }
+
+    @Test func neighboursWhenTheRoomIsUnknown() {
+        let p = panel(
+            rows: 1, [sw("Q1", .main, row: 1), sw("F1", row: 1), sw("F2", row: 1), sw("F3", row: 1), sw("F4", row: 1)])
+        let index = SiteIndex(site([p]))
+        #expect(index.othersToTry(insteadOf: p.switches[2], for: [], limit: 2).map(\.code) == ["F1", "F3"])
+    }
+
+    @Test func codesReadAsRanges() {
+        #expect(Lookup.codes(["F1", "F2", "F3", "F4"].map { sw($0, row: 1) }) == "F1 to F4")
+        #expect(Lookup.codes(["F1", "F2"].map { sw($0, row: 1) }) == "F1 and F2")
+        #expect(Lookup.codes(["F1", "F2", "F3", "F6", "G1"].map { sw($0, row: 1) }) == "F1 to F3, F6 and G1")
+        #expect(Lookup.codes([]).isEmpty)
+    }
+}

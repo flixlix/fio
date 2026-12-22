@@ -8,20 +8,22 @@ struct AnswerView: View {
     var body: some View {
         SiteContent { index in
             if let sw = index.sw(id: switchID), let panel = index.panel(of: sw) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 28) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(eyebrow(sw, index)).font(.fio(.body)).foregroundStyle(.secondary)
-                            Text(sw.code).fioHeading(.largeTitle)
-                            Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
-                                .font(.fio(.title3))
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 28) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(eyebrow(sw, index)).font(.fio(.body)).foregroundStyle(.secondary)
+                                Text(sw.code).fioHeading(.largeTitle)
+                                Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
+                                    .font(.fio(.title3))
+                            }
+                            RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                            details(sw, panel, index, proxy)
                         }
-                        RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                        details(sw, panel, index)
+                        .padding(20)
                     }
-                    .padding(20)
                 }
                 .background(Color(.systemBackground))
             } else {
@@ -34,7 +36,7 @@ struct AnswerView: View {
     }
 
     @ViewBuilder
-    private func details(_ sw: Switch, _ panel: Panel, _ index: SiteIndex) -> some View {
+    private func details(_ sw: Switch, _ panel: Panel, _ index: SiteIndex, _ proxy: ScrollViewProxy) -> some View {
         switch sw.type {
         case .breaker:
             if sw.things.isEmpty {
@@ -46,9 +48,11 @@ struct AnswerView: View {
                     roomID: sw.things.first { thingIDs.contains($0.id) }?.roomId, index: index)
             }
             SafetyNote()
-            DidNotWork(sw: sw, panel: panel, index: index)
+            AnswerHelp(sw: sw, panel: panel, thingIDs: thingIDs, index: index) { topic in
+                Task { withAnimation { proxy.scrollTo(topic) } }
+            }
         case .rcd:
-            ResetSteps(code: sw.code)
+            ResetSteps(rcd: sw, protected: index.breakers(protectedBy: sw))
             ProtectedList(rcd: sw, index: index)
         case .main:
             Text("Cuts power to everything on this panel.").font(.fio(.body))
@@ -136,68 +140,5 @@ private struct ProtectedList: View {
                 }
             }
         }
-    }
-}
-
-private struct DidNotWork: View {
-    let sw: Switch
-    let panel: Panel
-    let index: SiteIndex
-
-    private var rcd: Switch? { index.rcd(protecting: sw) }
-    private var main: Switch? { panel.switches.first { $0.type == .main } }
-
-    var body: some View {
-        if rcd != nil || main != nil {
-            DisclosureGroup {
-                VStack(alignment: .leading, spacing: 20) {
-                    if let upstream = rcd ?? main {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Still no power?").font(.fio(.body, .semibold))
-                            Text(
-                                "If \(sw.code) is up, look at \(upstream.code), \(Position.nextTo(upstream, from: sw, in: panel))."
-                            )
-                        }
-                    }
-                    if let rcd { ResetSteps(code: rcd.code) }
-                    if let main {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Still has power?").font(.fio(.body, .semibold))
-                            Text(
-                                "Switch off \(main.code), the main switch, \(Position.nextTo(main, from: sw, in: panel))."
-                            )
-                        }
-                    }
-                }
-                .padding(.top, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } label: {
-                Text("That didn’t work").font(.fio(.body, .medium)).foregroundStyle(Color.fioAccent)
-            }
-        }
-    }
-}
-
-private struct ResetSteps: View {
-    let code: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("If \(code) is down").font(.fio(.body, .semibold))
-            ForEach(Array(steps.enumerated()), id: \.offset) { offset, step in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("\(offset + 1).").monospacedDigit().foregroundStyle(.secondary)
-                    Text(step)
-                }
-            }
-        }
-    }
-
-    private var steps: [String] {
-        [
-            "Unplug what you used last.",
-            "Push \(code) all the way up.",
-            "If it drops again, leave it down and call an electrician.",
-        ]
     }
 }

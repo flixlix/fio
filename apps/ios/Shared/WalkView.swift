@@ -14,7 +14,6 @@ struct WalkView: View {
 
     private struct MoveAsk: Identifiable {
         var thing: Thing
-        var from: SwitchRef
         var code: String
         var id: String { thing.id }
     }
@@ -60,24 +59,6 @@ struct WalkView: View {
                 }
             }
 
-            if !editor.mapping.pending.isEmpty {
-                Section("Not on a switch yet") {
-                    ForEach(editor.mapping.pending) { thing in
-                        Button {
-                            editor.attach(thing, to: ref)
-                        } label: {
-                            HStack {
-                                Image(systemName: "plus.circle.fill").foregroundStyle(Color.fioAccent)
-                                Text(thing.name)
-                                Spacer()
-                                Text(thing.kind.title).font(.fio(.footnote)).foregroundStyle(.secondary)
-                            }
-                        }
-                        .tint(.primary)
-                    }
-                }
-            }
-
             if !things.isEmpty {
                 Section {
                     ForEach(things) { thing in
@@ -98,9 +79,9 @@ struct WalkView: View {
                         .tint(.primary)
                     }
                     .onDelete { offsets in
-                        let ids = offsets.map { things[$0].id }
-                        editor.perform(
-                            ids.map { SiteOp.thingRemove(panelId: ref.panelId, switchId: ref.switchId, thingId: $0) })
+                        for id in offsets.map({ things[$0].id }) {
+                            editor.perform(editor.site.opsToRemove(thingID: id))
+                        }
                     }
                 } header: {
                     Text("On \(code)")
@@ -108,14 +89,30 @@ struct WalkView: View {
                     Text("Tap a thing to add its room.")
                 }
             }
+
+            if !editor.mapping.pending.isEmpty {
+                Section("Not on a switch yet") {
+                    ForEach(editor.mapping.pending) { thing in
+                        Button {
+                            editor.attach(thing, to: ref)
+                        } label: {
+                            HStack {
+                                Image(systemName: "plus.circle.fill").foregroundStyle(Color.fioAccent)
+                                Text(thing.name)
+                                Spacer()
+                                Text(thing.kind.title).font(.fio(.footnote)).foregroundStyle(.secondary)
+                            }
+                        }
+                        .tint(.primary)
+                    }
+                }
+            }
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
-        .flowBottomBar {
-            PrimaryButton(
-                things.isEmpty ? "Nothing went dark, \(code) is back on" : "Done, \(code) is back on"
-            ) {
+        .flowBottomBar(hidden: nameFocused) {
+            PrimaryButton(things.isEmpty ? "Nothing went dark" : "Done") {
                 editor.markChecked(ref)
                 navigator.pop()
             }
@@ -127,7 +124,7 @@ struct WalkView: View {
             presenting: moveAsk
         ) { ask in
             Button("Move it to \(code)") {
-                if editor.move(thingID: ask.thing.id, from: ask.from, to: ref) { name = "" }
+                if editor.move(thingID: ask.thing.id, to: ref) { finishAdding() }
             }
             Button("Add another “\(ask.thing.name)”") { addNew() }
             Button("Cancel", role: .cancel) {}
@@ -158,17 +155,17 @@ struct WalkView: View {
     private func add() {
         guard !trimmed.isEmpty else { return }
         if let pendingMatch {
-            if editor.attach(pendingMatch, to: ref) { name = "" }
+            if editor.attach(pendingMatch, to: ref) { finishAdding() }
             return
         }
         guard kind != nil else { return }
         if let found = editor.progress.owner(ofThingNamed: trimmed) {
             let (owner, thing) = found
             if owner.switchId == ref.switchId {
-                name = ""
+                finishAdding()
                 return
             }
-            moveAsk = MoveAsk(thing: thing, from: owner, code: editor.site.sw(owner)?.code ?? "another switch")
+            moveAsk = MoveAsk(thing: thing, code: editor.site.sw(owner)?.code ?? "another switch")
             return
         }
         addNew()
@@ -178,8 +175,12 @@ struct WalkView: View {
         guard let kind, !trimmed.isEmpty else { return }
         let thing = Thing(id: FioID.make("thing"), roomId: nil, name: trimmed, kind: kind)
         if editor.perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) {
-            name = ""
-            nameFocused = false
+            finishAdding()
         }
+    }
+
+    private func finishAdding() {
+        name = ""
+        nameFocused = false
     }
 }

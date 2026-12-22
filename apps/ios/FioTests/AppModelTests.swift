@@ -53,6 +53,19 @@ import Testing
         #expect(clip.findPath == [.sw("sw_f1")])
     }
 
+    @Test func movingAThingOpensItsNewSwitch() async throws {
+        let m = make()
+        await m.start()
+        let old = try #require(m.index?.sw(id: "sw_f2"))
+        let thing = try #require(old.things.first)
+        m.findPath = [.room("room_kitchen"), .answer(switchID: old.id, thingIDs: [thing.id])]
+        let panel = try #require(m.index?.panel(of: old))
+        #expect(await m.move(thingID: thing.id, to: SwitchRef(panelId: panel.id, switchId: "sw_f1")))
+        #expect(m.findPath == [.room("room_kitchen"), .answer(switchID: "sw_f1", thingIDs: [thing.id])])
+        #expect(m.index?.sw(id: "sw_f1")?.things.contains { $0.id == thing.id } == true)
+        #expect(m.index?.sw(id: "sw_f2")?.label.isEmpty == true)
+    }
+
     @Test func unknownSiteShowsNotice() async {
         let m = make()
         await m.open(DeepLink(site: "elsewhere"))

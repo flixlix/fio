@@ -34,10 +34,9 @@ public enum Codes {
 
     public static func defaultRating(_ type: SwitchType) -> String {
         switch type {
-        case .breaker: "B16"
+        case .breaker, .other: ""
         case .rcd: "40 A 30 mA"
         case .main: "63 A"
-        case .other: ""
         }
     }
 

@@ -115,13 +115,15 @@ struct ProgressHeader: View {
 }
 
 extension View {
-    func flowBottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+    func flowBottomBar<Bar: View>(hidden: Bool = false, @ViewBuilder _ bar: () -> Bar) -> some View {
         safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) { bar() }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .background(.bar)
+            if !hidden {
+                VStack(spacing: 8) { bar() }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+                    .background(.bar)
+            }
         }
     }
 }
