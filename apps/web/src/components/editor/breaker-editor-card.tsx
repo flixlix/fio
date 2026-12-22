@@ -1,3 +1,4 @@
+import { SPARE_LABEL } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -20,11 +21,9 @@ import { CommitInput } from "./fields"
 type CardProps = { panel: Panel; sw: Switch }
 type Update = (patch: Partial<Switch>, merge: string) => void
 
-const SPARE = "Spare"
-
 function BreakerHeader({ panel, sw, update }: CardProps & { update: Update }) {
   const rcd = panel.switches.find((m) => m.id === sw.rcdId)
-  const spare = sw.label === SPARE
+  const spare = sw.label === SPARE_LABEL
   return (
     <CardHeader>
       <CardTitle className="flex items-center gap-2 text-xl">
@@ -41,10 +40,10 @@ function BreakerHeader({ panel, sw, update }: CardProps & { update: Update }) {
           size="sm"
           aria-pressed={spare}
           onClick={() => {
-            update({ label: spare ? "" : SPARE }, "spare")
+            update({ label: spare ? "" : SPARE_LABEL }, "spare")
           }}
         >
-          Spare
+          {spare ? "Marked as spare" : "Nothing on it"}
         </Button>
       </CardAction>
     </CardHeader>
@@ -75,7 +74,7 @@ function LabelAndRating({ sw, update }: { sw: Switch; update: Update }) {
             allowEmpty
             className="h-10 sm:h-9"
             value={sw.rating}
-            placeholder="B16"
+            placeholder="Printed on it"
             onCommit={(rating) => {
               update({ rating }, "rating")
             }}

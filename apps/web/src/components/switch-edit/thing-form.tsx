@@ -1,69 +1,14 @@
+import { moveThingOps, removeThingOps } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
-import { useMemo } from "react"
-
 import { FIELD, SELECT_FIELD } from "@/components/switch-edit/field-size"
 import { CommitInput } from "@/components/editor/fields"
 import { KindToggle } from "@/components/editor/kind-toggle"
 import { RoomPicker } from "@/components/editor/room-picker"
+import { SwitchPicker } from "@/components/switch-edit/switch-picker"
 import { useEditor } from "@/lib/editor"
 
 type FormProps = { panel: PanelIndex; sw: PanelSwitch; thing: ThingView }
-
-function SwitchPicker({ panel, sw, thing }: FormProps) {
-  const { run } = useEditor()
-  const items = useMemo(
-    () =>
-      panel.switches
-        .filter((m) => m.type === "breaker" || m.type === "other")
-        .map((m) => ({
-          value: m.id,
-          label: m.label === "" ? m.code : `${m.code} · ${m.label}`,
-        })),
-    [panel]
-  )
-  return (
-    <Select
-      items={items}
-      value={sw.id}
-      onValueChange={(id) => {
-        const to = panel.switches.find((m) => m.id === id)
-        if (!to || to.id === sw.id) return
-        run(
-          {
-            type: "thing.move",
-            panelId: sw.panelId,
-            thingId: thing.id,
-            toSwitchId: to.id,
-            index: to.things.length,
-          },
-          { undoLabel: `Moved ${thing.name} to ${to.code}` }
-        )
-      }}
-    >
-      <SelectTrigger aria-label="Switch" className={`w-full ${SELECT_FIELD}`}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
-  )
-}
 
 export function ThingForm({ panel, sw, thing }: FormProps) {
   const { run } = useEditor()
@@ -102,16 +47,23 @@ export function ThingForm({ panel, sw, thing }: FormProps) {
           }}
         />
         <span aria-hidden>Switch</span>
-        <SwitchPicker panel={panel} sw={sw} thing={thing} />
+        <SwitchPicker
+          panel={panel}
+          value={sw.id}
+          onPick={(to) => {
+            run(moveThingOps({ panelId: sw.panelId, sw, thing }, to), {
+              undoLabel: `Moved ${thing.name} to ${to.code}`,
+            })
+          }}
+        />
       </div>
       <Button
         variant="ghost"
         className={`self-start text-destructive ${FIELD}`}
         onClick={() => {
-          run(
-            { type: "thing.remove", ...target },
-            { undoLabel: `Removed ${thing.name}` }
-          )
+          run(removeThingOps({ panelId: sw.panelId, sw, thing }), {
+            undoLabel: `Removed ${thing.name}`,
+          })
         }}
       >
         Remove

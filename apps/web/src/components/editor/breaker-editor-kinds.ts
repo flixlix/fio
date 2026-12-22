@@ -8,7 +8,5 @@ export const kindIcon: Record<ThingKind, typeof RiLightbulbLine> = {
 }
 
 export function breakersOf(panel: Panel) {
-  return panel.switches.filter(
-    (m) => m.type === "breaker" || m.type === "other"
-  )
+  return panel.switches.filter((m) => m.type === "breaker")
 }

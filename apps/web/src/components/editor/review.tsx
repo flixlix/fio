@@ -1,3 +1,4 @@
+import * as React from "react"
 import { siteIssues } from "@workspace/core"
 import type { Issue } from "@workspace/core"
 import {
@@ -14,8 +15,8 @@ import {
 } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
 import { downloadSite } from "@/lib/hooks"
+import { UnmappedCard } from "./unmapped-card"
 import { hasText } from "@/lib/search-params"
-import { StatTiles } from "./review-stats"
 
 export type IssueTarget =
   | { step: "panel"; panelId?: string }
@@ -122,11 +123,16 @@ function IssueList({
 
 export function Review({ onFix }: { onFix: (target: IssueTarget) => void }) {
   const { site } = useEditor()
-  const issues = siteIssues(site)
+  const all = React.useMemo(() => siteIssues(site), [site])
+  const issues = React.useMemo(
+    () => all.filter((issue) => issue.code !== "unlabelled-breaker"),
+    [all]
+  )
+  const unmapped = all.length - issues.length
   return (
     <div className="flex flex-col gap-6">
-      <StatTiles site={site} />
-      {issues.length === 0 ? (
+      {unmapped > 0 && <UnmappedCard site={site} count={unmapped} />}
+      {all.length === 0 ? (
         <Alert>
           <RiCheckboxCircleLine />
           <AlertTitle>Everything is filled in</AlertTitle>
@@ -134,9 +140,8 @@ export function Review({ onFix }: { onFix: (target: IssueTarget) => void }) {
             Every breaker feeds something and every port has a room.
           </AlertDescription>
         </Alert>
-      ) : (
-        <IssueList issues={issues} onFix={onFix} />
-      )}
+      ) : null}
+      {issues.length > 0 && <IssueList issues={issues} onFix={onFix} />}
       <Button
         variant="outline"
         className="self-start"

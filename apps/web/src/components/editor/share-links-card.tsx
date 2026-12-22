@@ -29,6 +29,7 @@ import {
   shareLinkState,
 } from "@/lib/share-links"
 import type { ShareLink, ShareLinkState } from "@/lib/share-links"
+import { CopyLinkButton } from "./copy-link-button"
 
 type Loaded = { status: "failed" } | { status: "ready"; links: ShareLink[] }
 
@@ -137,11 +138,7 @@ function LinkList({
     )
   }
   if (loaded.links.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        No share links yet. Download labels with a QR code to make one.
-      </p>
-    )
+    return <p className="text-sm text-muted-foreground">No links yet.</p>
   }
   return (
     <ul aria-label="Share links" className="flex flex-col divide-y">
@@ -174,11 +171,11 @@ export function ShareLinksCard({ siteId }: { siteId: string }) {
       <CardHeader>
         <CardTitle>Share links</CardTitle>
         <CardDescription>
-          Anyone with an active link can view this site without an account. QR
-          codes on printed labels use these links.
+          Anyone with a link can look things up here, but not change them.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        <CopyLinkButton siteId={siteId} onCreated={reload} />
         <React.Suspense fallback={loadingSpinner}>
           <LinkList
             request={request}

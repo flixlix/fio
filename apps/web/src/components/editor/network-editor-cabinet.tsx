@@ -53,9 +53,15 @@ export function PortCountField({ cabinet }: { cabinet: Cabinet }) {
   )
 }
 
-export function CabinetPorts({ cabinet }: { cabinet: Cabinet }) {
+export function CabinetPorts({
+  cabinet,
+  initialPort,
+}: {
+  cabinet: Cabinet
+  initialPort: number | null
+}) {
   const { site } = useEditor()
-  const [selected, setSelected] = React.useState<number | null>(null)
+  const [selected, setSelected] = React.useState(initialPort)
   const rooms = roomIndex(site)
   const portByN = new Map(cabinet.ports.map((p) => [p.n, p]))
   const current =

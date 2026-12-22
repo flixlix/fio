@@ -2,7 +2,8 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export const LIST_ROW = cn(
   "flex min-h-14 items-center gap-3 px-4 py-2 outline-none",
-  "hover:bg-muted focus-visible:bg-muted aria-[current=true]:bg-muted"
+  "hover:bg-muted focus-visible:bg-muted aria-[current=true]:bg-muted",
+  "aria-[current=true]:[--muted-foreground:color-mix(in_oklab,var(--foreground)_75%,transparent)]"
 )
 
 export const BACK_LINK = cn(

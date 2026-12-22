@@ -1,3 +1,4 @@
+import { moveThingOps, removeThingOps } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -13,33 +14,31 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { RiMore2Line } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
+import { useMediaQuery } from "@/lib/hooks"
 import { breakersOf } from "./breaker-editor-kinds"
 import type { ThingProps } from "./breaker-editor-thing"
 
 function MoveToBreaker({ panel, sw, thing }: Omit<ThingProps, "index">) {
   const { run } = useEditor()
+  const isWide = useMediaQuery("(min-width: 640px)")
   const others = breakersOf(panel).filter((m) => m.id !== sw.id)
   if (others.length === 0) return null
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>Move to breaker</DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="max-h-72">
+      <DropdownMenuSubContent
+        side={isWide ? "inline-end" : "bottom"}
+        className="max-h-72 max-w-[calc(100vw-2rem)]"
+      >
         <DropdownMenuGroup>
           <DropdownMenuLabel>Breakers</DropdownMenuLabel>
           {others.map((m) => (
             <DropdownMenuItem
               key={m.id}
               onSelect={() => {
-                run(
-                  {
-                    type: "thing.move",
-                    panelId: panel.id,
-                    thingId: thing.id,
-                    toSwitchId: m.id,
-                    index: m.things.length,
-                  },
-                  { undoLabel: `Moved ${thing.name} to ${m.code}` }
-                )
+                run(moveThingOps({ panelId: panel.id, sw, thing }, m), {
+                  undoLabel: `Moved ${thing.name} to ${m.code}`,
+                })
               }}
             >
               <span className="w-9 font-semibold tabular-nums">{m.code}</span>
@@ -102,15 +101,9 @@ export function ThingMenu({ panel, sw, thing, index }: ThingProps) {
           <DropdownMenuItem
             variant="destructive"
             onSelect={() => {
-              run(
-                {
-                  type: "thing.remove",
-                  panelId: panel.id,
-                  switchId: sw.id,
-                  thingId: thing.id,
-                },
-                { undoLabel: `Removed ${thing.name}` }
-              )
+              run(removeThingOps({ panelId: panel.id, sw, thing }), {
+                undoLabel: `Removed ${thing.name}`,
+              })
             }}
           >
             Remove

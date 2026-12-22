@@ -96,9 +96,9 @@ function PanelBody({
 
 function PanelPage() {
   const { index } = useSite()
-  const { item = "" } = siteRoute.useSearch()
-  const { box = "" } = Route.useSearch()
-  const selected = item.toUpperCase()
+  const { item } = siteRoute.useSearch()
+  const { box = "", at = "" } = Route.useSearch()
+  const selected = (item ?? at).toUpperCase()
   const shown = shownPanel(index, box, selected)
 
   return (

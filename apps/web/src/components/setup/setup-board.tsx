@@ -100,7 +100,7 @@ export function SetupBoard({
         tileTransitions
         quietCodes
       />
-      <p className="text-sm text-muted-foreground">
+      <p className="hidden text-sm text-muted-foreground pointer-fine:block">
         {editable
           ? "Keys on a selected switch: B R M O change the type, 1–4 the width, Delete leaves the slot empty."
           : "Hover a switch to see its code. Codes run left to right; a second panel would use B."}

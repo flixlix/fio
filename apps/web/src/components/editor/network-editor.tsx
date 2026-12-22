@@ -123,9 +123,11 @@ function CabinetToolbar({
 
 export function NetworkEditor({
   cabinetId,
+  port = null,
   onCabinetChange,
 }: {
   cabinetId?: string
+  port?: number | null
   onCabinetChange: (id: string) => void
 }) {
   const { site, run } = useEditor()
@@ -157,15 +159,15 @@ export function NetworkEditor({
         onCabinetChange={onCabinetChange}
       />
       {settingsOpen && <CabinetSettings cabinet={cabinet} />}
-      <PortCountField cabinet={cabinet} />
-      <CabinetPorts key={cabinet.id} cabinet={cabinet} />
-      <BulkPorts cabinet={cabinet} />
+      <CabinetPorts key={cabinet.id} cabinet={cabinet} initialPort={port} />
       <DescribeBox
         id="describe-network"
         cabinetId={cabinet.id}
         label="Describe ports in your own words"
-        placeholder="e.g. Port 3 is the living room ceiling access point, PoE"
+        placeholder="e.g. Moved port 11 to port 20"
       />
+      <BulkPorts cabinet={cabinet} />
+      <PortCountField cabinet={cabinet} />
     </div>
   )
 }

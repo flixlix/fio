@@ -11,6 +11,7 @@ import { useMemo, useState } from "react"
 import type { SiteItem } from "@workspace/core"
 import { useOnDrawingPage } from "@/lib/drawing-page"
 import { track } from "@/lib/analytics"
+import { useMediaQuery } from "@/lib/hooks"
 import { useSite } from "@/lib/site-context"
 
 const COPIED_MS = 1800
@@ -70,7 +71,11 @@ export function ItemActions({ item }: { item: SiteItem }) {
   const { params } = useSite()
   const isPort = item.type === "port"
   const onPage = useOnDrawingPage(item)
-  const showSearch = useMemo(() => ({ item: item.key }), [item.key])
+  const isDesktop = useMediaQuery("(min-width: 1024px)")
+  const showSearch = useMemo(
+    () => (isDesktop || isPort ? { item: item.key } : { at: item.key }),
+    [isDesktop, isPort, item.key]
+  )
 
   return (
     <div className="flex flex-wrap gap-2 border-t pt-4">

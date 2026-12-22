@@ -1,6 +1,7 @@
 import { RiSparkling2Line } from "@remixicon/react"
 import {
   feedsInWords,
+  firstUnmapped,
   indexPanelOf,
   joinWords,
   positionSentence,
@@ -24,6 +25,7 @@ import { portDevice, portTitle } from "@/lib/ports"
 import { LIST_ROW } from "@/components/list-row"
 import { Chevron, ItemRow } from "@/components/switch-rows"
 import { countOf, track } from "@/lib/analytics"
+import { StartMapping } from "@/components/switch-edit/start-mapping"
 import { useSite } from "@/lib/site-context"
 import { sharedRoom } from "@/lib/things"
 
@@ -116,6 +118,21 @@ function useSearchOutcome(query: string, found: number) {
   }, [query, found])
 }
 
+function NoMatch({ query }: { query: string }) {
+  const { index, canEdit } = useSite()
+  const unmapped = canEdit && firstUnmapped(index.site) !== null
+  return (
+    <div className="flex flex-col items-start gap-3 py-4">
+      <p>
+        {unmapped
+          ? `“${query}” isn’t written down yet. Switch breakers off one at a time until it goes dark.`
+          : `Nothing matches “${query}”. Try a room name or a switch code.`}
+      </p>
+      <StartMapping />
+    </div>
+  )
+}
+
 export function Results({ query }: { query: string }) {
   const { index, params } = useSite()
   const deferred = useDeferredValue(query)
@@ -141,9 +158,7 @@ export function Results({ query }: { query: string }) {
           ))}
         </ListSection>
       ) : (
-        <p className="py-6 text-muted-foreground">
-          Nothing matches “{query}”. Try a room name or a switch code.
-        </p>
+        <NoMatch query={query} />
       )}
       <Link
         to="/s/$siteId/ask"

@@ -1,4 +1,3 @@
-import { RiArrowDownSLine } from "@remixicon/react"
 import { SPARE_LABEL, nextUnmapped } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
@@ -31,10 +30,9 @@ function EditableThing({
       >
         <span className="min-w-0 flex-1">{thing.name}</span>
         <span className="shrink-0 text-muted-foreground">{thing.room}</span>
-        <RiArrowDownSLine
-          aria-hidden
-          className="size-5 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-180"
-        />
+        <span className="shrink-0 text-sm font-medium text-primary">
+          {open ? "Close" : "Change"}
+        </span>
       </button>
       {open && <ThingForm panel={panel} sw={sw} thing={thing} />}
     </li>
@@ -80,7 +78,10 @@ export function NextSwitch({ panel, sw }: EditorProps) {
       className="flex min-h-14 items-center gap-3 rounded-2xl border px-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <span className="flex-1">
-        Next: <span className="font-semibold">{next.code}</span>
+        {sw.things.length === 0 && sw.label === ""
+          ? "Not sure? Skip to "
+          : "Next: "}
+        <span className="font-semibold">{next.code}</span>
       </span>
       <Chevron />
     </ItemLink>

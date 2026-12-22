@@ -5,7 +5,7 @@ import { useMemo } from "react"
 import { useSite } from "@/lib/site-context"
 
 const TAB = cn(
-  "flex min-h-10 flex-1 items-center justify-center rounded-xl px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none",
+  "flex min-h-10 flex-1 items-center justify-center rounded-xl px-3 text-sm font-medium whitespace-nowrap text-foreground/70 outline-none",
   "focus-visible:ring-3 focus-visible:ring-ring/50",
   "aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-xs"
 )

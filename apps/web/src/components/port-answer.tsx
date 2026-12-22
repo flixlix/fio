@@ -4,6 +4,7 @@ import type { PortView, SiteItem } from "@workspace/core"
 import { useMemo } from "react"
 import type { ElementType } from "react"
 
+import { EditPort } from "@/components/edit-port"
 import { PatchView } from "@/components/patch-view"
 import { portDevice, portTitle } from "@/lib/ports"
 import { Chevron } from "@/components/switch-rows"
@@ -48,7 +49,7 @@ export function PortAnswer({
   title: ElementType
   drawing: boolean
 }) {
-  const { index } = useSite()
+  const { index, canEdit } = useSite()
   const cabinet = indexCabinetOf(index, item.cabinetId)
   const room = index.roomById.get(item.port?.roomId ?? "")
   const where = index.cabinets.length > 1 ? (cabinet?.cabinet.name ?? "") : ""
@@ -73,6 +74,7 @@ export function PortAnswer({
       )}
       <p className="text-muted-foreground">{explain(item.port, item.n)}</p>
       {room && <RoomLink room={room} />}
+      {canEdit && <EditPort cabinetId={item.cabinetId} n={item.n} />}
     </>
   )
 }

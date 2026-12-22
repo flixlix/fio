@@ -5,6 +5,7 @@ import type { EditSearch, Tab } from "@/components/editor/edit-page-tabs"
 import {
   cabinetProps,
   panelProps,
+  portProps,
   switchProps,
 } from "@/components/editor/editor-search"
 import { NetworkEditor } from "@/components/editor/network-editor"
@@ -79,6 +80,7 @@ export function TabPane(props: PaneProps) {
     return (
       <NetworkEditor
         {...cabinetProps(search)}
+        {...portProps(search)}
         onCabinetChange={(cabinet) => {
           setSearch({ cabinet })
         }}

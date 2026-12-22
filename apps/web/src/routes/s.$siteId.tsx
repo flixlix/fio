@@ -3,15 +3,12 @@ import type { Site } from "@workspace/core"
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router"
 import { useCallback, useMemo, useState } from "react"
 
-import { SidebarInset, SidebarProvider } from "@workspace/ui/components/sidebar"
+import { SidebarInset } from "@workspace/ui/components/sidebar"
 import { Toaster } from "@workspace/ui/components/toast"
 
 import { CommandPalette } from "@/components/command-palette"
-import {
-  DetailsDrawer,
-  DetailsPane,
-  RoomForDetails,
-} from "@/components/details-surface"
+import { DetailsDrawer, DetailsPane } from "@/components/details-surface"
+import { RoomySidebar } from "@/components/roomy-sidebar"
 import { BottomTabs, DesktopHeader, MobileHeader } from "@/components/site-nav"
 import { SiteSidebar } from "@/components/site-sidebar/site-sidebar"
 import { readSite } from "@/data/reader"
@@ -123,7 +120,7 @@ function SiteShell({
 
   return (
     <SiteContext value={value}>
-      <SidebarProvider>
+      <RoomySidebar>
         <SiteSidebar
           siteId={siteId}
           siteName={site.name}
@@ -138,10 +135,9 @@ function SiteShell({
               <Outlet />
             </main>
             {isDesktop && <DetailsPane />}
-            <RoomForDetails />
           </div>
         </SidebarInset>
-      </SidebarProvider>
+      </RoomySidebar>
       <BottomTabs />
       {!isDesktop && <DetailsDrawer />}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

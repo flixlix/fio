@@ -1,19 +1,27 @@
-import { RiMenuLine, RiSearchLine } from "@remixicon/react"
+import { RiSearchLine } from "@remixicon/react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
-import { SidebarTrigger, useSidebar } from "@workspace/ui/components/sidebar"
+import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 
+import { MenuButton } from "@/components/menu-button"
 import { PHONE_TABS } from "@/components/site-tabs"
 import { useSite } from "@/lib/site-context"
 
 const PANEL_PATH = /^\/s\/[^/]+\/(?:panel|ports)/u
+const ASK_PATH = /^\/s\/[^/]+\/ask/u
+const EXACT = { exact: true }
 const FIND_PATH = /^\/s\/[^/]+\/?$/u
+
+function currentTab(pathname: string) {
+  if (ASK_PATH.test(pathname)) return null
+  return PANEL_PATH.test(pathname) ? "/s/$siteId/panel" : "/s/$siteId"
+}
 
 export function BottomTabs() {
   const { params } = useSite()
   const pathname = useLocation({ select: (l) => l.pathname })
-  const current = PANEL_PATH.test(pathname) ? "/s/$siteId/panel" : "/s/$siteId"
+  const current = currentTab(pathname)
   return (
     <nav
       aria-label="Sections"
@@ -25,6 +33,7 @@ export function BottomTabs() {
             <Link
               to={to}
               params={params}
+              activeOptions={EXACT}
               aria-current={to === current ? "page" : false}
               className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground outline-none select-none focus-visible:text-foreground aria-[current=page]:text-foreground"
             >
@@ -40,22 +49,13 @@ export function BottomTabs() {
 
 export function MobileHeader() {
   const { index } = useSite()
-  const { toggleSidebar } = useSidebar()
   const onFind = useLocation({ select: (l) => FIND_PATH.test(l.pathname) })
   return (
     <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 bg-background/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-lg lg:hidden">
       <span className="min-w-0 flex-1 truncate text-sm font-medium">
         {!onFind && index.name}
       </span>
-      <Button
-        variant="ghost"
-        size="lg"
-        className="-mr-3 h-11"
-        onClick={toggleSidebar}
-      >
-        <RiMenuLine data-icon="inline-start" />
-        Menu
-      </Button>
+      <MenuButton />
     </header>
   )
 }

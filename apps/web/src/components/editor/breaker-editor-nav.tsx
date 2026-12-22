@@ -25,7 +25,7 @@ export function BreakerNav({
   return (
     <nav aria-label="Breakers" className="hidden lg:sticky lg:top-20 lg:block">
       <p className="mb-2 text-xs text-muted-foreground">
-        {done} of {breakers.length} described
+        {done} of {breakers.length} done
       </p>
       <ul className="flex max-h-[calc(100dvh-12rem)] flex-col gap-0.5 overflow-y-auto pr-1">
         {breakers.map((m) => (
@@ -44,7 +44,7 @@ export function BreakerNav({
               <span className="truncate text-foreground/70">
                 {m.label === "" ? "—" : m.label}
               </span>
-              {m.things.length > 0 && (
+              {(m.things.length > 0 || m.label !== "") && (
                 <RiCheckboxCircleFill
                   data-icon="inline-end"
                   className="ms-auto text-primary"
@@ -122,7 +122,7 @@ export function BreakerStepper(props: NavProps) {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground lg:hidden">
-        {index + 1} of {breakers.length} · {done} described
+        {done} of {breakers.length} done
       </p>
     </>
   )

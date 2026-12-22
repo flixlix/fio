@@ -6,11 +6,9 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@workspace/ui/components/drawer"
-import { useSidebar } from "@workspace/ui/components/sidebar"
 import { useEffect, useEffectEvent, useState } from "react"
 
 import { ItemDetails } from "@/components/item-details"
-import { useMediaQuery } from "@/lib/hooks"
 import { useSelection } from "@/lib/selection"
 
 export function DetailsDrawer() {
@@ -89,19 +87,4 @@ export function DetailsPane() {
       </div>
     </aside>
   )
-}
-
-export function RoomForDetails() {
-  const { item } = useSelection()
-  const { setOpen } = useSidebar()
-  const narrow = useMediaQuery("(min-width: 1024px) and (max-width: 1535px)")
-  const crowded = narrow && item !== null
-  useEffect(() => {
-    if (!crowded) return () => false
-    setOpen(false)
-    return () => {
-      setOpen(true)
-    }
-  }, [crowded, setOpen])
-  return null
 }

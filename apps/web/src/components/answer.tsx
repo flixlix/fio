@@ -8,7 +8,7 @@ import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useMemo } from "react"
 import type { ElementType } from "react"
 
-import { DidNotWork, ResetSteps } from "@/components/answer-help"
+import { AnswerHelp, ResetSteps } from "@/components/answer-help"
 import { ListSection } from "@/components/list-section"
 import { RowStrip } from "@/components/row-strip"
 import { SafetyNote } from "@/components/safety-note"
@@ -37,17 +37,17 @@ function BreakerAnswer({ sw, panel, picked }: BodyProps) {
       {sw.things.length > 0 && (
         <>
           <SafetyNote />
-          <DidNotWork key={sw.id} sw={sw} panel={panel} />
+          <AnswerHelp key={sw.id} sw={sw} panel={panel} picked={picked} />
         </>
       )}
     </>
   )
 }
 
-function RcdAnswer({ sw }: { sw: PanelSwitch }) {
+function RcdAnswer({ sw, panel }: { sw: PanelSwitch; panel: PanelIndex }) {
   return (
     <>
-      <ResetSteps code={sw.code} />
+      <ResetSteps sw={sw} panel={panel} />
       {sw.protects.length > 0 && (
         <ListSection title="Turns off">
           {sw.protects.map((breaker) => (
@@ -68,7 +68,7 @@ function RcdAnswer({ sw }: { sw: PanelSwitch }) {
 function AnswerBody(props: BodyProps) {
   const { type } = props.sw
   if (type === "breaker") return <BreakerAnswer {...props} />
-  if (type === "rcd") return <RcdAnswer sw={props.sw} />
+  if (type === "rcd") return <RcdAnswer sw={props.sw} panel={props.panel} />
   if (type === "other") return null
   return (
     <>
