@@ -42,7 +42,9 @@ struct FlowView: View {
         }
         .tint(.fioAccent)
         .task {
-            if editor == nil { editor = await model.makeEditor(for: flow) }
+            guard editor == nil else { return }
+            if case .mapNext = flow { navigator.path = [.nextSwitch(nil)] }
+            editor = await model.makeEditor(for: flow)
         }
     }
 
@@ -50,7 +52,7 @@ struct FlowView: View {
     private var root: some View {
         switch flow {
         case .setup: StartView()
-        case .mapping: ChooseWayView()
+        case .mapping, .mapNext: ChooseWayView()
         }
     }
 

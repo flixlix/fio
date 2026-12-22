@@ -16,9 +16,9 @@ struct PanelView: View {
                 if let cabinet {
                     CabinetSections(cabinet: cabinet, index: index)
                 } else if let panel = site.panel(id: boxID) ?? site.panels.first {
+                    if !model.usesSingleStack { MapSection(site: site, panel: panel) }
                     RowSections(panel: panel, index: index)
                         .id(panel.id)
-                    if !model.usesSingleStack { MapSection(site: site) }
                 } else {
                     NoPanel(siteID: site.id)
                 }
@@ -86,13 +86,22 @@ private struct RowSections: View {
 private struct MapSection: View {
     @Environment(AppModel.self) private var model
     let site: Site
+    let panel: Panel
 
     var body: some View {
         let progress = Mapping(site: site, state: model.mappingState(for: site.id))
-        let left = progress.totalCount() - progress.mappedCount()
-        if left > 0 {
+        if let next = progress.nextSwitch(preferring: panel.id), let code = site.sw(next)?.code {
             Section {
-                Button("Map \(plural(left, "more switch", "more switches"))") { model.flow = .mapping(site.id) }
+                Button {
+                    model.flow = .mapNext(site.id)
+                } label: {
+                    HStack {
+                        Text("Map \(code) next")
+                        Spacer()
+                        Text("\(progress.mappedCount()) of \(progress.totalCount()) done")
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
         }
     }

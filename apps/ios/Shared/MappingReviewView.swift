@@ -175,7 +175,8 @@ struct NameThingView: View {
         }
         .onAppear {
             let rooms = editor.site.floors.flatMap(\.rooms)
-            if trimmed.isEmpty, roomID == nil, rooms.count == 1 { roomID = rooms[0].id }
+            guard trimmed.isEmpty, roomID == nil else { return }
+            roomID = rooms.count == 1 ? rooms[0].id : editor.site.room(id: navigator.lastRoomID)?.id
         }
         .sheet(isPresented: $choosingRoom) {
             RoomPicker(
@@ -191,6 +192,7 @@ struct NameThingView: View {
         guard let kind, !trimmed.isEmpty else { return }
         let thing = PendingThing(id: thingID, name: trimmed, kind: kind, roomId: roomID)
         editor.remember(thing)
+        navigator.lastRoomID = roomID
         navigator.push(.flip(thing, hunch: hunch))
     }
 }

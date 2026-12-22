@@ -10,6 +10,8 @@ struct WalkView: View {
     @State private var kind: ThingKind?
     @State private var moveAsk: MoveAsk?
     @State private var roomFor: Thing?
+    @State private var choosingRoom = false
+    @State private var big: SwitchRef?
     @FocusState private var nameFocused: Bool
 
     private struct MoveAsk: Identifiable {
@@ -57,6 +59,16 @@ struct WalkView: View {
                         .disabled(!canAdd)
                 }
                 KindPicker(kind: $kind)
+                if !editor.site.roomNames.isEmpty {
+                    Button {
+                        choosingRoom = true
+                    } label: {
+                        LabeledContent("Room") {
+                            Text(editor.site.room(id: navigator.lastRoomID)?.name ?? "Optional")
+                        }
+                    }
+                    .tint(.primary)
+                }
             } footer: {
                 if !trimmed.isEmpty, kind == nil, pendingMatch == nil {
                     Text("Is it a socket, a light or an appliance?")
@@ -90,8 +102,12 @@ struct WalkView: View {
                 } header: {
                     Text("On \(code)")
                 } footer: {
-                    Text("Tap a thing to add its room.")
+                    Text("Tap a thing to set its room.")
                 }
+            }
+
+            if things.isEmpty {
+                Button("Much more went off") { big = ref }
             }
 
             if !editor.mapping.pending.isEmpty {
@@ -125,18 +141,25 @@ struct WalkView: View {
             }
         }
         .confirmationDialog(
-            moveAsk.map { "\($0.thing.name) is on \($0.code) now" } ?? "",
+            moveAsk.map { "\($0.thing.name) is on \($0.code). The same one?" } ?? "",
             isPresented: Binding(get: { moveAsk != nil }, set: { if !$0 { moveAsk = nil } }),
             titleVisibility: .visible,
             presenting: moveAsk
         ) { ask in
-            Button("Move it to \(code)") {
+            Button("Move it here") {
                 if editor.move(thingID: ask.thing.id, to: ref) { finishAdding() }
             }
-            Button("Add another “\(ask.thing.name)”") { addNew() }
+            Button("No, add another") { addNew() }
             Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("If it went dark on \(code), it’s fed from here, not from the switch it was on.")
+        }
+        .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
+        .sheet(isPresented: $choosingRoom) {
+            RoomPicker(
+                site: editor.site,
+                current: navigator.lastRoomID,
+                onPick: { navigator.lastRoomID = $0 },
+                onAdd: { navigator.lastRoomID = editor.addRoom(named: $0) }
+            )
         }
         .sheet(item: $roomFor) { thing in
             RoomPicker(
@@ -153,6 +176,7 @@ struct WalkView: View {
     }
 
     private func setRoom(_ roomID: String?, of thing: Thing) {
+        navigator.lastRoomID = roomID
         editor.perform(
             .thingUpdate(
                 panelId: ref.panelId, switchId: ref.switchId, thingId: thing.id,
@@ -180,7 +204,8 @@ struct WalkView: View {
 
     private func addNew() {
         guard let kind, !trimmed.isEmpty else { return }
-        let thing = Thing(id: FioID.make("thing"), roomId: nil, name: trimmed, kind: kind)
+        let room = editor.site.room(id: navigator.lastRoomID)
+        let thing = Thing(id: FioID.make("thing"), roomId: room?.id, name: trimmed, kind: kind)
         if editor.perform(editor.site.opsToAdd(thing, to: ref)) {
             finishAdding()
         }

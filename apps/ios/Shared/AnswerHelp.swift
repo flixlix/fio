@@ -2,9 +2,9 @@ import FioKit
 import SwiftUI
 
 struct AnswerHelp: View {
-    enum Topic: String, CaseIterable {
-        case stillOn = "It still has power"
-        case dead = "It has no power"
+    enum Topic: CaseIterable {
+        case stillOn
+        case dead
     }
 
     let sw: Switch
@@ -42,18 +42,26 @@ struct AnswerHelp: View {
             Divider()
         }
         .sheet(isPresented: $moving) {
-            WrongSwitchSheet(sw: sw, panel: panel, things: things, site: index.site)
+            WrongSwitchSheet(sw: sw, panel: panel, things: things, index: index)
         }
+    }
+
+    private func title(_ topic: Topic) -> String {
+        let name = things.count == 1 ? things[0].name : "Something"
+        return topic == .stillOn ? "\(name) still has power" : "\(name) has no power"
     }
 
     private func header(_ topic: Topic) -> some View {
         Button {
             let opens = open != topic
-            withAnimation(reduceMotion ? nil : .fioSettle) { open = opens ? topic : nil }
-            if opens { onOpen(topic) }
+            withAnimation(reduceMotion ? .linear(duration: 0) : .fioSettle) {
+                open = opens ? topic : nil
+            } completion: {
+                if opens { onOpen(topic) }
+            }
         } label: {
             HStack {
-                Text(topic.rawValue).font(.fio(.body, .medium))
+                Text(title(topic)).multilineTextAlignment(.leading).font(.fio(.body, .medium))
                 Spacer()
                 Image(systemName: "chevron.down")
                     .font(.footnote.weight(.semibold))
@@ -93,7 +101,9 @@ struct AnswerHelp: View {
                 }
             }
             if let main {
-                Text("To be sure, switch off \(main.code), the main switch, \(place(main)). Everything goes off.")
+                Text(
+                    "To be sure, switch off \(main.code), the main switch, \(Position.words(main, in: panel)). Everything goes off."
+                )
             }
         }
     }
@@ -105,7 +115,8 @@ struct AnswerHelp: View {
                 Text("Is \(sw.code) up? Then look at \(rcd.code), \(place(rcd)).")
                 ResetSteps(sw: rcd, protected: index.breakers(protectedBy: rcd))
             } else if let main {
-                Text("Is \(sw.code) up? Then look at \(main.code), the main switch, \(place(main)).")
+                Text(
+                    "Is \(sw.code) up? Then look at \(main.code), the main switch, \(Position.words(main, in: panel)).")
                 ResetSteps(sw: main)
             }
             SmellNote()
@@ -122,8 +133,41 @@ struct ResetSteps: View {
     var protected: [Switch] = []
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            StepList(title: "If \(sw.code) is down", steps: first)
+            if protected.count > 1 {
+                StepList(title: "If it drops again", steps: oneByOne)
+            } else {
+                Text("If it drops again, leave it down and call an electrician.")
+            }
+        }
+    }
+
+    private var first: [String] {
+        [
+            "Unplug what you used last.",
+            "Push \(sw.code) all the way up. If it stays up, don’t plug that thing back in.",
+        ]
+    }
+
+    private var oneByOne: [String] {
+        [
+            "Switch off \(Lookup.codes(protected)).",
+            "Push \(sw.code) up.",
+            "Switch them back on one by one.",
+            "Leave off the one that makes \(sw.code) drop and call an electrician.",
+            "If \(sw.code) still drops, leave it off and call an electrician.",
+        ]
+    }
+}
+
+private struct StepList: View {
+    let title: String
+    let steps: [String]
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("If \(sw.code) is down").font(.fio(.body, .semibold))
+            Text(title).font(.fio(.body, .semibold))
             ForEach(Array(steps.enumerated()), id: \.offset) { offset, step in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text("\(offset + 1).").monospacedDigit().foregroundStyle(.secondary)
@@ -131,17 +175,5 @@ struct ResetSteps: View {
                 }
             }
         }
-    }
-
-    private var steps: [String] {
-        ["Unplug what you used last.", "Push \(sw.code) all the way up.", ifItDropsAgain]
-    }
-
-    private var ifItDropsAgain: String {
-        guard protected.count > 1 else {
-            return "If it drops again, leave it down and call an electrician."
-        }
-        return "If it drops again, switch off \(Lookup.codes(protected)), push \(sw.code) up, "
-            + "then switch them back on one by one. Leave the one that drops it off and call an electrician."
     }
 }

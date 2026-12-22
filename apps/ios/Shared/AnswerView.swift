@@ -5,6 +5,9 @@ struct AnswerView: View {
     let switchID: String
     var thingIDs: [String] = []
 
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         SiteContent { index in
             if let sw = index.sw(id: switchID), let panel = index.panel(of: sw) {
@@ -32,6 +35,8 @@ struct AnswerView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color(.systemBackground), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar { ShareSiteLinkButton(route: .sw(switchID)) }
     }
 
@@ -39,8 +44,12 @@ struct AnswerView: View {
     private func details(_ sw: Switch, _ panel: Panel, _ index: SiteIndex, _ proxy: ScrollViewProxy) -> some View {
         switch sw.type {
         case .breaker:
+            if let moved = sw.things.first(where: { $0.id == model.movedThingID }) {
+                MovedNote(name: moved.name, code: sw.code)
+                    .onDisappear { model.movedThingID = nil }
+            }
             if sw.things.isEmpty {
-                NothingOnSwitch(sw: sw, siteID: index.site.id)
+                NothingOnSwitch(sw: sw, panelID: panel.id, siteID: index.site.id)
             } else {
                 ThingList(
                     title: thingIDs.isEmpty ? "Turns off" : "Also turns off",
@@ -49,8 +58,9 @@ struct AnswerView: View {
             }
             SafetyNote()
             AnswerHelp(sw: sw, panel: panel, thingIDs: thingIDs, index: index) { topic in
-                Task { withAnimation { proxy.scrollTo(topic) } }
+                withAnimation { proxy.scrollTo(topic, anchor: typeSize.isAccessibilitySize ? .top : .bottom) }
             }
+            .id(sw.id)
         case .rcd:
             ResetSteps(sw: sw, protected: index.breakers(protectedBy: sw))
             SmellNote()
@@ -79,6 +89,18 @@ struct AnswerView: View {
     }
 }
 
+private struct MovedNote: View {
+    let name: String
+    let code: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(name) is on \(code) now.").font(.fio(.headline, .semibold))
+            Text("Leave \(code) off while you work.")
+        }
+    }
+}
+
 private struct ThingList: View {
     let title: String
     let things: [Thing]
@@ -87,7 +109,7 @@ private struct ThingList: View {
 
     var body: some View {
         if things.isEmpty {
-            Text("Nothing else is on this switch.").foregroundStyle(.secondary)
+            Text("Nothing else recorded.").foregroundStyle(.secondary)
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 Text(title).font(.fio(.headline, .semibold))
@@ -108,6 +130,7 @@ private struct ThingList: View {
 private struct NothingOnSwitch: View {
     @Environment(AppModel.self) private var model
     let sw: Switch
+    let panelID: String
     let siteID: SiteID
 
     var body: some View {
@@ -115,8 +138,14 @@ private struct NothingOnSwitch: View {
             Text(sw.isSpare ? "Nothing went dark when it was tried." : "Nothing recorded on it yet.")
                 .foregroundStyle(.secondary)
             if !model.usesSingleStack {
-                Button(sw.isSpare ? "Try it again" : "Find out what it feeds") { model.flow = .mapping(siteID) }
-                    .font(.fio(.body, .medium))
+                Button(sw.isSpare ? "Not a spare, check it later" : "Find out what it feeds") {
+                    if sw.isSpare {
+                        Task { await model.checkLater(SwitchRef(panelId: panelID, switchId: sw.id)) }
+                    } else {
+                        model.flow = .mapping(siteID)
+                    }
+                }
+                .font(.fio(.body, .medium))
             }
         }
     }

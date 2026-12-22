@@ -6,6 +6,7 @@ struct PowerOutView: View {
         SiteContent { index in
             let big = index.switches.filter { $0.type == .main || $0.type == .rcd }
             List {
+                Section { SmellNote() }
                 if !big.isEmpty {
                     Section {
                         ForEach(big) { sw in
@@ -26,7 +27,6 @@ struct PowerOutView: View {
                 Section("Are they all up?") {
                     Text("Look outside. If the street is dark too, wait or call your power company.")
                 }
-                Section { SmellNote() }
             }
             .listStyle(.insetGrouped)
         }
@@ -38,8 +38,6 @@ struct PowerOutView: View {
 struct SmellNote: View {
     var body: some View {
         Label("Burning smell or smoke? Leave it off and call an electrician.", systemImage: "flame")
-            .font(.fio(.footnote))
-            .foregroundStyle(.secondary)
     }
 }
 
@@ -48,6 +46,31 @@ struct BackOn: View {
 
     var body: some View {
         Text("Switch \(code) back on.").font(.fio(.title3, .semibold))
+    }
+}
+
+struct BigSwitchDialog: ViewModifier {
+    @Binding var ref: SwitchRef?
+    let onMark: (SwitchRef) -> Void
+
+    @Environment(SiteEditor.self) private var editor
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(
+            "How much went off?",
+            isPresented: Binding(get: { ref != nil }, set: { if !$0 { ref = nil } }),
+            titleVisibility: .visible,
+            presenting: ref
+        ) { ref in
+            Button("Everything") { mark(ref, as: .main) }
+            Button("Only a part") { mark(ref, as: .rcd) }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    private func mark(_ ref: SwitchRef, as type: SwitchType) {
+        let patch = SwitchPatch(type: type)
+        if editor.perform(.switchUpdate(panelId: ref.panelId, switchId: ref.switchId, patch: patch)) { onMark(ref) }
     }
 }
 

@@ -56,6 +56,10 @@ extension Site {
         return [setLabel(Switch.spareLabel, of: ref)]
     }
 
+    public func opsToUnmarkSpare(_ ref: SwitchRef) -> [SiteOp] {
+        sw(ref)?.isSpare == true ? [setLabel("", of: ref)] : []
+    }
+
     private func opsToClearLabel(leaving source: SwitchRef, _ thing: Thing) -> [SiteOp] {
         sw(source)?.labelNames(thing) == true ? [setLabel("", of: source)] : []
     }
