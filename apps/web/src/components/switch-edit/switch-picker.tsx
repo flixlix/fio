@@ -1,4 +1,4 @@
-import type { PanelIndex, PanelSwitch } from "@workspace/core"
+import type { PanelSwitch } from "@workspace/core"
 import {
   Select,
   SelectContent,
@@ -13,13 +13,13 @@ import { SELECT_FIELD } from "@/components/switch-edit/field-size"
 import { cn } from "@workspace/ui/lib/utils"
 
 export function SwitchPicker({
-  panel,
+  switches,
   value,
   onPick,
   label = "Switch",
   placeholder = "Pick a switch",
 }: {
-  panel: PanelIndex
+  switches: readonly PanelSwitch[]
   value: string
   onPick: (sw: PanelSwitch) => void
   label?: string
@@ -27,20 +27,18 @@ export function SwitchPicker({
 }) {
   const items = useMemo(
     () =>
-      panel.switches
-        .filter((m) => m.type === "breaker" || m.type === "other")
-        .map((m) => ({
-          value: m.id,
-          label: m.label === "" ? m.code : `${m.code} · ${m.label}`,
-        })),
-    [panel]
+      switches.map((m) => ({
+        value: m.id,
+        label: m.label === "" ? m.code : `${m.code} · ${m.label}`,
+      })),
+    [switches]
   )
   return (
     <Select
       items={items}
       value={value === "" ? null : value}
       onValueChange={(id) => {
-        const to = panel.switches.find((m) => m.id === id)
+        const to = switches.find((m) => m.id === id)
         if (to && to.id !== value) onPick(to)
       }}
     >

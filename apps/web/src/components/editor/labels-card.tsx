@@ -1,4 +1,5 @@
 import * as React from "react"
+import { buildSiteIndex, siteText } from "@workspace/core"
 import type { Site } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -21,7 +22,7 @@ import { RiPrinterLine } from "@remixicon/react"
 import { downloadLabels } from "@/lib/labels"
 import { remoteRepository, repositoryMode } from "@/lib/repository"
 import { createShareLink } from "@/lib/share-links"
-import { CopyListButton } from "./copy-list-button"
+import { CopyListButton } from "@/components/copy-list-button"
 
 async function qrUrl(
   site: Site,
@@ -114,7 +115,7 @@ export function LabelsCard({
             )}
             Download labels
           </Button>
-          <CopyListButton site={site} />
+          <CopyListButton text={siteText(buildSiteIndex(site))} />
         </div>
       </CardContent>
     </Card>

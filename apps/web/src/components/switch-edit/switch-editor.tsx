@@ -1,14 +1,16 @@
 import { SPARE_LABEL, nextUnmapped } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
-import { Button } from "@workspace/ui/components/button"
 import { useState } from "react"
 
 import { ItemLink } from "@/components/item-link"
 import { AddThingForm } from "@/components/switch-edit/add-thing-form"
-import { FIELD } from "@/components/switch-edit/field-size"
+import { LabelField } from "@/components/switch-edit/label-field"
+import {
+  NotSpare,
+  NothingGoesDark,
+} from "@/components/switch-edit/spare-buttons"
 import { ThingForm } from "@/components/switch-edit/thing-form"
 import { Chevron } from "@/components/switch-rows"
-import { useEditor } from "@/lib/editor"
 
 type EditorProps = { panel: PanelIndex; sw: PanelSwitch }
 
@@ -36,36 +38,6 @@ function EditableThing({
       </button>
       {open && <ThingForm panel={panel} sw={sw} thing={thing} />}
     </li>
-  )
-}
-
-function NothingGoesDark({
-  sw,
-  onSpare,
-}: {
-  sw: PanelSwitch
-  onSpare: () => void
-}) {
-  const { run } = useEditor()
-  return (
-    <Button
-      variant="outline"
-      className={FIELD}
-      onClick={() => {
-        const marked = run(
-          {
-            type: "switch.update",
-            panelId: sw.panelId,
-            switchId: sw.id,
-            patch: { label: SPARE_LABEL },
-          },
-          { undoLabel: `${sw.code} is a spare` }
-        )
-        if (marked) onSpare()
-      }}
-    >
-      Nothing goes dark
-    </Button>
   )
 }
 
@@ -102,10 +74,12 @@ export function SwitchEditor({
           ))}
         </ul>
       )}
-      <AddThingForm sw={sw} />
+      <AddThingForm panel={panel} sw={sw} />
       {sw.things.length === 0 && sw.label === "" && (
         <NothingGoesDark sw={sw} onSpare={onSpare} />
       )}
+      {sw.label === SPARE_LABEL && <NotSpare sw={sw} />}
+      {sw.label !== "" && sw.label !== SPARE_LABEL && <LabelField sw={sw} />}
     </div>
   )
 }

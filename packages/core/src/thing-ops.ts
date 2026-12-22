@@ -1,5 +1,6 @@
 import type { Op } from "./op-types"
 import type { Switch } from "./schema"
+import type { PanelIndex, PanelSwitch } from "./site-types"
 import { SPARE_LABEL } from "./unmapped"
 
 type Target = {
@@ -55,4 +56,31 @@ export function removeThingOps(placed: PlacedThing): Op[] {
     { type: "thing.remove", panelId, switchId: sw.id, thingId: thing.id },
     ...dropStaleLabel(placed),
   ]
+}
+
+export function movedInWords(
+  name: string,
+  from: Pick<PanelSwitch, "upstream">,
+  to: Pick<PanelSwitch, "upstream" | "code">
+): string {
+  const moved = `Moved ${name} to ${to.code}`
+  return from.upstream !== null && to.upstream === null
+    ? `${moved}. ${to.code} isn't behind an RCD.`
+    : moved
+}
+
+export function findSameThing(
+  panel: PanelIndex,
+  sw: PanelSwitch,
+  name: string
+) {
+  const wanted = name.trim().toLowerCase()
+  return panel.switches
+    .filter((other) => other.id !== sw.id)
+    .flatMap((other) =>
+      other.things
+        .filter((thing) => thing.name.toLowerCase() === wanted)
+        .map((thing) => ({ sw: other, thing }))
+    )
+    .at(0)
 }

@@ -3,12 +3,14 @@ import {
   indexPanelOf,
   joinWords,
   positionSentence,
+  rcdText,
 } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useMemo } from "react"
 import type { ElementType } from "react"
 
 import { AnswerHelp, ResetSteps } from "@/components/answer-help"
+import { CopyListButton } from "@/components/copy-list-button"
 import { ListSection } from "@/components/list-section"
 import { RowStrip } from "@/components/row-strip"
 import { SafetyNote } from "@/components/safety-note"
@@ -60,6 +62,11 @@ function RcdAnswer({ sw, panel }: { sw: PanelSwitch; panel: PanelIndex }) {
             />
           ))}
         </ListSection>
+      )}
+      {sw.protects.length > 0 && (
+        <div>
+          <CopyListButton text={rcdText(sw)} />
+        </div>
       )}
     </>
   )

@@ -33,6 +33,10 @@ function panelText({ panel, switches }: PanelIndex) {
   ].join("\n\n")
 }
 
+export function rcdText(rcd: PanelSwitch): string {
+  return group(`Behind ${rcd.code}`, rcd.protects).join("")
+}
+
 export function siteText(index: SiteIndex): string {
   return [index.name, ...index.panels.map(panelText)].join("\n\n")
 }

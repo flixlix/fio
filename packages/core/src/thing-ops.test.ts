@@ -4,7 +4,13 @@ import { findSwitchByCode } from "./derive"
 import { applyOps } from "./ops"
 import { createSeedSite } from "./seed"
 import { must } from "./testing"
-import { moveThingOps, removeThingOps } from "./thing-ops"
+import { buildSiteIndex } from "./site-index"
+import {
+  findSameThing,
+  moveThingOps,
+  movedInWords,
+  removeThingOps,
+} from "./thing-ops"
 
 function dishwasher() {
   const site = createSeedSite()
@@ -46,5 +52,25 @@ describe("things that change switch", () => {
     const after = must(applyOps(site, moveThingOps(placed, cooktop)).panels[0])
     expect(must(findSwitchByCode(after, "F3")).label).toBe("")
     expect(must(findSwitchByCode(after, "F4")).label).toBe("")
+  })
+
+  it("says when the new switch has no RCD", () => {
+    const panel = must(buildSiteIndex(createSeedSite()).panels[0])
+    const at = (code: string) =>
+      must(panel.switches.find((sw) => sw.code === code))
+    expect(movedInWords("Dryer", at("F13"), at("F16"))).toBe(
+      "Moved Dryer to F16. F16 isn't behind an RCD."
+    )
+    expect(movedInWords("Dryer", at("F13"), at("F12"))).toBe(
+      "Moved Dryer to F12"
+    )
+  })
+
+  it("finds the same thing on another switch", () => {
+    const panel = must(buildSiteIndex(createSeedSite()).panels[0])
+    const at = (code: string) =>
+      must(panel.switches.find((sw) => sw.code === code))
+    expect(findSameThing(panel, at("F1"), " dishwasher ")?.sw.code).toBe("F2")
+    expect(findSameThing(panel, at("F2"), "Dishwasher")).toBeUndefined()
   })
 })

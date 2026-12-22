@@ -78,12 +78,14 @@ export function SwitchFeeds({
 }) {
   const { canEdit } = useSite()
   const unmapped = sw.things.length === 0 && sw.label === ""
-  const [mapping, setMapping] = useState(canEdit && unmapped)
+  const [fresh, setFresh] = useState(canEdit && unmapped)
+  const [mapping, setMapping] = useState(fresh)
   const [editing, setEditing] = useState(mapping)
   const finish = () => {
     setEditing(false)
   }
   const start = () => {
+    setFresh(false)
     setMapping(true)
     setEditing(true)
   }
@@ -102,6 +104,9 @@ export function SwitchFeeds({
         <Feeds title={title} action={canEdit ? "Edit" : ""} onAction={start}>
           <FeedsList sw={sw} picked={picked} />
         </Feeds>
+      )}
+      {fresh && !unmapped && (
+        <p className="font-medium">Switch {sw.code} back on.</p>
       )}
       {mapping && <NextSwitch panel={panel} sw={sw} />}
     </>
