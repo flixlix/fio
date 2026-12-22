@@ -1,4 +1,4 @@
-import { SPARE_LABEL, nextUnmapped } from "@workspace/core"
+import { nextUnmapped, saysEmpty } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useState } from "react"
 
@@ -6,9 +6,9 @@ import { ItemLink } from "@/components/item-link"
 import { AddThingForm } from "@/components/switch-edit/add-thing-form"
 import { LabelField } from "@/components/switch-edit/label-field"
 import {
-  NotSpare,
   NothingGoesDark,
-} from "@/components/switch-edit/spare-buttons"
+  TryAgain,
+} from "@/components/switch-edit/tried-buttons"
 import { ThingForm } from "@/components/switch-edit/thing-form"
 import { Chevron } from "@/components/switch-rows"
 
@@ -78,8 +78,8 @@ export function SwitchEditor({
       {sw.things.length === 0 && sw.label === "" && (
         <NothingGoesDark sw={sw} onSpare={onSpare} />
       )}
-      {sw.label === SPARE_LABEL && <NotSpare sw={sw} />}
-      {sw.label !== "" && sw.label !== SPARE_LABEL && <LabelField sw={sw} />}
+      {saysEmpty(sw.label) && <TryAgain sw={sw} />}
+      {sw.label !== "" && !saysEmpty(sw.label) && <LabelField sw={sw} />}
     </div>
   )
 }

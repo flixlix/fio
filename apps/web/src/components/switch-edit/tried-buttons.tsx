@@ -1,4 +1,4 @@
-import { SPARE_LABEL } from "@workspace/core"
+import { TRIED_LABEL } from "@workspace/core"
 import type { PanelSwitch } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 
@@ -27,8 +27,8 @@ export function NothingGoesDark({
       variant="outline"
       className={FIELD}
       onClick={() => {
-        const marked = run(labelOp(sw, SPARE_LABEL), {
-          undoLabel: `${sw.code} is a spare`,
+        const marked = run(labelOp(sw, TRIED_LABEL), {
+          undoLabel: `Nothing found on ${sw.code}`,
         })
         if (marked) onSpare()
       }}
@@ -38,7 +38,7 @@ export function NothingGoesDark({
   )
 }
 
-export function NotSpare({ sw }: { sw: PanelSwitch }) {
+export function TryAgain({ sw }: { sw: PanelSwitch }) {
   const { run } = useEditor()
   return (
     <Button
@@ -48,7 +48,7 @@ export function NotSpare({ sw }: { sw: PanelSwitch }) {
         run(labelOp(sw, ""))
       }}
     >
-      Not a spare, check it later
+      Check it again later
     </Button>
   )
 }

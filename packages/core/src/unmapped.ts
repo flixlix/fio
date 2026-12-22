@@ -3,6 +3,11 @@ import { buildSiteIndex } from "./site-index"
 import type { PanelIndex, PanelSwitch } from "./site-types"
 
 export const SPARE_LABEL = "Spare"
+export const TRIED_LABEL = "Nothing found"
+
+export function saysEmpty(label: string): boolean {
+  return label === SPARE_LABEL || label === TRIED_LABEL
+}
 
 export function unmappedSwitches(panel: PanelIndex): PanelSwitch[] {
   return panel.switches.filter(

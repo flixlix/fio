@@ -1,4 +1,4 @@
-import { SPARE_LABEL } from "@workspace/core"
+import { saysEmpty } from "@workspace/core"
 import type { PanelIndex, PanelSwitch } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -23,7 +23,8 @@ export function AddThingForm({
   const { index } = useSite()
   const { run } = useEditor()
   const draft = useThingDraft(
-    sw.things.at(-1)?.roomId ?? lastRoom(index.roomById)
+    sw.things.at(-1)?.roomId ?? lastRoom(index.roomById),
+    index.site
   )
   const input = useRef<HTMLInputElement>(null)
 
@@ -32,7 +33,7 @@ export function AddThingForm({
     if (things.length === 0) return
     const target = { panelId: sw.panelId, switchId: sw.id }
     const added = run([
-      ...(sw.label === SPARE_LABEL
+      ...(saysEmpty(sw.label)
         ? [{ type: "switch.update", ...target, patch: { label: "" } } as const]
         : []),
       { type: "thing.add", ...target, things },

@@ -1,5 +1,5 @@
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
-import { SPARE_LABEL } from "@workspace/core"
+import { SPARE_LABEL, TRIED_LABEL } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { useState } from "react"
 import type { ReactNode } from "react"
@@ -44,6 +44,7 @@ function Feeds({
 
 function emptyText(sw: PanelSwitch) {
   if (sw.things.length > 0) return "Nothing else recorded."
+  if (sw.label === TRIED_LABEL) return "Tried it. Nothing seemed to go off."
   return sw.label === SPARE_LABEL ? "Nothing." : "Nothing recorded yet."
 }
 
@@ -67,14 +68,33 @@ function FeedsList({ sw, picked }: { sw: PanelSwitch; picked: ThingView[] }) {
   )
 }
 
+function GoOn({
+  panel,
+  sw,
+  remind,
+}: {
+  panel: PanelIndex
+  sw: PanelSwitch
+  remind: boolean
+}) {
+  return (
+    <>
+      {remind && <p className="font-medium">Switch {sw.code} back on.</p>}
+      <NextSwitch panel={panel} sw={sw} />
+    </>
+  )
+}
+
 export function SwitchFeeds({
   sw,
   panel,
   picked,
+  children,
 }: {
   sw: PanelSwitch
   panel: PanelIndex
   picked: ThingView[]
+  children: ReactNode
 }) {
   const { canEdit } = useSite()
   const unmapped = sw.things.length === 0 && sw.label === ""
@@ -105,10 +125,8 @@ export function SwitchFeeds({
           <FeedsList sw={sw} picked={picked} />
         </Feeds>
       )}
-      {fresh && !unmapped && (
-        <p className="font-medium">Switch {sw.code} back on.</p>
-      )}
-      {mapping && <NextSwitch panel={panel} sw={sw} />}
+      {editing ? null : children}
+      {mapping && <GoOn panel={panel} sw={sw} remind={fresh && !unmapped} />}
     </>
   )
 }

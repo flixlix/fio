@@ -34,15 +34,14 @@ function eyebrow(sw: PanelSwitch, picked: ThingView[]) {
 
 function BreakerAnswer({ sw, panel, picked }: BodyProps) {
   return (
-    <>
-      <SwitchFeeds key={sw.id} sw={sw} panel={panel} picked={picked} />
+    <SwitchFeeds key={sw.id} sw={sw} panel={panel} picked={picked}>
       {sw.things.length > 0 && (
         <>
           <SafetyNote />
-          <AnswerHelp key={sw.id} sw={sw} panel={panel} picked={picked} />
+          <AnswerHelp sw={sw} panel={panel} picked={picked} />
         </>
       )}
-    </>
+    </SwitchFeeds>
   )
 }
 

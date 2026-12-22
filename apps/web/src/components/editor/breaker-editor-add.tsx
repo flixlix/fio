@@ -11,8 +11,8 @@ import { KindToggle } from "./kind-toggle"
 import { RoomPicker } from "./room-picker"
 
 export function AddThing({ panel, sw }: { panel: Panel; sw: Switch }) {
-  const { run } = useEditor()
-  const draft = useThingDraft(sw.things.at(-1)?.roomId ?? null)
+  const { site, run } = useEditor()
+  const draft = useThingDraft(sw.things.at(-1)?.roomId ?? null, site)
   const inputRef = React.useRef<HTMLInputElement>(null)
 
   const submit = () => {

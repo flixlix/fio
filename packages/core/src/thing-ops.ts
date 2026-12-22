@@ -1,7 +1,7 @@
 import type { Op } from "./op-types"
 import type { Switch } from "./schema"
 import type { PanelIndex, PanelSwitch } from "./site-types"
-import { SPARE_LABEL } from "./unmapped"
+import { saysEmpty } from "./unmapped"
 
 type Target = {
   id: string
@@ -30,7 +30,7 @@ function dropStaleLabel({ panelId, sw, thing }: PlacedThing): Op[] {
 
 function widenLabel(panelId: string, to: Target): Op[] {
   const stale =
-    to.label === SPARE_LABEL ||
+    saysEmpty(to.label) ||
     (to.things.length === 1 &&
       to.things.every((thing) => namesOnly(to.label, thing)))
   return stale ? [clearLabel(panelId, to.id)] : []
