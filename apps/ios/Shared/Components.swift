@@ -55,8 +55,8 @@ extension SwitchType {
     }
 }
 
-func plural(_ count: Int, _ word: String, _ many: String? = nil) -> String {
-    "\(count) \(count == 1 ? word : many ?? word + "s")"
+func plural(_ count: Int, _ word: String) -> String {
+    "\(count) \(count == 1 ? word : word + "s")"
 }
 
 extension SiteIndex {
