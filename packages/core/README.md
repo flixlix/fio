@@ -12,6 +12,7 @@ A `Site` is one document that holds everything about a home:
   - `thing`: `name`, `kind` (`light` | `socket` | `appliance`), `roomId`
   - Switch order within a row is array order; `layoutPanel()` derives DIN slots from `slots`
 - `cabinets[]`: a network cabinet with `portCount` and sparse `ports[]` (`n`, `roomId`, `jack`, `device`, `poe`)
+- `electricianPhone`: optional, left out of public share links
 
 Schemas are zod (`siteSchema` and friends); types are inferred from them.
 

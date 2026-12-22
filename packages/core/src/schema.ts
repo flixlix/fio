@@ -12,6 +12,7 @@ export const limits = {
   code: 16,
   rating: 32,
   jack: 40,
+  phone: 40,
   rows: 20,
   slots: 12,
   minSlotsPerRow: 4,
@@ -19,6 +20,7 @@ export const limits = {
   ports: 192,
 } as const
 
+export const phoneSchema = z.string().trim().max(limits.phone)
 export const idSchema = z.string().min(1).max(limits.id)
 const nameSchema = z.string().trim().min(1).max(limits.name)
 
@@ -90,6 +92,7 @@ export const siteSchema = z.object({
   floors: z.array(floorSchema),
   panels: z.array(panelSchema),
   cabinets: z.array(cabinetSchema),
+  electricianPhone: phoneSchema.exactOptional(),
 })
 
 export type ThingKind = (typeof thingKinds)[number]

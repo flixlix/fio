@@ -124,7 +124,9 @@ function NoPower(props: PickedProps) {
   return (
     <Help title={`${nameOf(props)} has no power`}>
       <p>
-        Is {sw.code} up? Then look at {above.code}, {nextTo(panel, sw, above)}.
+        Is {sw.code} up? Then look at {above.code},{" "}
+        {rcd && "the one with the test button, "}
+        {nextTo(panel, sw, above)}.
       </p>
       {rcd && <ResetSteps sw={rcd} panel={panel} />}
     </Help>

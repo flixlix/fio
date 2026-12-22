@@ -14,12 +14,12 @@ export function KindToggle({
   size = "default",
   named = false,
 }: {
-  value: ThingKind
+  value: ThingKind | null
   onChange: (kind: ThingKind) => void
   size?: "sm" | "default"
   named?: boolean
 }) {
-  const selected = useMemo(() => [value], [value])
+  const selected = useMemo(() => (value === null ? [] : [value]), [value])
   return (
     <ToggleGroup
       variant="outline"

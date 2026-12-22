@@ -4,6 +4,7 @@ import type { OpHandlers } from "./op-types"
 
 type SiteOpType =
   | "site.rename"
+  | "electrician.set"
   | "floor.add"
   | "floor.rename"
   | "floor.remove"
@@ -17,6 +18,11 @@ export const siteHandlers: OpHandlers<SiteOpType> = {
   "site.rename": (site, op) => {
     const name = op.name.trim()
     if (name !== "") site.name = name
+  },
+  "electrician.set": (site, op) => {
+    const phone = op.phone.trim()
+    if (phone === "") delete site.electricianPhone
+    else site.electricianPhone = phone
   },
   "floor.add": (site, op) => {
     insert(site.floors, op.floor, op.index)

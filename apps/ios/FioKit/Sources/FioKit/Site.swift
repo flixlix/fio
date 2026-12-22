@@ -11,6 +11,7 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
     public var floors: [Floor]
     public var panels: [Panel]
     public var cabinets: [Cabinet]
+    public var electricianPhone: String?
 
     public init(
         schemaVersion: Int = Site.schemaVersion,
@@ -20,7 +21,8 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
         updatedAt: String,
         floors: [Floor],
         panels: [Panel],
-        cabinets: [Cabinet]
+        cabinets: [Cabinet],
+        electricianPhone: String? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.id = id
@@ -30,6 +32,7 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
         self.floors = floors
         self.panels = panels
         self.cabinets = cabinets
+        self.electricianPhone = electricianPhone
     }
 
     public init(from decoder: any Decoder) throws {
@@ -42,6 +45,7 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
         floors = try c.decode([Floor].self, forKey: .floors)
         panels = try c.decode([Panel].self, forKey: .panels)
         cabinets = try c.decode([Cabinet].self, forKey: .cabinets)
+        electricianPhone = try c.decodeIfPresent(String.self, forKey: .electricianPhone)
     }
 }
 

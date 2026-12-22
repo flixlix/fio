@@ -23,6 +23,17 @@ describe("site diff", () => {
     ])
   })
 
+  it("sets and clears the electrician's number with one op each", () => {
+    const site = createSeedSite()
+    const saved = { ...site, electricianPhone: "+49 30 1234" }
+    expect(diffSites(site, saved)).toStrictEqual([
+      { type: "electrician.set", phone: "+49 30 1234" },
+    ])
+    expect(diffSites(saved, site)).toStrictEqual([
+      { type: "electrician.set", phone: "" },
+    ])
+  })
+
   it("edits one breaker with one sw.update", () => {
     const site = createSeedSite()
     const after = structuredClone(site)

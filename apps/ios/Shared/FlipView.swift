@@ -48,7 +48,9 @@ struct FlipView: View {
                     )
                 case .bigSwitch(let found):
                     let code = editor.site.sw(found)?.code ?? ""
-                    let kind = editor.site.sw(found)?.type == .main ? "the main switch" : "an RCD"
+                    let kind =
+                        editor.site.sw(found)?.type == .main
+                        ? "the main switch" : "an RCD, the one with the test button"
                     OutcomeCard(
                         symbol: "exclamationmark.circle.fill", title: "Switch \(code) back on",
                         text:

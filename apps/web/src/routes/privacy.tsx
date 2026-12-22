@@ -41,7 +41,8 @@ function AccountData() {
         </li>
         <li>
           <strong>Your homes</strong>: panels, switches, rooms, things, cabinets
-          and ports, plus who you share each home with.
+          and ports, your electrician&apos;s number if you save one, plus who
+          you share each home with.
         </li>
         <li>
           <strong>Sessions</strong>: the IP address and browser of each

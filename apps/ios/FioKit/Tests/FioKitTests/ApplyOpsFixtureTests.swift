@@ -28,7 +28,7 @@ extension KeyedDecodingContainer where K == FixtureKey {
 
 private struct FixtureOp: Decodable {
     static let supported: Set<String> = [
-        "site.rename", "floor.add", "floor.rename", "room.add", "room.remove",
+        "site.rename", "electrician.set", "floor.add", "floor.rename", "room.add", "room.remove",
         "panel.add", "panel.update", "switch.add", "switch.update", "switch.remove",
         "thing.add", "thing.update", "thing.remove", "thing.move",
     ]
@@ -51,6 +51,7 @@ private struct FixtureOp: Decodable {
     private static func decode(_ type: String, _ c: KeyedDecodingContainer<FixtureKey>) throws -> SiteOp? {
         switch type {
         case "site.rename": .siteRename(name: try c.value("name"))
+        case "electrician.set": .electricianSet(phone: try c.value("phone"))
         case "floor.add": .floorAdd(floor: try c.value("floor"), index: try c.optional("index"))
         case "floor.rename": .floorRename(floorId: try c.value("floorId"), name: try c.value("name"))
         case "room.add":

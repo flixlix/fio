@@ -62,11 +62,16 @@ export function AddThing({ panel, sw }: { panel: Panel; sw: Switch }) {
           onChange={draft.handleRoom}
           label="Room for new item"
         />
-        <Button onClick={submit} disabled={draft.name.trim() === ""}>
+        <Button onClick={submit} disabled={!draft.ready}>
           <RiAddLine data-icon="inline-start" />
           Add
         </Button>
       </div>
+      {draft.asksKind && (
+        <p className="col-span-full text-sm">
+          Is it a socket, a light or an appliance?
+        </p>
+      )}
     </div>
   )
 }

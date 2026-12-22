@@ -23,8 +23,10 @@ function canonical(value: unknown): unknown {
 }
 
 function content(site: Site): string {
-  const { name, floors, panels, cabinets } = site
-  return JSON.stringify(canonical({ name, floors, panels, cabinets }))
+  const { name, floors, panels, cabinets, electricianPhone = "" } = site
+  return JSON.stringify(
+    canonical({ name, floors, panels, cabinets, electricianPhone })
+  )
 }
 
 export function sameContent(a: Site, b: Site): boolean {
@@ -36,6 +38,10 @@ export function diffSites(before: Site, after: Site): Op[] {
   const context: DiffContext = { work: structuredClone(before), ops: [] }
   if (context.work.name !== after.name) {
     emit(context, { type: "site.rename", name: after.name })
+  }
+  const phone = after.electricianPhone ?? ""
+  if ((context.work.electricianPhone ?? "") !== phone) {
+    emit(context, { type: "electrician.set", phone })
   }
   diffFloors(context, after.floors)
   diffEquipment(context, after)

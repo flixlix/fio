@@ -25,7 +25,7 @@ struct BigSwitchDialog: ViewModifier {
             }
             return type == .main
                 ? "fio will note that \(code) cuts power to everything, and won’t ask what’s on it."
-                : "fio will note that \(code) cuts power to several switches, and won’t ask what’s on it."
+                : "An RCD has a test button. fio will note that \(code) cuts power to several switches, and won’t ask what’s on it."
         }
     }
 

@@ -1,9 +1,4 @@
-import {
-  capitalize,
-  findRoomIn,
-  guessThingKind,
-  newThing,
-} from "@workspace/core"
+import { capitalize, findRoomIn, newThing } from "@workspace/core"
 import type { Site, ThingKind } from "@workspace/core"
 import { useState } from "react"
 
@@ -11,44 +6,38 @@ import { splitList } from "@/components/editor/fields-text"
 
 export function useThingDraft(startRoom: string | null, site: Site) {
   const [name, setName] = useState("")
-  const [kind, setKind] = useState<ThingKind>("socket")
-  const [kindTouched, setKindTouched] = useState(false)
+  const [kind, setKind] = useState<ThingKind | null>(null)
   const [roomId, setRoomId] = useState(startRoom)
   const [roomTouched, setRoomTouched] = useState(false)
 
   const typeName = (value: string) => {
     setName(value)
-    if (!kindTouched && value.trim() !== "") setKind(guessThingKind(value))
     const named = roomTouched ? null : findRoomIn(site, value)
     if (named !== null) setRoomId(named.ref.room.id)
-  }
-  const pickKind = (next: ThingKind) => {
-    setKind(next)
-    setKindTouched(true)
   }
   const pickRoom = (next: string | null) => {
     setRoomId(next)
     setRoomTouched(true)
   }
   const things = () => {
-    const names = splitList(name)
-    const guess = names.length > 1 || !kindTouched
-    return names.map((n) =>
-      newThing(capitalize(n), guess ? guessThingKind(n) : kind, roomId)
-    )
+    if (kind === null) return []
+    return splitList(name).map((n) => newThing(capitalize(n), kind, roomId))
   }
   const reset = () => {
     setName("")
-    setKindTouched(false)
+    setKind(null)
     setRoomTouched(false)
   }
+  const named = name.trim() !== ""
   return {
     name,
+    asksKind: named && kind === null,
+    ready: named && kind !== null,
     kind,
     roomId,
     handleRoom: pickRoom,
     typeName,
-    handleKind: pickKind,
+    handleKind: setKind,
     things,
     reset,
   }

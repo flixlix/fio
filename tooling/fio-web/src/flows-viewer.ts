@@ -115,9 +115,26 @@ export const viewerFlows: readonly Flow[] = [
       await page.getByRole("button", { name: "Edit" }).click()
       await capture("switch-edit")
       await page.getByRole("textbox", { name: "What goes dark" }).fill("Lamp")
+      await page.getByRole("button", { name: "Light", exact: true }).click()
       await page.getByRole("button", { name: "Add", exact: true }).click()
       await page.getByRole("button", { name: /Lamp/u }).waitFor()
       await capture("switch-edit-added")
+    },
+  },
+  {
+    name: "power-out",
+    summary: "Save an electrician's number on the power page",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`${viewer}/out`)
+      await capture("power-out")
+      await page.getByRole("button", { name: /electrician's number/u }).click()
+      await page
+        .getByRole("textbox", { name: "Phone number" })
+        .fill("+49 30 1234567")
+      await page.getByRole("button", { name: "Save", exact: true }).click()
+      await page.getByRole("link", { name: /^Call/u }).waitFor()
+      await capture("power-out-number")
     },
   },
   {

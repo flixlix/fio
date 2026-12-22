@@ -23,6 +23,7 @@ export type PortPatch = Partial<Omit<Port, "n">>
 
 export type OpPayloads = {
   "site.rename": { name: string }
+  "electrician.set": { phone: string }
   "floor.add": { floor: Floor; index?: number }
   "floor.rename": { floorId: string; name: string }
   "floor.remove": { floorId: string }

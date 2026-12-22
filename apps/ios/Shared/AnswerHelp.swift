@@ -115,7 +115,7 @@ struct AnswerHelp: View {
             Text("Is \(sw.code) down? Unplug what you used last, then push it all the way up.")
             if let rcd {
                 Text("If \(rcd.code) drops too, leave \(sw.code) off.")
-                Text("Is \(sw.code) up? Then look at \(rcd.code), \(place(rcd)).")
+                Text("Is \(sw.code) up? Then look at \(rcd.code), the one with the test button, \(place(rcd)).")
                 ResetSteps(sw: rcd, protected: index.breakers(protectedBy: rcd))
             } else if let main {
                 Text(
