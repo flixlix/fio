@@ -10,6 +10,8 @@ struct WalkView: View {
     @State private var kind: ThingKind?
     @State private var moveAsk: MoveAsk?
     @State private var roomFor: Thing?
+    @State private var choosingRoom = false
+    @State private var big: SwitchRef?
     @FocusState private var nameFocused: Bool
 
     private struct MoveAsk: Identifiable {
@@ -57,6 +59,16 @@ struct WalkView: View {
                         .disabled(!canAdd)
                 }
                 KindPicker(kind: $kind)
+                if !editor.site.roomNames.isEmpty {
+                    Button {
+                        choosingRoom = true
+                    } label: {
+                        LabeledContent("Room") {
+                            Text(editor.site.room(id: navigator.lastRoomID)?.name ?? "Optional")
+                        }
+                    }
+                    .tint(.primary)
+                }
             } footer: {
                 if !trimmed.isEmpty, kind == nil, pendingMatch == nil {
                     Text("Is it a socket, a light or an appliance?")
@@ -92,6 +104,10 @@ struct WalkView: View {
                 } footer: {
                     Text("Tap a thing to set its room.")
                 }
+            }
+
+            if things.isEmpty {
+                Button("Much more went off") { big = ref }
             }
 
             if !editor.mapping.pending.isEmpty {
@@ -135,6 +151,15 @@ struct WalkView: View {
             }
             Button("No, add another") { addNew() }
             Button("Cancel", role: .cancel) {}
+        }
+        .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
+        .sheet(isPresented: $choosingRoom) {
+            RoomPicker(
+                site: editor.site,
+                current: navigator.lastRoomID,
+                onPick: { navigator.lastRoomID = $0 },
+                onAdd: { navigator.lastRoomID = editor.addRoom(named: $0) }
+            )
         }
         .sheet(item: $roomFor) { thing in
             RoomPicker(

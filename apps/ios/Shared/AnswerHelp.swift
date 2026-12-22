@@ -54,8 +54,11 @@ struct AnswerHelp: View {
     private func header(_ topic: Topic) -> some View {
         Button {
             let opens = open != topic
-            withAnimation(reduceMotion ? nil : .fioSettle) { open = opens ? topic : nil }
-            if opens { onOpen(topic) }
+            withAnimation(reduceMotion ? .linear(duration: 0) : .fioSettle) {
+                open = opens ? topic : nil
+            } completion: {
+                if opens { onOpen(topic) }
+            }
         } label: {
             HStack {
                 Text(title(topic)).multilineTextAlignment(.leading).font(.fio(.body, .medium))
@@ -153,6 +156,7 @@ struct ResetSteps: View {
             "Push \(sw.code) up.",
             "Switch them back on one by one.",
             "Leave off the one that makes \(sw.code) drop and call an electrician.",
+            "If \(sw.code) still drops, leave it off and call an electrician.",
         ]
     }
 }

@@ -11,6 +11,7 @@ struct FlipView: View {
     @State private var order: [SwitchRef] = []
     @State private var attempt = 0
     @State private var outcome: Outcome?
+    @State private var big: SwitchRef?
 
     private enum Outcome: Equatable {
         case found(SwitchRef)
@@ -30,10 +31,12 @@ struct FlipView: View {
         let panel = ref.flatMap { editor.site.panel(id: $0.panelId) }
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                ProgressHeader(
-                    title: "Switch \(min(attempt + 1, max(1, order.count))) of \(max(1, order.count))",
-                    value: Double(min(attempt + 1, order.count)) / Double(max(1, order.count))
-                )
+                if outcome == nil {
+                    ProgressHeader(
+                        title: "Switch \(min(attempt + 1, max(1, order.count))) of \(max(1, order.count))",
+                        value: Double(min(attempt + 1, order.count)) / Double(max(1, order.count))
+                    )
+                }
                 switch outcome {
                 case .found(let found):
                     let code = editor.site.sw(found)?.code ?? ""
@@ -42,10 +45,11 @@ struct FlipView: View {
                         text: "Found it: “\(thing.name)” is on \(code). That’s saved.")
                 case .bigSwitch(let found):
                     let code = editor.site.sw(found)?.code ?? ""
+                    let kind = editor.site.sw(found)?.type == .main ? "the main switch" : "an RCD"
                     OutcomeCard(
                         symbol: "exclamationmark.circle.fill", title: "Switch \(code) back on",
                         text:
-                            "It’s a bigger switch that protects others, so it isn’t the answer. “\(thing.name)” stays on your list."
+                            "It’s \(kind), so other switches sit behind it. One of those turns “\(thing.name)” off."
                     )
                 case .notFound:
                     if let previousCode { BackOn(code: previousCode) }
@@ -83,7 +87,12 @@ struct FlipView: View {
             case .found:
                 PrimaryButton("Done") { model.flow = nil }
                 SecondaryButton("Check another thing", action: another)
-            case .bigSwitch, .notFound:
+            case .bigSwitch:
+                PrimaryButton("Keep looking") {
+                    outcome = nil
+                    no()
+                }
+            case .notFound:
                 PrimaryButton("Start over") {
                     attempt = 0
                     outcome = nil
@@ -92,8 +101,10 @@ struct FlipView: View {
             case nil:
                 PrimaryButton("Yes, it’s off") { yes(ref, sw) }
                 SecondaryButton("No, still on", action: no)
+                SecondaryButton("Much more went off") { big = ref }
             }
         }
+        .modifier(BigSwitchDialog(ref: $big) { outcome = .bigSwitch($0) })
         .onAppear {
             if order.isEmpty {
                 order = editor.progress.flipOrder(hunch: hunch)

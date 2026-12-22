@@ -6,6 +6,7 @@ extension AppModel {
         guard let site = index?.site else { return false }
         let ops = site.opsToMove(thingID: thingID, to: target)
         guard !ops.isEmpty, let moved = try? site.applying(ops), await store(moved) != nil else { return false }
+        movedThingID = thingID
         let route = Route.answer(switchID: target.switchId, thingIDs: [thingID])
         if tab == .panel, !usesSingleStack {
             panelPath = panelPath.dropLast() + [route]

@@ -33,18 +33,20 @@ enum StorageKeys {
 enum Flow: Hashable, Identifiable {
     case setup(SiteID?)
     case mapping(SiteID)
+    case mapNext(SiteID)
 
     var id: String {
         switch self {
         case .setup(let site): "setup-\(site ?? "new")"
         case .mapping(let site): "mapping-\(site)"
+        case .mapNext(let site): "map-next-\(site)"
         }
     }
 
     var siteID: SiteID? {
         switch self {
         case .setup(let site): site
-        case .mapping(let site): site
+        case .mapping(let site), .mapNext(let site): site
         }
     }
 }
@@ -75,6 +77,7 @@ final class AppModel {
     var showsLabels = false
     var showsSites = false
     var wantsNewSite = false
+    var movedThingID: String?
     var siteProblem: String?
 
     init(repository: any SiteRepository, usesSingleStack: Bool = false, defaults: UserDefaults = .standard) {
