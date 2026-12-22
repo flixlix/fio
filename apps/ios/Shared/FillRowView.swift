@@ -31,7 +31,7 @@ struct FillRowView: View {
         let free = fill.freeSlots(inRow: row)
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Tap what you see, left to right.")
+                Text("Tap what you see, left to right. Leave blank covers out.")
                     .font(.fio(.callout))
                     .foregroundStyle(.secondary)
 
@@ -56,6 +56,22 @@ struct FillRowView: View {
                     )
                 }
 
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                    ForEach(palette(panel), id: \.self) { type in
+                        PaletteTile(type: type) { add(type, fill) }
+                            .disabled(!fill.canAdd(type, row: row))
+                    }
+                }
+
+                if free > 0 {
+                    SecondaryButton("Fill the rest with breakers") {
+                        let added = fill.fillRest(row: row)
+                        cascade = added.map(\.id)
+                        if change(.switchAdd(panelId: panelID, switches: added)) { selectedID = added.last?.id }
+                    }
+                    .transition(.opacity)
+                }
+
                 if let selected {
                     WidthCard(
                         sw: selected,
@@ -73,22 +89,6 @@ struct FillRowView: View {
                         }
                     )
                 }
-
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-                    ForEach(palette(panel), id: \.self) { type in
-                        PaletteTile(type: type) { add(type, fill) }
-                            .disabled(!fill.canAdd(type, row: row))
-                    }
-                }
-
-                if free > 0 {
-                    SecondaryButton("Fill the rest with breakers") {
-                        let added = fill.fillRest(row: row)
-                        cascade = added.map(\.id)
-                        if change(.switchAdd(panelId: panelID, switches: added)) { selectedID = added.last?.id }
-                    }
-                    .transition(.opacity)
-                }
             }
             .padding(20)
         }
@@ -96,7 +96,7 @@ struct FillRowView: View {
         .onChange(of: free == 0) { _, full in justFilled = full }
         .flowBottomBar {
             PrimaryButton(row < panel.rowCount ? "Next row" : "Continue") {
-                navigator.push(row < panel.rowCount ? .fill(panelID: panelID, row: row + 1) : .rooms)
+                navigator.push(row < panel.rowCount ? .fill(panelID: panelID, row: row + 1) : .choose)
             }
         }
     }
@@ -129,7 +129,9 @@ private struct PaletteTile: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 8) {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .strokeBorder(Color.primary, lineWidth: 1.5)
+                    .strokeBorder(
+                        Color.primary, style: StrokeStyle(lineWidth: 1.5, dash: type == .other ? [3, 3] : [])
+                    )
                     .frame(width: CGFloat(Codes.defaultSlots(type)) * 12 + 4, height: 22)
                 Text(type.title).font(.fio(.body, .semibold))
             }

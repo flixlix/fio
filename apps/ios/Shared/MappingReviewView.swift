@@ -134,6 +134,9 @@ struct NameThingView: View {
             }
             Section {
                 KindPicker(kind: $kind)
+                if !trimmed.isEmpty, kind == nil {
+                    Text("Is it a socket, a light or an appliance?").foregroundStyle(.secondary)
+                }
                 Button {
                     choosingRoom = true
                 } label: {
@@ -169,6 +172,10 @@ struct NameThingView: View {
         .flowBottomBar {
             PrimaryButton("Go to the panel", action: go)
                 .disabled(trimmed.isEmpty || kind == nil)
+        }
+        .onAppear {
+            let rooms = editor.site.floors.flatMap(\.rooms)
+            if trimmed.isEmpty, roomID == nil, rooms.count == 1 { roomID = rooms[0].id }
         }
         .sheet(isPresented: $choosingRoom) {
             RoomPicker(

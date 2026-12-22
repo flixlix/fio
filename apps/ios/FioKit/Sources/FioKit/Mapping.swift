@@ -105,7 +105,7 @@ public struct Mapping: Sendable {
     public var switches: [Switch] { site.panels.flatMap(switches(in:)) }
 
     public func isMapped(_ sw: Switch) -> Bool {
-        !sw.things.isEmpty || state.checked.contains(sw.id)
+        !sw.things.isEmpty || sw.isSpare || state.checked.contains(sw.id)
     }
 
     public func mappedCount(in panel: Panel? = nil) -> Int {
@@ -116,16 +116,17 @@ public struct Mapping: Sendable {
         (panel.map(switches(in:)) ?? switches).count
     }
 
-    public func nextSwitch(in panel: Panel) -> Switch? {
-        switches(in: panel).first { !isMapped($0) }
-    }
-
-    public func nextSwitch(preferring panelId: String?) -> SwitchRef? {
+    public func nextSwitch(
+        preferring panelId: String?, skipping skipped: [String] = [], besides current: String? = nil
+    ) -> SwitchRef? {
         let ordered = site.panels.filter { $0.id == panelId } + site.panels.filter { $0.id != panelId }
-        for panel in ordered {
-            if let sw = nextSwitch(in: panel) { return SwitchRef(panelId: panel.id, switchId: sw.id) }
+        let left = ordered.flatMap { panel in
+            switches(in: panel)
+                .filter { !isMapped($0) && $0.id != current }
+                .map { SwitchRef(panelId: panel.id, switchId: $0.id) }
         }
-        return nil
+        return left.first { !skipped.contains($0.switchId) }
+            ?? skipped.lazy.compactMap { id in left.first { $0.switchId == id } }.first
     }
 
     public func flipOrder(hunch: SwitchRef? = nil) -> [SwitchRef] {
@@ -134,7 +135,7 @@ public struct Mapping: Sendable {
         let mappable = rest.filter { $0.1.type.isMappable }
         let unmapped = mappable.filter { !isMapped($0.1) }
         let mapped = mappable.filter { !$0.1.things.isEmpty }
-        let empty = mappable.filter { $0.1.things.isEmpty && state.checked.contains($0.1.id) }
+        let empty = mappable.filter { $0.1.things.isEmpty && isMapped($0.1) }
         let last = rest.filter { $0.1.type == .main || $0.1.type == .rcd }
         var order = (unmapped + mapped + empty + last).map { SwitchRef(panelId: $0.0.id, switchId: $0.1.id) }
         if let hunch, all.contains(where: { $0.1.id == hunch.switchId }) { order.insert(hunch, at: 0) }
@@ -166,7 +167,7 @@ public struct Mapping: Sendable {
             for sw in switches(in: panel) where sw.things.isEmpty {
                 let ref = SwitchRef(panelId: panel.id, switchId: sw.id)
                 items.append(
-                    state.checked.contains(sw.id)
+                    isMapped(sw)
                         ? .nothingAttached(ref, code: sw.code)
                         : .notChecked(ref, code: sw.code))
             }

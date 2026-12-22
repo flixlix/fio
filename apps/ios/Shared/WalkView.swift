@@ -20,6 +20,10 @@ struct WalkView: View {
 
     private var sw: Switch? { editor.site.sw(ref) }
     private var code: String { sw?.code ?? "" }
+    private var nextCode: String? {
+        editor.progress.nextSwitch(preferring: ref.panelId, skipping: navigator.skipped, besides: ref.switchId)
+            .flatMap { editor.site.sw($0)?.code }
+    }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var pendingMatch: PendingThing? {
@@ -112,9 +116,12 @@ struct WalkView: View {
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
         .flowBottomBar(hidden: nameFocused) {
-            PrimaryButton(things.isEmpty ? "Nothing went dark" : "Done") {
+            PrimaryButton(things.isEmpty ? "Nothing went dark" : nextCode.map { "Next: \($0)" } ?? "Done") {
                 editor.markChecked(ref)
                 navigator.pop()
+            }
+            if things.isEmpty, let nextCode {
+                SecondaryButton("Not sure? Skip to \(nextCode)") { navigator.skip(ref) }
             }
         }
         .confirmationDialog(
@@ -174,7 +181,7 @@ struct WalkView: View {
     private func addNew() {
         guard let kind, !trimmed.isEmpty else { return }
         let thing = Thing(id: FioID.make("thing"), roomId: nil, name: trimmed, kind: kind)
-        if editor.perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) {
+        if editor.perform(editor.site.opsToAdd(thing, to: ref)) {
             finishAdding()
         }
     }

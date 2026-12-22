@@ -12,6 +12,7 @@ struct RouteDestination: View {
         case .wholeRoom(let id): WholeRoomView(roomID: id)
         case .answer(let switchID, let thingIDs): AnswerView(switchID: switchID, thingIDs: thingIDs)
         case .panel: PanelView()
+        case .powerOut: PowerOutView()
         }
     }
 }

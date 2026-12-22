@@ -14,6 +14,7 @@ enum Route: Hashable {
     case wholeRoom(String)
     case answer(switchID: String, thingIDs: [String])
     case panel
+    case powerOut
 }
 
 struct PrintRecord: Codable, Hashable {
@@ -148,7 +149,7 @@ final class AppModel {
             return DeepLink(site: siteID, key: index?.key(forPort: n, cabinetID: cabinetID))
         case .answer(let id, _):
             return link(for: .sw(id))
-        case .room, .wholeRoom, .panel, nil:
+        case .room, .wholeRoom, .panel, .powerOut, nil:
             return DeepLink(site: siteID)
         }
     }

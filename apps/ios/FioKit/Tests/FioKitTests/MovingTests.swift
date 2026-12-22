@@ -44,6 +44,30 @@ struct MovingTests {
         #expect(home().opsToMove(thingID: "thing_gone", to: f1).isEmpty)
     }
 
+    @Test func movingClearsALabelContainedInTheName() throws {
+        let before = home(label: "washer")
+        let after = try before.applying(before.opsToMove(thingID: "thing_dishwasher", to: f1))
+        #expect(after.sw(f2)?.label.isEmpty == true)
+    }
+
+    @Test func arrivingClearsALabelThatWouldHideTheThing() throws {
+        for (label, expected) in [("Spare", ""), ("kettle", ""), ("Counter", "Counter")] {
+            var before = home()
+            before.panels[0].switches[0].label = label
+            let moved = try before.applying(before.opsToMove(thingID: "thing_dishwasher", to: f1))
+            #expect(moved.sw(f1)?.label == expected)
+            let added = try before.applying(before.opsToAdd(thing("Toaster", .appliance), to: f1))
+            #expect(added.sw(f1)?.label == expected)
+        }
+    }
+
+    @Test func onlyAnEmptyUnlabelledSwitchBecomesSpare() throws {
+        let before = home()
+        #expect(before.opsToMarkSpare(f2).isEmpty)
+        let after = try before.applying(before.opsToMarkSpare(g1))
+        #expect(after.sw(g1)?.isSpare == true)
+    }
+
     @Test func removingClearsTheLabelToo() throws {
         let before = home(label: "dishwasher")
         let after = try before.applying(before.opsToRemove(thingID: "thing_dishwasher"))

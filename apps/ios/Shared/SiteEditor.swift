@@ -91,7 +91,7 @@ final class SiteEditor {
     func attach(_ thing: PendingThing, to ref: SwitchRef) -> Bool {
         let roomId = site.room(id: thing.roomId) == nil ? nil : thing.roomId
         let thing = Thing(id: thing.id, roomId: roomId, name: thing.name, kind: thing.kind)
-        guard perform(.thingAdd(panelId: ref.panelId, switchId: ref.switchId, things: [thing])) else { return false }
+        guard perform(site.opsToAdd(thing, to: ref)) else { return false }
         forget(thing.id)
         return true
     }
@@ -103,6 +103,8 @@ final class SiteEditor {
 
     func markChecked(_ ref: SwitchRef) {
         updateMapping { state in _ = state.checked.insert(ref.switchId) }
+        let spare = site.opsToMarkSpare(ref)
+        if !spare.isEmpty { perform(spare) }
     }
 
     func state(of sw: Switch) -> SwitchState {
@@ -136,6 +138,12 @@ enum FlowStep: Hashable {
 @Observable
 final class FlowNavigator {
     var path: [FlowStep] = []
+    private(set) var skipped: [String] = []
+
+    func skip(_ ref: SwitchRef) {
+        skipped = skipped.filter { $0 != ref.switchId } + [ref.switchId]
+        pop()
+    }
 
     func push(_ step: FlowStep) {
         path.append(step)

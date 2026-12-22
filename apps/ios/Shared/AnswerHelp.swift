@@ -84,26 +84,31 @@ struct AnswerHelp: View {
                     SwitchRow(sw: other, title: index.summary(of: other), detail: index.location(of: other))
                 }
                 if !things.isEmpty, !model.usesSingleStack {
-                    Button("Another switch turned it off") { moving = true }
-                        .font(.fio(.body, .medium))
-                        .buttonStyle(.bordered)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Found the right switch?").font(.fio(.body, .semibold))
+                        Button("Pick the right one") { moving = true }
+                            .font(.fio(.body, .medium))
+                            .buttonStyle(.bordered)
+                    }
                 }
             }
             if let main {
-                Text("To be sure, switch off \(main.code), the main switch, \(place(main)).")
+                Text("To be sure, switch off \(main.code), the main switch, \(place(main)). Everything goes off.")
             }
         }
     }
 
     private var dead: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Push \(sw.code) all the way down, then up.")
+            Text("Is \(sw.code) down? Unplug what you used last, then push it all the way up.")
             if let rcd {
-                Text("Still nothing? Look at \(rcd.code), \(place(rcd)).")
-                ResetSteps(rcd: rcd, protected: index.breakers(protectedBy: rcd))
+                Text("Is \(sw.code) up? Then look at \(rcd.code), \(place(rcd)).")
+                ResetSteps(sw: rcd, protected: index.breakers(protectedBy: rcd))
             } else if let main {
-                Text("Still nothing? Look at \(main.code), the main switch, \(place(main)).")
+                Text("Is \(sw.code) up? Then look at \(main.code), the main switch, \(place(main)).")
+                ResetSteps(sw: main)
             }
+            SmellNote()
         }
     }
 
@@ -113,12 +118,12 @@ struct AnswerHelp: View {
 }
 
 struct ResetSteps: View {
-    let rcd: Switch
-    let protected: [Switch]
+    let sw: Switch
+    var protected: [Switch] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("If \(rcd.code) is down").font(.fio(.body, .semibold))
+            Text("If \(sw.code) is down").font(.fio(.body, .semibold))
             ForEach(Array(steps.enumerated()), id: \.offset) { offset, step in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text("\(offset + 1).").monospacedDigit().foregroundStyle(.secondary)
@@ -129,17 +134,14 @@ struct ResetSteps: View {
     }
 
     private var steps: [String] {
-        guard !protected.isEmpty else {
-            return [
-                "Push \(rcd.code) all the way up.",
-                "If it drops again, leave it down and call an electrician.",
-            ]
+        ["Unplug what you used last.", "Push \(sw.code) all the way up.", ifItDropsAgain]
+    }
+
+    private var ifItDropsAgain: String {
+        guard protected.count > 1 else {
+            return "If it drops again, leave it down and call an electrician."
         }
-        let back = protected.count == 1 ? "Switch it back on." : "Switch them back on one by one."
-        return [
-            "Switch off \(Lookup.codes(protected)).",
-            "Push \(rcd.code) all the way up.",
-            "\(back) The one that makes \(rcd.code) drop stays off: call an electrician.",
-        ]
+        return "If it drops again, switch off \(Lookup.codes(protected)), push \(sw.code) up, "
+            + "then switch them back on one by one. Leave the one that drops it off and call an electrician."
     }
 }
