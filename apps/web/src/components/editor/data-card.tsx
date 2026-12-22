@@ -87,7 +87,7 @@ function DeleteCard({ site }: { site: Site }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          {leaving ? "Leave this site" : "Delete this site"}
+          {leaving ? "Leave this home" : "Delete this home"}
         </CardTitle>
         <CardDescription>
           {leaving

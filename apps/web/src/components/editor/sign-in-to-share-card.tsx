@@ -14,7 +14,7 @@ export function SignInToShareCard() {
       <CardHeader>
         <CardTitle>Share a link</CardTitle>
         <CardDescription>
-          This site is only in this browser. Sign in to send a link that others
+          This home is only in this browser. Sign in to send a link that others
           can open and look things up in.
         </CardDescription>
       </CardHeader>

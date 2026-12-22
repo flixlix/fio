@@ -14,7 +14,7 @@ import {
 const SAVE_DELAY_MS = 350
 
 const overwriteMessages = {
-  conflict: "This site changed on another device. Showing the latest version.",
+  conflict: "This home changed on another device. Showing the latest version.",
   remote: "Updated with changes from another device.",
 } as const
 

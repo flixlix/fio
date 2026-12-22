@@ -11,6 +11,6 @@ describe("io", () => {
   it("rejects garbage", () => {
     const empty = JSON.stringify({ format: "fio.site", site: {} })
     expect(() => importSite("nope")).toThrow("not valid JSON")
-    expect(() => importSite(empty)).toThrow("not a valid fio site")
+    expect(() => importSite(empty)).toThrow("not a valid fio home")
   })
 })

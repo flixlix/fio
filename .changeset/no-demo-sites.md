@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-Your site list starts empty; try the example from setup when you want it.
+Your list of homes starts empty; try the example from setup when you want it.

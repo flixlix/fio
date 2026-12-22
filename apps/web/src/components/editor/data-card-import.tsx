@@ -109,7 +109,7 @@ export function ImportCard() {
       <CardHeader>
         <CardTitle>Import</CardTitle>
         <CardDescription>
-          Replaces this site with a fio export. You can undo it.
+          Replaces this home with a fio export. You can undo it.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

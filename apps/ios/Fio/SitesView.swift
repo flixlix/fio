@@ -21,15 +21,15 @@ struct SitesView: View {
                         Label(problem, systemImage: "exclamationmark.circle")
                             .foregroundStyle(.primary)
                     } else if !model.sites.isEmpty {
-                        Text("Swipe a site to rename or delete it.")
+                        Text("Swipe a home to rename or delete it.")
                     }
                 }
             }
-            .navigationTitle("Sites")
+            .navigationTitle("Homes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("New site", systemImage: "plus") {
+                    Button("New home", systemImage: "plus") {
                         model.wantsNewSite = true
                         dismiss()
                     }
@@ -38,7 +38,7 @@ struct SitesView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .alert("Rename site", isPresented: shown($renaming)) {
+            .alert("Rename home", isPresented: shown($renaming)) {
                 TextField("Name", text: $name)
                 Button("Save") { saveName() }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -70,13 +70,13 @@ struct SitesView: View {
         }
         .foregroundStyle(.primary)
         .swipeActions {
-            Button("Delete site", systemImage: "trash") { deleting = site }.tint(.red)
+            Button("Delete home", systemImage: "trash") { deleting = site }.tint(.red)
             Button("Rename", systemImage: "pencil") { startRename(site) }
         }
         .contextMenu {
-            Button("Open site", systemImage: "arrow.right.circle") { open(site) }
+            Button("Open home", systemImage: "arrow.right.circle") { open(site) }
             Button("Rename", systemImage: "pencil") { startRename(site) }
-            Button("Delete site", systemImage: "trash", role: .destructive) { deleting = site }
+            Button("Delete home", systemImage: "trash", role: .destructive) { deleting = site }
         }
         .confirmationDialog(
             "Delete \(site.name)?",

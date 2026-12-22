@@ -9,7 +9,7 @@ function LocalAccount() {
   return (
     <div className="flex min-h-11 items-center justify-between gap-3">
       <p className="text-sm text-muted-foreground">
-        Sites are saved on this device only.
+        Homes are saved on this device only.
       </p>
       <Link
         to="/sign-in"

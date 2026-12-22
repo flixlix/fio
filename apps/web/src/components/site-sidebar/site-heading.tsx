@@ -31,7 +31,7 @@ export function SiteHeading({
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
-            tooltip="All sites"
+            tooltip="All homes"
             render={render}
             onClick={close}
             className="h-12 group-data-[collapsible=icon]:p-0!"
@@ -40,7 +40,7 @@ export function SiteHeading({
             <span className="grid min-w-0 flex-1 leading-tight">
               <span className="truncate font-medium">{siteName}</span>
               <span className="truncate text-xs text-sidebar-foreground/70">
-                All sites
+                All homes
               </span>
             </span>
           </SidebarMenuButton>

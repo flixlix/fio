@@ -25,7 +25,7 @@ export function SetupSize({
     >
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          Set up a new site
+          Set up a new home
         </h1>
         <p className="text-muted-foreground">
           Three answers and your panel is drawn. Most switches are breakers, so

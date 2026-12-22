@@ -27,7 +27,7 @@ struct SignInSections: View {
                 .focused($focused)
                 .onSubmit(send)
         } header: {
-            Text("Keep your sites in your fio account. They sync with fio on the web and your other devices.")
+            Text("Keep your homes in your fio account. They sync with fio on the web and your other devices.")
                 .textCase(nil)
                 .font(.fio(.subheadline))
                 .foregroundStyle(.secondary)
@@ -42,7 +42,7 @@ struct SignInSections: View {
             VStack(alignment: .leading, spacing: 8) {
                 ProblemText(text: account.problem)
                 if !account.isSignedIn {
-                    Text("No password. Sites on this phone move into your account when you sign in.")
+                    Text("No password. Homes on this phone move into your account when you sign in.")
                 }
             }
         }

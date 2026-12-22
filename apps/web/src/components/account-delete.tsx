@@ -28,7 +28,7 @@ async function loadPlan(): Promise<Loaded> {
   }
 }
 
-const planSpinner = <Spinner aria-label="Checking your sites" />
+const planSpinner = <Spinner aria-label="Checking your homes" />
 
 function SiteList({
   title,
@@ -52,7 +52,7 @@ function PlanSummary({ request }: { request: Promise<Loaded> }) {
   if (loaded.status === "failed") {
     return (
       <p className="text-sm text-destructive">
-        Couldn&apos;t check your sites. Try again in a moment.
+        Couldn&apos;t check your homes. Try again in a moment.
       </p>
     )
   }
@@ -60,7 +60,7 @@ function PlanSummary({ request }: { request: Promise<Loaded> }) {
   if (deleteSites.length === 0 && handOver.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        You don&apos;t own any sites, so nothing else is deleted.
+        You don&apos;t own any homes, so nothing else is deleted.
       </p>
     )
   }

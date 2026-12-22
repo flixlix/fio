@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-You can sign out and delete your account, with sites you share handed to the others.
+You can sign out and delete your account, with homes you share handed to the others.

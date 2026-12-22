@@ -19,7 +19,7 @@ export async function fetchDeletionPlan(): Promise<DeletionPlan> {
   const response = await fetch("/api/v1/account/deletion-plan", {
     credentials: "same-origin",
   })
-  if (!response.ok) throw new Error("Couldn't load your sites")
+  if (!response.ok) throw new Error("Couldn't load your homes")
   return deletionPlanSchema.parse(await response.json())
 }
 

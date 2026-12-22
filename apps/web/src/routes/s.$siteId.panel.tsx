@@ -64,7 +64,7 @@ function NoPanel() {
         <EmptyDescription>
           {canEdit
             ? "Adding one takes about 2 minutes."
-            : "The owner hasn't added the electrical panel to this site."}
+            : "The owner hasn't added the electrical panel to this home."}
         </EmptyDescription>
       </EmptyHeader>
       {canEdit && (

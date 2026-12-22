@@ -6,7 +6,7 @@ extension AppModel {
     func rename(site id: SiteID, to name: String) async -> Bool {
         do {
             guard let saved = try await repository.rename(id, to: name) else {
-                siteProblem = "That site isn’t there any more."
+                siteProblem = "That home isn’t there any more."
                 sites = try await repository.list()
                 return false
             }
@@ -15,10 +15,10 @@ extension AppModel {
             siteProblem = nil
             return true
         } catch SiteNameError.empty {
-            siteProblem = "A site needs a name."
+            siteProblem = "A home needs a name."
             return false
         } catch {
-            siteProblem = "Couldn’t rename the site: \(error.localizedDescription)"
+            siteProblem = "Couldn’t rename the home: \(error.localizedDescription)"
             return false
         }
     }
@@ -28,7 +28,7 @@ extension AppModel {
             try await repository.remove(id)
             sites = try await repository.list()
         } catch {
-            siteProblem = "Couldn’t delete the site: \(error.localizedDescription)"
+            siteProblem = "Couldn’t delete the home: \(error.localizedDescription)"
             return
         }
         siteProblem = nil

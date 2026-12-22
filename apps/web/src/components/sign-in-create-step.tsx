@@ -30,7 +30,7 @@ export function CreateStep({
     <form className={`${STEP_IN} flex flex-col gap-6`} onSubmit={onSubmit}>
       <EmailChip email={email} onBack={onBack} />
       <StepHeading title="Create your account">
-        There&apos;s no account for this email yet. Your sites will sync to
+        There&apos;s no account for this email yet. Your homes will sync to
         every device and still open without signal.
       </StepHeading>
       <div className="flex flex-col gap-4">

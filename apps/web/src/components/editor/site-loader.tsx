@@ -33,9 +33,9 @@ export function SiteLoader({
     return (
       <Empty className="min-h-svh">
         <EmptyHeader>
-          <EmptyTitle>This site isn&apos;t on this device</EmptyTitle>
+          <EmptyTitle>This home isn&apos;t on this device</EmptyTitle>
           <EmptyDescription>
-            Sites are saved in this browser for now. Start a new one or import a
+            Homes are saved in this browser for now. Start a new one or import a
             backup.
           </EmptyDescription>
         </EmptyHeader>

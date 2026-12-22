@@ -28,7 +28,7 @@ export async function sendInvite(
     createdBy: input.from.id,
   })
   const url = new URL(`/invite/${token}`, deps.publicUrl).toString()
-  const siteName = site?.name ?? "a site"
+  const siteName = site?.name ?? "a home"
   await deps.sendEmail({
     to: input.email,
     ...brandedEmail(

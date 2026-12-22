@@ -5,8 +5,8 @@ fio maps a home's electrical panel and network cabinet, so anyone can find which
 ## Places
 
 **Site**:
-One place someone maps, with its own floors, panels and cabinets, such as a flat or a holiday house.
-_Avoid_: Home, house, map, project
+One place someone maps, with its own floors, panels and cabinets, such as a flat or a holiday house. In the apps and in emails people read "home"; code, links and the API say site.
+_Avoid_: House, map, project
 
 **Floor**:
 A level of a **Site**. A **Site** has one until a second is added.

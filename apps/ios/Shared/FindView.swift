@@ -111,7 +111,7 @@ struct SiteContent<Content: View>: View {
             content(index)
         } else if let error = model.loadError {
             ContentUnavailableView(
-                "Couldn't load this site", systemImage: "exclamationmark.triangle", description: Text(error))
+                "Couldn't load this home", systemImage: "exclamationmark.triangle", description: Text(error))
         } else if model.hasStarted, model.sites.isEmpty {
             ContentUnavailableView {
                 Label("Nothing here yet", systemImage: "house")
