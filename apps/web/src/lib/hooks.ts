@@ -29,21 +29,6 @@ export function useMediaQuery(query: string, fallback = false): boolean {
   )
 }
 
-function subscribeVisibility(onChange: () => void) {
-  document.addEventListener("visibilitychange", onChange)
-  return () => {
-    document.removeEventListener("visibilitychange", onChange)
-  }
-}
-
-export function usePageVisible(): boolean {
-  return React.useSyncExternalStore(
-    subscribeVisibility,
-    () => document.visibilityState === "visible",
-    () => true
-  )
-}
-
 export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true

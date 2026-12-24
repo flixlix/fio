@@ -309,9 +309,6 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@workspace/illustrations':
-        specifier: workspace:*
-        version: link:../../packages/illustrations
       '@workspace/print':
         specifier: workspace:*
         version: link:../../packages/print
