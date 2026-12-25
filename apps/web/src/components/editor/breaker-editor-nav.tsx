@@ -9,11 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import {
-  RiArrowLeftSLine,
-  RiArrowRightSLine,
-  RiCheckboxCircleFill,
-} from "@remixicon/react"
+import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react"
 import type { NavProps } from "./breaker-editor"
 
 export function BreakerNav({
@@ -44,11 +40,13 @@ export function BreakerNav({
               <span className="truncate text-foreground/70">
                 {m.label === "" ? "—" : m.label}
               </span>
-              {(m.things.length > 0 || m.label !== "") && (
-                <RiCheckboxCircleFill
-                  data-icon="inline-end"
-                  className="ms-auto text-primary"
-                />
+              {m.things.length > 0 && (
+                <span className="ms-auto shrink-0 text-muted-foreground tabular-nums">
+                  {m.things.length}
+                  <span className="sr-only">
+                    {m.things.length === 1 ? " thing" : " things"}
+                  </span>
+                </span>
               )}
             </Button>
           </li>
