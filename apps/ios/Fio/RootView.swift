@@ -29,6 +29,7 @@ struct RootView: View {
         .sheet(isPresented: $model.showsLabels) {
             LabelsView()
                 .environment(model)
+                .environment(account)
                 .font(.fio(.body))
         }
         .sheet(isPresented: $model.showsSites, onDismiss: startOver) {

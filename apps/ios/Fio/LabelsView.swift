@@ -26,6 +26,9 @@ private struct LabelsContent: View {
     let site: Site
 
     @Environment(AppModel.self) private var model
+    @Environment(Account.self) private var account
+    @AppStorage("labels.qrCode") private var wantsCode = true
+    @State private var codeProblem: String?
     @State private var panelID = ""
     @State private var row = 1
     @State private var pdf: Data?
@@ -33,7 +36,6 @@ private struct LabelsContent: View {
 
     private var sheet: LabelSheet { LabelSheet(site: site) }
     private var panel: Panel? { site.panels.first { $0.id == panelID } ?? site.panels.first }
-    private var link: URL { DeepLink(site: site.id).universalURL }
 
     var body: some View {
         let sheet = sheet
@@ -58,14 +60,6 @@ private struct LabelsContent: View {
                     } icon: {
                         Image(systemName: "clock.arrow.circlepath").foregroundStyle(Color.fioOff)
                     }
-                }
-            }
-            let long = sheet.longCodes
-            if !long.isEmpty {
-                Section {
-                    Label(
-                        "\(Lookup.join(long)) \(long.count == 1 ? "has a long label" : "have long labels") and \(long.count == 1 ? "prints" : "print") smaller.",
-                        systemImage: "info.circle")
                 }
             }
             let unnamed = sheet.unnamedCodes
@@ -97,6 +91,16 @@ private struct LabelsContent: View {
                 } header: {
                     Text("Preview")
                 }
+                if let measured = panel.rowToMeasure {
+                    RowWidthField(panel: panel, row: measured).id(panel.id)
+                }
+            }
+            Section {
+                if account.isSignedIn {
+                    Toggle("Add QR code", isOn: $wantsCode)
+                }
+            } footer: {
+                Text(codeNote)
             }
         }
         .listStyle(.insetGrouped)
@@ -116,10 +120,30 @@ private struct LabelsContent: View {
             if panelID.isEmpty { panelID = site.panels.first?.id ?? "" }
         }
         .onChange(of: panelID) { row = 1 }
-        .task(id: site.version) { render() }
+        .task(id: RenderKey(version: site.version, wantsCode: wantsCode)) { await render() }
     }
 
-    private func render() {
+    private var codeNote: String {
+        guard account.isSignedIn else {
+            return "Sign in to add a QR code that opens a read-only view of this home, for anyone who scans it."
+        }
+        return codeProblem ?? "Scanning it opens a read-only view of this home. Codes you printed before keep working."
+    }
+
+    private func codeLink() async -> URL? {
+        codeProblem = nil
+        guard account.isSignedIn, wantsCode else { return nil }
+        do {
+            return try await model.labelLink(for: site.id, using: account)
+        } catch {
+            codeProblem = "There is no QR code on this print: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
+    private func render() async {
+        let link = await codeLink()
+        guard !Task.isCancelled else { return }
         let data = LabelsPDF.make(site: site, link: link)
         pdf = data
         let name = site.name.isEmpty ? "fio" : site.name.replacingOccurrences(of: "/", with: "-")
@@ -139,7 +163,7 @@ private struct LabelsContent: View {
         info.jobName = "\(site.name) labels"
         let controller = UIPrintInteractionController.shared
         controller.printInfo = info
-        controller.printingItem = pdf
+        controller.printPageRenderer = ActualSizePrinter(pdf: pdf)
         let site = site
         let model = model
         _ = controller.present(animated: true) { _, completed, _ in
@@ -156,4 +180,9 @@ private struct LabelsContent: View {
             model.flow = .mapping(id)
         }
     }
+}
+
+private struct RenderKey: Equatable {
+    var version: Int
+    var wantsCode: Bool
 }

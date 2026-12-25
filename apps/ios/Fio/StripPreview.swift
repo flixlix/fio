@@ -20,7 +20,7 @@ struct StripPreview: View {
             }
             ScrollView(.horizontal, showsIndicators: scrolls) {
                 HStack(spacing: 0) {
-                    ForEach(strip.cells, id: \.switchId) { cell in
+                    ForEach(strip.cells, id: \.self) { cell in
                         VStack(alignment: .leading, spacing: 1) {
                             Text(cell.code).font(.fio(.caption, .semibold, mono: true))
                             Text(cell.text)
@@ -30,11 +30,10 @@ struct StripPreview: View {
                         }
                         .padding(4)
                         .frame(width: CGFloat(cell.widthMillimetres) * scale, height: 72, alignment: .topLeading)
-                        .background(cell.isLong ? Color.fioOff.opacity(0.3) : Color.white)
+                        .background(Color.white)
                         .overlay {
                             Rectangle()
-                                .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                                .foregroundStyle(Color.gray)
+                                .strokeBorder(Color.gray, lineWidth: 0.5)
                         }
                         .accessibilityElement(children: .combine)
                     }
