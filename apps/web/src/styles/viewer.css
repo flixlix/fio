@@ -1,3 +1,5 @@
+@import "@workspace/illustrations/styles.css";
+
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -40,4 +42,13 @@ select {
   height: 100%;
   object-fit: none;
   object-position: left top;
+}
+
+@keyframes fio-tip-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }

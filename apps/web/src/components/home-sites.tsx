@@ -13,7 +13,7 @@ import { editedAgo, mappedLine } from "@/data/home-sites"
 import type { HomeSite } from "@/data/home-sites"
 import { RISE, riseDelay } from "@/lib/motion"
 
-const FIRST_ROW = 2
+const FIRST_ROW = 4
 
 const GRID =
   "pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_70%_20%,color-mix(in_oklch,var(--color-primary)_7%,transparent),transparent),linear-gradient(to_right,color-mix(in_oklch,var(--color-foreground)_6%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-foreground)_6%,transparent)_1px,transparent_1px)] bg-[size:100%_100%,2.5rem_2.5rem,2.5rem_2.5rem] mask-[radial-gradient(ellipse_80%_70%_at_60%_40%,black,transparent)]"
@@ -58,47 +58,68 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
   )
 }
 
-function FirstHome() {
+function PhoneIntro({ empty }: { empty: boolean }) {
   return (
-    <h1
-      className={cn(
-        RISE,
-        "pb-4 text-2xl leading-snug font-semibold tracking-tight text-balance lg:text-3xl"
+    <div className="flex flex-col gap-10 pb-4 lg:hidden">
+      <BrandMark alt="fio" className="h-6 w-auto self-start" />
+      {empty && (
+        <p
+          className={cn(
+            RISE,
+            "text-2xl leading-snug font-semibold tracking-tight text-balance"
+          )}
+        >
+          Write down once what each breaker turns off.{" "}
+          <span className="text-muted-foreground">Next time, just search.</span>
+        </p>
       )}
-    >
-      Write down once what each breaker turns off.{" "}
-      <span className="text-muted-foreground">Next time, just search.</span>
-    </h1>
-  )
-}
-
-function SiteList({ sites }: { sites: HomeSite[] }) {
-  return (
-    <>
-      <div className={cn(RISE, "flex items-baseline justify-between")}>
-        <h1 className="text-lg font-semibold tracking-tight">Your homes</h1>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {sites.length}
-        </span>
-      </div>
-      <ul className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs">
-        {sites.map((site, i) => (
-          <SiteRow key={site.id} site={site} index={i} />
-        ))}
-      </ul>
-    </>
+    </div>
   )
 }
 
 export function HomeSites({ sites }: { sites: HomeSite[] }) {
   const empty = sites.length === 0
-  const after = FIRST_ROW + sites.length
+  const after = FIRST_ROW + Math.max(sites.length, 1)
   return (
-    <main className="relative isolate min-h-svh overflow-hidden bg-muted/60 px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:pt-24">
+    <section
+      aria-labelledby="your-sites"
+      className="relative isolate flex flex-col overflow-hidden bg-muted/60 px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:justify-center lg:px-16 lg:pt-8"
+    >
       <div aria-hidden className={GRID} />
       <div className="mx-auto flex w-full max-w-md flex-col gap-4">
-        <BrandMark alt="fio" className="mb-6 h-6 w-auto self-start" />
-        {empty ? <FirstHome /> : <SiteList sites={sites} />}
+        <PhoneIntro empty={empty} />
+        <div
+          className={cn(
+            RISE,
+            riseDelay(FIRST_ROW - 1),
+            "flex items-baseline justify-between",
+            empty && "max-lg:hidden"
+          )}
+        >
+          <h2 id="your-sites" className="text-lg font-semibold tracking-tight">
+            Your homes
+          </h2>
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {sites.length}
+          </span>
+        </div>
+        {empty ? (
+          <p
+            className={cn(
+              RISE,
+              riseDelay(FIRST_ROW),
+              "rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-balance text-muted-foreground max-lg:hidden"
+            )}
+          >
+            No homes yet. Set one up, or try fio with example data.
+          </p>
+        ) : (
+          <ul className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs">
+            {sites.map((site, i) => (
+              <SiteRow key={site.id} site={site} index={i} />
+            ))}
+          </ul>
+        )}
         <Link
           to="/setup"
           className={cn(
@@ -119,6 +140,6 @@ export function HomeSites({ sites }: { sites: HomeSite[] }) {
         </div>
         <LegalLinks className={cn(RISE, riseDelay(after + 2), "pt-4")} />
       </div>
-    </main>
+    </section>
   )
 }
