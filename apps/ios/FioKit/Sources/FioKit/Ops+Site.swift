@@ -121,6 +121,7 @@ extension Site {
         if let roomId = patch.roomId { panels[p].roomId = roomId }
         if let rowCount = patch.rowCount { panels[p].rowCount = rowCount }
         if let slotsPerRow = patch.slotsPerRow { panels[p].slotsPerRow = slotsPerRow }
+        if let slotWidthMm = patch.slotWidthMm { panels[p].slotWidthMm = slotWidthMm }
         for m in panels[p].switches.indices {
             panels[p].switches[m].row = min(panels[p].switches[m].row, panels[p].rowCount)
         }

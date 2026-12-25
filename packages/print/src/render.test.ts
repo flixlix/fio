@@ -3,12 +3,13 @@ import { describe, expect, it } from "vite-plus/test"
 import { renderLabelsPdf } from "./render"
 
 describe("labels PDF", () => {
-  it("renders the seed site with a QR code", async () => {
+  it("asks the printer for its actual size", async () => {
     const bytes = await renderLabelsPdf(createSeedSite(), {
       url: "https://fio.example/s/QKO91G1KfGaeEazrzcOxHG",
     })
-    const head = new TextDecoder().decode(bytes.slice(0, 5))
-    expect(head).toBe("%PDF-")
-    expect(bytes.length).toBeGreaterThan(2000)
+    const text = new TextDecoder("latin1").decode(bytes)
+    expect(text.startsWith("%PDF-1.7")).toBe(true)
+    expect(text).toContain("/PrintScaling /None")
+    expect(text).not.toContain("DisplayDocTitle")
   })
 })
