@@ -63,7 +63,7 @@ function WidthInput({
         Width of row {measured.row}
         {named && ` in ${panel.name}`}
       </FieldLabel>
-      <InputGroup className="h-10 w-32 sm:h-9">
+      <InputGroup className="h-10 max-w-32 sm:h-9">
         <InputGroupInput
           id={id}
           inputMode="decimal"
