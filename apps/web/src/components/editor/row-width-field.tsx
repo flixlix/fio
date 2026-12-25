@@ -81,7 +81,9 @@ function WidthInput({
             if (event.key === "Enter") event.currentTarget.blur()
           }}
         />
-        <InputGroupAddon align="inline-end">mm</InputGroupAddon>
+        <InputGroupAddon align="inline-end" className="text-foreground">
+          mm
+        </InputGroupAddon>
       </InputGroup>
       {refused ? (
         <FieldError id={`${id}-help`}>

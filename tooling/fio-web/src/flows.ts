@@ -20,6 +20,7 @@ const order = [
   "synced",
   "labels",
   "share-link",
+  "label-link",
   "legal",
   "crawl",
 ]
