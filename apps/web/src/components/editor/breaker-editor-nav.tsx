@@ -40,14 +40,6 @@ export function BreakerNav({
               <span className="truncate text-foreground/70">
                 {m.label === "" ? "—" : m.label}
               </span>
-              {m.things.length > 0 && (
-                <span className="ms-auto shrink-0 text-muted-foreground tabular-nums">
-                  {m.things.length}
-                  <span className="sr-only">
-                    {m.things.length === 1 ? " thing" : " things"}
-                  </span>
-                </span>
-              )}
             </Button>
           </li>
         ))}
