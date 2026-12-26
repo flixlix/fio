@@ -11,7 +11,6 @@ import { NetworkEditor } from "@/components/editor/network-editor"
 import { PanelEditor } from "@/components/editor/panel-editor"
 import { Review } from "@/components/editor/review"
 import type { IssueTarget } from "@/components/editor/review"
-import { SiteEditor } from "@/components/editor/site-editor"
 import type { SearchPatch } from "@/lib/search-params"
 
 export type PaneProps = {
@@ -53,7 +52,6 @@ function PanelPane({ tab, search, setSearch }: PaneProps) {
 export function TabPane(props: PaneProps) {
   const { tab, search, setSearch, onFix } = props
   if (tab === "missing") return <Review onFix={onFix} />
-  if (tab === "rooms") return <SiteEditor />
   if (tab === "data") return <DataCard />
   if (tab === "network") {
     return (
