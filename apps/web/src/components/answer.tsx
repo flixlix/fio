@@ -12,7 +12,6 @@ import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useMemo } from "react"
 import type { ElementType } from "react"
 
-import { AnswerHelp } from "@/components/answer-help"
 import { CopyListButton } from "@/components/copy-list-button"
 import { ListSection } from "@/components/list-section"
 import { PanelRelation } from "@/components/panel-page/panel-relation"
@@ -84,12 +83,7 @@ function Things({ sw, panel, picked }: BodyProps) {
   if (!mapsThings(sw)) return null
   return (
     <SwitchFeeds key={sw.id} sw={sw} panel={panel} picked={picked}>
-      {sw.things.length > 0 && (
-        <>
-          <SafetyNote />
-          <AnswerHelp sw={sw} panel={panel} picked={picked} />
-        </>
-      )}
+      {sw.things.length > 0 && <SafetyNote />}
     </SwitchFeeds>
   )
 }
