@@ -28,15 +28,6 @@ export function getsPowerFrom(
   return false
 }
 
-export function possibleFeeders(site: Site, sw: Pick<Switch, "id">): Switch[] {
-  const links = feedLinks(site)
-  return site.panels
-    .flatMap((panel) => panel.switches)
-    .filter(
-      (other) => other.id !== sw.id && !getsPowerFrom(links, other.id, sw.id)
-    )
-}
-
 export function feedersOf(sw: PanelSwitch): PanelSwitch[] {
   return sw.feeder ? [sw.feeder, ...feedersOf(sw.feeder)] : []
 }

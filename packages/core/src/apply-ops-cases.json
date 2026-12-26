@@ -426,9 +426,7 @@
         {
           "type": "switch.remove",
           "panelId": "panel_a",
-          "switchIds": [
-            "sw_fi2"
-          ]
+          "switchIds": ["sw_fi2"]
         }
       ]
     },
@@ -475,10 +473,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_fi2",
-          "switchIds": [
-            "sw_f1",
-            "sw_f2"
-          ]
+          "switchIds": ["sw_f1", "sw_f2"]
         }
       ]
     },
@@ -489,10 +484,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": null,
-          "switchIds": [
-            "sw_f3",
-            "sw_q1"
-          ]
+          "switchIds": ["sw_f3", "sw_q1"]
         }
       ]
     },
@@ -526,9 +518,7 @@
           "type": "rcd.assign",
           "panelId": "panel_b",
           "rcdId": "sw_f1",
-          "switchIds": [
-            "sw_b1"
-          ]
+          "switchIds": ["sw_b1"]
         }
       ]
     },
@@ -562,9 +552,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_b1",
-          "switchIds": [
-            "sw_f3"
-          ]
+          "switchIds": ["sw_f3"]
         },
         {
           "type": "panel.remove",
@@ -579,9 +567,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_fi2",
-          "switchIds": [
-            "sw_q1"
-          ]
+          "switchIds": ["sw_q1"]
         }
       ]
     },
@@ -592,9 +578,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_f1",
-          "switchIds": [
-            "sw_f1"
-          ]
+          "switchIds": ["sw_f1"]
         }
       ]
     },
@@ -605,17 +589,13 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_q1",
-          "switchIds": [
-            "sw_fi1"
-          ]
+          "switchIds": ["sw_fi1"]
         },
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_f1",
-          "switchIds": [
-            "sw_q1"
-          ]
+          "switchIds": ["sw_q1"]
         }
       ]
     },
@@ -785,10 +765,7 @@
         {
           "type": "port.clear",
           "cabinetId": "cab_a",
-          "ns": [
-            1,
-            2
-          ]
+          "ns": [1, 2]
         }
       ]
     },
@@ -837,9 +814,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_fi2",
-          "switchIds": [
-            "sw_f4"
-          ]
+          "switchIds": ["sw_f4"]
         }
       ]
     },
@@ -874,9 +849,7 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_f1",
-          "switchIds": [
-            "sw_f2"
-          ]
+          "switchIds": ["sw_f2"]
         }
       ]
     },

@@ -48,8 +48,7 @@ export const which: Command = {
 
 export const search: Command = {
   name: "search",
-  summary:
-    "Search switches and ports by code, room, thing name or device",
+  summary: "Search switches and ports by code, room, thing name or device",
   usage: "fio search <site> <query...> [--loose]",
   description: [
     "Strict search: every word must match (codes like F7 or P3 resolve directly). --loose falls back to the best partial matches.",

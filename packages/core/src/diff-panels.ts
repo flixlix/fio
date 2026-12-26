@@ -101,10 +101,7 @@ function diffCabinet(context: DiffContext, cabinet: Cabinet, index: number) {
   }
 }
 
-export function diffEquipment(
-  context: DiffContext,
-  target: Site
-) {
+export function diffEquipment(context: DiffContext, target: Site) {
   removeMissing(context, target)
   for (const [index, panel] of target.panels.entries()) {
     diffPanel(context, panel, index)

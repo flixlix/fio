@@ -1,10 +1,5 @@
 import * as React from "react"
-import {
-  possibleFeeders,
-  switchName,
-  switchTypeLabels,
-  switchTypes,
-} from "@workspace/core"
+import { switchTypeLabels, switchTypes } from "@workspace/core"
 import type { Panel, Switch, SwitchType } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -14,18 +9,9 @@ import {
   FieldSet,
 } from "@workspace/ui/components/field"
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
-import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
-import { useEditor } from "@/lib/editor"
 import { CommitInput } from "./fields"
 
 type SwitchUpdate = (patch: Partial<Switch>, merge?: string) => void
@@ -39,8 +25,6 @@ const ratingChoices: Record<SwitchType, string[]> = {
   main: ["40 A", "63 A", "3×63 A"],
   other: ["Type 2", "Type 1+2"],
 }
-
-const NOT_SET = "none"
 
 const typeChoices = switchTypes.filter((type) => type !== "breaker")
 
@@ -84,7 +68,8 @@ export function CodeAndLabel({
 }
 
 export function TypeField({ sw, update }: FieldProps) {
-  const value = React.useMemo(() => (sw.type === "breaker" ? [] : [sw.type]),
+  const value = React.useMemo(
+    () => (sw.type === "breaker" ? [] : [sw.type]),
     [sw.type]
   )
   return (
@@ -137,55 +122,6 @@ export function RatingField({ sw, update }: FieldProps) {
           </Button>
         ))}
       </div>
-    </Field>
-  )
-}
-
-function useFeederItems(sw: Switch) {
-  const { site } = useEditor()
-  return React.useMemo(() => {
-    const panelNames = new Map(
-      site.panels.flatMap((p) => p.switches.map((m) => [m.id, p.name]))
-    )
-    return [
-      { value: NOT_SET, label: "Not set" },
-      ...possibleFeeders(site, sw).map((m) => ({
-        value: m.id,
-        label:
-          site.panels.length > 1
-            ? `${switchName(m)} (${panelNames.get(m.id) ?? ""})`
-            : switchName(m),
-      })),
-    ]
-  }, [site, sw])
-}
-
-export function FedByField({ sw, update }: FieldProps) {
-  const items = useFeederItems(sw)
-  return (
-    <Field>
-      <FieldLabel>Fed by</FieldLabel>
-      <Select
-        items={items}
-        value={sw.rcdId ?? NOT_SET}
-        onValueChange={(v) => {
-          const picked = typeof v === "string" && v !== NOT_SET && v !== ""
-          update({ rcdId: picked ? v : null })
-        }}
-      >
-        <SelectTrigger aria-label="Fed by" className="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {items.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
     </Field>
   )
 }

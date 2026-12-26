@@ -6,7 +6,6 @@ import {
   codesInWords,
   cutsPower,
   feedersOf,
-  possibleFeeders,
   powerPath,
   sharedFeeder,
 } from "./feeds"
@@ -49,9 +48,6 @@ function looped(): Site {
   return home
 }
 
-const codes = (switches: readonly { code: string }[]) =>
-  switches.map((sw) => sw.code)
-
 const find = (home: Site, code: string) =>
   must(buildSiteIndex(home).byKey.get(code))
 
@@ -59,7 +55,7 @@ describe("what feeds what", () => {
   it("follows the power up through another panel", () => {
     const index = buildSiteIndex(site())
     const path = powerPath(index, must(index.byKey.get("B2")))
-    expect(codes(path)).toStrictEqual(["B1", "A4", "A2", "A1"])
+    expect(path.map((sw) => sw.code)).toStrictEqual(["B1", "A4", "A2", "A1"])
   })
 
   it("needs no type to know a switch feeds others", () => {
@@ -74,10 +70,6 @@ describe("what feeds what", () => {
     expect(sharedFeeder([at("A3"), at("B1")])?.code).toBe("A2")
     expect(sharedFeeder([at("A3"), at("B2")])).toBeNull()
     expect(sharedFeeder([at("A3")])).toBeNull()
-  })
-
-  it("offers only feeders that don't go in a circle", () => {
-    expect(codes(possibleFeeders(site(), wide))).toStrictEqual(["A1", "B2"])
   })
 
   it("doesn't ask what is on a switch that feeds others", () => {

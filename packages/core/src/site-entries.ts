@@ -38,23 +38,23 @@ function makeEntry({ extra, ...source }: EntrySource): IndexEntry {
 
 export function thingEntries(switches: PanelSwitch[], rooms: RoomLookup) {
   return switches.flatMap((m) =>
-      m.things.map((thing) =>
-        makeEntry({
-          kind: thing.kind,
-          roomId: thing.roomId,
-          room: thing.room,
-          name: thing.name,
-          sw: m,
-          port: null,
-          extra: [
-            roomField(rooms, thing.roomId, "floor"),
-            m.code,
-            m.label,
-            m.rating,
-          ],
-        })
-      )
+    m.things.map((thing) =>
+      makeEntry({
+        kind: thing.kind,
+        roomId: thing.roomId,
+        room: thing.room,
+        name: thing.name,
+        sw: m,
+        port: null,
+        extra: [
+          roomField(rooms, thing.roomId, "floor"),
+          m.code,
+          m.label,
+          m.rating,
+        ],
+      })
     )
+  )
 }
 
 export function portEntries(ports: PortView[], rooms: RoomLookup) {

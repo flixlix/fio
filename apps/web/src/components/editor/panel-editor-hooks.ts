@@ -30,7 +30,7 @@ export function usePanel(panelId: string | undefined) {
   return site.panels.find((p) => p.id === panelId) ?? site.panels[0] ?? null
 }
 
-export function readCodes(text: string): string[] | null {
+function readCodes(text: string): string[] | null {
   try {
     return expandCodes(text)
   } catch (error) {
@@ -168,9 +168,4 @@ export function addCodesToRow(
     added.length === 1 && first ? first.code : `${added.length} switches`
   toast(`Added ${what}`)
   return true
-}
-
-export function rangeLabel(mods: Switch[]) {
-  if (mods.length === 0) return "nothing yet"
-  return mods.map((m) => m.code).join(", ")
 }

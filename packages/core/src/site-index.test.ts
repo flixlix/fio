@@ -5,11 +5,7 @@ import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
 import { codesInWords } from "./feeds"
-import {
-  entriesForRoom,
-  resolveItem,
-  searchSite,
-} from "./site-search"
+import { entriesForRoom, resolveItem, searchSite } from "./site-search"
 import { must } from "./testing"
 
 function keys(site: Site, query: string, loose = false) {
