@@ -40,7 +40,7 @@ export const validate: Command = {
   usage: "fio validate [<site>] [--file <file|->] [--strict]",
   description: [
     "Checks a stored site, or a file (fio export or bare site) without saving it.",
-    "Errors: duplicate codes or ids, RCD links to missing RCDs, things in deleted rooms.",
+    "Errors: duplicate codes or ids, links to switches that are gone, switches that feed themselves, things in deleted rooms.",
     "Warnings: breakers without things or label, row overflow.",
     "Exits 1 when there are errors (or warnings with --strict), 4 when the file is not a valid site.",
   ],

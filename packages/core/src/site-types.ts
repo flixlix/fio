@@ -20,8 +20,8 @@ export type PanelSwitch = Omit<Switch, "things"> & {
   slot: number
   panelId: string
   things: ThingView[]
-  upstream: PanelSwitch | null
-  protects: PanelSwitch[]
+  feeder: PanelSwitch | null
+  feeds: PanelSwitch[]
 }
 
 export type PanelIndex = {
@@ -48,7 +48,6 @@ export type SiteIndex = {
   name: string
   panels: PanelIndex[]
   switches: PanelSwitch[]
-  breakers: PanelSwitch[]
   rcds: PanelSwitch[]
   entries: IndexEntry[]
   floors: FloorView[]

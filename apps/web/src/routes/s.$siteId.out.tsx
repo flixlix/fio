@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { positionSentence } from "@workspace/core"
+import { cutsPower, positionSentence } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 
 import { BurningSmell } from "@/components/answer-help"
@@ -17,9 +17,7 @@ export const Route = createFileRoute("/s/$siteId/out")({
 
 function WideSwitches({ panel }: { panel: PanelIndex }) {
   const { index } = useSite()
-  const wide = panel.switches.filter(
-    (sw) => sw.type === "rcd" || sw.type === "main"
-  )
+  const wide = panel.switches.filter((sw) => cutsPower(sw))
   if (wide.length === 0) return null
   const room = index.roomById.get(panel.panel.roomId ?? "")
   const place = room ? `${panel.panel.name}, ${room.name}` : panel.panel.name
@@ -58,7 +56,7 @@ function PowerOut() {
         <h2 className="text-lg font-semibold">
           Is one of these down? Tap it for the steps.
         </h2>
-        {hasRcd && <p>The RCD is the one with the test button.</p>}
+        {hasRcd && <p>An RCD is the one with the test button.</p>}
         {index.panels.map((panel) => (
           <WideSwitches key={panel.panel.id} panel={panel} />
         ))}

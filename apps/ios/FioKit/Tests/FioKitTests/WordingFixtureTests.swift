@@ -31,7 +31,7 @@ struct WordingFixtureTests {
                 let panel = try #require(index.panel(of: sw))
                 let position = Position.sentence(sw, in: panel, panelCount: words.site.panels.count)
                 #expect(position == expected.position, "\(expected.id)")
-                #expect(Lookup.feeds(sw) == expected.feeds, "\(expected.id)")
+                #expect(index.feeds(sw) == expected.feeds, "\(expected.id)")
                 if let first = panel.switches.first(where: { $0.row == 1 }), first.id != sw.id {
                     #expect(Position.nextTo(sw, from: first, in: panel) == expected.fromFirst, "\(expected.id)")
                 }

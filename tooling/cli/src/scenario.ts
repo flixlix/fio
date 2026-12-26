@@ -1,6 +1,8 @@
 import {
   SCHEMA_VERSION,
   expandCodes,
+  feedLinks,
+  getsPowerFrom,
   newSwitch,
   parseSite,
 } from "@workspace/core"
@@ -19,7 +21,8 @@ import type {
   SwitchSpec,
 } from "./scenario-schema"
 
-type Pending = { sw: Switch; rcd: string | null }
+type Pending = { sw: Switch; fedBy: string | null }
+type BuiltPanel = { panel: Panel; pending: Pending[] }
 
 const defaultUpdatedAt = "2026-01-01T00:00:00.000Z"
 
@@ -74,7 +77,7 @@ function buildSwitch(
     id: claim(context, spec.id ?? null, `sw_${slug(spec.code)}`),
     things: switchThings(context, spec),
   }
-  return { sw, rcd: spec.rcd ?? null }
+  return { sw, fedBy: spec.fedBy ?? null }
 }
 
 function expandSpec(spec: SwitchSpec): SwitchObject[] {
@@ -82,27 +85,34 @@ function expandSpec(spec: SwitchSpec): SwitchObject[] {
   return expandCodes(spec).map((code) => ({ code, things: [] }))
 }
 
-function linkRcds(context: Context, pending: Pending[]) {
-  const byCode = new Map(pending.map((p) => [p.sw.code.toUpperCase(), p.sw]))
-  for (const { sw, rcd } of pending) {
-    if (rcd === null) continue
-    const target = byCode.get(rcd.trim().toUpperCase())
-    if (target?.type === "rcd") {
-      sw.rcdId = target.id
-    } else {
-      context.errors.push(`${sw.code}: "${rcd}" is not an RCD in this panel`)
+function linkFeeders(context: Context, built: BuiltPanel[]) {
+  const all = built.flatMap((b) => b.pending)
+  for (const { pending } of built) {
+    for (const { sw, fedBy } of pending) {
+      if (fedBy === null) continue
+      const code = fedBy.trim().toUpperCase()
+      const target = [...pending, ...all].find(
+        (other) => other.sw.code.toUpperCase() === code
+      )
+      if (target) sw.rcdId = target.sw.id
+      else context.errors.push(`${sw.code}: there is no switch "${fedBy}"`)
+    }
+  }
+  const links = feedLinks({ panels: built.map((b) => b.panel) })
+  for (const { sw } of all) {
+    if (getsPowerFrom(links, sw.id, sw.id)) {
+      context.errors.push(`${sw.code}: can't feed itself`)
     }
   }
 }
 
-function buildPanel(context: Context, spec: PanelSpec): Panel {
+function buildPanel(context: Context, spec: PanelSpec): BuiltPanel {
   const pending = spec.rows.flatMap((row, index) =>
     row
       .flatMap((entry) => expandSpec(entry))
       .map((m) => buildSwitch(context, m, index + 1))
   )
-  linkRcds(context, pending)
-  return {
+  const panel = {
     id: claim(context, spec.id ?? null, `panel_${slug(spec.name)}`),
     name: spec.name,
     roomId: roomRef(context, spec.room ?? null, spec.name),
@@ -110,11 +120,14 @@ function buildPanel(context: Context, spec: PanelSpec): Panel {
     slotsPerRow: spec.slotsPerRow,
     switches: pending.map((p) => p.sw),
   }
+  return { panel, pending }
 }
 
 export function buildScenario(scenario: Scenario): Site {
   const context: Context = { ids: new Set(), rooms: new Map(), errors: [] }
   const floors = scenario.floors.map((floor) => buildFloor(context, floor))
+  const built = scenario.panels.map((panel) => buildPanel(context, panel))
+  linkFeeders(context, built)
   const site = {
     schemaVersion: SCHEMA_VERSION,
     id: claim(context, scenario.id ?? null, `site_${slug(scenario.name)}`),
@@ -122,7 +135,7 @@ export function buildScenario(scenario: Scenario): Site {
     version: 0,
     updatedAt: scenario.updatedAt ?? defaultUpdatedAt,
     floors,
-    panels: scenario.panels.map((panel) => buildPanel(context, panel)),
+    panels: built.map((b) => b.panel),
   }
   if (context.errors.length > 0) {
     throw invalid(

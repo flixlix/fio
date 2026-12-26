@@ -67,8 +67,13 @@ public struct Switch: Codable, Hashable, Identifiable, Sendable {
     public var label: String
     public var row: Int
     public var slots: Int
-    public var rcdId: String?
+    public var feederId: String?
     public var things: [Thing]
+
+    enum CodingKeys: String, CodingKey {
+        case id, code, type, rating, label, row, slots, things
+        case feederId = "rcdId"
+    }
 
     public init(
         id: String,
@@ -78,7 +83,7 @@ public struct Switch: Codable, Hashable, Identifiable, Sendable {
         label: String,
         row: Int,
         slots: Int,
-        rcdId: String?,
+        feederId: String?,
         things: [Thing]
     ) {
         self.id = id
@@ -88,7 +93,7 @@ public struct Switch: Codable, Hashable, Identifiable, Sendable {
         self.label = label
         self.row = row
         self.slots = slots
-        self.rcdId = rcdId
+        self.feederId = feederId
         self.things = things
     }
 
@@ -101,7 +106,7 @@ public struct Switch: Codable, Hashable, Identifiable, Sendable {
         try c.encode(label, forKey: .label)
         try c.encode(row, forKey: .row)
         try c.encode(slots, forKey: .slots)
-        try c.encode(rcdId, forKey: .rcdId)
+        try c.encode(feederId, forKey: .feederId)
         try c.encode(things, forKey: .things)
     }
 }

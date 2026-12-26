@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { panelSearchShape } from "@/components/editor/editor-search"
 
-const tabs = ["missing", "panel", "rcd", "breakers", "data"] as const
+const tabs = ["missing", "panel", "breakers", "data"] as const
 export type Tab = (typeof tabs)[number]
 
 export const tabPages: Record<Tab, { title: string; description: string }> = {
@@ -12,16 +12,11 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
   },
   panel: {
     title: "Panel layout",
-    description: "Add rows and switches, and set their width and rating.",
+    description: "Add switches and say what feeds what.",
   },
   breakers: {
     title: "Breakers",
     description: "Name each breaker and list what it feeds.",
-  },
-  rcd: {
-    title: "RCDs",
-    description:
-      "Pick an RCD, the one with the test button, then the breakers it protects.",
   },
   data: {
     title: "Print and share",
@@ -30,7 +25,9 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
 }
 
 export const editSearchSchema = z.object({
-  tab: z.enum(tabs).exactOptional(),
+  tab: z
+    .preprocess((tab) => (tab === "rcd" ? "panel" : tab), z.enum(tabs))
+    .exactOptional(),
   ...panelSearchShape,
 })
 export type EditSearch = z.output<typeof editSearchSchema>

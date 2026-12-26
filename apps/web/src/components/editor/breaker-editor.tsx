@@ -1,4 +1,5 @@
 import * as React from "react"
+import { thingSwitches } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import {
   Empty,
@@ -6,9 +7,9 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
+import { useEditor } from "@/lib/editor"
 import { isEditableTarget } from "@/lib/hooks"
 import { BreakerCard } from "./breaker-editor-card"
-import { breakersOf } from "./breaker-editor-kinds"
 import { usePanel } from "./panel-editor-hooks"
 import { PanelSwitcher } from "./panel-editor-switcher"
 import { BreakerNav, BreakerStepper, PrevNext } from "./breaker-editor-nav"
@@ -24,9 +25,7 @@ export type NavProps = {
 function pickCurrent(breakers: Switch[], switchId: string | undefined) {
   return (
     breakers.find((m) => m.id === switchId) ??
-    breakers.find(
-      (m) => m.type === "breaker" && m.things.length === 0 && m.label === ""
-    ) ??
+    breakers.find((m) => m.things.length === 0 && m.label === "") ??
     breakers[0] ??
     null
   )
@@ -85,10 +84,11 @@ export function BreakerEditor({
   onPanelChange: (id: string) => void
   onSwitchChange: (id: string) => void
 }) {
+  const { site } = useEditor()
   const panel = usePanel(panelId)
   const breakers = React.useMemo(
-    () => (panel ? breakersOf(panel) : []),
-    [panel]
+    () => (panel ? thingSwitches(site, [panel]) : []),
+    [panel, site]
   )
   const current = pickCurrent(breakers, switchId)
   const index = current ? breakers.indexOf(current) : -1

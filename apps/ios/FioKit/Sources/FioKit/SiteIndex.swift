@@ -10,6 +10,8 @@ public struct SiteIndex: Sendable {
     private let panelIDBySwitchID: [String: String]
     private let switchIDByKey: [String: String]
     private let keyBySwitchID: [String: String]
+    let feederIDs: [String: String]
+    let fedByID: [String: [Switch]]
     private let roomByID: [String: RoomRef]
 
     public init(_ site: Site) {
@@ -21,6 +23,9 @@ public struct SiteIndex: Sendable {
         panelIDBySwitchID = Dictionary(
             site.panels.flatMap { panel in panel.switches.map { ($0.id, panel.id) } },
             uniquingKeysWith: { first, _ in first })
+
+        feederIDs = site.feederIDs
+        fedByID = Dictionary(grouping: switches.filter { $0.feederId != nil }, by: { $0.feederId ?? "" })
 
         var codeCounts: [String: Int] = [:]
         for sw in switches { codeCounts[FioText.slug(sw.code), default: 0] += 1 }
@@ -42,7 +47,7 @@ public struct SiteIndex: Sendable {
             uniquingKeysWith: { first, _ in first })
         let rooms = roomByID
 
-        entries = switches.filter { $0.type == .breaker }.flatMap { sw in
+        entries = switches.flatMap { sw in
             sw.things.map { thing in
                 let ref = thing.roomId.flatMap { rooms[$0] }
                 let room = ref?.room.name ?? ""
@@ -55,10 +60,6 @@ public struct SiteIndex: Sendable {
             }
         }
     }
-
-    public var breakers: [Switch] { switches.filter { $0.type == .breaker } }
-
-    public var rcds: [Switch] { switches.filter { $0.type == .rcd } }
 
     public func sw(id: String) -> Switch? { switchByID[id] }
 
@@ -79,25 +80,13 @@ public struct SiteIndex: Sendable {
         return "\(panel.name), \(words)"
     }
 
-    public func rcd(protecting sw: Switch) -> Switch? {
-        guard let id = sw.rcdId, let rcd = switchByID[id], rcd.type == .rcd,
-            panelIDBySwitchID[id] == panelIDBySwitchID[sw.id]
-        else { return nil }
-        return rcd
-    }
-
-    public func breakers(protectedBy rcd: Switch) -> [Switch] {
-        guard let panel = panel(of: rcd) else { return [] }
-        return panel.switches.filter { $0.rcdId == rcd.id }
-    }
-
     public func room(id: String?) -> RoomRef? { id.flatMap { roomByID[$0] } }
 
     public func roomName(_ id: String?) -> String? { room(id: id)?.room.name }
 
     public func contents(ofRoom id: String) -> RoomContents? {
         guard let ref = roomByID[id] else { return nil }
-        let breakers = breakers.compactMap { sw -> RoomContents.Breaker? in
+        let breakers = switches.compactMap { sw -> RoomContents.Breaker? in
             let things = sw.things.filter { $0.roomId == id }
             return things.isEmpty ? nil : RoomContents.Breaker(sw: sw, things: things)
         }

@@ -1,4 +1,4 @@
-import { canSitBehindRcd, duplicateSwitchOp } from "@workspace/core"
+import { duplicateSwitchOp, thingSwitches } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -9,16 +9,18 @@ import { useEditor } from "@/lib/editor"
 import {
   CodeAndLabel,
   RatingField,
-  RcdField,
   TypeField,
 } from "./panel-editor-inspector-fields"
+import { FeedSections } from "./panel-feeds"
+import type { Feeding } from "./use-feeding"
 import { WidthAndPosition } from "./panel-editor-position"
 
 type InspectorProps = {
   panel: Panel
   sw: Switch
-  onDeleted: () => void
-  onSelect: (id: string) => void
+  feeding: Feeding
+  canDrop: boolean
+  onSelect: (id: string | null) => void
   onEditBreaker: ((switchId: string) => void) | undefined
 }
 
@@ -29,7 +31,7 @@ function BreakerSummary({
   return (
     <div className="flex items-center justify-between gap-2 rounded-2xl bg-muted px-3 py-2">
       <span className="text-sm">
-        Feeds <Badge variant="secondary">{sw.things.length}</Badge>{" "}
+        Turns off <Badge variant="secondary">{sw.things.length}</Badge>{" "}
         {sw.things.length === 1 ? "thing" : "things"}
       </span>
       {onEditBreaker && (
@@ -50,9 +52,8 @@ function BreakerSummary({
 function InspectorActions({
   panel,
   sw,
-  onDeleted,
   onSelect,
-}: Omit<InspectorProps, "onEditBreaker">) {
+}: Pick<InspectorProps, "panel" | "sw" | "onSelect">) {
   const { run } = useEditor()
   return (
     <div className="flex gap-2">
@@ -81,7 +82,7 @@ function InspectorActions({
             },
             { undoLabel: `Deleted ${sw.code}` }
           )
-          onDeleted()
+          onSelect(null)
         }}
       >
         <RiDeleteBinLine data-icon="inline-start" />
@@ -93,7 +94,7 @@ function InspectorActions({
 
 export function SwitchInspector(props: InspectorProps) {
   const { panel, sw, onEditBreaker } = props
-  const { run } = useEditor()
+  const { run, site } = useEditor()
   const update = (patch: Partial<Switch>, merge = "") => {
     run(
       { type: "switch.update", panelId: panel.id, switchId: sw.id, patch },
@@ -109,18 +110,21 @@ export function SwitchInspector(props: InspectorProps) {
       index,
     })
   }
-  const assignable = canSitBehindRcd(sw)
+  const hasThings = thingSwitches(site, [panel]).includes(sw)
 
   return (
     <FieldGroup className="gap-5">
       <CodeAndLabel panel={panel} sw={sw} update={update} />
+      <FeedSections
+        sw={sw}
+        feeding={props.feeding}
+        onSelect={props.onSelect}
+        canDrop={props.canDrop}
+      />
       <TypeField sw={sw} update={update} />
       <RatingField sw={sw} update={update} />
-      {assignable && <RcdField panel={panel} sw={sw} update={update} />}
       <WidthAndPosition panel={panel} sw={sw} update={update} move={move} />
-      {sw.type === "breaker" && (
-        <BreakerSummary sw={sw} onEditBreaker={onEditBreaker} />
-      )}
+      {hasThings && <BreakerSummary sw={sw} onEditBreaker={onEditBreaker} />}
       <InspectorActions {...props} />
     </FieldGroup>
   )

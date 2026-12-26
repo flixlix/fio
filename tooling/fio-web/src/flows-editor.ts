@@ -31,7 +31,7 @@ export const editorFlows: readonly Flow[] = [
   {
     name: "setup",
     summary:
-      "Start a new home: size the panel, mark the main switch and RCDs, finish",
+      "Start a new home: size the panel, mark the main switch and one per row, finish",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit("/setup")
@@ -41,8 +41,8 @@ export const editorFlows: readonly Flow[] = [
         .fill("Probe flat")
       await page.getByRole("button", { name: "Looks about right" }).click()
       await page.getByRole("switch", { name: "Main switch top left" }).click()
-      await page.getByRole("switch", { name: "An RCD starts each row" }).click()
-      await page.getByRole("button", { name: /^A6,/u }).click()
+      await page.locator("#preset-rcd").click()
+      await page.getByRole("button", { name: /^A6(?:,|$)/u }).click()
       await capture("setup-fix")
       await page.getByRole("button", { name: "That's my panel" }).click()
       await page.waitForURL(/\/setup\/site_/u)
@@ -83,6 +83,17 @@ export const editorFlows: readonly Flow[] = [
       await label.blur()
       await page.getByRole("status").filter({ hasText: "Saved" }).waitFor()
       await capture("edit-relabelled")
+    },
+  },
+  {
+    name: "edit-feeds",
+    summary: "See which switches go off with FI1",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(`/edit/${site}?tab=rcd`)
+      await capture("edit-feeds")
+      await page.getByRole("button", { name: /^FI1,/u }).click()
+      await capture("edit-feeds-picked")
     },
   },
   {

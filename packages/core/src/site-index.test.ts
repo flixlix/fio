@@ -3,12 +3,8 @@ import { describe, expect, it } from "vite-plus/test"
 import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
-import {
-  entriesForRoom,
-  protectsRange,
-  resolveSwitch,
-  searchSite,
-} from "./site-search"
+import { codesInWords } from "./feeds"
+import { entriesForRoom, resolveSwitch, searchSite } from "./site-search"
 import { must } from "./testing"
 
 function keys(site: Site, query: string, loose = false) {
@@ -35,12 +31,12 @@ function siteWithSecondBathroom() {
 }
 
 describe("site index building", () => {
-  it("links breakers to their RCD both ways", () => {
+  it("links a switch and what feeds it both ways", () => {
     const index = buildSiteIndex(createSeedSite())
     const f10 = must(index.byKey.get("F10"))
-    const fi2 = must(f10.upstream)
+    const fi2 = must(f10.feeder)
     expect(fi2.code).toBe("FI2")
-    expect(fi2.protects).toContain(f10)
+    expect(fi2.feeds).toContain(f10)
   })
 
   it("resolves thing rooms by id", () => {
@@ -115,11 +111,11 @@ describe("site search", () => {
   })
 })
 
-describe("protection lists", () => {
-  it("lists breakers exactly when they are not contiguous", () => {
+describe("lists of what a switch feeds", () => {
+  it("lists switches exactly when they are not contiguous", () => {
     const index = buildSiteIndex(createSeedSite())
     const fi2 = must(index.byKey.get("FI2"))
-    const range = protectsRange(fi2, must(index.panels[0]))
+    const range = codesInWords(fi2.feeds)
     expect(range).toBe("F8 to F15 and F19")
   })
 })

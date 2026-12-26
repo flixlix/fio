@@ -50,14 +50,14 @@ struct WrongSwitchSheet: View {
                 Section {
                     SwitchPicker(
                         site: site, selection: $target,
-                        canPick: { $0.type == .breaker && $0.id != sw.id },
+                        canPick: { site.mapsThings($0) && $0.id != sw.id },
                         start: SwitchRef(panelId: panel.id, switchId: sw.id)
                     )
                     .padding(.vertical, 8)
                 } header: {
                     Text("Or find it on the panel")
                 } footer: {
-                    if let unprotected { Text("\(unprotected) isn’t behind an RCD.") }
+                    if let unprotected { Text("Nothing with a test button feeds \(unprotected).") }
                 }
             }
             .navigationTitle("Another switch")
@@ -84,10 +84,13 @@ struct WrongSwitchSheet: View {
     }
 
     private var unprotected: String? {
-        guard index.rcd(protecting: sw) != nil, let target, let other = site.sw(target),
-            index.rcd(protecting: other) == nil
+        guard hasTestButton(above: sw), let target, let other = site.sw(target), !hasTestButton(above: other)
         else { return nil }
         return other.code
+    }
+
+    private func hasTestButton(above sw: Switch) -> Bool {
+        index.feeders(of: sw).contains { $0.type == .rcd }
     }
 
     private func choice(

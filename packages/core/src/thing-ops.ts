@@ -1,3 +1,4 @@
+import { feedersOf } from "./feeds"
 import type { Op } from "./op-types"
 import type { Switch } from "./schema"
 import type { PanelIndex, PanelSwitch } from "./site-types"
@@ -58,14 +59,18 @@ export function removeThingOps(placed: PlacedThing): Op[] {
   ]
 }
 
+function hasRcd(sw: PanelSwitch): boolean {
+  return [sw, ...feedersOf(sw)].some((m) => m.type === "rcd")
+}
+
 export function movedInWords(
   name: string,
-  from: Pick<PanelSwitch, "upstream">,
-  to: Pick<PanelSwitch, "upstream" | "code">
+  from: PanelSwitch,
+  to: PanelSwitch
 ): string {
   const moved = `Moved ${name} to ${to.code}`
-  return from.upstream !== null && to.upstream === null
-    ? `${moved}. ${to.code} isn't behind an RCD.`
+  return hasRcd(from) && !hasRcd(to)
+    ? `${moved}. No switch with a test button feeds ${to.code}.`
     : moved
 }
 

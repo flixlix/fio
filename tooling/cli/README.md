@@ -26,7 +26,7 @@ tooling/cli/bin/fio ...               # without pnpm
 | `remove <site>`                      | Delete a site (asks for `--yes` only in a terminal)                           |
 | `apply <site> [ops\|-]`              | Apply ops validated with `opsSchema` (`--file`, `--dry-run`, `--mutation-id`) |
 | `which <site> <query>`               | Which breaker feeds a room, light, socket or appliance                        |
-| `search <site> <query>`              | Strict search over breakers and RCDs (`--loose`)                              |
+| `search <site> <query>`              | Strict search over switches (`--loose`)                                       |
 | `validate [<site>]`                  | `siteIssues`; `--file` checks a file, `--strict` fails on warnings            |
 | `schema <ops\|site\|scenario>`       | JSON Schema; `schema ops` lists each op type and its fields                   |
 | `storage <site...\|all>`             | localStorage entries that load sites into the web app                         |
@@ -79,13 +79,13 @@ panels:
       - - FI1
         - code: F1
           label: Kitchen sockets
-          rcd: FI1
+          fedBy: FI1
           things:
             - { name: Counter sockets, kind: socket, room: Kitchen }
         - F2-F4
 ```
 
-Each panel row is a list of switches: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `slots`, `rcd` (code of an RCD in the same panel) and `things`. `fio schema scenario` prints the full schema. Unknown rooms or RCDs fail with exit 4 and a list of what is wrong.
+Each panel row is a list of switches: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `slots`, `fedBy` (code of the switch that feeds it, same panel first) and `things`. `fio schema scenario` prints the full schema. Unknown rooms or switches fail with exit 4 and a list of what is wrong.
 
 ## Verify my change
 

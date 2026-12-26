@@ -54,23 +54,3 @@ public enum Lookup {
         return join(Array(names.prefix(limit - 1)) + ["\(names.count - limit + 1) more"])
     }
 }
-
-public enum LikelyCause: Hashable, Sendable {
-    case one(Switch)
-    case shared(rcd: Switch, breakers: [Switch])
-    case several([Switch])
-}
-
-extension SiteIndex {
-    public func likelyCause(of breakers: [Switch]) -> LikelyCause? {
-        var unique: [Switch] = []
-        for sw in breakers where !unique.contains(where: { $0.id == sw.id }) { unique.append(sw) }
-        guard let first = unique.first else { return nil }
-        if unique.count == 1 { return .one(first) }
-        let rcds = unique.map { rcd(protecting: $0)?.id }
-        if let id = rcds.first ?? nil, rcds.allSatisfy({ $0 == id }), let rcd = sw(id: id) {
-            return .shared(rcd: rcd, breakers: unique)
-        }
-        return .several(unique)
-    }
-}

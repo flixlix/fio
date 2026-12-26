@@ -1,6 +1,7 @@
 import type { DiffContext } from "./diff-context"
 import { emit } from "./diff-context"
 import { diffPanels } from "./diff-panels"
+import { diffFeeds } from "./diff-switches"
 import { diffFloors } from "./diff-rooms"
 import type { Op } from "./op-types"
 import type { Site } from "./schema"
@@ -43,6 +44,7 @@ export function diffSites(before: Site, after: Site): Op[] {
   }
   diffFloors(context, after.floors)
   diffPanels(context, after.panels)
+  diffFeeds(context, after)
   if (!sameContent(context.work, after)) {
     throw new DiffError("Ops do not reproduce the target site")
   }

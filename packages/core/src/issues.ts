@@ -1,6 +1,13 @@
 import { layoutPanel, roomIndex } from "./derive"
+import { feedLinks, getsPowerFrom } from "./feeds"
 import type { Panel, Site, Switch } from "./schema"
 import { saysEmpty } from "./unmapped"
+
+type FeedLinks = {
+  links: ReturnType<typeof feedLinks>
+  known: ReadonlySet<string>
+  feeders: ReadonlySet<string | null>
+}
 
 export type IssueLevel = "error" | "warning"
 
@@ -8,7 +15,7 @@ export type Issue = {
   level: IssueLevel
   code:
     | "duplicate-code"
-    | "bad-rcd"
+    | "bad-feed"
     | "missing-room"
     | "row-overflow"
     | "empty-breaker"
@@ -53,15 +60,17 @@ function duplicateIdIssues(site: Site): Issue[] {
   return issues
 }
 
-function rcdIssue(panel: Panel, m: Switch): Issue[] {
+function feedIssue(panel: Panel, m: Switch, links: FeedLinks): Issue[] {
   if (m.rcdId === null) return []
-  const rcd = panel.switches.find((x) => x.id === m.rcdId)
-  if (rcd?.type === "rcd") return []
+  const missing = !links.known.has(m.rcdId)
+  if (!missing && !getsPowerFrom(links.links, m.id, m.id)) return []
   return [
     {
       level: "error",
-      code: "bad-rcd",
-      message: `${m.code} is linked to an RCD that does not exist`,
+      code: "bad-feed",
+      message: missing
+        ? `${m.code} is fed by a switch that no longer exists`
+        : `${m.code} ends up feeding itself`,
       panelId: panel.id,
       switchId: m.id,
     },
@@ -80,8 +89,13 @@ function thingRoomIssues(panel: Panel, m: Switch, rooms: Set<string>): Issue[] {
     }))
 }
 
-function emptyBreakerIssue(panel: Panel, m: Switch): Issue[] {
+function emptyBreakerIssue(
+  panel: Panel,
+  m: Switch,
+  { feeders }: FeedLinks
+): Issue[] {
   if (m.type !== "breaker" || m.things.length > 0) return []
+  if (feeders.has(m.id)) return []
   if (saysEmpty(m.label)) return []
   const labelled = m.label !== ""
   return [
@@ -124,12 +138,16 @@ function overflowIssues(panel: Panel): Issue[] {
     }))
 }
 
-function panelIssues(panel: Panel, rooms: Set<string>): Issue[] {
+function panelIssues(
+  panel: Panel,
+  rooms: Set<string>,
+  links: FeedLinks
+): Issue[] {
   return [
     ...panel.switches.flatMap((m) => [
-      ...rcdIssue(panel, m),
+      ...feedIssue(panel, m, links),
       ...thingRoomIssues(panel, m, rooms),
-      ...emptyBreakerIssue(panel, m),
+      ...emptyBreakerIssue(panel, m, links),
     ]),
     ...duplicateCodeIssues(panel),
     ...overflowIssues(panel),
@@ -138,8 +156,14 @@ function panelIssues(panel: Panel, rooms: Set<string>): Issue[] {
 
 export function siteIssues(site: Site): Issue[] {
   const rooms = new Set(roomIndex(site).keys())
+  const switches = site.panels.flatMap((p) => p.switches)
+  const links: FeedLinks = {
+    links: feedLinks(site),
+    known: new Set(switches.map((m) => m.id)),
+    feeders: new Set(switches.map((m) => m.rcdId)),
+  }
   return [
     ...duplicateIdIssues(site),
-    ...site.panels.flatMap((panel) => panelIssues(panel, rooms)),
+    ...site.panels.flatMap((panel) => panelIssues(panel, rooms, links)),
   ]
 }

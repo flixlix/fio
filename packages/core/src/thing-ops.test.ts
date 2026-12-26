@@ -59,7 +59,7 @@ describe("things that change switch", () => {
     const at = (code: string) =>
       must(panel.switches.find((sw) => sw.code === code))
     expect(movedInWords("Dryer", at("F13"), at("F16"))).toBe(
-      "Moved Dryer to F16. F16 isn't behind an RCD."
+      "Moved Dryer to F16. No switch with a test button feeds F16."
     )
     expect(movedInWords("Dryer", at("F13"), at("F12"))).toBe(
       "Moved Dryer to F12"

@@ -51,19 +51,14 @@ extension LabelsPDF {
     }
 
     static func feeds(_ sw: Switch, index: SiteIndex) -> String {
-        switch sw.type {
-        case .breaker:
-            let things = sw.things.map { thing in
-                index.roomName(thing.roomId).map { "\($0): \(thing.name)" } ?? thing.name
-            }
-            return ([sw.label] + things).filter { !$0.isEmpty }.joined(separator: things.isEmpty ? "" : "\n")
-        case .rcd:
-            return "RCD, cuts \(index.range(of: sw)) together"
-        case .main:
-            return "Main switch, cuts everything on this panel"
-        case .other:
-            return sw.label
+        if sw.type == .main { return "Main switch, cuts everything on this panel" }
+        let things = sw.things.map { thing in
+            index.roomName(thing.roomId).map { "\($0): \(thing.name)" } ?? thing.name
         }
+        let fed = index.switches(fedBy: sw)
+        let name = sw.label.isEmpty ? sw.type.name : sw.label
+        return ([name] + things + [fed.isEmpty ? "" : "Feeds \(Lookup.codes(fed))"])
+            .filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     static func drawRows(
@@ -119,17 +114,6 @@ extension LabelsPDF {
             line.lineWidth = 0.3
             UIColor.lightGray.setStroke()
             line.stroke()
-        }
-    }
-}
-
-extension SiteIndex {
-    fileprivate func range(of rcd: Switch) -> String {
-        let codes = breakers(protectedBy: rcd).map(\.code)
-        switch codes.count {
-        case 0: return "its breakers"
-        case 1, 2: return codes.joined(separator: " and ")
-        default: return "\(codes.first!)–\(codes.last!)"
         }
     }
 }

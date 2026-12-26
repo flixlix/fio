@@ -51,7 +51,7 @@ struct AnswerTests {
     @Test func whichBreakerIsTheKitchenLight() {
         let answers = index.answer(question: "Which breaker is the kitchen light?")
         #expect(answers.map(\.breaker.code) == ["F5"])
-        #expect(answers.first?.rcd?.code == "FI1")
+        #expect(answers.first?.feeder?.code == "FI1")
         #expect(answers.first?.matches.map(\.name) == ["Ceiling spots"])
     }
 

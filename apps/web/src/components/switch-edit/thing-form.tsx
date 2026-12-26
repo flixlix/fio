@@ -1,7 +1,6 @@
 import { moveThingOps, movedInWords, removeThingOps } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
-import { useMemo } from "react"
 import { FIELD, SELECT_FIELD } from "@/components/switch-edit/field-size"
 import { CommitInput } from "@/components/editor/fields"
 import { KindToggle } from "@/components/editor/kind-toggle"
@@ -13,11 +12,6 @@ type FormProps = { panel: PanelIndex; sw: PanelSwitch; thing: ThingView }
 
 export function ThingForm({ panel, sw, thing }: FormProps) {
   const { run } = useEditor()
-  const choices = useMemo(
-    () =>
-      panel.switches.filter((m) => m.type === "breaker" || m.type === "other"),
-    [panel]
-  )
   const target = {
     panelId: sw.panelId,
     switchId: sw.id,
@@ -54,7 +48,7 @@ export function ThingForm({ panel, sw, thing }: FormProps) {
         />
         <span aria-hidden>Switch</span>
         <SwitchPicker
-          switches={choices}
+          switches={panel.switches}
           value={sw.id}
           onPick={(to) => {
             run(moveThingOps({ panelId: sw.panelId, sw, thing }, to), {

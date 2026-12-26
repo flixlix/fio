@@ -86,7 +86,7 @@ extension SiteIndex {
             return []
         }
         let rooms = Set(things.compactMap(\.roomId))
-        let others = panel.switches.enumerated().filter { $0.element.type == .breaker && $0.offset != origin }
+        let others = panel.switches.enumerated().filter { mapsThings($0.element) && $0.offset != origin }
         let sameRoom = others.filter { other in
             other.element.things.contains { thing in thing.roomId.map(rooms.contains) ?? false }
         }
@@ -101,7 +101,7 @@ extension Lookup {
     public static func codes(_ switches: [Switch]) -> String {
         var runs: [[String]] = []
         var last: (prefix: String, n: Int?)?
-        for sw in switches {
+        for sw in switches.sorted(by: { Codes.compareCodes($0.code, $1.code) == .orderedAscending }) {
             let code = Codes.splitCode(sw.code)
             if let last, let n = last.n, last.prefix == code.prefix, code.n == n + 1 {
                 runs[runs.count - 1].append(sw.code)

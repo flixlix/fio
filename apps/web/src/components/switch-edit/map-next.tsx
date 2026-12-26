@@ -1,4 +1,4 @@
-import { unmappedSwitches } from "@workspace/core"
+import { mapsThings, unmappedSwitches } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 
 import { ItemLink } from "@/components/item-link"
@@ -10,7 +10,7 @@ export function MapNext({ panel }: { panel: PanelIndex }) {
   const left = unmappedSwitches(panel)
   const [next] = left
   if (!canEdit || !next) return null
-  const total = panel.switches.filter((sw) => sw.type === "breaker").length
+  const total = panel.switches.filter((sw) => mapsThings(sw)).length
   return (
     <ItemLink
       itemKey={next.key}
@@ -21,7 +21,7 @@ export function MapNext({ panel }: { panel: PanelIndex }) {
           Switch off {next.code} and see what goes dark
         </span>
         <span className="text-sm text-muted-foreground tabular-nums">
-          {total - left.length} of {total} breakers done
+          {total - left.length} of {total} done
         </span>
       </span>
       <Chevron />

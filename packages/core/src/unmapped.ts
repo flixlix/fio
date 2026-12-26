@@ -1,3 +1,4 @@
+import { mapsThings } from "./feeds"
 import type { Site } from "./schema"
 import { buildSiteIndex } from "./site-index"
 import type { PanelIndex, PanelSwitch } from "./site-types"
@@ -11,7 +12,7 @@ export function saysEmpty(label: string): boolean {
 
 export function unmappedSwitches(panel: PanelIndex): PanelSwitch[] {
   return panel.switches.filter(
-    (sw) => sw.type === "breaker" && sw.things.length === 0 && sw.label === ""
+    (sw) => mapsThings(sw) && sw.things.length === 0 && sw.label === ""
   )
 }
 

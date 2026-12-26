@@ -3,7 +3,6 @@ import { DataCard } from "@/components/editor/data-card"
 import type { EditSearch, Tab } from "@/components/editor/edit-page-tabs"
 import { panelProps, switchProps } from "@/components/editor/editor-search"
 import { PanelEditor } from "@/components/editor/panel-editor"
-import { RcdEditor } from "@/components/editor/rcd-editor"
 import { Review } from "@/components/editor/review"
 import type { IssueTarget } from "@/components/editor/review"
 import type { SearchPatch } from "@/lib/search-params"
@@ -29,9 +28,6 @@ function PanelPane({ tab, search, setSearch }: PaneProps) {
         }}
       />
     )
-  }
-  if (tab === "rcd") {
-    return <RcdEditor {...panelProps(search)} onPanelChange={onPanelChange} />
   }
   return (
     <BreakerEditor

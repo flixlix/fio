@@ -13,7 +13,7 @@ export const which: Command = {
   usage: "fio which <site> <query...>",
   description: [
     'Answers "which breaker do I switch off for X" the way the viewer does (core searchSite, loose).',
-    "data.results lists each breaker with what matched, everything it feeds, its location and upstream RCD.",
+    "data.results lists each switch with what matched, everything it feeds, its location and the switch that feeds it.",
     "Exits 3 when nothing matches.",
   ],
   examples: [
@@ -43,7 +43,7 @@ export const which: Command = {
 
 export const search: Command = {
   name: "search",
-  summary: "Search breakers and RCDs by code, room or thing name",
+  summary: "Search switches by code, room or thing name",
   usage: "fio search <site> <query...> [--loose]",
   description: [
     "Strict search: every word must match (codes like F7 resolve directly). --loose falls back to the best partial matches.",

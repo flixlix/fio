@@ -31,25 +31,23 @@ function makeEntry({ extra, ...source }: EntrySource): IndexEntry {
 }
 
 export function thingEntries(switches: PanelSwitch[], rooms: RoomLookup) {
-  return switches
-    .filter((m) => m.type === "breaker")
-    .flatMap((m) =>
-      m.things.map((thing) =>
-        makeEntry({
-          kind: thing.kind,
-          roomId: thing.roomId,
-          room: thing.room,
-          name: thing.name,
-          sw: m,
-          extra: [
-            roomField(rooms, thing.roomId, "floor"),
-            m.code,
-            m.label,
-            m.rating,
-          ],
-        })
-      )
+  return switches.flatMap((m) =>
+    m.things.map((thing) =>
+      makeEntry({
+        kind: thing.kind,
+        roomId: thing.roomId,
+        room: thing.room,
+        name: thing.name,
+        sw: m,
+        extra: [
+          roomField(rooms, thing.roomId, "floor"),
+          m.code,
+          m.label,
+          m.rating,
+        ],
+      })
     )
+  )
 }
 
 export function isUnplaced(entry: IndexEntry, rooms: RoomLookup) {

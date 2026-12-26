@@ -6,20 +6,9 @@ import { cssVars } from "@workspace/ui/lib/css-vars"
 import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { typeName } from "@/lib/switch-names"
 import { FreeSpace, RowRange } from "./panel-row-extras"
 import type { RowLayout } from "./panel-row-extras"
-
-const typeLabels: Record<Switch["type"], string> = {
-  breaker: "breaker",
-  rcd: "RCD",
-  main: "main switch",
-  other: "other",
-}
-
-function tileLabel(sw: Switch) {
-  const extras = [sw.rating, sw.label].filter((part) => part !== "")
-  return [sw.code, typeLabels[sw.type], ...extras].join(", ")
-}
 
 type TileKeyDown = (
   event: React.KeyboardEvent<HTMLButtonElement>,
@@ -38,6 +27,8 @@ export type PanelBoardProps = {
   rowClassName?: (row: number) => string
   tileTransitions?: boolean
   quietCodes?: boolean
+  dense?: boolean
+  dropId?: string | null
   ariaLabel?: string
 }
 
@@ -59,7 +50,10 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
           {row.row}
         </span>
         <ul
-          className="grid min-h-14 min-w-0 flex-1 grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1.5 sm:min-h-24"
+          className={cn(
+            "grid min-h-14 min-w-0 flex-1 grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1.5 sm:min-h-24",
+            props.dense === true && "lg:gap-1"
+          )}
           style={cssVars({ "--cols": panel.slotsPerRow })}
           aria-label={`Row ${row.row}`}
         >
@@ -74,8 +68,10 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
               <SwitchTile
                 sw={sw}
                 selected={sw.id === selectedId}
+                drop={sw.id === props.dropId}
                 transition={props.tileTransitions ?? false}
                 quiet={props.quietCodes ?? false}
+                dense={props.dense ?? false}
                 dimmed={dimmed?.(sw) ?? false}
                 related={related?.(sw) ?? false}
                 badge={renderTileBadge?.(sw)}
@@ -116,7 +112,10 @@ export function PanelBoard(props: PanelBoardProps) {
       <div
         data-panel-board
         aria-label={ariaLabel ?? panel.name}
-        className="flex min-w-[calc(var(--cols)*4.25rem)] flex-col gap-3 rounded-2xl border bg-muted/40 p-3"
+        className={cn(
+          "flex min-w-[calc(var(--cols)*4.25rem)] flex-col gap-3 rounded-2xl border bg-muted/40 p-3",
+          props.dense === true && "lg:min-w-[calc(var(--cols)*3.25rem)]"
+        )}
         style={cssVars({ "--cols": panel.slotsPerRow })}
       >
         {rows.map((row) => (
@@ -130,24 +129,31 @@ export function PanelBoard(props: PanelBoardProps) {
 function SwitchTile({
   sw,
   selected,
+  drop,
   dimmed,
   related,
   badge,
   transition,
   quiet,
+  dense,
   onActivate,
   onKeyDown,
 }: {
   sw: Switch
   selected: boolean
+  drop: boolean
   dimmed: boolean
   related: boolean
   badge: React.ReactNode
   transition: boolean
   quiet: boolean
+  dense: boolean
   onActivate: (m: Switch) => void
   onKeyDown: TileKeyDown | undefined
 }) {
+  const name = [sw.code, typeName(sw), sw.rating, sw.label]
+    .filter((part) => part !== "")
+    .join(", ")
   const style = React.useMemo(
     () => (transition ? { viewTransitionName: `tile-${sw.id}` } : emptyStyle),
     [transition, sw.id]
@@ -158,9 +164,10 @@ function SwitchTile({
       data-switch-id={sw.id}
       data-selected={selected ? true : null}
       data-related={related ? true : null}
+      data-drop={drop ? true : null}
       style={style}
       aria-pressed={selected}
-      aria-label={tileLabel(sw)}
+      aria-label={name}
       onClick={() => {
         onActivate(sw)
       }}
@@ -169,7 +176,9 @@ function SwitchTile({
       }}
       className={cn(
         "group flex w-full min-w-0 flex-col items-start gap-1 overflow-hidden rounded-lg border bg-card px-2 py-2.5 text-left text-card-foreground transition-[background-color,border-color,transform] duration-150 ease-out outline-none select-none hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none",
-        "data-related:bg-muted data-selected:border-primary data-selected:bg-card data-selected:shadow-[inset_0_0_0_1px_var(--color-primary)]",
+        "data-related:bg-primary/10 data-selected:border-primary data-selected:bg-card data-selected:shadow-[inset_0_0_0_1px_var(--color-primary)]",
+        "data-drop:border-primary data-drop:bg-primary/20",
+        dense && "lg:px-1 lg:tracking-tighter",
         dimmed && "text-muted-foreground"
       )}
     >
@@ -182,7 +191,7 @@ function SwitchTile({
       >
         {sw.code}
       </span>
-      <span className="line-clamp-3 hidden text-[11px] leading-snug hyphens-auto text-muted-foreground sm:block">
+      <span className="line-clamp-3 hidden max-w-full text-[11px] leading-snug break-words hyphens-auto text-muted-foreground group-hover:text-foreground group-data-related:text-foreground sm:block">
         {sw.label}
       </span>
       {hasContent(badge) && <span className="mt-auto flex">{badge}</span>}

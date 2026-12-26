@@ -1,4 +1,5 @@
 import { layoutPanel } from "./derive"
+import { linkFeeds } from "./feeds"
 import type { PlacedSwitch } from "./derive"
 import type { Panel, Site, Thing } from "./schema"
 
@@ -92,22 +93,11 @@ function toSwitchView(
     slot,
     panelId,
     things: sw.things.map((thing) => toThingView(thing, context.rooms)),
-    upstream: null,
-    protects: [],
+    feeder: null,
+    feeds: [],
   }
   context.byKey.set(key, view)
   return view
-}
-
-function linkRcds(switches: PanelSwitch[]) {
-  const byId = new Map(switches.map((m) => [m.id, m]))
-  for (const m of switches) {
-    if (m.rcdId === null) continue
-    const up = byId.get(m.rcdId)
-    if (up?.type !== "rcd") continue
-    m.upstream = up
-    up.protects.push(m)
-  }
 }
 
 function buildPanel(panel: Panel, context: PanelContext): PanelIndex {
@@ -121,7 +111,6 @@ function buildPanel(panel: Panel, context: PanelContext): PanelIndex {
       ),
     }))
   const switches = rows.flatMap((r) => r.switches)
-  linkRcds(switches)
   const used = Math.max(0, ...layout.map((r) => r.usedSlots))
   return { panel, rows, switches, cols: Math.max(panel.slotsPerRow, used) }
 }
@@ -142,6 +131,7 @@ export function buildSiteIndex(site: Site): SiteIndex {
   const panels = site.panels.map((panel) =>
     buildPanel(panel, { rooms: roomById, byKey })
   )
+  linkFeeds(site, panels)
   const switches = panels.flatMap((p) => p.switches)
   const entries = thingEntries(switches, roomById)
   return {
@@ -149,7 +139,6 @@ export function buildSiteIndex(site: Site): SiteIndex {
     name: site.name,
     panels,
     switches,
-    breakers: switches.filter((m) => m.type === "breaker"),
     rcds: switches.filter((m) => m.type === "rcd"),
     entries,
     floors: withUnplaced(floors, entries, roomById),

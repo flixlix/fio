@@ -1,10 +1,12 @@
+import { mapsThings } from "./feeds"
+import { feedsInWords } from "./position"
 import type { PanelIndex, PanelSwitch, SiteIndex } from "./site-types"
 
 function line(sw: PanelSwitch) {
   const things = sw.things.map((thing) =>
     thing.roomId === null ? thing.name : `${thing.name} (${thing.room})`
   )
-  const words = things.length > 0 ? things.join(", ") : sw.label
+  const words = things.length > 0 ? things.join(", ") : feedsInWords(sw)
   return `${sw.code}: ${words === "" ? "not written down yet" : words}`
 }
 
@@ -15,26 +17,27 @@ function group(title: string, switches: readonly PanelSwitch[]) {
 }
 
 function panelText({ panel, switches }: PanelIndex) {
-  const breakers = switches.filter((sw) => sw.type === "breaker")
-  const rcds = switches.filter((sw) => sw.type === "rcd")
-  const known = new Set(rcds.map((rcd) => rcd.id))
+  const listed = switches.filter((sw) => mapsThings(sw))
+  const feeders = new Set(
+    listed.flatMap((sw) => (sw.feeder === null ? [] : [sw.feeder]))
+  )
   return [
     panel.name,
-    ...rcds.flatMap((rcd) =>
+    ...[...feeders].flatMap((feeder) =>
       group(
-        `Behind ${rcd.code}`,
-        breakers.filter((sw) => sw.rcdId === rcd.id)
+        `Goes off with ${feeder.code}`,
+        listed.filter((sw) => sw.feeder === feeder)
       )
     ),
     ...group(
-      rcds.length > 0 ? "Not behind an RCD" : "Breakers",
-      breakers.filter((sw) => sw.rcdId === null || !known.has(sw.rcdId))
+      feeders.size > 0 ? "Other switches" : "Switches",
+      listed.filter((sw) => sw.feeder === null)
     ),
   ].join("\n\n")
 }
 
-export function rcdText(rcd: PanelSwitch): string {
-  return group(`Behind ${rcd.code}`, rcd.protects).join("")
+export function fedText(feeder: PanelSwitch): string {
+  return group(`Goes off with ${feeder.code}`, feeder.feeds).join("")
 }
 
 export function siteText(index: SiteIndex): string {

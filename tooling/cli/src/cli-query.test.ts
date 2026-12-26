@@ -26,7 +26,7 @@ describe("fio queries", () => {
   it("finds the breaker that feeds a thing", async () => {
     const { data, code } = await seededFlat()
     await expect(data(["which", "last", "dishwasher"])).resolves.toMatchObject({
-      results: [{ code: "F2", rcd: "FI1", location: "Row 1, slot 7" }],
+      results: [{ code: "F2", fedBy: "FI1", location: "Row 1, slot 7" }],
     })
     await expect(code(["which", "last", "jacuzzi"])).resolves.toBe(3)
   })

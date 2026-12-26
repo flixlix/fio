@@ -14,6 +14,7 @@ const order = [
   "setup",
   "one-thing",
   "edit-breaker",
+  "edit-feeds",
   "edit-rooms",
   "sign-in",
   "synced",

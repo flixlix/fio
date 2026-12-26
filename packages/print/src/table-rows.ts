@@ -1,4 +1,4 @@
-import { protectsRange } from "@workspace/core"
+import { codesInWords } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 
 export type TableRow = {
@@ -20,10 +20,10 @@ function byRoom(things: readonly ThingView[]): string[] {
   )
 }
 
-function cutsInWords(panel: PanelIndex, sw: PanelSwitch): string[] {
+function cutsInWords(sw: PanelSwitch): string[] {
   if (sw.type === "main") return ["Cuts everything on this panel"]
-  if (sw.type !== "rcd" || sw.protects.length === 0) return []
-  return [`Cuts ${protectsRange(sw, panel)} together`]
+  if (sw.feeds.length === 0) return []
+  return [`Feeds ${codesInWords(sw.feeds)}`]
 }
 
 export function switchRows(panel: PanelIndex): TableRow[] {
@@ -32,6 +32,6 @@ export function switchRows(panel: PanelIndex): TableRow[] {
     code: sw.code,
     detail: sw.rating,
     title: sw.label,
-    lines: [...cutsInWords(panel, sw), ...byRoom(sw.things)],
+    lines: [...cutsInWords(sw), ...byRoom(sw.things)],
   }))
 }

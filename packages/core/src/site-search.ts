@@ -1,7 +1,5 @@
 import { isUnplaced } from "./site-entries"
 import { NO_ROOM } from "./site-index"
-import { joinWords } from "./position"
-import type { PanelIndex } from "./site-types"
 import type { IndexEntry, PanelSwitch, SiteIndex } from "./site-index"
 import { normalizeText } from "./text"
 
@@ -104,21 +102,6 @@ export function entriesForRoom(index: SiteIndex, roomId: string) {
     return index.entries.filter((e) => isUnplaced(e, index.roomById))
   }
   return index.entries.filter((e) => e.roomId === roomId)
-}
-
-export function protectsRange(rcd: PanelSwitch, panel: PanelIndex) {
-  const breakers = panel.switches.filter((m) => m.type === "breaker")
-  const behind = new Set(rcd.protects.map((m) => m.id))
-  const runs: string[][] = [[]]
-  for (const m of breakers) {
-    if (behind.has(m.id)) runs.at(-1)?.push(m.code)
-    else runs.push([])
-  }
-  return joinWords(
-    runs.flatMap((run) =>
-      run.length > 2 ? [`${run[0] ?? ""} to ${run.at(-1) ?? ""}`] : run
-    )
-  )
 }
 
 export function locationOf(m: PanelSwitch) {

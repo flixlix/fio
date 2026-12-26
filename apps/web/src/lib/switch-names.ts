@@ -1,15 +1,20 @@
 import { feedsInWords } from "@workspace/core"
 import type { PanelSwitch } from "@workspace/core"
 
-export const TYPE_NAMES = {
-  breaker: "Breaker",
+const TYPE_NAMES = {
+  breaker: "",
   rcd: "RCD",
   main: "Main switch",
-  other: "Other",
+  other: "",
 } as const
 
+export function typeName(sw: Pick<PanelSwitch, "type">) {
+  return TYPE_NAMES[sw.type]
+}
+
 export function switchName(sw: PanelSwitch) {
-  const feeds = feedsInWords(sw)
-  if (feeds !== "") return feeds
-  return sw.type === "breaker" ? "" : TYPE_NAMES[sw.type]
+  if (sw.type === "main" && sw.label === "" && sw.things.length === 0) {
+    return typeName(sw)
+  }
+  return feedsInWords(sw) || typeName(sw)
 }

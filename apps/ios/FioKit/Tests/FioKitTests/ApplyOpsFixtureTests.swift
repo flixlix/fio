@@ -30,12 +30,12 @@ private struct FixtureOp: Decodable {
     static let supported: Set<String> = [
         "site.rename", "electrician.set", "floor.add", "floor.rename", "room.add", "room.remove",
         "panel.add", "panel.update", "switch.add", "switch.update", "switch.remove",
-        "thing.add", "thing.update", "thing.remove", "thing.move",
+        "rcd.assign", "thing.add", "thing.update", "thing.remove", "thing.move",
     ]
 
     static let notPorted: Set<String> = [
         "floor.move", "floor.remove", "room.rename", "room.move", "panel.remove",
-        "switch.move", "rcd.assign",
+        "switch.move",
     ]
 
     let type: String
@@ -62,8 +62,13 @@ private struct FixtureOp: Decodable {
             .switchAdd(
                 panelId: try c.value("panelId"), switches: try c.value("switches"), afterId: try c.optional("afterId"))
         case "switch.update":
-            .switchUpdate(panelId: try c.value("panelId"), switchId: try c.value("switchId"), patch: try switchPatch(c))
+            try switchPatch(c).map {
+                .switchUpdate(panelId: try c.value("panelId"), switchId: try c.value("switchId"), patch: $0)
+            }
         case "switch.remove": .switchRemove(panelId: try c.value("panelId"), switchIds: try c.value("switchIds"))
+        case "rcd.assign":
+            .rcdAssign(
+                panelId: try c.value("panelId"), feederId: try c.optional("rcdId"), switchIds: try c.value("switchIds"))
         case "thing.add":
             .thingAdd(panelId: try c.value("panelId"), switchId: try c.value("switchId"), things: try c.value("things"))
         case "thing.update":
@@ -88,8 +93,9 @@ private struct FixtureOp: Decodable {
             slotsPerRow: try p.optional("slotsPerRow"), slotWidthMm: try p.nullable("slotWidthMm"))
     }
 
-    private static func switchPatch(_ c: KeyedDecodingContainer<FixtureKey>) throws -> SwitchPatch {
+    private static func switchPatch(_ c: KeyedDecodingContainer<FixtureKey>) throws -> SwitchPatch? {
         let p = try c.nestedContainer(keyedBy: FixtureKey.self, forKey: FixtureKey("patch"))
+        guard !p.contains(FixtureKey("rcdId")) else { return nil }
         return SwitchPatch(
             code: try p.optional("code"), type: try p.optional("type"), rating: try p.optional("rating"),
             label: try p.optional("label"), slots: try p.optional("slots"))

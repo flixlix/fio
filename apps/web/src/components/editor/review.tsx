@@ -18,9 +18,8 @@ import { downloadSite } from "@/lib/hooks"
 import { UnmappedCard } from "./unmapped-card"
 
 export type IssueTarget =
-  | { step: "panel"; panelId?: string }
   | { step: "breakers"; panelId?: string; switchId?: string }
-  | { step: "rcd"; panelId?: string }
+  | { step: "panel"; panelId?: string }
 
 const VISIBLE_ISSUES = 30
 
@@ -33,7 +32,6 @@ const breakerCodes = new Set<Issue["code"]>([
 function targetOf(issue: Issue): IssueTarget {
   const panel =
     typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
-  if (issue.code === "bad-rcd") return { step: "rcd", ...panel }
   if (breakerCodes.has(issue.code)) {
     return {
       step: "breakers",

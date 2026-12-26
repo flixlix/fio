@@ -10,12 +10,12 @@ public struct SearchResult: Hashable, Sendable, Identifiable {
 
 public struct BreakerAnswer: Hashable, Sendable {
     public var breaker: Switch
-    public var rcd: Switch?
+    public var feeder: Switch?
     public var matches: [Thing]
 
-    public init(breaker: Switch, rcd: Switch?, matches: [Thing]) {
+    public init(breaker: Switch, feeder: Switch?, matches: [Thing]) {
         self.breaker = breaker
-        self.rcd = rcd
+        self.feeder = feeder
         self.matches = matches
     }
 }
@@ -66,7 +66,7 @@ extension SiteIndex {
 
         return order.compactMap { id in
             guard let breaker = sw(id: id) else { return nil }
-            return BreakerAnswer(breaker: breaker, rcd: rcd(protecting: breaker), matches: things[id] ?? [])
+            return BreakerAnswer(breaker: breaker, feeder: feeder(of: breaker), matches: things[id] ?? [])
         }
     }
 
@@ -88,7 +88,7 @@ extension SiteIndex {
             var sentence = "Switch off \(first.breaker.code)"
             if !first.breaker.label.isEmpty { sentence += " (\(first.breaker.label))" }
             sentence += ", \(location(of: first.breaker).lowercased())."
-            if let rcd = first.rcd { sentence += " If you can't find it, \(rcd.code) cuts it too." }
+            if let feeder = first.feeder { sentence += " If you can't find it, \(feeder.code) cuts it too." }
             return sentence
         }
         let options = answers.prefix(3).map { answer in
