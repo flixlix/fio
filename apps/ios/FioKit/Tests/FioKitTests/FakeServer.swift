@@ -23,6 +23,7 @@ actor FakeServer: HTTPTransport {
     var revokedLinks: Set<String> = []
     var reading: (status: Int, body: String) = (200, "{}")
     var photosSent: [[String]] = []
+    var translations: [String: String] = [:]
     var googleForm = ""
     var social: [String: Any] = [:]
     var refusesLink = false
@@ -36,6 +37,8 @@ actor FakeServer: HTTPTransport {
     func revoke(_ link: String) { revokedLinks.insert(link) }
 
     func setReading(_ status: Int, _ body: String) { reading = (status, body) }
+
+    func setTranslations(_ value: [String: String]) { translations = value }
 
     func refuseLink() { refusesLink = true }
 
@@ -69,6 +72,12 @@ actor FakeServer: HTTPTransport {
             let body = try JSONDecoder().decode([String: [SentPhoto]].self, from: request.httpBody ?? Data())
             photosSent.append(body["photos", default: []].map(\.data))
             return (Data(reading.body.utf8), response(url, reading.status))
+        }
+        if parts.last == "label-translations" {
+            let body = try JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Any] ?? [:]
+            guard body["language"] as? String == "en" else { return reply(url, 400, ["error": "Unknown language"]) }
+            let labels = body["labels"] as? [String] ?? []
+            return reply(url, 200, ["labels": labels.map { translations[$0] ?? $0 }])
         }
         return try sitesRoute(method, Array(parts.dropFirst(3)), request, url)
     }

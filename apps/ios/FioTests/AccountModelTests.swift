@@ -27,6 +27,17 @@ import Testing
         #expect(m.sites.count == 2)
     }
 
+    @Test func signingInWhileEditingLabelsKeepsTheHomeOpen() async {
+        let m = make(InMemorySiteRepository([SeedData.home]))
+        await m.start()
+        m.editsLabels = true
+        await m.join(InMemorySiteRepository([SeedData.gardenHouse, SeedData.home]))
+        #expect(m.editsLabels)
+        #expect(m.siteID == SeedData.homeID)
+        #expect(m.index?.site.id == SeedData.homeID)
+        #expect(m.sites.count == 2)
+    }
+
     @Test func switchingToAnEmptyAccountStartsSetup() async {
         let m = make(InMemorySiteRepository([SeedData.home]))
         await m.start()

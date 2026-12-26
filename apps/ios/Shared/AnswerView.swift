@@ -31,6 +31,7 @@ struct AnswerView: View {
                         RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
+                        if isEditing { LabelSection(sw: sw) }
                         details(sw, panel, index)
                     }
                     .padding(20)

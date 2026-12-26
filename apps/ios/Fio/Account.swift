@@ -120,9 +120,9 @@ final class Account {
         }
     }
 
-    func read(_ photos: [PanelPhoto]) async throws -> PanelReading {
+    func signedIn<Answer: Sendable>(_ ask: () async throws -> Answer) async throws -> Answer {
         do {
-            return try await api.readPanel(photos)
+            return try await ask()
         } catch FioAPIError.signedOut {
             needsSignIn = true
             throw FioAPIError.signedOut

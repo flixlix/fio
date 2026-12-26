@@ -118,14 +118,19 @@ export const siteInvites = pgTable(
   (table) => [index("site_invites_site_id_idx").on(table.siteId)]
 )
 
-export const photoReadings = pgTable(
-  "photo_readings",
-  {
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    month: text("month").notNull(),
-    count: integer("count").notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.userId, table.month] })]
-)
+function monthlyCounts(name: string) {
+  return pgTable(
+    name,
+    {
+      userId: text("user_id")
+        .notNull()
+        .references(() => users.id, { onDelete: "cascade" }),
+      month: text("month").notNull(),
+      count: integer("count").notNull(),
+    },
+    (table) => [primaryKey({ columns: [table.userId, table.month] })]
+  )
+}
+
+export const photoReadings = monthlyCounts("photo_readings")
+export const labelTranslations = monthlyCounts("label_translations")

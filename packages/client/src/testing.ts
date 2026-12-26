@@ -40,6 +40,7 @@ export async function createClientHarness() {
           await Promise.resolve()
         },
         readPhotos: null,
+        translateLabels: null,
       })
       const response = await api.request(
         input.replace("https://fio.test", ""),

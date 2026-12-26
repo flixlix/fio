@@ -1,5 +1,5 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
-import { monthOf, returnPhotoReading, takePhotoReading } from "@workspace/db"
+import { monthOf, returnMonthlyUse, takeMonthlyUse } from "@workspace/db"
 import { panelReadingSchema } from "@workspace/photo"
 import { HTTPException } from "hono/http-exception"
 import { requireUser } from "./context"
@@ -64,15 +64,19 @@ export function photoRoutes(deps: ApiDeps) {
         message: photoMessages.off,
       })
     }
-    const use = { userId: user.id, month: monthOf(deps.now()) }
-    if (!(await takePhotoReading(deps.db, use, photoAllowance))) {
+    const use = {
+      of: "photos",
+      userId: user.id,
+      month: monthOf(deps.now()),
+    } as const
+    if (!(await takeMonthlyUse(deps.db, use, photoAllowance))) {
       throw new HTTPException(status.tooManyRequests, {
         message: photoMessages.used,
       })
     }
     const result = await deps.readPhotos(c.req.valid("json").photos)
     if (result.status === "failed") {
-      await returnPhotoReading(deps.db, use)
+      await returnMonthlyUse(deps.db, use)
       throw new HTTPException(status.unavailable, {
         message: photoMessages.failed,
       })

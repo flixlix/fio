@@ -3,6 +3,8 @@ import type { ApiUser } from "@workspace/api"
 import type { Database } from "@workspace/db"
 import { claudeClient, createPhotoReader } from "@workspace/photo"
 import type { ReadPhotos } from "@workspace/photo"
+import { labelTranslatorFor } from "@workspace/translate"
+import type { TranslateLabels } from "@workspace/translate"
 import { captureMessage } from "@sentry/cloudflare"
 import { authFor, sessionOf } from "./auth"
 import type { WorkerEnv } from "./env"
@@ -31,6 +33,19 @@ function photoReaderFor(env: WorkerEnv): ReadPhotos | null {
   }
 }
 
+function labelTranslator(env: WorkerEnv): TranslateLabels | null {
+  const key = env.ANTHROPIC_API_KEY ?? ""
+  if (key === "") return null
+  const translate = labelTranslatorFor(key)
+  return async (labels, language) => {
+    const result = await translate(labels, language)
+    if (result.status === "failed") {
+      captureMessage(`Labels not translated: ${result.reason}`, "error")
+    }
+    return result
+  }
+}
+
 export async function apiResponse(
   env: WorkerEnv,
   db: Database,
@@ -45,6 +60,7 @@ export async function apiResponse(
       await env.EMAIL_QUEUE.send(email)
     },
     readPhotos: photoReaderFor(env),
+    translateLabels: labelTranslator(env),
   })
   const response = await api.fetch(request)
   return response
