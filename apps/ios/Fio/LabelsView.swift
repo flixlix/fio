@@ -33,12 +33,12 @@ private struct LabelsContent: View {
     @State private var row = 1
     @State private var pdf: Data?
     @State private var file: URL?
-    @State private var rendered: RenderKey?
+    @State private var rendered: String?
     @State private var isSavingWidth = false
     @FocusState private var isMeasuring: Bool
 
     private var sheet: LabelSheet { LabelSheet(site: site) }
-    private var renderKey: RenderKey { RenderKey(version: site.version, wantsCode: wantsCode) }
+    private var renderKey: String { "\(site.version) \(wantsCode)" }
     private var isReady: Bool { rendered == renderKey && !isSavingWidth }
     private var panel: Panel? { site.panels.first { $0.id == panelID } ?? site.panels.first }
 
@@ -192,9 +192,4 @@ private struct LabelsContent: View {
             model.flow = .mapping(id)
         }
     }
-}
-
-private struct RenderKey: Equatable {
-    var version: Int
-    var wantsCode: Bool
 }
