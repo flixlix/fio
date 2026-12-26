@@ -33,6 +33,8 @@ swift test
 
 `ApplyOpsFixtureTests` runs `packages/core/fixtures/apply-ops.json` against `Site.apply(_:)`, so the Swift ops give the same sites as the web. A new op type in the fixture fails it until it is ported or listed as not ported. Format with `swift format -i -r apps/ios` (config in `apps/ios/.swift-format`); CI runs `swift format lint --strict`.
 
+`apps/ios/unused.sh` finds unused Swift code (`brew install periphery`). It compiles each module directly instead of building the app, so a new target or source folder in `project.yml` has to be added there too.
+
 ## Font
 
 The app and the App Clip use Geist: Regular for body text, Medium for UI labels (buttons, tab bar, segmented controls), SemiBold for headings, and Geist Mono for switch codes. `Font.fio(_:_:mono:)` in `Shared/Typography.swift` wraps `Font.custom(_:size:relativeTo:)`, so Dynamic Type still scales it; `FioAppearance` sets the same faces on navigation bars, the tab bar and segmented controls through `UIFontMetrics`.

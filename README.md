@@ -40,13 +40,12 @@ pnpm dev
 
 Production runs at https://fio.how: the domain is registered at Vercel, its DNS is the Cloudflare zone `fio.how`, and the Workers serve it as custom domains declared in `cloudflare.config.ts`. The database is the Neon project `fio` in Frankfurt.
 
-`.github/workflows/ci.yml`:
-
-| Event          | Jobs                                                                                                      |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| Pull request   | `pnpm check` and `pnpm test`; then a Neon branch `pr-<N>`, migrated, and a preview version with a comment |
-| Push to `main` | `pnpm check` and `pnpm test`; migrate production Neon; `cf deploy` landing and app; check `/api/health`   |
-| PR closed      | Delete the Neon branch `pr-<N>`                                                                           |
+| Event          | Workflow                           | What runs                                                                                                    |
+| -------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Pull request   | `ci.yml`                           | `pnpm check` and `pnpm test`                                                                                 |
+| Pull request   | `preview.yml`                      | A Neon branch `pr-<N>`, migrated, and a preview version with a comment; skipped when only `apps/ios` changes |
+| PR closed      | `preview-cleanup.yml`              | Delete the Neon branch `pr-<N>`                                                                              |
+| Push to `main` | `deploy.yml`, which calls `ci.yml` | `pnpm check` and `pnpm test`; migrate production Neon; `cf deploy` landing and app; check `/api/health`      |
 
 - Previews upload to a separate Worker, `fio-preview`, so a production deploy never inherits a preview's secrets. `FIO_DEPLOY_TARGET=preview` switches `cloudflare.config.ts` to it: its own queue (`fio-email-preview`, no consumer, so previews never send email) and bucket (`fio-preview-backups`), and no cron.
 - Each preview version carries its own secrets: the Neon branch URL, a fresh `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` set to `https://pr-<N>-fio-preview.<subdomain>.workers.dev` (so sign-in and passkeys work there) and email and password sign-up on.

@@ -1,0 +1,71 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  NEON_DATABASE: fio
+  NEON_ROLE: fio_owner
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy production
+    needs: ci
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://fio.how
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+
+      - name: Migrate production database
+        run: |
+          api=https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID
+          branch=$(curl -sf -H "Authorization: Bearer $NEON_API_KEY" "$api/branches" \
+            | jq -r '.branches[] | select(.default) | .id')
+          url=$(curl -sf -H "Authorization: Bearer $NEON_API_KEY" \
+            "$api/connection_uri?branch_id=$branch&database_name=$NEON_DATABASE&role_name=$NEON_ROLE&pooled=false" \
+            | jq -r '.uri')
+          url=$(node -e 'const u = new URL(process.argv[1]); u.searchParams.delete("channel_binding"); console.log(u.href)' "$url")
+          echo "::add-mask::$url"
+          DATABASE_URL="$url" pnpm --filter @workspace/db migrate
+
+      - name: Deploy landing page
+        working-directory: apps/landing
+        run: pnpm exec cf deploy --message "${{ github.sha }}"
+
+      - name: Deploy Worker
+        working-directory: apps/web
+        run: pnpm exec cf deploy --message "${{ github.sha }}"
+
+      - name: Check production health
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            body=$(curl -sL https://app.fio.how/api/health || true)
+            echo "$body"
+            if [ "$(printf '%s' "$body" | jq -r '.database' 2>/dev/null)" = "up" ] &&
+              [ "$(printf '%s' "$body" | jq -r '.email' 2>/dev/null)" = "ready" ]; then break; fi
+            sleep 10
+          done
+          if [ "$(printf '%s' "$body" | jq -r '.database' 2>/dev/null)" != "up" ]; then exit 1; fi
+          if [ "$(printf '%s' "$body" | jq -r '.email' 2>/dev/null)" != "ready" ]; then
+            echo "::error::RESEND_API_KEY is empty on the fio Worker, so sign-in emails cannot be sent"
+            exit 1
+          fi
