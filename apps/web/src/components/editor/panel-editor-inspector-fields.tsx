@@ -1,6 +1,6 @@
 import * as React from "react"
 import { switchTypeLabels, switchTypes } from "@workspace/core"
-import type { Panel, Switch, SwitchType } from "@workspace/core"
+import type { Switch, SwitchType } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   Field,
@@ -27,45 +27,6 @@ const ratingChoices: Record<SwitchType, string[]> = {
 }
 
 const typeChoices = switchTypes.filter((type) => type !== "breaker")
-
-export function CodeAndLabel({
-  panel,
-  sw,
-  update,
-}: FieldProps & { panel: Panel }) {
-  return (
-    <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
-      <Field>
-        <FieldLabel htmlFor="switch-code">Code</FieldLabel>
-        <CommitInput
-          id="switch-code"
-          value={sw.code}
-          autoCapitalize="characters"
-          onCommit={(code) => {
-            const clash = panel.switches.some(
-              (m) =>
-                m.id !== sw.id &&
-                m.code.toUpperCase() === code.trim().toUpperCase()
-            )
-            if (!clash) update({ code: code.trim() }, "code")
-          }}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="switch-label">Label</FieldLabel>
-        <CommitInput
-          id="switch-label"
-          allowEmpty
-          value={sw.label}
-          placeholder={sw.type === "breaker" ? "e.g. Kitchen sockets" : ""}
-          onCommit={(label) => {
-            update({ label }, "label")
-          }}
-        />
-      </Field>
-    </div>
-  )
-}
 
 export function TypeField({ sw, update }: FieldProps) {
   const value = React.useMemo(
@@ -99,7 +60,7 @@ export function TypeField({ sw, update }: FieldProps) {
 export function RatingField({ sw, update }: FieldProps) {
   return (
     <Field>
-      <FieldLabel htmlFor="switch-rating">Rating</FieldLabel>
+      <FieldLabel htmlFor="switch-rating">Strength</FieldLabel>
       <CommitInput
         id="switch-rating"
         allowEmpty

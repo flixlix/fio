@@ -46,7 +46,7 @@ export type FlowContext = {
 export type Flow = {
   name: string
   summary: string
-  variants: "all" | "phone-light"
+  variants: "all" | "phone-light" | "desktop"
   needsDb?: boolean
   signedIn?: boolean
   run: (context: FlowContext) => Promise<void>

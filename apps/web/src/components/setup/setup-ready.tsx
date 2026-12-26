@@ -18,7 +18,7 @@ const phoneDelay = 3
 const lastDelay = 5
 
 const roomsTab = { tab: "rooms" } as const
-const panelTab = { tab: "panel" } as const
+const editPanel = { edit: true } as const
 const networkTab = { tab: "network" } as const
 
 function summary(panels: Panel[]) {
@@ -40,9 +40,9 @@ function NextLinks({ params }: { params: { siteId: string } }) {
         Add rooms
       </Link>
       <Link
-        to="/edit/$siteId"
+        to="/s/$siteId/panel"
         params={params}
-        search={panelTab}
+        search={editPanel}
         className={linkClass}
       >
         Add another panel

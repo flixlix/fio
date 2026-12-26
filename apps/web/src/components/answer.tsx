@@ -15,10 +15,13 @@ import type { ElementType } from "react"
 import { AnswerHelp, ResetSteps } from "@/components/answer-help"
 import { CopyListButton } from "@/components/copy-list-button"
 import { ListSection } from "@/components/list-section"
+import { PanelRelation } from "@/components/panel-page/panel-relation"
 import { RowStrip } from "@/components/row-strip"
 import { SafetyNote } from "@/components/safety-note"
 import { SwitchFeeds } from "@/components/switch-feeds"
 import { ItemRow } from "@/components/switch-rows"
+import { useMediaQuery } from "@/lib/hooks"
+import { useOnPanelPage } from "@/lib/panel-page"
 import { useSite } from "@/lib/site-context"
 import { switchName, typeName } from "@/lib/switch-names"
 import { sharedRoom } from "@/lib/things"
@@ -90,14 +93,23 @@ function Things({ sw, panel, picked }: BodyProps) {
   )
 }
 
+function useConnects() {
+  const { canEdit } = useSite()
+  const onPanel = useOnPanelPage()
+  const isDesktop = useMediaQuery("(min-width: 1024px)")
+  return canEdit && onPanel && isDesktop
+}
+
 function AnswerBody({ sw, panel, picked }: BodyProps) {
+  const connects = useConnects()
   return (
     <>
       {sw.type === "main" && <p>Cuts power to everything on this panel.</p>}
       <Things sw={sw} panel={panel} picked={picked} />
+      {connects && <PanelRelation sw={sw} />}
       {cutsPower(sw) && <ResetSteps sw={sw} />}
-      <Feeder sw={sw} />
-      <FedBy sw={sw} />
+      {!connects && <Feeder sw={sw} />}
+      {!connects && <FedBy sw={sw} />}
       {sw.type === "main" && <SafetyNote />}
     </>
   )

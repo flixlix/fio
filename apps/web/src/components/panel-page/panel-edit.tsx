@@ -2,58 +2,35 @@ import { RiAddLine, RiSettings3Line } from "@remixicon/react"
 import { newPanel } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
-import { useCallback, useState } from "react"
+import { useState } from "react"
 
-import { Board } from "@/components/editor/panel-editor-board"
 import { PanelSettings } from "@/components/editor/panel-editor-settings"
+import { OwnBoard } from "@/components/panel-page/own-board"
 import { PanelList } from "@/components/panel-page/panel-list"
 import { PanelSections } from "@/components/panel-page/panel-look"
 import { useEditor } from "@/lib/editor"
-import { useSelection } from "@/lib/selection"
 import { useSite } from "@/lib/site-context"
 
-function EditBoard({
-  panel,
-  selectedKey,
-}: {
-  panel: PanelIndex
-  selectedKey: string
-}) {
-  const { open, close } = useSelection()
-  const { switches } = panel
-  const [settings, setSettings] = useState(false)
-  const handleSelect = useCallback(
-    (id: string | null) => {
-      const sw = switches.find((m) => m.id === id)
-      if (sw) open(sw.key)
-      else close()
-    },
-    [switches, open, close]
-  )
+function Settings({ panel }: { panel: PanelIndex }) {
+  const [open, setOpen] = useState(false)
   return (
     <>
-      <Board
-        panel={panel.panel}
-        selectedId={switches.find((m) => m.key === selectedKey)?.id ?? null}
-        onSelect={handleSelect}
-        onEditBreaker={undefined}
-      />
       <Button
         variant="ghost"
         className="self-start"
-        aria-expanded={settings}
+        aria-expanded={open}
         onClick={() => {
-          setSettings(!settings)
+          setOpen(!open)
         }}
       >
         <RiSettings3Line data-icon="inline-start" />
         Panel settings
       </Button>
-      {settings && (
+      {open && (
         <PanelSettings
           panel={panel.panel}
           onDeleted={() => {
-            setSettings(false)
+            setOpen(false)
           }}
         />
       )}
@@ -95,7 +72,10 @@ export function PanelEdit({
           list ? (
             <PanelList panel={panel} selectedKey={selectedKey} />
           ) : (
-            <EditBoard panel={panel} selectedKey={selectedKey} />
+            <>
+              <OwnBoard panel={panel} selectedKey={selectedKey} />
+              <Settings panel={panel} />
+            </>
           )
         }
       </PanelSections>

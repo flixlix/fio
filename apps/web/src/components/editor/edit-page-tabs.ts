@@ -2,14 +2,7 @@ import { z } from "zod"
 
 import { panelSearchShape } from "@/components/editor/editor-search"
 
-const tabs = [
-  "describe",
-  "rooms",
-  "panel",
-  "breakers",
-  "network",
-  "data",
-] as const
+const tabs = ["describe", "rooms", "network", "data"] as const
 export type Tab = (typeof tabs)[number]
 
 export const tabPages: Record<Tab, { title: string; description: string }> = {
@@ -17,14 +10,6 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
     title: "Describe changes",
     description:
       "Say what changed in plain words. Check the edits before they're saved.",
-  },
-  panel: {
-    title: "Panel layout",
-    description: "Add switches and say what feeds what.",
-  },
-  breakers: {
-    title: "Breakers",
-    description: "Name each breaker and list what it feeds.",
   },
   rooms: {
     title: "Rooms and floors",
@@ -42,7 +27,10 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
 
 export const editSearchSchema = z.object({
   tab: z
-    .preprocess((tab) => (tab === "rcd" ? "panel" : tab), z.enum(tabs))
+    .preprocess(
+      (tab) => (tab === "rcd" || tab === "breakers" ? "panel" : tab),
+      z.enum([...tabs, "panel"])
+    )
     .exactOptional(),
   ...panelSearchShape,
 })

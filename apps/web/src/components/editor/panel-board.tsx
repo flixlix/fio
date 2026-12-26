@@ -7,8 +7,8 @@ import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { typeName } from "@/lib/switch-names"
-import { FreeSpace, RowRange } from "./panel-row-extras"
-import type { RowLayout } from "./panel-row-extras"
+import { RestOfRow, RowRange } from "./panel-row-extras"
+import type { RenderFree, RowLayout } from "./panel-row-extras"
 
 type TileKeyDown = (
   event: React.KeyboardEvent<HTMLButtonElement>,
@@ -23,7 +23,7 @@ export type PanelBoardProps = {
   renderTileBadge?: (sw: Switch) => React.ReactNode
   dimmed?: (sw: Switch) => boolean
   related?: (sw: Switch) => boolean
-  renderRowFooter?: (row: number) => React.ReactNode
+  renderFree?: RenderFree
   rowClassName?: (row: number) => string
   tileTransitions?: boolean
   quietCodes?: boolean
@@ -39,7 +39,7 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
   const free = panel.slotsPerRow - row.usedSlots
   return (
     <div
-      data-panel-row
+      data-panel-row={row.row}
       className={cn("flex flex-col gap-2", props.rowClassName?.(row.row))}
     >
       <div className="flex items-stretch gap-2">
@@ -80,13 +80,7 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
               />
             </li>
           ))}
-          {row.switches.length === 0 ? (
-            <li className="col-span-full flex items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
-              Empty row
-            </li>
-          ) : (
-            <FreeSpace free={free} />
-          )}
+          <RestOfRow row={row} free={free} renderFree={props.renderFree} />
         </ul>
         {props.quietCodes === true && row.switches.length > 0 && (
           <RowRange row={row} />
@@ -96,9 +90,6 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
         <Badge variant="destructive" className="ms-6">
           Row {row.row} is too wide
         </Badge>
-      )}
-      {hasContent(props.renderRowFooter?.(row.row)) && (
-        <div className="ps-6">{props.renderRowFooter?.(row.row)}</div>
       )}
     </div>
   )

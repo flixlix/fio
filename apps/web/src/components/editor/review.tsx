@@ -19,32 +19,20 @@ import { UnmappedCard } from "./unmapped-card"
 import { hasText } from "@/lib/search-params"
 
 export type IssueTarget =
-  | { step: "breakers"; panelId?: string; switchId?: string }
-  | { step: "panel"; panelId?: string }
+  | { step: "panel"; panelId?: string; switchId?: string }
   | { step: "network"; cabinetId?: string }
 
 const VISIBLE_ISSUES = 30
 
-const breakerCodes = new Set<Issue["code"]>([
-  "empty-breaker",
-  "unlabelled-breaker",
-  "missing-room",
-])
-
 function targetOf(issue: Issue): IssueTarget {
-  const panel =
-    typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
   if (hasText(issue.cabinetId)) {
     return { step: "network", cabinetId: issue.cabinetId ?? "" }
   }
-  if (breakerCodes.has(issue.code)) {
-    return {
-      step: "breakers",
-      ...panel,
-      ...(typeof issue.switchId === "string" && { switchId: issue.switchId }),
-    }
+  return {
+    step: "panel",
+    ...(typeof issue.panelId === "string" && { panelId: issue.panelId }),
+    ...(typeof issue.switchId === "string" && { switchId: issue.switchId }),
   }
-  return { step: "panel", ...panel }
 }
 
 function IssueRow({

@@ -15,10 +15,14 @@ const CELL = cn(
 
 const SLOT_MIN = "3.75rem"
 
-function highlightSets(panel: PanelIndex, selectedKey: string, peeked: string) {
+function highlightSets(
+  panel: PanelIndex,
+  selectedKey: string,
+  peekedId: string
+) {
   const key = selectedKey.toUpperCase()
   const selected = panel.switches.find((m) => m.key === key)
-  const pointed = panel.switches.find((m) => m.key === peeked)
+  const pointed = panel.switches.find((m) => m.id === peekedId)
   const related = new Set<string>()
   const source = selected ?? pointed
   if (source) {
@@ -36,8 +40,8 @@ export function PanelView({
   selectedKey?: string
   className?: string
 }) {
-  const { peeked } = usePanelPeek()
-  const { selected, related } = highlightSets(panel, selectedKey, peeked)
+  const { peekedId } = usePanelPeek()
+  const { selected, related } = highlightSets(panel, selectedKey, peekedId)
   const gridStyle = useMemo(
     () => ({ gridTemplateColumns: `repeat(${panel.cols}, minmax(0, 1fr))` }),
     [panel.cols]
@@ -145,7 +149,7 @@ function SwitchCell({
       data-switch=""
       onKeyDown={moveFocus}
       onPointerEnter={() => {
-        peek(m.key)
+        peek(m.id)
       }}
       data-row={m.row}
       data-col={m.slot}

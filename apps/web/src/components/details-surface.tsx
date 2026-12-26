@@ -6,13 +6,14 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@workspace/ui/components/drawer"
-import { resolveItem } from "@workspace/core"
 import type { SiteItem } from "@workspace/core"
 import { useEffect, useEffectEvent, useState } from "react"
 import type { ElementType } from "react"
 
 import { ItemDetails } from "@/components/item-details"
+import { PhonePickBar } from "@/components/panel-page/panel-relation"
 import { SwitchForm } from "@/components/panel-page/switch-form"
+import { useMaybePanelFeeds } from "@/lib/panel-feeds"
 import { useOnPanelPage, usePanelMode } from "@/lib/panel-page"
 import { usePanelPeek } from "@/lib/panel-peek"
 import { useSelection } from "@/lib/selection"
@@ -29,11 +30,13 @@ function Details({
 }) {
   const { editing } = usePanelMode()
   if (editing && item.type === "sw") {
-    return (
-      <SwitchForm key={item.sw.id} sw={item.sw} title={title} relation={null} />
-    )
+    return <SwitchForm key={item.sw.id} sw={item.sw} title={title} />
   }
   return <ItemDetails item={item} things={things} title={title} />
+}
+
+function usePicking() {
+  return (useMaybePanelFeeds()?.feeding.mode ?? null) !== null
 }
 
 function useFollowRenamed(item: SiteItem | null) {
@@ -52,6 +55,7 @@ function useFollowRenamed(item: SiteItem | null) {
 
 export function DetailsDrawer() {
   const { item, things, close } = useSelection()
+  const picking = usePicking()
   useFollowRenamed(item)
   const [shown, setShown] = useState({ item, things })
   if (item && (item !== shown.item || things !== shown.things)) {
@@ -59,42 +63,49 @@ export function DetailsDrawer() {
   }
 
   return (
-    <Drawer
-      open={Boolean(item)}
-      onOpenChange={(open) => {
-        if (!open) close()
-      }}
-      showSwipeHandle
-    >
-      <DrawerContent
-        initialFocus="content"
-        className="pb-[env(safe-area-inset-bottom)]"
+    <>
+      <Drawer
+        open={Boolean(item) && !picking}
+        onOpenChange={(open) => {
+          if (!open && !picking) close()
+        }}
+        showSwipeHandle
       >
-        <DrawerDescription className="sr-only">
-          Details for the selected switch or port
-        </DrawerDescription>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-6">
-          {shown.item && (
-            <Details
-              item={shown.item}
-              things={shown.things}
-              title={DrawerTitle}
-            />
-          )}
-        </div>
-      </DrawerContent>
-    </Drawer>
+        <DrawerContent
+          initialFocus="content"
+          className="pb-[env(safe-area-inset-bottom)]"
+        >
+          <DrawerDescription className="sr-only">
+            Details for the selected switch or port
+          </DrawerDescription>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-6">
+            {shown.item && (
+              <Details
+                item={shown.item}
+                things={shown.things}
+                title={DrawerTitle}
+              />
+            )}
+          </div>
+        </DrawerContent>
+      </Drawer>
+      {picking && item?.type === "sw" && <PhonePickBar sw={item.sw} />}
+    </>
   )
 }
 
 function usePaneItem() {
   const { index } = useSite()
   const { item, things } = useSelection()
-  const { peeked } = usePanelPeek()
+  const { peekedId } = usePanelPeek()
   const { editing } = usePanelMode()
   const onPanel = useOnPanelPage()
-  const peek = onPanel && !editing ? resolveItem(index, peeked) : null
-  return { item: item ?? peek, things, pinned: item !== null, onPanel }
+  const peek =
+    onPanel && !editing ? index.switches.find((sw) => sw.id === peekedId) : null
+  const pointed = peek
+    ? ({ type: "sw", key: peek.key, sw: peek } as const)
+    : null
+  return { item: item ?? pointed, things, pinned: item !== null, onPanel }
 }
 
 function PaneHint() {
@@ -108,12 +119,10 @@ function PaneHint() {
   )
 }
 
-export function DetailsPane() {
-  const { item: selected, close } = useSelection()
-  const { item, things, pinned, onPanel } = usePaneItem()
-  useFollowRenamed(selected)
+function useCloseOnEscape(enabled: boolean, close: () => void) {
   const onEscape = useEffectEvent((event: KeyboardEvent) => {
-    if (!pinned || event.key !== "Escape" || event.defaultPrevented) return
+    if (event.key !== "Escape" || event.defaultPrevented) return
+    if (!enabled) return
     const { target } = event
     if (target instanceof Element && target.closest("dialog, [popover]")) return
     close()
@@ -128,15 +137,26 @@ export function DetailsPane() {
       globalThis.removeEventListener("keydown", listener)
     }
   }, [])
+}
+
+export function DetailsPane() {
+  const { item: selected, open, close } = useSelection()
+  const picking = usePicking()
+  const { item, things, pinned, onPanel } = usePaneItem()
+  useFollowRenamed(selected)
+  useCloseOnEscape(pinned && !picking, close)
 
   if (!item && !onPanel) return null
   return (
     <aside
       key={item?.key ?? ""}
       aria-label="Details"
+      onPointerDownCapture={() => {
+        if (item && !pinned) open(item.key)
+      }}
       className="sticky top-16 hidden h-[calc(100svh-4rem)] w-80 shrink-0 overflow-y-auto border-l bg-background lg:block xl:w-96"
     >
-      <div className="relative p-6">
+      <div className="relative p-6 pb-32">
         {pinned && (
           <Button
             variant="ghost"

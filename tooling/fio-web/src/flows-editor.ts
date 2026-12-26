@@ -61,30 +61,34 @@ export const editorFlows: readonly Flow[] = [
     },
   },
   {
-    name: "edit-breaker",
-    summary: "Open the editor, go to Breakers and relabel a breaker",
+    name: "edit-panel",
+    summary: "Edit the panel: rename F11, pick what FI1 feeds",
     variants: "all",
     run: async ({ page, visit, capture }) => {
-      await visit(`/edit/${site}`)
-      await capture("edit")
-      await openSection(page, "Breakers")
-      await capture("edit-breakers")
-      const label = page.getByRole("textbox", { name: "Label" })
-      await label.fill("Garden office")
-      await label.blur()
-      await page.getByRole("status").filter({ hasText: "Saved" }).waitFor()
-      await capture("edit-relabelled")
+      await visit(`/s/${site}/panel`)
+      await page.getByRole("button", { name: "Edit panel" }).click()
+      await page.getByRole("button", { name: "Add another panel" }).waitFor()
+      await capture("edit-panel")
+      await page.getByRole("button", { name: /^F11,/u }).click()
+      const name = page.getByRole("textbox", { name: "Name", exact: true })
+      await name.fill("Garden office")
+      await name.blur()
+      await capture("edit-panel-renamed")
+      await page.goto(`${new URL(page.url()).origin}/s/${site}/panel?edit=true`)
+      await page.getByRole("button", { name: /^FI1,/u }).click()
+      await page.getByRole("button", { name: "+ Add", exact: true }).click()
+      await capture("edit-panel-feeds")
     },
   },
   {
-    name: "edit-feeds",
-    summary: "See which switches go off with FI1",
-    variants: "all",
+    name: "panel-list",
+    summary: "Read the panel as a list of what goes off with what",
+    variants: "desktop",
     run: async ({ page, visit, capture }) => {
-      await visit(`/edit/${site}?tab=rcd`)
-      await capture("edit-feeds")
-      await page.getByRole("button", { name: /^FI1,/u }).click()
-      await capture("edit-feeds-picked")
+      await visit(`/s/${site}/panel`)
+      await page.getByRole("button", { name: "List", exact: true }).click()
+      await page.getByText("Goes off with FI1").waitFor()
+      await capture("panel-list")
     },
   },
   {

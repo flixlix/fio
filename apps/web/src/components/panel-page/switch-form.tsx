@@ -17,6 +17,8 @@ import {
 } from "@/components/editor/panel-editor-inspector-fields"
 import { WidthAndPosition } from "@/components/editor/panel-editor-position"
 import { CodeField } from "@/components/panel-page/code-field"
+import { PanelRelation } from "@/components/panel-page/panel-relation"
+import { useOpenSwitch } from "@/components/panel-page/use-open-switch"
 import { ThingsEditor } from "@/components/switch-edit/switch-editor"
 import { useEditor } from "@/lib/editor"
 import { useSelection } from "@/lib/selection"
@@ -134,14 +136,16 @@ function SizeAndPlace({ panel, sw }: FormProps) {
 function SwitchActions({ panel, sw }: FormProps) {
   const { run } = useEditor()
   const { close } = useSelection()
+  const openSwitch = useOpenSwitch()
   return (
     <div className="flex flex-wrap gap-2">
       <Button
         variant="outline"
         onClick={() => {
-          run(duplicateSwitchOp(panel.panel, sw.id), {
-            undoLabel: `Added a copy of ${sw.code}`,
-          })
+          const op = duplicateSwitchOp(panel.panel, sw.id)
+          if (op?.type === "switch.add" && run(op)) {
+            openSwitch(op.switches[0]?.id ?? sw.id)
+          }
         }}
       >
         Duplicate
@@ -164,11 +168,9 @@ function SwitchActions({ panel, sw }: FormProps) {
 export function SwitchForm({
   sw,
   title: Title,
-  relation,
 }: {
   sw: PanelSwitch
   title: ElementType
-  relation: ReactNode
 }) {
   const { index } = useSite()
   const update = useSwitchUpdate(sw)
@@ -184,7 +186,7 @@ export function SwitchForm({
       </div>
       <NameField sw={sw} />
       <TurnsOff panel={panel} sw={sw} />
-      {relation}
+      <PanelRelation sw={sw} />
       <RatingField sw={sw} update={update} />
       <SizeAndPlace panel={panel} sw={sw} />
       <SwitchActions panel={panel} sw={sw} />

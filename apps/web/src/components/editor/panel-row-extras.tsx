@@ -1,9 +1,11 @@
 import type { layoutPanel } from "@workspace/core"
+import type { ReactNode } from "react"
 import { cssVars } from "@workspace/ui/lib/css-vars"
 
+export type RenderFree = (row: number, free: number) => ReactNode
 export type RowLayout = ReturnType<typeof layoutPanel>[number]
 
-export function FreeSpace({ free }: { free: number }) {
+function FreeSpace({ free }: { free: number }) {
   if (free <= 0) return null
   return (
     <li
@@ -26,5 +28,32 @@ export function RowRange({ row }: { row: RowLayout }) {
     >
       {first === last ? first : `${first}–${last}`}
     </span>
+  )
+}
+
+export function RestOfRow({
+  row,
+  free,
+  renderFree,
+}: {
+  row: RowLayout
+  free: number
+  renderFree: RenderFree | undefined
+}) {
+  if (free > 0 && renderFree) {
+    return (
+      <li
+        className="col-span-(--free) col-end-[-1] flex"
+        style={cssVars({ "--free": free })}
+      >
+        {renderFree(row.row, free)}
+      </li>
+    )
+  }
+  if (row.switches.length > 0) return <FreeSpace free={free} />
+  return (
+    <li className="col-span-full flex items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
+      Empty row
+    </li>
   )
 }

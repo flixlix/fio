@@ -1,7 +1,6 @@
 import * as React from "react"
-import { addSwitchesOp, duplicateSwitchOp, expandCodes } from "@workspace/core"
+import { duplicateSwitchOp } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
-import { toast } from "@workspace/ui/components/toast"
 
 import { useEditor } from "@/lib/editor"
 import { isMod } from "@/lib/hooks"
@@ -23,20 +22,6 @@ type KeyContext = {
   onSelect: (id: string | null) => void
   rowSwitches: Switch[]
   index: number
-}
-
-export function usePanel(panelId: string | undefined) {
-  const { site } = useEditor()
-  return site.panels.find((p) => p.id === panelId) ?? site.panels[0] ?? null
-}
-
-function readCodes(text: string): string[] | null {
-  try {
-    return expandCodes(text)
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : "Couldn't read that")
-    return null
-  }
 }
 
 const arrowSteps = new Map([
@@ -136,7 +121,8 @@ const keyHandlers = [
 
 export function useSwitchKeys(
   panel: Panel | null,
-  onSelect: (id: string | null) => void
+  onSelect: (id: string | null) => void,
+  editing: boolean
 ) {
   const { run } = useEditor()
   return React.useCallback(
@@ -145,27 +131,9 @@ export function useSwitchKeys(
       const rowSwitches = panel.switches.filter((x) => x.row === sw.row)
       const index = rowSwitches.findIndex((x) => x.id === sw.id)
       const ctx = { event, sw, panel, run, onSelect, rowSwitches, index }
-      keyHandlers.some((handler) => handler(ctx))
+      const handlers = editing ? keyHandlers : [moveFocus]
+      handlers.some((handler) => handler(ctx))
     },
-    [panel, run, onSelect]
+    [panel, run, onSelect, editing]
   )
-}
-
-export function addCodesToRow(
-  { panel, run, row }: { panel: Panel; run: Run; row: number },
-  text: string
-) {
-  const codes = readCodes(text)
-  if (codes === null) return false
-  const { op, skipped, added } = addSwitchesOp(panel, codes, { row })
-  if (skipped.length > 0) {
-    toast.warning(`Already on the panel: ${skipped.join(", ")}`)
-  }
-  if (!op) return skipped.length > 0
-  run(op)
-  const [first] = added
-  const what =
-    added.length === 1 && first ? first.code : `${added.length} switches`
-  toast(`Added ${what}`)
-  return true
 }

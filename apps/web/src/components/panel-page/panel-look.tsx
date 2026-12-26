@@ -2,6 +2,7 @@ import type { PanelIndex } from "@workspace/core"
 import { useEffect, useRef } from "react"
 import type { ReactNode } from "react"
 
+import { OwnBoard } from "@/components/panel-page/own-board"
 import { PanelList } from "@/components/panel-page/panel-list"
 import { PanelView } from "@/components/panel-view"
 import { useSite } from "@/lib/site-context"
@@ -32,11 +33,14 @@ export function PanelLook({
   list: boolean
   selectedKey: string
 }) {
-  const { index } = useSite()
+  const { index, canEdit } = useSite()
+  const Drawing = canEdit ? OwnBoard : PanelView
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (selectedKey === "") return
-    const el = ref.current?.querySelector<HTMLElement>("[aria-current=true]")
+    const el = ref.current?.querySelector<HTMLElement>(
+      "[aria-current=true], [data-selected=true]"
+    )
     el?.scrollIntoView({ block: "nearest", inline: "center" })
   }, [selectedKey])
   return (
@@ -46,7 +50,7 @@ export function PanelLook({
           list ? (
             <PanelList panel={panel} selectedKey={selectedKey} />
           ) : (
-            <PanelView panel={panel} selectedKey={selectedKey} />
+            <Drawing panel={panel} selectedKey={selectedKey} />
           )
         }
       </PanelSections>

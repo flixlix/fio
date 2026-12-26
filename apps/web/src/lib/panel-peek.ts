@@ -1,6 +1,6 @@
 import { createContext, use } from "react"
 
-type PanelPeek = { peeked: string; peek: (key: string) => void }
+type PanelPeek = { peekedId: string; peek: (switchId: string) => void }
 
 export const PanelPeekContext = createContext<PanelPeek | null>(null)
 

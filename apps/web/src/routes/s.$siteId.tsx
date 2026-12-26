@@ -1,7 +1,7 @@
 import { buildSiteIndex } from "@workspace/core"
 import type { Site } from "@workspace/core"
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router"
-import { useCallback, useMemo, useState } from "react"
+import { Fragment, useCallback, useMemo, useState } from "react"
 
 import { SidebarInset } from "@workspace/ui/components/sidebar"
 import { Toaster } from "@workspace/ui/components/toast"
@@ -15,6 +15,7 @@ import { readSite } from "@/data/reader"
 import { useEditor } from "@/lib/editor"
 import { EditorProvider } from "@/lib/editor-provider"
 import { useMediaQuery } from "@/lib/hooks"
+import { PanelFeedsProvider } from "@/components/panel-page/panel-feeds-provider"
 import { PanelPeekProvider } from "@/components/panel-page/panel-peek-provider"
 import { isShareToken, readSharedSite } from "@/lib/share-links"
 import { SiteContext } from "@/lib/site-context"
@@ -118,32 +119,35 @@ function SiteShell({
     [siteId, index, canEdit, openPalette]
   )
   usePaletteShortcuts(setPaletteOpen)
+  const Feeds = canEdit ? PanelFeedsProvider : Fragment
 
   return (
     <SiteContext value={value}>
-      <RoomySidebar>
-        <SiteSidebar
-          siteId={siteId}
-          siteName={site.name}
-          editable={canEdit}
-          editTab={null}
-        />
-        <SidebarInset>
-          <MobileHeader />
-          <DesktopHeader />
-          <PanelPeekProvider>
-            <div className="lg:flex">
-              <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
-                <Outlet />
-              </main>
-              {isDesktop && <DetailsPane />}
-            </div>
-          </PanelPeekProvider>
-        </SidebarInset>
-      </RoomySidebar>
-      <BottomTabs />
-      {!isDesktop && <DetailsDrawer />}
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <PanelPeekProvider>
+        <Feeds>
+          <RoomySidebar>
+            <SiteSidebar
+              siteId={siteId}
+              siteName={site.name}
+              editable={canEdit}
+              editTab={null}
+            />
+            <SidebarInset>
+              <MobileHeader />
+              <DesktopHeader />
+              <div className="lg:flex">
+                <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
+                  <Outlet />
+                </main>
+                {isDesktop && <DetailsPane />}
+              </div>
+            </SidebarInset>
+          </RoomySidebar>
+          <BottomTabs />
+          {!isDesktop && <DetailsDrawer />}
+          <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+        </Feeds>
+      </PanelPeekProvider>{" "}
     </SiteContext>
   )
 }

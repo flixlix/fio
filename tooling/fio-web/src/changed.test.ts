@@ -6,7 +6,7 @@ import { flows } from "./flows"
 describe("changed files to flows", () => {
   it("maps viewer routes to viewer flows", () => {
     expect(
-      mapChanges(["apps/web/src/routes/s.$siteId.panel.tsx"]).flows
+      mapChanges(["apps/web/src/routes/s.$siteId.r.$roomId.tsx"]).flows
     ).toStrictEqual(["viewer", "find-breaker", "crawl"])
   })
 
@@ -17,7 +17,7 @@ describe("changed files to flows", () => {
     ])
     expect(map.flows).toStrictEqual([
       "setup",
-      "edit-breaker",
+      "edit-panel",
       "edit-rooms",
       "labels",
     ])
