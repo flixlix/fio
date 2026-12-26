@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
-import { RiBookOpenLine } from "@remixicon/react"
+import { RiBookOpenLine, RiSettings3Line } from "@remixicon/react"
 import { Sidebar, SidebarRail } from "@workspace/ui/components/sidebar"
 import {
   SidebarContent,
@@ -11,12 +11,18 @@ import {
 } from "@workspace/ui/components/sidebar-menu"
 
 import type { Tab } from "@/components/editor/edit-page-tabs"
-import { EditItem, NavItem, ViewItem } from "@/components/site-sidebar/links"
+import {
+  ActionItem,
+  EditItem,
+  NavItem,
+  ViewItem,
+} from "@/components/site-sidebar/links"
 import type { LinkProps } from "@/components/site-sidebar/links"
+import { SettingsDialog } from "@/components/editor/settings-dialog"
 import { SiteHeading } from "@/components/site-sidebar/site-heading"
 import { SITE_TABS } from "@/components/site-tabs"
 
-const editTabs: Tab[] = ["missing", "network", "rooms", "data"]
+const editTabs: Tab[] = ["missing", "network", "data"]
 
 function SetupItem({ params }: { params: { siteId: string } }) {
   const render = React.useCallback(
@@ -40,42 +46,55 @@ export function SiteSidebar({
   editTab: Tab | null
 }) {
   const params = React.useMemo(() => ({ siteId }), [siteId])
+  const [settingsOpen, setSettingsOpen] = React.useState(false)
   return (
-    <Sidebar label="Home sections" collapsible="icon">
-      <SiteHeading siteId={siteId} siteName={siteName} />
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Look up</SidebarGroupLabel>
-          <SidebarMenu>
-            {SITE_TABS.map((tab) => (
-              <ViewItem key={tab.to} params={params} tab={tab} />
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        {editable && (
+    <>
+      <Sidebar label="Home sections" collapsible="icon">
+        <SiteHeading siteId={siteId} siteName={siteName} />
+        <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Edit</SidebarGroupLabel>
+            <SidebarGroupLabel>Look up</SidebarGroupLabel>
             <SidebarMenu>
-              {editTabs.map((tab) => (
-                <EditItem
-                  key={tab}
-                  params={params}
-                  tab={tab}
-                  current={editTab}
-                />
+              {SITE_TABS.map((tab) => (
+                <ViewItem key={tab.to} params={params} tab={tab} />
               ))}
             </SidebarMenu>
           </SidebarGroup>
+          {editable && (
+            <SidebarGroup>
+              <SidebarGroupLabel>Edit</SidebarGroupLabel>
+              <SidebarMenu>
+                {editTabs.map((tab) => (
+                  <EditItem
+                    key={tab}
+                    params={params}
+                    tab={tab}
+                    current={editTab}
+                  />
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+        </SidebarContent>
+        {editable && (
+          <SidebarFooter>
+            <SidebarMenu>
+              <SetupItem params={params} />
+              <ActionItem
+                label="Settings"
+                icon={RiSettings3Line}
+                onAction={() => {
+                  setSettingsOpen(true)
+                }}
+              />
+            </SidebarMenu>
+          </SidebarFooter>
         )}
-      </SidebarContent>
+        <SidebarRail />
+      </Sidebar>
       {editable && (
-        <SidebarFooter>
-          <SidebarMenu>
-            <SetupItem params={params} />
-          </SidebarMenu>
-        </SidebarFooter>
+        <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       )}
-      <SidebarRail />
-    </Sidebar>
+    </>
   )
 }

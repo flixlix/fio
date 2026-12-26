@@ -14,9 +14,11 @@ import { useEditor } from "@/lib/editor"
 import { hasText, lenientSearch, patchSearch } from "@/lib/search-params"
 import type { SearchPatch } from "@/lib/search-params"
 
+const validSearch = lenientSearch(editSearchSchema)
+
 export const Route = createFileRoute("/edit/$siteId")({
   ssr: false,
-  validateSearch: lenientSearch(editSearchSchema),
+  validateSearch: validSearch,
   head: () => ({ meta: [{ title: "Edit · fio" }] }),
   component: EditRoute,
 })
@@ -36,7 +38,7 @@ function OnPanelPage({ siteId, panelId }: { siteId: string; panelId: string }) {
 
 function EditRoute() {
   const { siteId } = Route.useParams()
-  const { tab = "missing", panel = "" } = Route.useSearch()
+  const { tab = "missing", panel = "" } = validSearch(Route.useSearch())
   if (tab === "panel") return <OnPanelPage siteId={siteId} panelId={panel} />
   return (
     <SiteLoader siteId={siteId}>
@@ -82,7 +84,7 @@ function useEditNavigation() {
 }
 
 function Editor({ siteId, tab }: { siteId: string; tab: Tab }) {
-  const search = Route.useSearch()
+  const search = validSearch(Route.useSearch())
   const { setSearch, fix } = useEditNavigation()
 
   return (

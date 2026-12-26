@@ -2,17 +2,13 @@ import { z } from "zod"
 
 import { panelSearchShape } from "@/components/editor/editor-search"
 
-const tabs = ["missing", "rooms", "network", "data"] as const
+const tabs = ["missing", "network", "data"] as const
 export type Tab = (typeof tabs)[number]
 
 export const tabPages: Record<Tab, { title: string; description: string }> = {
   missing: {
     title: "What's missing",
     description: "Breakers and ports that aren't fully written down yet.",
-  },
-  rooms: {
-    title: "Rooms and floors",
-    description: "The places your breakers and ports reach.",
   },
   network: {
     title: "Network ports",

@@ -1,10 +1,11 @@
 import * as React from "react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import type { Panel, Switch } from "@workspace/core"
-import { buttonVariants } from "@workspace/ui/components/button"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Toaster } from "@workspace/ui/components/toast"
 
 import { PanelBoard } from "@/components/editor/panel-board"
+import { SettingsDialog } from "@/components/editor/settings-dialog"
 import { LabelsCard, StartCard } from "@/components/setup/ready-cards"
 import { TypeBadge } from "@/components/setup/setup-board"
 import { SetupHeader } from "@/components/setup/setup-header"
@@ -17,7 +18,6 @@ const linkClass = buttonVariants({ variant: "outline", className: "bg-card" })
 const phoneDelay = 3
 const lastDelay = 5
 
-const roomsTab = { tab: "rooms" } as const
 const editPanel = { edit: true } as const
 const networkTab = { tab: "network" } as const
 
@@ -29,16 +29,19 @@ function summary(panels: Panel[]) {
 }
 
 function NextLinks({ params }: { params: { siteId: string } }) {
+  const [settingsOpen, setSettingsOpen] = React.useState(false)
   return (
     <nav aria-label="More to set up" className="flex flex-wrap gap-2">
-      <Link
-        to="/edit/$siteId"
-        params={params}
-        search={roomsTab}
-        className={linkClass}
+      <Button
+        variant="outline"
+        className="bg-card"
+        onClick={() => {
+          setSettingsOpen(true)
+        }}
       >
         Add rooms
-      </Link>
+      </Button>
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       <Link
         to="/s/$siteId/panel"
         params={params}

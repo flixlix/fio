@@ -49,6 +49,32 @@ export function NavItem({
   )
 }
 
+export function ActionItem({
+  label,
+  icon: Icon,
+  onAction,
+}: {
+  label: string
+  icon: RemixiconComponentType
+  onAction: () => void
+}) {
+  const close = useCloseOnPhone()
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        tooltip={label}
+        onClick={() => {
+          close()
+          onAction()
+        }}
+      >
+        <Icon aria-hidden />
+        <span>{label}</span>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  )
+}
+
 export function ViewItem({
   params,
   tab,
