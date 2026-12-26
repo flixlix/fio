@@ -9,6 +9,8 @@ struct ReadSwitchCard: View {
     let onAdd: (Bool) -> Void
     let onRemove: () -> Void
 
+    @FocusState private var isTyping: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
@@ -36,10 +38,10 @@ struct ReadSwitchCard: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("Label on the panel").font(.fio(.footnote)).foregroundStyle(.secondary)
-                TextField(
-                    "None", text: Binding(get: { sw.label }, set: { onChange(SwitchPatch(label: $0)) }), axis: .vertical
-                )
-                .textInputAutocapitalization(.sentences)
+                TextField("None", text: Binding(get: { sw.label }, set: { rename($0) }), axis: .vertical)
+                    .textInputAutocapitalization(.sentences)
+                    .submitLabel(.done)
+                    .focused($isTyping)
             }
             Divider()
             Stepper(
@@ -59,6 +61,12 @@ struct ReadSwitchCard: View {
         .background(
             Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
+    }
+
+    private func rename(_ text: String) {
+        if text.contains(where: \.isNewline) { isTyping = false }
+        let label = text.split(whereSeparator: \.isNewline).joined(separator: " ")
+        if label != sw.label { onChange(SwitchPatch(label: label)) }
     }
 
     private var hasRoom: Bool {
