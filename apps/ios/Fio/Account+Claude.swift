@@ -1,4 +1,5 @@
 import FioKit
+import Foundation
 
 extension Account {
     func read(_ photos: [PanelPhoto]) async throws -> PanelReading {
