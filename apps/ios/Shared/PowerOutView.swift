@@ -7,7 +7,6 @@ struct PowerOutView: View {
             let big = index.switches.filter(index.cutsPower)
             List {
                 Section {
-                    SmellNote()
                     ElectricianRow(phone: index.site.electricianPhone ?? "")
                 }
                 if !big.isEmpty {
@@ -20,15 +19,10 @@ struct PowerOutView: View {
                     } header: {
                         Text("Is one of these down?")
                     } footer: {
-                        Text(
-                            big.contains { $0.type == .rcd }
-                                ? "The RCD is the one with the test button. Tap it for the steps."
-                                : "Tap it for the steps.")
+                        if big.contains(where: { $0.type == .rcd }) {
+                            Text("The RCD is the one with the test button.")
+                        }
                     }
-                }
-                Section("Is a narrow one down?") {
-                    Text("Unplug what you used last, then push it all the way up.")
-                    Text("If it drops again, leave it off and call an electrician.")
                 }
                 Section("Are they all up?") {
                     Text("Look outside. If the street is dark too, wait or call your power company.")
@@ -71,12 +65,6 @@ struct ElectricianRow: View {
                 Button("OK", role: .cancel) {}
             }
         }
-    }
-}
-
-struct SmellNote: View {
-    var body: some View {
-        Label("Burning smell or smoke? Leave it off and call an electrician.", systemImage: "flame")
     }
 }
 

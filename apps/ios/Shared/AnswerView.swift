@@ -62,10 +62,6 @@ struct AnswerView: View {
             }
             .id(sw.id)
         }
-        if index.cutsPower(sw) {
-            ResetSteps(sw: sw, fed: index.switches(fedBy: sw))
-            SmellNote()
-        }
         FeedSections(sw: sw, panelID: panel.id, index: index)
         if sw.type == .main { SafetyNote() }
     }
