@@ -68,9 +68,7 @@ export const accountFlows: readonly Flow[] = [
       await page.getByRole("searchbox").waitFor()
       await capture("synced-site")
       await visit(`/edit/${site}`)
-      await page
-        .getByRole("heading", { level: 1, name: "What's missing" })
-        .waitFor()
+      await page.getByRole("button", { name: "Add another panel" }).waitFor()
       await capture("synced-edit")
       await visit(example)
       await capture("synced-example")

@@ -99,7 +99,7 @@ export const editorFlows: readonly Flow[] = [
       "Settings: add a room named like one on another floor, and one already on this floor",
     variants: "all",
     run: async ({ page, visit, capture }) => {
-      await visit(`/edit/${site}`)
+      await visit(`/s/${site}/panel`)
       await openSettings(page)
       await capture("settings")
       const add = page.getByRole("textbox", {
