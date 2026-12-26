@@ -1,3 +1,4 @@
+import { fromHomePath } from "@workspace/core"
 import type { Flow, FlowContext } from "./types"
 import { example, viewer } from "./flow-paths"
 import { inSequence } from "./util"
@@ -27,7 +28,9 @@ async function crawl(
   const [next, ...rest] = queue
   if (typeof next !== "string" || seen.size > crawlLimit) return
   await context.visit(next)
-  await context.capture(`crawl${next.replaceAll(/[^\w]+/gu, "-")}`)
+  await context.capture(
+    `crawl${fromHomePath(next).replaceAll(/[^\w]+/gu, "-")}`
+  )
   const found = await context.page.evaluate(localPaths)
   const fresh = [...new Set(found)].filter((p) => !seen.has(p))
   for (const p of fresh) seen.add(p)

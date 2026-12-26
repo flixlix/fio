@@ -4,7 +4,10 @@ public struct DeepLink: Hashable, Sendable {
     public static let scheme = "fio"
     public static let universalHost = "app.fio.how"
     public static let universalHosts: Set<String> = [universalHost, "fio.how", "www.fio.how"]
-    static let sitePathPrefixes: Set<String> = ["s", "site"]
+    static let homePrefix = "home"
+    static let sitePathPrefixes: Set<String> = [homePrefix, "s", "site"]
+    static let storedIDPrefix = "site_"
+    static let shareTokenLength = 22
 
     public var site: SiteID
     public var key: String?
@@ -34,19 +37,31 @@ public struct DeepLink: Hashable, Sendable {
         }
 
         guard segments.count >= 2, sitePathPrefixes.contains(segments[0].lowercased()) else { return nil }
-        let site = segments[1].removingPercentEncoding ?? segments[1]
-        guard !site.isEmpty else { return nil }
+        let name = segments[1].removingPercentEncoding ?? segments[1]
+        guard !name.isEmpty else { return nil }
+        let site = segments[0].lowercased() == homePrefix ? siteID(named: name) : name
 
         var key = segments.dropFirst(2).last
         if let fragment = components.fragment, !fragment.isEmpty { key = fragment }
         return DeepLink(site: site, key: key)
     }
 
+    static func siteID(named name: String) -> SiteID {
+        let isWhole = name.count == shareTokenLength || name.hasPrefix(storedIDPrefix)
+        return isWhole ? name : storedIDPrefix + name
+    }
+
+    private var webPath: String {
+        guard site.hasPrefix(DeepLink.storedIDPrefix) else { return "/s/" + site }
+        let name = String(site.dropFirst(DeepLink.storedIDPrefix.count))
+        return DeepLink.siteID(named: name) == site ? "/home/" + name : "/s/" + site
+    }
+
     public var universalURL: URL {
         var components = URLComponents()
         components.scheme = "https"
         components.host = DeepLink.universalHost
-        components.path = "/s/" + site + (key.map { "/" + $0 } ?? "")
+        components.path = webPath + (key.map { "/b/" + $0 } ?? "")
         return components.url!
     }
 

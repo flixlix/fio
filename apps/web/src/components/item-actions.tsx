@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { useMemo, useState } from "react"
 
+import { toHomePath } from "@workspace/core"
 import type { PanelSwitch } from "@workspace/core"
 import { useOnDrawingPage } from "@/lib/drawing-page"
 import { track } from "@/lib/analytics"
@@ -21,7 +22,7 @@ function CopyLink({ itemKey }: { itemKey: string }) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
-    const url = `${globalThis.location.origin}/s/${siteId}/b/${encodeURIComponent(itemKey)}`
+    const url = `${globalThis.location.origin}${toHomePath(`/s/${siteId}`)}/b/${encodeURIComponent(itemKey)}`
     try {
       await globalThis.navigator.clipboard.writeText(url)
       track("Item link copied", { item: "breaker" })

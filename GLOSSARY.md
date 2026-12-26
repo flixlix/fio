@@ -5,7 +5,7 @@ fio maps a home's electrical panel, so anyone can find which switch feeds a ligh
 ## Places
 
 **Site**:
-One place someone maps, with its own floors and panels, such as a flat or a holiday house. In the apps and in emails people read "home"; code, links and the API say site.
+One place someone maps, with its own floors and panels, such as a flat or a holiday house. In the apps, emails and web addresses people read "home"; code and the API say site.
 _Avoid_: House, map, project
 
 **Floor**:

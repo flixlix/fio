@@ -15,7 +15,7 @@ async function clickRowEdge(page: Page, name: string) {
   const box = await row.boundingBox()
   if (!box) throw new Error(`No row for ${name}`)
   await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2)
-  await page.waitForURL(/\/s\/site_/u)
+  await page.waitForURL(/\/(?:s\/site_|home\/)/u)
 }
 
 async function renameTo(page: Page, name: string) {

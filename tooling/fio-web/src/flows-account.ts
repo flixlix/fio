@@ -15,7 +15,7 @@ async function createShareLink(page: Page, name: string): Promise<string> {
   if (!response.ok() || typeof url !== "string") {
     throw new Error(`Creating share link answered ${String(response.status())}`)
   }
-  return new URL(url).pathname.replace("/s/", "")
+  return new URL(url).pathname.split("/").at(-1) ?? ""
 }
 
 function addLocalSite({ from, name }: { from: string; name: string }) {
