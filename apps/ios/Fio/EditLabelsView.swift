@@ -26,6 +26,7 @@ struct EditLabelsView: View {
     var body: some View {
         NavigationStack {
             List {
+                LeadSection(lead)
                 ForEach(site.panels) { panel in
                     ForEach(PanelLayout(panel).rows.filter { !$0.switches.isEmpty }) { row in
                         Section(title(of: row, in: panel)) {
@@ -47,9 +48,7 @@ struct EditLabelsView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { if isChanged { asksToLeave = true } else { dismiss() } }
-                        .confirmationDialog(
-                            "Leave without saving?", isPresented: $asksToLeave, titleVisibility: .visible
-                        ) {
+                        .alert("Leave without saving?", isPresented: $asksToLeave) {
                             Button("Leave", role: .destructive) { dismiss() }
                             Button("Keep editing", role: .cancel) {}
                         }
@@ -59,6 +58,7 @@ struct EditLabelsView: View {
                 }
             }
         }
+        .tint(.fioAccent)
         .interactiveDismissDisabled(isChanged)
         .alert(
             problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })
@@ -79,28 +79,18 @@ struct EditLabelsView: View {
         .onDisappear { translating?.cancel() }
     }
 
+    private var lead: String {
+        let sent = "Translate sends the labels to Claude, made by Anthropic."
+        return account.canRead ? sent : "\(sent) You need a fio account for it."
+    }
+
     private var tools: some View {
-        HStack(spacing: 12) {
-            if translating != nil {
-                ProgressView()
-                Text("Translating…").foregroundStyle(.secondary)
-            } else {
-                Button("Capitalize") { change { $0.capitalize() } }
-                Menu("Translate") {
-                    Section("fio sends the labels to Claude, made by Anthropic") {
-                        LanguageButtons(onPick: translate)
-                    }
-                }
-                .disabled(edits.toTranslate.isEmpty)
-                if let before {
-                    Spacer()
-                    Button("Undo") {
-                        edits = before
-                        self.before = nil
-                    }
-                }
-            }
+        ViewThatFits(in: .horizontal) {
+            toolRow(undo: .titleOnly)
+            toolRow(undo: .iconOnly)
         }
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .font(.fio(.body, .medium))
         .buttonStyle(.bordered)
         .controlSize(.large)
@@ -108,6 +98,27 @@ struct EditLabelsView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(.bar)
+    }
+
+    private func toolRow(undo style: some LabelStyle) -> some View {
+        HStack(spacing: 12) {
+            if translating != nil {
+                ProgressView()
+                Text("Translating…").foregroundStyle(.secondary)
+            } else {
+                Button("Capitalize") { change { $0.capitalize() } }
+                Menu("Translate") { LanguageButtons(onPick: translate) }
+                    .disabled(edits.toTranslate.isEmpty)
+                if let before {
+                    Spacer(minLength: 0)
+                    Button("Undo", systemImage: "arrow.uturn.backward") {
+                        edits = before
+                        self.before = nil
+                    }
+                    .labelStyle(style)
+                }
+            }
+        }
     }
 
     private func title(of row: PanelRow, in panel: Panel) -> String {
@@ -157,36 +168,6 @@ struct EditLabelsView: View {
                 dismiss()
             } else {
                 problem = "That didn’t save. Try again."
-            }
-        }
-    }
-}
-
-private struct LabelRow: View {
-    let sw: Switch
-    let isChanged: Bool
-    @Binding var text: String
-    let focused: FocusState<String?>.Binding
-    let onNext: () -> Void
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(sw.code)
-                .font(.fio(.body, .semibold, mono: true))
-                .frame(minWidth: 40, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                TextField("No label", text: $text)
-                    .textInputAutocapitalization(.sentences)
-                    .submitLabel(.next)
-                    .onSubmit(onNext)
-                    .focused(focused, equals: sw.id)
-                    .accessibilityLabel("Label of \(sw.code)")
-                if isChanged, !sw.label.isEmpty {
-                    Text(sw.label)
-                        .font(.fio(.footnote))
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel("Was \(sw.label)")
-                }
             }
         }
     }
