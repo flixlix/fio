@@ -1,20 +1,7 @@
 import * as React from "react"
 import { Button } from "@workspace/ui/components/button"
-import { Field, FieldError } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@workspace/ui/components/input-group"
-import {
-  RiAddLine,
-  RiCornerDownLeftLine,
-  RiSubtractLine,
-} from "@remixicon/react"
-
-import { useQuickAdd } from "./use-quick-add"
+import { RiAddLine, RiSubtractLine } from "@remixicon/react"
 
 type InputProps = Omit<React.ComponentProps<typeof Input>, "value" | "onChange">
 
@@ -55,47 +42,6 @@ export function CommitInput({
         props.onKeyDown?.(e)
       }}
     />
-  )
-}
-
-export function QuickAdd({
-  placeholder,
-  label,
-  onSubmit,
-  buttonLabel = "Add",
-  id,
-}: {
-  placeholder: string
-  label: string
-  onSubmit: (text: string) => unknown
-  buttonLabel?: string
-  id?: string
-}) {
-  const { inputProps, submit, error, errorId, filled } = useQuickAdd(onSubmit)
-  return (
-    <Field className="gap-1.5">
-      <InputGroup className="h-10 sm:h-9">
-        <InputGroupInput
-          id={id}
-          aria-label={label}
-          placeholder={placeholder}
-          autoCapitalize="characters"
-          spellCheck={false}
-          {...inputProps}
-        />
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            variant="secondary"
-            disabled={!filled}
-            onClick={submit}
-          >
-            {buttonLabel}
-            <RiCornerDownLeftLine data-icon="inline-end" />
-          </InputGroupButton>
-        </InputGroupAddon>
-      </InputGroup>
-      {error !== null && <FieldError id={errorId}>{error}</FieldError>}
-    </Field>
   )
 }
 

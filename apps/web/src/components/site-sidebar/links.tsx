@@ -108,9 +108,7 @@ export function EditItem({
         to="/edit/$siteId"
         params={params}
         activeOptions={tab === current ? currentTabActive : otherTabActive}
-        search={(prev) =>
-          patchSearch(editSearchSchema, prev, { tab, switch: null })
-        }
+        search={(prev) => patchSearch(editSearchSchema, prev, { tab })}
       />
     ),
     [params, tab, current]

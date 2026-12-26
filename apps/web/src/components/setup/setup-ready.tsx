@@ -18,7 +18,7 @@ const linkClass = buttonVariants({ variant: "outline", className: "bg-card" })
 const phoneDelay = 3
 const lastDelay = 5
 
-const panelTab = { tab: "panel" } as const
+const editPanel = { edit: true } as const
 
 function summary(panels: Panel[]) {
   const switches = panels.reduce((n, p) => n + p.switches.length, 0)
@@ -42,9 +42,9 @@ function NextLinks({ params }: { params: { siteId: string } }) {
       </Button>
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       <Link
-        to="/edit/$siteId"
+        to="/s/$siteId/panel"
         params={params}
-        search={panelTab}
+        search={editPanel}
         className={linkClass}
       >
         Add another panel

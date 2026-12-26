@@ -1,13 +1,18 @@
 import type * as React from "react"
-import { feedLinks, getsPowerFrom } from "@workspace/core"
+import {
+  addSwitchesOp,
+  feedLinks,
+  getsPowerFrom,
+  nextCode,
+} from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { Kbd } from "@workspace/ui/components/kbd"
+import { cssVars } from "@workspace/ui/lib/css-vars"
 import { RiAddLine } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
-import { QuickAdd } from "./fields"
 import { PanelBoard } from "./panel-board"
-import { addCodesToRow, useSwitchKeys } from "./panel-editor-hooks"
+import { useSwitchKeys } from "./panel-editor-hooks"
 import { linkOf } from "./use-feed-gestures"
 import type { useFeedGestures } from "./use-feed-gestures"
 import { useSwitches } from "./use-feeding"
@@ -16,7 +21,7 @@ import { switchUnder } from "./use-press"
 
 function KeyboardHints() {
   return (
-    <p className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground md:flex">
+    <p className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground md:flex [&_kbd]:text-foreground/80">
       <span>
         <Kbd>←</Kbd> <Kbd>→</Kbd> move focus
       </span>
@@ -70,6 +75,7 @@ function RowButtons({ panel }: { panel: Panel }) {
 
 type BoardProps = {
   panel: Panel
+  editing: boolean
   pinnedId: string | null
   shown: Switch | null
   feeding: Feeding
@@ -95,6 +101,32 @@ function DragTip({ gestures, shown }: Pick<BoardProps, "gestures" | "shown">) {
         : code(drag?.id ?? "")}
     </div>
   )
+}
+
+function MoveMark({ gestures }: Pick<BoardProps, "gestures">) {
+  const target = gestures.drag?.target
+  if (!target || !("place" in target)) return null
+  const { x, y, height } = target.place.mark
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none fixed top-(--y) left-(--x) z-40 -ml-1 h-(--h) w-1 rounded-full bg-primary"
+      style={cssVars({
+        "--x": `${x}px`,
+        "--y": `${y}px`,
+        "--h": `${height}px`,
+      })}
+    />
+  )
+}
+
+function useAddSwitch(panel: Panel, onSelect: BoardProps["onSelect"]) {
+  const { run } = useEditor()
+  return (row: number) => {
+    const code = nextCode(panel.switches.map((sw) => sw.code))
+    const { op, added } = addSwitchesOp(panel, [code], { row })
+    if (run(op, { undoLabel: `Added ${code}` })) onSelect(added[0]?.id ?? null)
+  }
 }
 
 function useRelated({ shown, feeding, gestures }: BoardProps) {
@@ -124,12 +156,24 @@ function tileActions(props: BoardProps) {
 }
 
 export function Board(props: BoardProps) {
-  const { panel, pinnedId, gestures, onSelect } = props
-  const { run } = useEditor()
-  const onKeyDown = useSwitchKeys(panel, onSelect)
+  const { panel, editing, pinnedId, gestures, onSelect } = props
+  const addSwitch = useAddSwitch(panel, onSelect)
+  const onKeyDown = useSwitchKeys(panel, onSelect, editing)
   const related = useRelated(props)
   const target = gestures.drag?.target
   const { activate, peekAt } = tileActions(props)
+  const addButton = (row: number, free: number) => (
+    <Button
+      variant="outline"
+      aria-label={`Add a switch to row ${row}`}
+      className="h-auto flex-1 rounded-lg border-dashed bg-transparent text-primary"
+      onClick={() => {
+        addSwitch(row)
+      }}
+    >
+      {free > 1 ? "+ Add switch" : "+"}
+    </Button>
+  )
   return (
     <div className="flex flex-col gap-3">
       <div {...gestures.handlers} onPointerOver={peekAt}>
@@ -141,18 +185,17 @@ export function Board(props: BoardProps) {
           related={related}
           onActivate={activate}
           onTileKeyDown={onKeyDown}
-          renderRowFooter={(row) => (
-            <QuickAdd
-              label={`Add switches to row ${row}`}
-              placeholder={row === 1 ? "e.g. Q1 FI1 F1-F6" : "e.g. F7-F12"}
-              onSubmit={(text) => addCodesToRow({ panel, run, row }, text)}
-            />
-          )}
+          {...(editing && { renderFree: addButton })}
         />
       </div>
       <DragTip {...props} />
-      <RowButtons panel={panel} />
-      <KeyboardHints />
+      <MoveMark gestures={gestures} />
+      {editing && (
+        <>
+          <RowButtons panel={panel} />
+          <KeyboardHints />
+        </>
+      )}
     </div>
   )
 }

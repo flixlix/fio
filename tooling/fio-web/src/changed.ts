@@ -57,7 +57,7 @@ const rules: readonly Rule[] = [
   {
     pattern:
       /^apps\/web\/src\/(?:routes\/edit\/|components\/editor\/|lib\/editor)/u,
-    flows: ["edit-breaker", "edit-rooms", "labels"],
+    flows: ["edit-panel", "edit-rooms", "labels"],
   },
   {
     pattern:
@@ -67,6 +67,11 @@ const rules: readonly Rule[] = [
   {
     pattern: /^apps\/web\/src\/routes\/s\.\$siteId\.tsx$/u,
     flows: [...viewerFlows, "share-link"],
+  },
+  {
+    pattern:
+      /^apps\/web\/src\/(?:routes\/s\.\$siteId\.panel|components\/panel-page\/|lib\/panel-)/u,
+    flows: [...viewerFlows, "panel-list", "edit-panel"],
   },
   { pattern: /^apps\/web\/src\/routes\/s\./u, flows: viewerFlows },
   { pattern: /^apps\/web\/src\//u, flows: "all" },

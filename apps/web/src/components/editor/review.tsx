@@ -17,29 +17,15 @@ import { useEditor } from "@/lib/editor"
 import { downloadSite } from "@/lib/hooks"
 import { UnmappedCard } from "./unmapped-card"
 
-export type IssueTarget =
-  | { step: "breakers"; panelId?: string; switchId?: string }
-  | { step: "panel"; panelId?: string }
+export type IssueTarget = { panelId?: string; switchId?: string }
 
 const VISIBLE_ISSUES = 30
 
-const breakerCodes = new Set<Issue["code"]>([
-  "empty-breaker",
-  "unlabelled-breaker",
-  "missing-room",
-])
-
 function targetOf(issue: Issue): IssueTarget {
-  const panel =
-    typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
-  if (breakerCodes.has(issue.code)) {
-    return {
-      step: "breakers",
-      ...panel,
-      ...(typeof issue.switchId === "string" && { switchId: issue.switchId }),
-    }
+  return {
+    ...(typeof issue.panelId === "string" && { panelId: issue.panelId }),
+    ...(typeof issue.switchId === "string" && { switchId: issue.switchId }),
   }
-  return { step: "panel", ...panel }
 }
 
 function IssueRow({
