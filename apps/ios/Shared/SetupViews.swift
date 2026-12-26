@@ -14,7 +14,13 @@ struct StartView: View {
 
     private var trimmedHome: String { home.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var isFirstPanel: Bool { editor.site.panels.allSatisfy { $0.id == panelID } }
-    private var trimmedPanel: String { panelName.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var chosenPanelName: String {
+        let typed = panelName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return typed.isEmpty ? "Panel \(panelLetter)" : typed
+    }
+    private var panelLetter: String {
+        panelID.map(editor.site.letter(ofPanel:)) ?? Codes.panelLetter(at: editor.site.panels.count)
+    }
 
     var body: some View {
         Form {
@@ -22,10 +28,10 @@ struct StartView: View {
                 TextField("Home, office, cabin…", text: $home)
                     .textInputAutocapitalization(.words)
             }
-            if !editor.site.panels.isEmpty {
-                Section("Panel") {
-                    TextField("Name", text: $panelName)
-                        .textInputAutocapitalization(.sentences)
+            Section("Which panel is it?") {
+                TextField("Top floor, garage… (optional)", text: $panelName)
+                    .textInputAutocapitalization(.sentences)
+                if !isFirstPanel {
                     Button {
                         choosingRoom = true
                     } label: {
@@ -41,7 +47,7 @@ struct StartView: View {
         .flowChrome()
         .flowBottomBar {
             PrimaryButton("Continue", action: next)
-                .disabled(trimmedHome.isEmpty || trimmedPanel.isEmpty)
+                .disabled(trimmedHome.isEmpty)
             if editor.isDraft {
                 SecondaryButton("Map just one thing") { navigator.push(.oneThing) }
             }
@@ -61,8 +67,6 @@ struct StartView: View {
         guard !loaded else { return }
         loaded = true
         home = editor.site.name
-        let count = editor.site.panels.count
-        panelName = count == 0 ? "Main panel" : "Panel \(Codes.panelLetter(at: count))"
     }
 
     private func next() {
@@ -70,10 +74,11 @@ struct StartView: View {
         let id: String
         if let panelID, editor.site.panel(id: panelID) != nil {
             id = panelID
-            ops.append(.panelUpdate(panelId: id, patch: PanelPatch(name: trimmedPanel, roomId: .some(roomID))))
+            ops.append(.panelUpdate(panelId: id, patch: PanelPatch(name: chosenPanelName, roomId: .some(roomID))))
         } else {
             let panel = Panel(
-                id: FioID.make("panel"), name: trimmedPanel, roomId: roomID, rowCount: 3, slotsPerRow: 12, switches: [])
+                id: FioID.make("panel"), name: chosenPanelName, roomId: roomID, rowCount: 3, slotsPerRow: 12,
+                switches: [])
             id = panel.id
             ops.append(.panelAdd(panel: panel))
         }
@@ -107,12 +112,11 @@ struct PanelSizeView: View {
                 Stepper(value: $slots, in: 4...24) {
                     LabeledContent("Slots per row", value: "\(slots)")
                 }
-            } footer: {
-                Text("Most home panels have 12 slots per row.")
             }
             Section {
                 SizePreview(rows: rows, slots: slots)
-                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
         }
         .navigationTitle("Panel size")
@@ -141,18 +145,19 @@ private struct SizePreview: View {
     let rows: Int
     let slots: Int
 
+    private let gap: CGFloat = 4
+    private var slotHeight: CGFloat { rows > 5 ? 18 : 32 }
+
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: gap) {
             ForEach(1...rows, id: \.self) { _ in
-                HStack(spacing: 2) {
+                HStack(spacing: gap) {
                     ForEach(0..<slots, id: \.self) { _ in
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(Color(.systemBackground))
-                            .frame(height: 14)
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill(Color(.systemFill))
+                            .frame(height: slotHeight)
                     }
                 }
-                .padding(4)
-                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
         }
         .animation(.snappy, value: rows)

@@ -124,6 +124,7 @@ struct LeadText: View {
         Text(text)
             .font(.fio(.callout))
             .foregroundStyle(.secondary)
+            .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
     }
 }

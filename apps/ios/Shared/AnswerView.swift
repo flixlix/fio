@@ -63,6 +63,7 @@ struct AnswerView: View {
             .id(sw.id)
         }
         FeedSections(sw: sw, panelID: panel.id, index: index)
+        TypeSection(sw: sw, panelID: panel.id)
         if sw.type == .main { SafetyNote() }
     }
 

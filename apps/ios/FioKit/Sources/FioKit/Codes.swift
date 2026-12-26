@@ -23,23 +23,6 @@ public enum Codes {
         a.compare(b, options: [.numeric, .caseInsensitive, .diacriticInsensitive])
     }
 
-    public static func defaultSlots(_ type: SwitchType) -> Int {
-        switch type {
-        case .breaker: 1
-        case .rcd: 2
-        case .main: 3
-        case .other: 1
-        }
-    }
-
-    public static func defaultRating(_ type: SwitchType) -> String {
-        switch type {
-        case .breaker, .other: ""
-        case .rcd: "40 A 30 mA"
-        case .main: "63 A"
-        }
-    }
-
     public static func panelLetter(at index: Int) -> String {
         let letters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
         var n = max(0, index)

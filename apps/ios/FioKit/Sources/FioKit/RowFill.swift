@@ -25,19 +25,15 @@ public struct RowFill: Sendable {
         Codes.nextCode(panel.switches.map(\.code), prefix: letter)
     }
 
-    public func canAdd(_ type: SwitchType, row: Int) -> Bool {
-        freeSlots(inRow: row) >= Codes.defaultSlots(type)
-    }
-
-    public func make(_ type: SwitchType, row: Int, code: String? = nil) -> Switch {
+    public func make(slots: Int = 1, row: Int, code: String? = nil) -> Switch {
         Switch(
             id: FioID.make("sw"),
             code: code ?? nextCode,
-            type: type,
-            rating: Codes.defaultRating(type),
+            type: .breaker,
+            rating: "",
             label: "",
             row: row,
-            slots: Codes.defaultSlots(type),
+            slots: slots,
             feederId: nil,
             things: []
         )
@@ -45,7 +41,7 @@ public struct RowFill: Sendable {
 
     public func fillRest(row: Int) -> [Switch] {
         let codes = Codes.nextCodes(panel.switches.map(\.code), prefix: letter, count: freeSlots(inRow: row))
-        return codes.map { make(.breaker, row: row, code: $0) }
+        return codes.map { make(row: row, code: $0) }
     }
 
     public func allowedSlots(for sw: Switch) -> ClosedRange<Int> {

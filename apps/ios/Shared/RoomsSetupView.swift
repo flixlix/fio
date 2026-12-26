@@ -12,9 +12,7 @@ struct RoomsSetupView: View {
     var body: some View {
         Form {
             Section {
-                LeadText(
-                    "Which rooms do you want to map?"
-                )
+                LeadText("Which rooms do you have? You can add more later.")
             }
             ForEach(editor.site.floors) { floor in
                 Section {
@@ -25,12 +23,11 @@ struct RoomsSetupView: View {
                         let ids = offsets.map { floor.rooms[$0].id }
                         editor.perform(ids.map { SiteOp.roomRemove(roomId: $0) })
                     }
-                    SearchOrAddField(
-                        prompt: "Add a room",
-                        suggestions: suggestions(for: floor),
-                        addLabel: { "Add “\($0)” as a room" },
-                        onPick: { editor.addRoom(named: $0, toFloor: floor.id) }
-                    )
+                    AddRoomField(suggestions: suggestions(for: floor)) { name in
+                        if !Suggest.isExact(name, in: floor.rooms.map(\.name)) {
+                            editor.addRoom(named: name, toFloor: floor.id)
+                        }
+                    }
                 } header: {
                     HStack {
                         Text(floor.name)
@@ -59,7 +56,7 @@ struct RoomsSetupView: View {
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
         .flowBottomBar {
-            PrimaryButton(editor.site.roomNames.isEmpty ? "Skip" : "Start mapping") { navigator.push(.nextSwitch(nil)) }
+            PrimaryButton(editor.site.roomNames.isEmpty ? "Skip" : "Continue") { navigator.push(.choose) }
         }
         .alert(
             "Rename floor",
@@ -123,7 +120,7 @@ struct ChooseWayView: View {
                         title: "At the panel",
                         text: "Switch one off and note everything that goes dark. Best for the whole home.",
                         symbol: "square.grid.3x2"
-                    ) { navigator.push(mapped == 0 && editor.site.roomNames.isEmpty ? .rooms : .nextSwitch(nil)) }
+                    ) { navigator.push(.nextSwitch(nil)) }
                     WayCard(
                         title: "At a socket or light",
                         text: "Flip switches until it goes off. Best for one quick answer.",
