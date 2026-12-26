@@ -87,13 +87,6 @@ private struct FlowChrome: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog(
-                "Leave without saving the panel?", isPresented: $confirmsLeaving, titleVisibility: .visible
-            ) {
-                Button("Leave", role: .destructive, action: leave)
-            } message: {
-                Text("What fio read from the photo goes away.")
-            }
             .toolbar {
                 if navigator.path.isEmpty {
                     ToolbarItem(placement: .cancellationAction) {
@@ -103,6 +96,14 @@ private struct FlowChrome: ViewModifier {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(editor.isDraft ? "Cancel" : "Close", systemImage: "xmark", action: close)
                             .labelStyle(.iconOnly)
+                            .confirmationDialog(
+                                "Leave without saving the panel?", isPresented: $confirmsLeaving,
+                                titleVisibility: .visible
+                            ) {
+                                Button("Leave", role: .destructive, action: leave)
+                            } message: {
+                                Text("What fio read from the photo goes away.")
+                            }
                     }
                 }
             }

@@ -127,8 +127,8 @@ private struct PhotoCard: View {
         Image(uiImage: photo)
             .resizable()
             .scaledToFit()
-            .frame(maxWidth: .infinity, maxHeight: 340)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .frame(maxWidth: .infinity, maxHeight: 340)
             .accessibilityLabel("Your photo")
     }
 }
