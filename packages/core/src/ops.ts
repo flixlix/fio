@@ -21,7 +21,7 @@ export function applyOpInPlace<K extends OpType>(
 
 export function applyOps(site: Site, ops: readonly Op[]): Site {
   const draft = structuredClone(site)
-  for (const op of ops) applyOpInPlace(draft, op)
+  for (const op of structuredClone(ops)) applyOpInPlace(draft, op)
   return draft
 }
 

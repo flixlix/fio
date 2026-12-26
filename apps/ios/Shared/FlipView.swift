@@ -48,13 +48,10 @@ struct FlipView: View {
                     )
                 case .bigSwitch(let found):
                     let code = editor.site.sw(found)?.code ?? ""
-                    let kind =
-                        editor.site.sw(found)?.type == .main
-                        ? "the main switch" : "an RCD, the one with the test button"
                     OutcomeCard(
                         symbol: "exclamationmark.circle.fill", title: "Switch \(code) back on",
                         text:
-                            "It’s \(kind), so other switches sit behind it. One of those turns “\(thing.name)” off."
+                            "\(code) feeds other switches. One of those turns “\(thing.name)” off."
                     )
                 case .notFound:
                     if let previousCode { BackOn(code: previousCode) }
@@ -121,7 +118,7 @@ struct FlipView: View {
 
     private func yes(_ ref: SwitchRef?, _ sw: Switch?) {
         guard let ref, let sw else { return }
-        guard sw.type.isMappable else {
+        guard editor.site.mapsThings(sw) else {
             outcome = .bigSwitch(ref)
             return
         }

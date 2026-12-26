@@ -82,8 +82,9 @@ public struct LabelSheet: Sendable {
     public var longCodes: [String] { cells.filter(\.isLong).map(\.code) }
 
     public var unnamedCodes: [String] {
-        site.panels.flatMap(\.switches).filter { $0.type == .breaker && $0.label.isEmpty && $0.things.isEmpty }.map(
-            \.code)
+        site.panels.flatMap(\.switches)
+            .filter { site.mapsThings($0) && $0.label.isEmpty && $0.things.isEmpty }
+            .map(\.code)
     }
 
     public func strips(inPanel panelId: String, row: Int) -> [LabelStrip] {

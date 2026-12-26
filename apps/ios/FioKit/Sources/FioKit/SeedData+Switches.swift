@@ -28,7 +28,7 @@ extension SeedData {
                 label: label,
                 row: row,
                 slots: slots ?? (type == .rcd ? 2 : type == .main ? 3 : 1),
-                rcdId: rcd.map { "sw_\($0.lowercased())" },
+                feederId: rcd.map { "sw_\($0.lowercased())" },
                 things: things(list)
             )
         }

@@ -41,8 +41,8 @@ struct AnswerView: View {
 
     @ViewBuilder
     private func details(_ sw: Switch, _ panel: Panel, _ index: SiteIndex, _ proxy: ScrollViewProxy) -> some View {
-        switch sw.type {
-        case .breaker:
+        if sw.type == .main { Text("Cuts power to everything on this panel.").font(.fio(.body)) }
+        if index.mapsThings(sw) {
             if let moved = sw.things.first(where: { $0.id == model.movedThingID }) {
                 MovedNote(name: moved.name, code: sw.code)
                     .onDisappear { model.movedThingID = nil }
@@ -60,25 +60,20 @@ struct AnswerView: View {
                 withAnimation { proxy.scrollTo(topic.anchor, anchor: .top) }
             }
             .id(sw.id)
-        case .rcd:
-            ResetSteps(sw: sw, protected: index.breakers(protectedBy: sw))
-            SmellNote()
-            ProtectedList(rcd: sw, index: index)
-        case .main:
-            Text("Cuts power to everything on this panel.").font(.fio(.body))
-            ResetSteps(sw: sw)
-            SmellNote()
-            SafetyNote()
-        case .other:
-            EmptyView()
         }
+        if index.cutsPower(sw) {
+            ResetSteps(sw: sw, fed: index.switches(fedBy: sw))
+            SmellNote()
+        }
+        FeedSections(sw: sw, panelID: panel.id, index: index)
+        if sw.type == .main { SafetyNote() }
     }
 
     private func eyebrow(_ sw: Switch, _ index: SiteIndex) -> String {
         let picked = sw.things.filter { thingIDs.contains($0.id) }
         guard let first = picked.first else {
             let hint = sw.type == .rcd ? "the one with the test button" : ""
-            return [sw.label.isEmpty ? sw.type.title : sw.label, hint, sw.rating].filter { !$0.isEmpty }
+            return [sw.label.isEmpty ? sw.type.name : sw.label, hint, sw.rating].filter { !$0.isEmpty }
                 .joined(separator: " · ")
         }
         let names = Lookup.join(picked.map(\.name))
@@ -153,32 +148,6 @@ private struct NothingOnSwitch: View {
                     }
                 }
                 .font(.fio(.body, .medium))
-            }
-        }
-    }
-}
-
-private struct ProtectedList: View {
-    let rcd: Switch
-    let index: SiteIndex
-
-    var body: some View {
-        let protected = index.breakers(protectedBy: rcd)
-        if !protected.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Turns off").font(.fio(.headline, .semibold))
-                ForEach(protected) { breaker in
-                    NavigationLink(value: Route.sw(breaker.id)) {
-                        HStack {
-                            SwitchRow(sw: breaker, title: index.summary(of: breaker))
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
             }
         }
     }

@@ -4525,7 +4525,7 @@
                 "label": "",
                 "row": 1,
                 "slots": 1,
-                "rcdId": "sw_f1",
+                "rcdId": null,
                 "things": []
               }
             ]
@@ -7281,15 +7281,8 @@
               "label": "",
               "row": 2,
               "slots": 1,
-              "rcdId": "sw_fi2",
-              "things": [
-                {
-                  "id": "thing_6",
-                  "roomId": "room_garage",
-                  "name": "Garage door",
-                  "kind": "appliance"
-                }
-              ]
+              "rcdId": null,
+              "things": []
             }
           ]
         },

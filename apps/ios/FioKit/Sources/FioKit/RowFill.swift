@@ -38,7 +38,7 @@ public struct RowFill: Sendable {
             label: "",
             row: row,
             slots: Codes.defaultSlots(type),
-            rcdId: nil,
+            feederId: nil,
             things: []
         )
     }

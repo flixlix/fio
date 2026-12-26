@@ -65,10 +65,12 @@ struct WholeRoomView: View {
                     } header: {
                         Text("Switch off \(breakers.count == 2 ? "both" : "all \(breakers.count)")")
                     }
-                    if case .shared(let rcd, _) = index.likelyCause(of: breakers) {
+                    if let feeder = index.sharedFeeder(of: breakers) {
                         Section("Everything went dark?") {
-                            NavigationLink(value: Route.sw(rcd.id)) {
-                                SwitchRow(sw: rcd, title: "Check \(rcd.code) first", detail: index.location(of: rcd))
+                            NavigationLink(value: Route.sw(feeder.id)) {
+                                SwitchRow(
+                                    sw: feeder, title: "Check \(feeder.code) first",
+                                    detail: index.location(of: feeder))
                             }
                         }
                     }

@@ -20,10 +20,10 @@ extension SeedData {
                     switches: [
                         Switch(
                             id: "sw_gh_fi1", code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "RCD", row: 1,
-                            slots: 2, rcdId: nil, things: []),
+                            slots: 2, feederId: nil, things: []),
                         Switch(
                             id: "sw_gh_f1", code: "F1", type: .breaker, rating: "B16", label: "Workshop sockets",
-                            row: 1, slots: 1, rcdId: "sw_gh_fi1",
+                            row: 1, slots: 1, feederId: "sw_gh_fi1",
                             things: [
                                 Thing(
                                     id: "thing_gh001", roomId: "room_gh_workshop", name: "Workbench sockets",
@@ -34,7 +34,7 @@ extension SeedData {
                             ]),
                         Switch(
                             id: "sw_gh_f2", code: "F2", type: .breaker, rating: "B10", label: "Lights", row: 1,
-                            slots: 1, rcdId: "sw_gh_fi1",
+                            slots: 1, feederId: "sw_gh_fi1",
                             things: [
                                 Thing(
                                     id: "thing_gh003", roomId: "room_gh_workshop", name: "Ceiling light", kind: .light),
