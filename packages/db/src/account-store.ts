@@ -1,5 +1,5 @@
 import { parseSite } from "@workspace/core"
-import { and, asc, eq, inArray, ne, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, ne, or, sql } from "drizzle-orm"
 import { users } from "./auth-schema"
 import type { Database } from "./client"
 import { siteInvites, siteMembers, sites } from "./site-schema"
@@ -86,27 +86,22 @@ export async function releaseAccountData(
   user: { id: string; email: string }
 ): Promise<AccountDeletionPlan> {
   const plan = await planAccountDeletion(db, user.id)
-  await db.transaction(async (tx) => {
-    await Promise.all(
-      plan.handOver.map(async (handover) => {
-        await tx
-          .update(siteMembers)
-          .set({ role: "owner" })
-          .where(
-            and(
-              eq(siteMembers.siteId, handover.siteId),
-              eq(siteMembers.userId, handover.toUserId)
-            )
-          )
-      })
+  const heirs = plan.handOver.map((handover) =>
+    and(
+      eq(siteMembers.siteId, handover.siteId),
+      eq(siteMembers.userId, handover.toUserId)
     )
-    const doomed = plan.deleteSites.map((site) => site.siteId)
-    if (doomed.length > 0) {
-      await tx.delete(sites).where(inArray(sites.id, doomed))
-    }
-    await tx
-      .delete(siteInvites)
-      .where(sql`lower(${siteInvites.email}) = lower(${user.email})`)
-  })
+  )
+  const doomed = plan.deleteSites.map((site) => site.siteId)
+  await db.execute(sql`
+    with promoted as (
+      update ${siteMembers} set role = 'owner'
+      where ${or(...heirs) ?? sql`false`}
+    ), deleted as (
+      delete from ${sites} where ${inArray(sites.id, doomed)}
+    )
+    delete from ${siteInvites}
+    where lower(${siteInvites.email}) = lower(${user.email})
+  `)
   return plan
 }
