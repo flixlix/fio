@@ -85,6 +85,20 @@ export function allFedBy(sw: PanelSwitch): PanelSwitch[] {
   return sw.feeds.flatMap((fed) => [fed, ...allFedBy(fed)])
 }
 
+export function feedMarks(sw: PanelSwitch): ReadonlyMap<string, string> {
+  const up = feedersOf(sw)
+  return new Map([
+    ...up.map((feeder, i): [string, string] => [
+      feeder.id,
+      `Feeds ${(up[i - 1] ?? sw).code}`,
+    ]),
+    ...allFedBy(sw).map((fed): [string, string] => [
+      fed.id,
+      `Fed by ${(fed.feeder ?? sw).code}`,
+    ]),
+  ])
+}
+
 export function cutsPower(sw: PanelSwitch): boolean {
   return sw.type === "main" || sw.type === "rcd" || sw.feeds.length > 0
 }
