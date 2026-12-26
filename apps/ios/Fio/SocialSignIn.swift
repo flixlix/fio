@@ -10,7 +10,7 @@ struct SocialSignInSection: View {
     @Environment(\.colorScheme) private var scheme
     @State private var nonce = ""
 
-    private let height: CGFloat = 50
+    private let height: CGFloat = 52
 
     var body: some View {
         let methods = account.methods
@@ -21,14 +21,13 @@ struct SocialSignInSection: View {
                         Button {
                             Task { await google(clientID) }
                         } label: {
-                            Label {
+                            HStack(spacing: 8) {
+                                Image("GoogleMark").accessibilityHidden(true)
                                 Text("Continue with Google").font(.fio(.body, .medium))
-                            } icon: {
-                                Image("GoogleMark")
                             }
                             .frame(maxWidth: .infinity, minHeight: height)
-                            .background(.background.secondary, in: .rect(cornerRadius: 12))
-                            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.quaternary) }
+                            .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                            .overlay { Capsule().strokeBorder(.quaternary) }
                         }
                         .buttonStyle(.plain)
                     }
@@ -36,7 +35,7 @@ struct SocialSignInSection: View {
                         SignInWithAppleButton(.continue, onRequest: prepare, onCompletion: finish)
                             .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
                             .frame(height: height)
-                            .clipShape(.rect(cornerRadius: 12))
+                            .clipShape(Capsule())
                             .id(scheme)
                     }
                 }
