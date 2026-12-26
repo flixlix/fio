@@ -52,11 +52,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ios == 'true'
     runs-on: macos-15
-    defaults:
-      run:
-        working-directory: apps/ios
     steps:
       - uses: actions/checkout@v5
-      - run: brew install xcodegen periphery
-      - run: xcodegen generate
-      - run: periphery scan --format xcode
+      - run: brew install periphery
+      - run: apps/ios/unused.sh
