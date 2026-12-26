@@ -1,4 +1,5 @@
 import { accountFlows } from "./flows-account"
+import { historyFlows } from "./flows-history"
 import { editorFlows } from "./flows-editor"
 import { siteFlows } from "./flows-sites"
 import { viewerFlows } from "./flows-viewer"
@@ -19,6 +20,7 @@ const order = [
   "synced",
   "labels",
   "share-link",
+  "history",
   "legal",
   "crawl",
 ]
@@ -29,6 +31,7 @@ export const flows: readonly Flow[] = [
   ...viewerFlows,
   ...editorFlows,
   ...accountFlows,
+  ...historyFlows,
   ...siteFlows,
 ].toSorted((a, b) => rank(a) - rank(b))
 

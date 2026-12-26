@@ -45,6 +45,10 @@ function AccountData() {
           you share each home with.
         </li>
         <li>
+          <strong>The history of each home</strong>: what changed, when and by
+          whom, so you can go back. Everyone who can edit the home sees it.
+        </li>
+        <li>
           <strong>Sessions</strong>: the IP address and browser of each
           signed-in device, to keep you signed in and to stop abuse.
         </li>
@@ -136,6 +140,10 @@ function Privacy() {
       <LegalSection title="How long we keep it">
         <ul>
           <li>Your account and homes: until you delete them.</li>
+          <li>
+            A home&apos;s history, including things you removed from it: until
+            the home is deleted.
+          </li>
           <li>Backups: 30 days, then they are deleted.</li>
           <li>Sign-in links: 5 minutes. Sessions: 7 days without use.</li>
           <li>Error reports and server logs: up to 30 days.</li>

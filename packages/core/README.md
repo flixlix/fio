@@ -24,6 +24,8 @@ Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchem
 
 `layoutPanel`, `roomIndex` and `siteStats` in `derive.ts`; `siteIssues` in `issues.ts`.
 
+`describeChanges(before, after)` says what differs between two versions of a site in plain words, and `groupVersions` joins the versions one person saves with gaps of up to 10 minutes. The server uses both for the history.
+
 ## Storage
 
 `SiteRepository` with `createMemoryRepository()` and `createLocalStorageRepository()` (in `stores.ts`). A site carries a `version` that the repository bumps on every write. `save(site)` is for creating and importing; edits go through `applyOps(siteId, { baseVersion, ops, clientMutationId })`, which applies the ops to the latest version (so non-conflicting edits from an older base still land), ignores a `clientMutationId` it has already seen, and returns `{ conflict }` with the current site when an op no longer fits. Network implementations live outside this package. `createSeedSite()` (data in `src/seed.json`) returns a realistic example: 3 floors, 14 rooms, a main switch, surge protection, 2 RCDs, 19 breakers and 14 of 24 patch ports in use.

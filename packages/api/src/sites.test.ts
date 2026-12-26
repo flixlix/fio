@@ -86,7 +86,9 @@ describe("sites API", { timeout: pgliteTestTimeout }, () => {
       method: "GET",
       path: `/sites/${site.id}/history`,
     })
-    await expect(history.json()).resolves.toHaveLength(2)
+    await expect(history.json()).resolves.toMatchObject({
+      entries: [{ version: 2 }, { version: 1 }],
+    })
   })
 
   it("rejects ops that do not match the schema", async () => {

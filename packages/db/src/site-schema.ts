@@ -62,6 +62,8 @@ export const siteOps = pgTable(
       .references(() => sites.id, { onDelete: "cascade" }),
     version: integer("version").notNull(),
     ops: jsonb("ops").notNull(),
+    doc: jsonb("doc"),
+    restoredFrom: integer("restored_from"),
     actorId: text("actor_id").references(() => users.id, {
       onDelete: "set null",
     }),

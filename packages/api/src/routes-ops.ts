@@ -1,5 +1,5 @@
-import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
-import { createSiteStore, siteHistory } from "@workspace/db"
+import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
+import { createSiteStore } from "@workspace/db"
 import { anyMember, requireRole } from "./context"
 import type { ApiDeps } from "./context"
 import { status } from "./status"
@@ -8,14 +8,11 @@ import {
   applyOpsBodySchema,
   conflictSchema,
   errorResponses,
-  historyEntrySchema,
   json,
   siteIdParams,
 } from "./schemas"
 
 const tags = ["Edits"]
-const defaultHistory = 50
-const maxHistory = 500
 
 const applyOps = createRoute({
   method: "post",
@@ -38,57 +35,16 @@ const applyOps = createRoute({
   },
 })
 
-const history = createRoute({
-  method: "get",
-  path: "/sites/{siteId}/history",
-  tags,
-  summary: "The op log, newest first",
-  request: {
-    params: siteIdParams,
-    query: z.object({
-      limit: z.coerce
-        .number()
-        .int()
-        .min(1)
-        .max(maxHistory)
-        .default(defaultHistory),
-    }),
-  },
-  responses: {
-    200: json(z.array(historyEntrySchema), "Op log entries"),
-    401: errorResponses[401],
-    404: errorResponses[404],
-  },
-})
-
 export function opsRoutes(deps: ApiDeps) {
-  return new OpenAPIHono()
-    .openapi(applyOps, async (c) => {
-      const { siteId } = c.req.valid("param")
-      const { user } = await requireRole(deps, siteId, anyMember)
-      const store = createSiteStore(deps.db, { now: deps.now })
-      const result = await store.applyOps(siteId, c.req.valid("json"), {
-        userId: user.id,
-        source: "editor",
-      })
-      if ("conflict" in result) return c.json(result, status.conflict)
-      return c.json(result, status.ok)
+  return new OpenAPIHono().openapi(applyOps, async (c) => {
+    const { siteId } = c.req.valid("param")
+    const { user } = await requireRole(deps, siteId, anyMember)
+    const store = createSiteStore(deps.db, { now: deps.now })
+    const result = await store.applyOps(siteId, c.req.valid("json"), {
+      userId: user.id,
+      source: "editor",
     })
-    .openapi(history, async (c) => {
-      const { siteId } = c.req.valid("param")
-      await requireRole(deps, siteId, anyMember)
-      const entries = await siteHistory(
-        deps.db,
-        siteId,
-        c.req.valid("query").limit
-      )
-      const parsed = entries.map((entry) => ({
-        version: entry.version,
-        ops: applyOpsBodySchema.shape.ops.parse(entry.ops),
-        actorId: entry.actorId,
-        source: entry.source,
-        createdAt: entry.createdAt.toISOString(),
-      }))
-      return c.json(parsed, status.ok)
-    })
+    if ("conflict" in result) return c.json(result, status.conflict)
+    return c.json(result, status.ok)
+  })
 }

@@ -68,6 +68,11 @@ const rules: readonly Rule[] = [
     pattern: /^apps\/web\/src\/routes\/s\.\$siteId\.tsx$/u,
     flows: [...viewerFlows, "share-link"],
   },
+  {
+    pattern:
+      /^apps\/web\/src\/(?:routes\/s\.\$siteId\.history\.tsx|components\/history\/|lib\/history)/u,
+    flows: ["history"],
+  },
   { pattern: /^apps\/web\/src\/routes\/s\./u, flows: viewerFlows },
   { pattern: /^apps\/web\/src\//u, flows: "all" },
 ]

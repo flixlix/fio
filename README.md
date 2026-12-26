@@ -58,7 +58,7 @@ Production runs at https://fio.how: the domain is registered at Vercel, its DNS 
 
 `packages/db` holds the Drizzle schema, migrations and the site store (ADRs 0001 and 0002).
 
-- Tables: Better Auth's `users`, `sessions`, `accounts` and `verifications`; `sites` (the site document as `jsonb` plus `version`), `site_members`, `site_ops` (the append-only op log), `share_links` and `site_invites`.
+- Tables: Better Auth's `users`, `sessions`, `accounts` and `verifications`; `sites` (the site document as `jsonb` plus `version`), `site_members`, `site_ops` (every version: its ops and the whole document, for the history), `share_links` and `site_invites`.
 - Neon URLs (`*.neon.tech`) use Neon's HTTP driver; any other URL uses postgres.js over TCP, which is how the Worker reaches the local server.
 - Writes check the version without locks: one SQL statement updates the site only if its version is unchanged and appends the op row, so it works over Neon's HTTP driver. A lost race re-reads and retries.
 - Tests run against in-process PGlite with the real migrations.
@@ -82,7 +82,8 @@ Production runs at https://fio.how: the domain is registered at Vercel, its DNS 
 | `GET /sites/{id}`                                       | Member         | Read a site; `ETag` and `If-None-Match` return 304 when unchanged                        |
 | `PUT /sites/{id}`, `DELETE /sites/{id}`                 | Member, owner  | Replace (import) or delete                                                               |
 | `POST /sites/{id}/ops`                                  | Member         | Apply ops with the version check; 409 with `{ conflict }` when an op no longer applies   |
-| `GET /sites/{id}/history`                               | Member         | The op log, newest first                                                                 |
+| `GET /sites/{id}/history?before=`                       | Member         | What changed, by whom and when, in plain words; one entry per sitting, newest first      |
+| `POST /sites/{id}/restore`                              | Member         | Go back to `{ version }`; saved as a new version                                         |
 | `GET/POST /sites/{id}/share-links`, `DELETE …/{linkId}` | Member         | List, create (token returned once) and revoke share links                                |
 | `GET /shared/{token}`                                   | Anyone         | Read through a share link; `public` links hide device names; cached at the edge for 60 s |
 | `GET /sites/{id}/members`, `DELETE …/{userId}`          | Member, owner  | List members; remove one (or yourself)                                                   |
@@ -95,6 +96,7 @@ Production runs at https://fio.how: the domain is registered at Vercel, its DNS 
 - `createApiClient` is a typed client for `/api/v1`. A failed `fetch` or a 5xx response becomes `OfflineError`.
 - `createSyncedRepository` implements core's `SiteRepository` over the API. It keeps the last snapshot of each site and an outbox of pending writes in `localStorage`. Reads fall back to the snapshot when offline, with queued ops applied on top. Writes are queued first and sent in order. An op that no longer applies is reported as a conflict and dropped.
 - `push(siteId, ops)` sends `Op[]` with the site's version and a new `clientMutationId`. The editor will call it once it turns its changes into ops.
+- `history(siteId, before)` and `restore(siteId, version)` read the history and go back. Both need a connection and send queued edits first.
 - `onConflict(listener)` reports every op the server rejects, including ones sent later from the outbox. Each report is `{ siteId, clientMutationId, error, server }`, where `server` is the current site on the server.
 
 In `apps/web`, signed-out users keep the local `localStorage` repository. After signing in at `/sign-in`, `getRepository()` returns the synced repository, and the outbox is flushed on start and whenever the browser comes back online.

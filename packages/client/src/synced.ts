@@ -13,17 +13,20 @@ import type { LocalCache, OutboxEntry } from "./cache"
 import { OfflineError } from "./errors"
 import { flushOutbox } from "./flush"
 import type { SyncConflict } from "./flush"
+import { createSiteHistory } from "./history"
+import type { SiteHistory } from "./history"
 import { entrySiteId, optimistic } from "./optimistic"
 
 export type { SyncConflict } from "./flush"
 
-export type SyncedRepository = SiteRepository & {
-  push: (siteId: string, ops: Op[]) => Promise<ApplyOpsResult>
-  onConflict: (listener: (conflict: SyncConflict) => void) => () => void
-  flush: () => Promise<void>
-  pending: () => number
-  leave: (siteId: string, userId: string) => Promise<void>
-}
+export type SyncedRepository = SiteRepository &
+  SiteHistory & {
+    push: (siteId: string, ops: Op[]) => Promise<ApplyOpsResult>
+    onConflict: (listener: (conflict: SyncConflict) => void) => () => void
+    flush: () => Promise<void>
+    pending: () => number
+    leave: (siteId: string, userId: string) => Promise<void>
+  }
 
 export type SyncedOptions = {
   api: ApiClient
@@ -74,14 +77,7 @@ async function applyInput(
 
 async function listSites(sync: Sync): Promise<SiteSummary[]> {
   try {
-    const remote = await sync.api.listSites()
-    const summaries = remote.map((s) => ({
-      id: s.id,
-      name: s.name,
-      version: s.version,
-      updatedAt: s.updatedAt,
-      role: s.role,
-    }))
+    const summaries = await sync.api.listSites()
     sync.cache.writeSummaries(summaries)
     return summaries
   } catch (error) {
@@ -197,6 +193,7 @@ export function createSyncedRepository(
       await sync.api.removeMember(siteId, userId)
       forgetSite(sync, siteId)
     },
+    ...createSiteHistory(sync),
     onConflict: (listener) => {
       conflictListeners.add(listener)
       return () => {

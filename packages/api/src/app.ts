@@ -1,9 +1,10 @@
 import { OpenAPIHono } from "@hono/zod-openapi"
 import { SiteNotFoundError } from "@workspace/core"
-import { SiteWriteConflictError } from "@workspace/db"
+import { SiteWriteConflictError, VersionNotFoundError } from "@workspace/db"
 import { HTTPException } from "hono/http-exception"
 import type { ApiDeps } from "./context"
 import { accountRoutes } from "./routes-account"
+import { historyRoutes } from "./routes-history"
 import { memberRoutes } from "./routes-members"
 import { opsRoutes } from "./routes-ops"
 import { shareLinkRoutes } from "./routes-share-links"
@@ -25,6 +26,7 @@ export const apiInfo = {
 function errorStatus(error: unknown) {
   if (error instanceof HTTPException) return error.status
   if (error instanceof SiteNotFoundError) return status.notFound
+  if (error instanceof VersionNotFoundError) return status.notFound
   if (error instanceof SiteWriteConflictError) return status.conflict
   return status.serverError
 }
@@ -39,6 +41,7 @@ export function createApi(deps: ApiDeps) {
   })
   app.route("/", siteRoutes(deps))
   app.route("/", opsRoutes(deps))
+  app.route("/", historyRoutes(deps))
   app.route("/", shareLinkRoutes(deps))
   app.route("/", memberRoutes(deps))
   app.route("/", accountRoutes(deps))

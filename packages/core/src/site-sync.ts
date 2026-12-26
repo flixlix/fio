@@ -5,10 +5,12 @@ import { applyOps } from "./ops"
 import type { SiteRepository } from "./repository"
 import type { Site } from "./schema"
 
+export type OverwriteReason = "conflict" | "remote" | "restored"
+
 export type SyncView = {
   current: () => Site
   adopt: (site: Site) => void
-  overwrite: (site: Site, reason: "conflict" | "remote") => void
+  overwrite: (site: Site, reason: OverwriteReason) => void
 }
 
 export type SiteSyncerOptions = {
@@ -27,7 +29,7 @@ export type RejectedChange = {
 
 export type SiteSyncer = {
   sync: () => Promise<void>
-  receive: (site: Site) => void
+  receive: (site: Site, reason?: OverwriteReason) => void
   reject: (change: RejectedChange) => void
   base: () => Site
 }
@@ -86,10 +88,14 @@ async function pushOnce(state: State, options: SiteSyncerOptions) {
   if (!sameContent(merged, current)) options.view.adopt(merged)
 }
 
-function receiveSite(state: State, options: SiteSyncerOptions, site: Site) {
+function receiveSite(
+  state: State,
+  options: SiteSyncerOptions,
+  { site, cause }: { site: Site; cause: OverwriteReason }
+) {
   if (state.busy || site.id !== state.base.id) return
   if (options.settled?.() === false) return
-  const reason = state.rejected ? "conflict" : "remote"
+  const reason = state.rejected ? "conflict" : cause
   state.rejected = false
   if (sameContent(site, state.base)) {
     state.base = site
@@ -136,8 +142,8 @@ export function createSiteSyncer(options: SiteSyncerOptions): SiteSyncer {
         resolve(true)
       }
     },
-    receive: (site) => {
-      receiveSite(state, options, site)
+    receive: (site, reason = "remote") => {
+      receiveSite(state, options, { site, cause: reason })
     },
     reject: (change) => {
       rejectChange(state, change)

@@ -72,19 +72,3 @@ export async function memberRole(
     .where(and(eq(siteMembers.siteId, siteId), eq(siteMembers.userId, userId)))
   return rows[0]?.role ?? null
 }
-
-export async function siteHistory(db: Database, siteId: string, limit: number) {
-  const rows = await db
-    .select({
-      version: siteOps.version,
-      ops: siteOps.ops,
-      actorId: siteOps.actorId,
-      source: siteOps.source,
-      createdAt: siteOps.createdAt,
-    })
-    .from(siteOps)
-    .where(eq(siteOps.siteId, siteId))
-    .orderBy(desc(siteOps.version))
-    .limit(limit)
-  return rows
-}

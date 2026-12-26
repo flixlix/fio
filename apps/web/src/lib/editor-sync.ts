@@ -16,6 +16,7 @@ const SAVE_DELAY_MS = 350
 const overwriteMessages = {
   conflict: "This home changed on another device. Showing the latest version.",
   remote: "Updated with changes from another device.",
+  restored: "Went back to the earlier version.",
 } as const
 
 function createEditorSyncer(store: EditorStore, base: Site): SiteSyncer {
@@ -52,7 +53,12 @@ function useRemoteUpdates(syncer: SiteSyncer) {
   React.useEffect(
     () =>
       getRepository().subscribe((event) => {
-        if (event.type === "saved") syncer.receive(event.site)
+        if (event.type === "saved") {
+          syncer.receive(
+            event.site,
+            event.restored === true ? "restored" : "remote"
+          )
+        }
       }),
     [syncer]
   )

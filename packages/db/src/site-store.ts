@@ -1,11 +1,8 @@
 import type { ApplyOpsInput, Site } from "@workspace/core"
 import type { Database } from "./client"
-import {
-  findSite,
-  listSitesForUser,
-  memberRole,
-  siteHistory,
-} from "./site-read"
+import { siteHistory } from "./history-read"
+import { restoreSite } from "./history-restore"
+import { findSite, listSitesForUser, memberRole } from "./site-read"
 import { applySiteOps, createSite, removeSite, replaceSite } from "./site-write"
 import type { Actor, WriteContext } from "./site-write"
 
@@ -52,9 +49,13 @@ export function createSiteStore(db: Database, options: SiteStoreOptions = {}) {
     remove: async (siteId: string) => {
       await removeSite(db, siteId)
     },
-    history: async (siteId: string, limit: number) => {
-      const entries = await siteHistory(db, siteId, limit)
-      return entries
+    history: async (siteId: string, before: number | null = null) => {
+      const page = await siteHistory(db, siteId, before)
+      return page
+    },
+    restore: async (siteId: string, version: number, actor: Actor) => {
+      const site = await restoreSite(context, { siteId, version, actor })
+      return site
     },
   }
 }

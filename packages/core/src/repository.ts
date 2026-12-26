@@ -17,7 +17,7 @@ export type SiteSummary = {
 }
 
 export type RepositoryEvent =
-  | { type: "saved"; site: Site }
+  | { type: "saved"; site: Site; restored?: boolean }
   | { type: "removed"; siteId: string }
 
 export type ApplyOpsInput = {

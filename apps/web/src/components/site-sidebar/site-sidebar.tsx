@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
-import { RiBookOpenLine } from "@remixicon/react"
+import { RiBookOpenLine, RiHistoryLine } from "@remixicon/react"
 import { Sidebar, SidebarRail } from "@workspace/ui/components/sidebar"
 import {
   SidebarContent,
@@ -34,6 +34,16 @@ function SetupItem({ params }: { params: { siteId: string } }) {
     [params]
   )
   return <NavItem label="Setup guide" icon={RiBookOpenLine} render={render} />
+}
+
+function HistoryItem({ params }: { params: { siteId: string } }) {
+  const render = React.useCallback(
+    (props: LinkProps) => (
+      <Link {...props} to="/s/$siteId/history" params={params} />
+    ),
+    [params]
+  )
+  return <NavItem label="History" icon={RiHistoryLine} render={render} />
 }
 
 export function SiteSidebar({
@@ -79,6 +89,7 @@ export function SiteSidebar({
       {editable && (
         <SidebarFooter>
           <SidebarMenu>
+            <HistoryItem params={params} />
             <SetupItem params={params} />
           </SidebarMenu>
         </SidebarFooter>

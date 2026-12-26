@@ -1,6 +1,6 @@
 import { z } from "@hono/zod-openapi"
 import { opsSchema, siteSchema } from "@workspace/core"
-import { memberRoles, shareVisibilities } from "@workspace/db"
+import { historyKinds, memberRoles, shareVisibilities } from "@workspace/db"
 
 const maxMutationIdLength = 128
 const maxLinkNameLength = 80
@@ -48,15 +48,30 @@ export const conflictSchema = z
   })
   .openapi("Conflict")
 
-export const historyEntrySchema = z
-  .object({
-    version: z.number().int(),
-    ops: opsSchema,
-    actorId: z.string().nullable(),
-    source: z.string(),
-    createdAt: z.string(),
+const historyPointSchema = z.object({
+  version: z.number().int(),
+  createdAt: z.string(),
+})
+
+const historyEntrySchema = historyPointSchema
+  .extend({
+    kind: z.enum(historyKinds),
+    actor: z.object({ id: z.string(), name: z.string() }).nullable(),
+    changes: z.array(z.string()),
+    restored: historyPointSchema.nullable(),
   })
   .openapi("HistoryEntry")
+
+export const historyPageSchema = z
+  .object({
+    entries: z.array(historyEntrySchema),
+    next: z.number().int().nullable(),
+  })
+  .openapi("HistoryPage")
+
+export const restoreBodySchema = z
+  .object({ version: z.number().int().min(1) })
+  .openapi("RestoreSite")
 
 export const shareLinkSchema = z
   .object({

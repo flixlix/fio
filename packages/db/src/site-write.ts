@@ -29,7 +29,11 @@ export class SiteWriteConflictError extends Error {
   }
 }
 
-function stamp(context: WriteContext, site: Site, version: number): Site {
+export function stamp(
+  context: WriteContext,
+  site: Site,
+  version: number
+): Site {
   return parseSite({ ...site, version, updatedAt: context.now().toISOString() })
 }
 
@@ -48,6 +52,7 @@ export async function createSite(
     siteId: saved.id,
     version: 1,
     ops: [],
+    doc: saved,
     actorId: ownerId,
     source: "import",
     clientMutationId: context.newMutationId(),
