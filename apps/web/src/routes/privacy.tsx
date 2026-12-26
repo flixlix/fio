@@ -21,7 +21,7 @@ const processors = [
   },
   {
     name: "Anthropic",
-    role: "reads the photo of your panel, only when you choose to set up from a photo",
+    role: "reads the photo of your panel or translates your labels, only when you choose to",
   },
   {
     name: "OneDollarStats",
@@ -137,6 +137,14 @@ function Privacy() {
           limit the cost. Avoid people and papers in the picture.
         </p>
       </LegalSection>
+      <LegalSection title="Translated labels">
+        <p>
+          On iPhone you can translate your labels. fio sends the labels, and
+          nothing else from your home, to Anthropic, where its Claude model
+          translates them. They aren&apos;t used to train its models. fio counts
+          how often you translate each month, to limit the cost.
+        </p>
+      </LegalSection>
       <LegalSection title="Share links">
         <p>
           Anyone with a share link can read that home without signing in. Delete
@@ -161,8 +169,10 @@ function Privacy() {
           <li>
             Photos of your panel: not kept by fio, up to 30 days by Anthropic.
           </li>
+          <li>Labels sent to be translated: up to 30 days by Anthropic.</li>
           <li>
-            The monthly count of photos read: until you delete your account.
+            The monthly counts of photos read and translations: until you delete
+            your account.
           </li>
           <li>Error reports and server logs: up to 30 days.</li>
         </ul>

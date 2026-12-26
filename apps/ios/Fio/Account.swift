@@ -120,12 +120,13 @@ final class Account {
         }
     }
 
-    func read(_ photos: [PanelPhoto]) async throws -> PanelReading {
-        try await Task.sleep(for: .seconds(3))
-        guard let url = Bundle.main.url(forResource: "persona-reading", withExtension: "json") else {
-            throw CancellationError()
+    func signedIn<Answer: Sendable>(_ ask: () async throws -> Answer) async throws -> Answer {
+        do {
+            return try await ask()
+        } catch FioAPIError.signedOut {
+            needsSignIn = true
+            throw FioAPIError.signedOut
         }
-        return try JSONDecoder().decode(PanelReading.self, from: Data(contentsOf: url))
     }
 
     func unsyncedSites() async -> Int {

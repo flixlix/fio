@@ -10,7 +10,7 @@ Native SwiftUI app for looking up which breaker feeds a light or socket, and for
 | `FioKit/`     | Swift package with everything that doesn't need UIKit: the data model, the repository protocol and in-memory sample, seed data, search, the "which breaker" answers, deep link parsing and the label parser. Builds and tests on Linux.      |
 | `Shared/`     | SwiftUI views and the app model, used by both the app and the App Clip. Also the asset catalog, with the app icons copied from `packages/brand/ios` (default, dark and tinted) and the brand's sky (shadcn sky preset) as the accent colour. |
 | `Fio/`        | App-only code: tab bar, menus, VisionKit scanner, App Intents and Siri shortcuts.                                                                                                                                                            |
-| `FioClip/`    | App Clip entry point. Opens a site from the panel QR code and shows Rooms without installing the app.                                                                                                                                         |
+| `FioClip/`    | App Clip entry point. Opens a site from the panel QR code and shows Rooms without installing the app.                                                                                                                                        |
 | `FioTests/`   | Tests for the app model: start-up, deep link routing in the app and the clip, share links.                                                                                                                                                   |
 
 ## Getting started
@@ -49,6 +49,7 @@ Two pages, one per question. **Rooms** starts from a device: what turns it off? 
 - **Answer**, the same page for every switch, is titled with what you tapped: the thing (then "Switch off Kitchen sockets") or the switch's label. Below: where it sits, its code, its row, what else it turns off, and "Fed by" and "Feeds" when they are set. "Edit" shows the ways to change it: "Move" puts a thing on the switch that really turns it off, suggesting the nearest in the same room first, and "Fed by", "Feeds" and "Type" can be changed. A label is cleared when it only named the thing that leaves, or would hide the one that arrives.
 - **Room** says which switches turn the whole room off, then lists its things under the switch that feeds them.
 - **Panel** (`Shared/PanelDrawing.swift`) draws every row at its real widths, with the empty slots. Tap a switch: a card says what it turns off, what it feeds and what feeds it, the connected switches lift and the rest fade. Tap the card for its answer page. Rows too wide for the phone scroll sideways together. With more than one panel, a picker at the top switches between them.
+- **Label** shows after Edit on a switch's page (`Shared/LabelSection.swift`). **Edit labels** (Panel menu, `Fio/EditLabelsView.swift`) lists every switch with its label to type over, capitalizes them all, or translates them all with Claude Haiku (needs an account). The old label stays under each changed one, and nothing changes until Save. The rules are in FioKit's `LabelEdits`.
 - **Print labels** (Panel menu, `Fio/LabelsView.swift`): an A4 PDF with a strip per row, then the full table. Cells are 17.5 mm per slot, or the panel's own width once someone measures a row. AirPrint goes through `ActualSizePrinter`, which draws the pages unscaled on any paper. Signed in, the table carries a QR code for a share link, and printing again keeps the same link. Switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device).
 - The tab bar sits on the left on iOS 26. iOS has no setting for that, so `LeadingTabBar` shifts what the native bar draws. It looks for the capsule among the bar's direct subviews: check it on each major iOS version.
 - Each tab has one menu. Rooms' is about the site: switch home, "The power is out" (which switches to look at, and your electrician's number), scan a code, share link, Homes, account. Panel's is about the panel: print labels, map the switches, add a panel.
@@ -106,5 +107,5 @@ The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens it
 ## Not done yet
 
 - Sync and sign-in (need a backend). Edits are saved in memory only. The repository has no change subscription yet.
-- Editing a switch's rating or label.
+- Editing a switch's rating.
 - The domain, AASA file and App Store Connect setup for universal links and the App Clip.

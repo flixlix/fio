@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import { users } from "./auth-schema"
-import {
-  monthOf,
-  returnPhotoReading,
-  takePhotoReading,
-} from "./photo-allowance"
+import { monthOf, returnMonthlyUse, takeMonthlyUse } from "./monthly-use"
+import type { MonthlyUse } from "./monthly-use"
 import { createTestDatabase } from "./testing"
 
 const pgliteTestTimeout = 30_000
@@ -19,23 +16,31 @@ async function setup() {
     { id: "u_a", name: "A", email: "a@example.com" },
     { id: "u_b", name: "B", email: "b@example.com" },
   ])
-  return async (userId: string, month = january) => {
-    const taken = await takePhotoReading(db, { userId, month }, allowance)
+  return async (
+    userId: string,
+    month = january,
+    of: MonthlyUse["of"] = "photos"
+  ) => {
+    const use = { of, userId, month }
+    const taken = await takeMonthlyUse(db, use, allowance)
     return {
       taken,
       giveBack: async () => {
-        await returnPhotoReading(db, { userId, month })
+        await returnMonthlyUse(db, use)
       },
     }
   }
 }
 
-describe("photo allowance", { timeout: pgliteTestTimeout }, () => {
+describe("monthly allowance", { timeout: pgliteTestTimeout }, () => {
   it("stops an account at its limit until the next month", async () => {
     const take = await setup()
     const first = await Promise.all([take("u_a"), take("u_a"), take("u_a")])
     expect(first.filter((use) => use.taken)).toHaveLength(2)
     await expect(take("u_a", february)).resolves.toMatchObject({ taken: true })
+    await expect(take("u_a", january, "translations")).resolves.toMatchObject({
+      taken: true,
+    })
   })
 
   it("stops everyone at the shared limit", async () => {

@@ -318,6 +318,9 @@ importers:
       '@workspace/print':
         specifier: workspace:*
         version: link:../../packages/print
+      '@workspace/translate':
+        specifier: workspace:*
+        version: link:../../packages/translate
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -400,6 +403,9 @@ importers:
       '@workspace/photo':
         specifier: workspace:*
         version: link:../photo
+      '@workspace/translate':
+        specifier: workspace:*
+        version: link:../translate
       hono:
         specifier: ^4.13.27
         version: 4.13.27
@@ -633,6 +639,28 @@ importers:
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
+
+  packages/translate:
+    dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.25.0
+        version: 1.25.0(zod@4.6.7)
+      '@workspace/core':
+        specifier: workspace:*
+        version: link:../core
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^26
+        version: 26.6.12
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
       vite-plus:
         specifier: 'catalog:'
         version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)

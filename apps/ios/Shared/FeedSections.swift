@@ -54,9 +54,8 @@ struct FeedSections: View {
 
     private func link(_ other: Switch, detail: String = "") -> some View {
         NavigationLink(value: Route.sw(other.id)) {
-            HStack {
+            HStack(spacing: 8) {
                 SwitchRow(sw: other, title: index.name(of: other), detail: detail)
-                Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
             .contentShape(Rectangle())
