@@ -7,7 +7,7 @@ struct PhotoStepView: View {
     var body: some View {
         switch step {
         case .photo(let panelID): PanelPhotoView(panelID: panelID)
-        case .checkRow(let panelID, let row): CheckRowView(panelID: panelID, row: row).id(row)
+        case .checkPanel(let panelID): CheckPanelView(panelID: panelID)
         default: EmptyView()
         }
     }

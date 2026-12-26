@@ -5,15 +5,15 @@ struct FeedSections: View {
     let sw: Switch
     let panelID: String
     let index: SiteIndex
+    let isEditing: Bool
 
-    @Environment(AppModel.self) private var model
     @State private var picking: FeedSheet.Mode?
 
     var body: some View {
         let feeder = index.feeder(of: sw)
         let fed = index.switches(fedBy: sw)
         Group {
-            if feeder != nil || !model.usesSingleStack {
+            if feeder != nil || isEditing {
                 section("Fed by", button: feeder == nil ? "Choose" : "Change", opens: .fedBy) {
                     if let feeder {
                         link(feeder, detail: Position.capitalized(index.way(from: sw, to: feeder)))
@@ -22,7 +22,7 @@ struct FeedSections: View {
                     }
                 }
             }
-            if !fed.isEmpty || !model.usesSingleStack {
+            if !fed.isEmpty || isEditing {
                 section("Feeds", button: fed.isEmpty ? "Add" : "Change", opens: .feeds) {
                     if fed.isEmpty { Text("No other switches").foregroundStyle(.secondary) }
                     ForEach(fed) { link($0) }
@@ -41,7 +41,7 @@ struct FeedSections: View {
             HStack {
                 Text(title).font(.fio(.headline, .semibold))
                 Spacer()
-                if !model.usesSingleStack {
+                if isEditing {
                     Button(button) { picking = mode }
                         .font(.fio(.body, .medium))
                         .accessibilityLabel(
@@ -52,10 +52,10 @@ struct FeedSections: View {
         }
     }
 
-    private func link(_ other: Switch, detail: String? = nil) -> some View {
+    private func link(_ other: Switch, detail: String = "") -> some View {
         NavigationLink(value: Route.sw(other.id)) {
             HStack {
-                SwitchRow(sw: other, title: index.summary(of: other), detail: detail)
+                SwitchRow(sw: other, title: index.name(of: other), detail: detail)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
@@ -122,7 +122,7 @@ struct FeedSheet: View {
                 if !switches.isEmpty {
                     Section {
                         ForEach(switches) { other in
-                            SwitchRow(sw: other, title: index.summary(of: other), detail: index.location(of: other))
+                            SwitchRow(sw: other, title: index.name(of: other), detail: index.location(of: other))
                         }
                         .onDelete { offsets in picked.subtract(offsets.map { switches[$0].id }) }
                     }

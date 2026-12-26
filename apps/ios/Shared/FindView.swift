@@ -27,23 +27,22 @@ struct FindView: View {
 
     @ViewBuilder
     private func start(_ index: SiteIndex) -> some View {
-        if index.entries.isEmpty, index.named.isEmpty {
+        if index.entries.isEmpty {
             NothingMapped(index: index)
         }
-        if !index.site.panels.isEmpty {
-            Section {
-                NavigationLink(value: Route.powerOut) {
-                    Label("The power is out", systemImage: "bolt.slash")
-                }
-            }
-        }
         ForEach(index.site.floors) { floor in
-            let rooms = floor.rooms.filter { index.contents(ofRoom: $0.id)?.breakers.isEmpty == false }
+            let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter { !$0.breakers.isEmpty }
             if !rooms.isEmpty {
-                Section(index.site.floors.count > 1 ? floor.name : "Rooms") {
-                    ForEach(rooms) { room in
-                        NavigationLink(room.name, value: Route.room(room.id))
+                Section {
+                    ForEach(rooms, id: \.room.id) { contents in
+                        NavigationLink(value: Route.room(contents.room.id)) {
+                            CodeRow(
+                                title: contents.room.name,
+                                code: contents.breakers.map(\.sw.code).joined(separator: ", "))
+                        }
                     }
+                } header: {
+                    if index.site.floors.count > 1 { Text(floor.name) }
                 }
             }
         }
@@ -57,20 +56,10 @@ struct FindView: View {
                 }
             }
         }
-        if !index.named.isEmpty {
-            Section("Named on the panel") {
-                ForEach(index.named) { sw in
-                    NavigationLink(value: Route.sw(sw.id)) {
-                        LabeledContent(sw.label) {
-                            Text(sw.code).font(.fio(.body, .semibold, mono: true)).foregroundStyle(.primary)
-                        }
-                    }
-                }
-            }
-        }
         if model.usesSingleStack, !index.site.panels.isEmpty {
             Section {
                 NavigationLink("Look at the panel", value: Route.panel)
+                NavigationLink("The power is out", value: Route.powerOut)
             }
         }
     }
@@ -82,9 +71,9 @@ private struct NothingMapped: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Nothing mapped yet", systemImage: "lightbulb")
+            Label("Nothing in your rooms yet", systemImage: "lightbulb")
         } description: {
-            Text("Switch one switch off and note what goes dark. Then you can find it here.")
+            Text("Switch one switch off and note what stops. Then you find it here, room by room.")
         } actions: {
             if !model.usesSingleStack {
                 Button(index.site.panels.isEmpty ? "Set up a panel" : "Start mapping") {
@@ -106,11 +95,10 @@ struct ThingLink: View {
         NavigationLink(value: Route.answer(switchID: sw.id, thingIDs: [thing.id])) {
             HStack {
                 ThingLabel(name: shortName ?? thing.name, symbol: thing.kind.symbol)
-                if shortName == nil {
-                    Spacer(minLength: 8)
-                    Text(sw.code)
-                        .font(.fio(.body, .semibold, mono: true))
-                }
+                Spacer(minLength: 8)
+                Text(sw.code)
+                    .font(.fio(.subheadline, .medium, mono: true))
+                    .foregroundStyle(.secondary)
             }
         }
     }

@@ -78,7 +78,7 @@ struct PanelPhotoView: View {
         if reading != nil {
             ProgressView().frame(maxWidth: .infinity, minHeight: 50)
         } else if editor.check != nil {
-            PrimaryButton("Check the rows", action: check)
+            PrimaryButton("See what fio read", action: check)
             SecondaryButton("Use another photo", action: startOver)
         } else if photo == nil {
             PhotoSourceButtons { photo = $0.fittedForReading() }
@@ -99,7 +99,7 @@ struct PanelPhotoView: View {
     }
 
     private func check() {
-        navigator.push(.checkRow(panelID: panelID, row: 1))
+        navigator.push(.checkPanel(panelID: panelID))
     }
 
     private func read() {

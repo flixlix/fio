@@ -15,7 +15,7 @@ struct MappingReviewView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(mapped) of \(total) switches mapped").fioHeading(.title2)
+                    Text(switchesUnknown(left)).fioHeading(.title2)
                     Text(summary(left: left)).font(.fio(.callout)).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.clear)
@@ -36,9 +36,9 @@ struct MappingReviewView: View {
 
     private func summary(left: Int) -> String {
         switch left {
-        case 0: "Every switch is mapped."
-        case 1: "One left. It often feeds something outside or rarely used."
-        default: "\(left) left. They often feed something outside or rarely used."
+        case 0: "Each one has a label or something on it."
+        case 1: "It often feeds something outside or rarely used."
+        default: "They often feed something outside or rarely used."
         }
     }
 
