@@ -10,8 +10,6 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 })
 
-const tokenPattern = /^[0-9A-Za-z]{22}$/u
-
 const shareLinkSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -39,10 +37,6 @@ const createdLinkSchema = z.object({
   id: z.string().min(1),
   url: z.string().min(1),
 })
-
-export function isShareToken(value: string): boolean {
-  return tokenPattern.test(value)
-}
 
 export function formatShareDate(iso: string): string {
   return dateFormat.format(new Date(iso))

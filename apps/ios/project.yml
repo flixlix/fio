@@ -138,4 +138,4 @@ schemes:
     run:
       config: Debug
       environmentVariables:
-        _XCAppClipURL: https://app.fio.how/s/site_seed/f2
+        _XCAppClipURL: https://app.fio.how/home/seed/b/f2

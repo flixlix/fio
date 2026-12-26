@@ -1,5 +1,6 @@
 export * from "./schema"
 export * from "./ids"
+export * from "./home-path"
 export * from "./codes"
 export * from "./ops"
 export * from "./diff"

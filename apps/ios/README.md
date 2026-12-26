@@ -75,10 +75,11 @@ On sign-in, sites on the phone move into the account (`SiteAdoption`, the same r
 
 ## Links and QR codes
 
-The same URL works everywhere: as a universal link, as the App Clip invocation URL and on the web. Printed QR codes hold a share link instead (`/s/<token>`), so people without an account can open them; the in-app scanner sends links it doesn't know to the browser.
+The same URL works everywhere: as a universal link, as the App Clip invocation URL and on the web. Printed QR codes hold a share link instead (`/home/<token>`), so people without an account can open them; the in-app scanner sends links it doesn't know to the browser.
 
-- `https://app.fio.how/s/<site>` opens a site; `fio.how` and `www.fio.how` links open too.
-- `https://app.fio.how/s/<site>/<key>` or `https://app.fio.how/s/<site>#<key>` also opens a switch (`f7`, `fi1`).
+- `https://app.fio.how/home/<name>` opens a site, where the name is its id without `site_`; `fio.how` and `www.fio.how` links open too.
+- `https://app.fio.how/home/<name>/b/<key>` or `https://app.fio.how/home/<name>#<key>` also opens a switch (`f7`, `fi1`).
+- Older `https://app.fio.how/s/<site>` links, with the whole id, keep working.
 - `fio://site/<site>/<key>` is the custom scheme fallback.
 
 A link to a site opens Find; a link to a switch opens its answer, in the app and in the App Clip, which shows the site read only.

@@ -1,3 +1,4 @@
+import { toHomePath } from "@workspace/core"
 import type { Site } from "@workspace/core"
 import { findShareLinkByHash, findSite, insertShareLink } from "@workspace/db"
 import type { ShareLink, ShareVisibility } from "@workspace/db"
@@ -48,7 +49,7 @@ export async function createLink(
   return {
     ...viewOf(link),
     token,
-    url: new URL(`/s/${token}`, deps.publicUrl).toString(),
+    url: new URL(toHomePath(`/s/${token}`), deps.publicUrl).toString(),
   }
 }
 
