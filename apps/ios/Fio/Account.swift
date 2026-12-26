@@ -120,7 +120,7 @@ final class Account {
         }
     }
 
-    func signedIn<Answer>(_ ask: () async throws -> Answer) async throws -> Answer {
+    func signedIn<Answer: Sendable>(_ ask: () async throws -> Answer) async throws -> Answer {
         do {
             return try await ask()
         } catch FioAPIError.signedOut {
