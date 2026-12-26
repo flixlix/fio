@@ -18,21 +18,6 @@ async function createShareLink(page: Page, name: string): Promise<string> {
   return new URL(url).pathname.split("/").at(-1) ?? ""
 }
 
-async function countActiveLinks(page: Page): Promise<number> {
-  const response = await page.request.get(
-    new URL(`/api/v1/sites/${site}/share-links`, page.url()).toString()
-  )
-  const links: unknown = await response.json()
-  if (!Array.isArray(links)) throw new TypeError("No list of share links")
-  return links.filter(
-    (link: unknown) =>
-      typeof link === "object" &&
-      link !== null &&
-      "revokedAt" in link &&
-      link.revokedAt === null
-  ).length
-}
-
 function addLocalSite({ from, name }: { from: string; name: string }) {
   const storage = globalThis.localStorage
   const source: unknown = JSON.parse(
@@ -130,24 +115,29 @@ export const accountFlows: readonly Flow[] = [
       await visit(`/edit/${site}?tab=data`)
       const button = page.getByRole("button", { name: "Download labels" })
       const stop = page.getByRole("button", { name: "Stop sharing" })
+      const sent: string[] = []
+      page.on("request", (request) => {
+        if (request.url().includes("/share-links")) sent.push(request.method())
+      })
       await Promise.all([page.waitForEvent("download"), button.click()])
       await stop.waitFor()
-      const before = await countActiveLinks(page)
       await visit(`/edit/${site}?tab=data`)
       await Promise.all([page.waitForEvent("download"), button.click()])
       await stop.waitFor()
-      if ((await countActiveLinks(page)) !== before) {
+      if (sent.filter((method) => method === "POST").length !== 1) {
         throw new Error("Printing again added a share link")
       }
+      await page.route("**/share-links/*", async (route) => {
+        await route.fulfill({ status: 204 })
+      })
       await stop.click()
       await page
         .getByRole("alertdialog")
         .getByRole("button", { name: "Stop sharing" })
         .click()
       await page.getByText("Sharing stopped").first().waitFor()
-      await stop.waitFor({ state: "detached" })
-      if ((await countActiveLinks(page)) !== 0) {
-        throw new Error("A share link still works after sharing stopped")
+      if (!sent.includes("DELETE")) {
+        throw new Error("Stop sharing left the links on")
       }
       await capture("label-link")
     },

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ImportError, importSite } from "@workspace/core"
+import { importSite } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { FieldError } from "@workspace/ui/components/field"
 import { RiDownload2Line, RiUpload2Line } from "@remixicon/react"
@@ -7,8 +7,6 @@ import { RiDownload2Line, RiUpload2Line } from "@remixicon/react"
 import { track } from "@/lib/analytics"
 import { useEditor } from "@/lib/editor"
 import { downloadSite } from "@/lib/hooks"
-
-const ERROR_DETAILS_SHOWN = 3
 
 export function BackupSettings({ onRestored }: { onRestored: () => void }) {
   const { site, replace } = useEditor()
@@ -22,15 +20,8 @@ export function BackupSettings({ onRestored }: { onRestored: () => void }) {
       track("Site imported", {})
       setError("")
       onRestored()
-    } catch (error_) {
-      setError(
-        error_ instanceof ImportError
-          ? [
-              error_.message,
-              ...error_.details.slice(0, ERROR_DETAILS_SHOWN),
-            ].join(" ")
-          : "Couldn't read that file."
-      )
+    } catch {
+      setError("That file isn't a fio backup. Choose one you downloaded here.")
     }
   }
 
