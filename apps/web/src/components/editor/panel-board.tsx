@@ -6,7 +6,9 @@ import { cssVars } from "@workspace/ui/lib/css-vars"
 import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { TileText } from "@/components/tile-text"
 import { typeName } from "@/lib/switch-names"
+import type { TileWords } from "@/lib/switch-names"
 import { RestOfRow, RowRange } from "./panel-row-extras"
 import type { RenderFree, RowLayout } from "./panel-row-extras"
 
@@ -20,6 +22,7 @@ export type PanelBoardProps = {
   selectedId?: string | null
   onActivate: (sw: Switch) => void
   onTileKeyDown?: TileKeyDown
+  wordsOf?: (sw: Switch) => TileWords
   renderTileBadge?: (sw: Switch) => React.ReactNode
   dimmed?: (sw: Switch) => boolean
   related?: (sw: Switch) => boolean
@@ -36,6 +39,8 @@ const emptyStyle: React.CSSProperties = {}
 
 function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
   const { panel, selectedId, dimmed, related, renderTileBadge } = props
+  const wordsOf =
+    props.wordsOf ?? ((sw: Switch) => ({ where: "", what: sw.label }))
   const free = panel.slotsPerRow - row.usedSlots
   return (
     <div
@@ -67,6 +72,7 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
             >
               <SwitchTile
                 sw={sw}
+                words={wordsOf(sw)}
                 selected={sw.id === selectedId}
                 drop={sw.id === props.dropId}
                 transition={props.tileTransitions ?? false}
@@ -120,6 +126,7 @@ export function PanelBoard(props: PanelBoardProps) {
 
 function SwitchTile({
   sw,
+  words,
   selected,
   drop,
   dimmed,
@@ -132,6 +139,7 @@ function SwitchTile({
   onKeyDown,
 }: {
   sw: Switch
+  words: TileWords
   selected: boolean
   drop: boolean
   dimmed: boolean
@@ -143,7 +151,7 @@ function SwitchTile({
   onActivate: (m: Switch) => void
   onKeyDown: TileKeyDown | undefined
 }) {
-  const name = [sw.code, typeName(sw), sw.rating, sw.label]
+  const name = [sw.code, typeName(sw), sw.rating, words.where, words.what]
     .filter((part) => part !== "")
     .join(", ")
   const style = React.useMemo(
@@ -183,8 +191,8 @@ function SwitchTile({
       >
         {sw.code}
       </span>
-      <span className="line-clamp-3 hidden max-w-full text-[11px] leading-snug break-words hyphens-auto text-muted-foreground group-hover:text-foreground group-data-related:text-foreground sm:block">
-        {sw.label}
+      <span className="hidden max-w-full text-[11px] leading-snug break-words hyphens-auto text-muted-foreground group-hover:text-foreground group-data-related:text-foreground sm:line-clamp-5">
+        <TileText words={words} />
       </span>
       {hasContent(badge) && <span className="mt-auto flex">{badge}</span>}
     </button>
