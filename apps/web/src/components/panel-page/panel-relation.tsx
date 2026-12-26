@@ -1,6 +1,7 @@
 import type { PanelSwitch } from "@workspace/core"
 
-import { FeedSections, PickBar } from "@/components/editor/panel-feeds"
+import { FeedSections } from "@/components/editor/panel-feeds"
+import { PickBar } from "@/components/editor/pick-bar"
 import { useSwitches } from "@/components/editor/use-feeding"
 import { useOpenSwitch } from "@/components/panel-page/use-open-switch"
 import { usePanelFeeds } from "@/lib/panel-feeds"
