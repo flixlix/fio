@@ -4,7 +4,6 @@ import { useState } from "react"
 
 import { ItemLink } from "@/components/item-link"
 import { AddThingForm } from "@/components/switch-edit/add-thing-form"
-import { LabelField } from "@/components/switch-edit/label-field"
 import { NotKnown } from "@/components/switch-edit/not-known"
 import { ThingForm } from "@/components/switch-edit/thing-form"
 import { Chevron } from "@/components/switch-rows"
@@ -79,7 +78,6 @@ export function SwitchEditor({
   return (
     <div className="flex flex-col gap-4">
       <ThingsEditor panel={panel} sw={sw} />
-      {(sw.things.length === 0 || sw.label !== "") && <LabelField sw={sw} />}
       {sw.things.length === 0 && sw.label === "" && (
         <NotKnown sw={sw} onDone={onDone} />
       )}

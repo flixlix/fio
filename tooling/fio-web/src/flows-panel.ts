@@ -16,7 +16,7 @@ export const panelFlows: readonly Flow[] = [
       await capture("edit-panel-settings")
       await settings.click()
       await page.getByRole("button", { name: /^F11,/u }).click()
-      const name = page.getByRole("textbox", { name: "Name", exact: true })
+      const name = page.getByRole("textbox", { name: /^(?:Name|Label)$/u })
       await name.fill("Garden office")
       await name.blur()
       await capture("edit-panel-renamed")
@@ -28,7 +28,8 @@ export const panelFlows: readonly Flow[] = [
   },
   {
     name: "edit-labels",
-    summary: "Edit all labels at once: type one, capitalize, save",
+    summary:
+      "Edit all labels at once: type one, capitalize, save; then one from its details",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit(`/s/${site}/panel`)
@@ -44,6 +45,10 @@ export const panelFlows: readonly Flow[] = [
       await dialog.getByRole("button", { name: "Save labels" }).click()
       await dialog.waitFor({ state: "detached" })
       await page.getByText("Labels saved").waitFor()
+      await visit(`/s/${site}/panel?item=F10`)
+      await page.getByRole("button", { name: "Edit the label of F10" }).click()
+      await capture("edit-label")
+      await page.keyboard.press("Enter")
     },
   },
   {

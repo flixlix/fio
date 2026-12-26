@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-Edit all labels at once on the web: type them in one list, capitalize them, or translate them.
+Edit a label next to the switch it belongs to, or type, capitalize and translate all labels in one list.
