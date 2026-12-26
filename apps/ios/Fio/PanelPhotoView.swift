@@ -51,6 +51,7 @@ struct PanelPhotoView: View {
             }
             .padding(16)
             .presentationDetents([.height(180)])
+            .presentationBackground(Color(.systemBackground))
         }
         .sheet(isPresented: $signsIn) {
             AccountView()

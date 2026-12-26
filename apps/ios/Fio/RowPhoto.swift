@@ -8,6 +8,7 @@ struct RowPhoto: View {
 
     @State private var width: CGFloat = 0
     private let height: CGFloat = 130
+    private let tallest: CGFloat = 150
     private let margin = 0.25
 
     private var area: CGRect {
@@ -28,7 +29,7 @@ struct RowPhoto: View {
 
     var body: some View {
         if let crop {
-            let scale = max(height / crop.size.height, width / crop.size.width)
+            let scale = min(tallest / crop.size.height, max(height / crop.size.height, width / crop.size.width))
             let shown = CGSize(width: crop.size.width * scale, height: crop.size.height * scale)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -41,8 +42,10 @@ struct RowPhoto: View {
                 .onChange(of: selected) { withAnimation(.snappy) { reveal(proxy) } }
                 .onChange(of: width) { reveal(proxy) }
             }
+            .frame(maxWidth: width > 0 ? min(width, shown.width) : .infinity)
             .frame(height: shown.height)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(maxWidth: .infinity)
             .onGeometryChange(for: CGFloat.self) {
                 $0.size.width
             } action: {

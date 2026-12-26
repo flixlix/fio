@@ -40,6 +40,7 @@ struct ReadSwitchCard: View {
                 Text("Label on the panel").font(.fio(.footnote)).foregroundStyle(.secondary)
                 TextField("None", text: Binding(get: { sw.label }, set: { rename($0) }), axis: .vertical)
                     .textInputAutocapitalization(.sentences)
+                .autocorrectionDisabled()
                     .submitLabel(.done)
                     .focused($isTyping)
             }
