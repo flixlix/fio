@@ -54,7 +54,7 @@ targets:
           - GeistMono-Regular.ttf
           - GeistMono-SemiBold.ttf
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: fio uses the camera to scan the QR code on your panel and the labels on your breakers.
+        NSCameraUsageDescription: fio uses the camera to scan the QR code on your panel and to read your panel from a photo.
         CFBundleURLTypes:
           - CFBundleURLName: app.fio.Fio
             CFBundleURLSchemes: [fio]

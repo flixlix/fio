@@ -55,6 +55,7 @@ struct RootView: View {
         .fullScreenCover(item: $model.flow) { flow in
             FlowView(flow: flow)
                 .environment(model)
+                .environment(\.photoSteps, PhotoSteps { AnyView(PhotoStepView(step: $0).environment(account)) })
                 .font(.fio(.body))
         }
         .alert(

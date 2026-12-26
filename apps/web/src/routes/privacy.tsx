@@ -20,6 +20,10 @@ const processors = [
     role: "records errors so they can be fixed; it can see the page and request that failed",
   },
   {
+    name: "Anthropic",
+    role: "reads the photo of your panel, only when you choose to set up from a photo",
+  },
+  {
     name: "OneDollarStats",
     role: "counts page views and a few actions, without cookies and without personal data",
   },
@@ -70,8 +74,9 @@ function Processors() {
         ))}
       </ul>
       <p>
-        Cloudflare and Sentry are US companies. Transfers to them rely on the
-        EU-US Data Privacy Framework and the EU standard contractual clauses.
+        Anthropic, Cloudflare and Sentry are US companies. Transfers to them
+        rely on the EU-US Data Privacy Framework and the EU standard contractual
+        clauses.
       </p>
     </LegalSection>
   )
@@ -117,6 +122,16 @@ function Privacy() {
       </LegalSection>
 
       <AccountData />
+      <LegalSection title="Photos of your panel">
+        <p>
+          On iPhone you can set up a panel from a photo. fio sends the photo to
+          Anthropic once, where its Claude model reads the rows, switches and
+          labels. fio doesn&apos;t keep the photo; only what you save after
+          checking it becomes part of your home. Anthropic doesn&apos;t train
+          its models on it. fio counts how many photos you read each month, to
+          limit the cost. Avoid people and papers in the picture.
+        </p>
+      </LegalSection>
       <LegalSection title="Share links">
         <p>
           Anyone with a share link can read that home without signing in. Delete
@@ -138,6 +153,12 @@ function Privacy() {
           <li>Your account and homes: until you delete them.</li>
           <li>Backups: 30 days, then they are deleted.</li>
           <li>Sign-in links: 5 minutes. Sessions: 7 days without use.</li>
+          <li>
+            Photos of your panel: not kept by fio, up to 30 days by Anthropic.
+          </li>
+          <li>
+            The monthly count of photos read: until you delete your account.
+          </li>
           <li>Error reports and server logs: up to 30 days.</li>
         </ul>
       </LegalSection>

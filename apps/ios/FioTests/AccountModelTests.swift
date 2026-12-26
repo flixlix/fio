@@ -17,6 +17,16 @@ import Testing
         #expect(m.siteID == SeedData.gardenHouseID)
     }
 
+    @Test func signingInDuringSetupStaysInSetup() async {
+        let m = make(InMemorySiteRepository([SeedData.home]))
+        await m.start()
+        m.flow = .setup(SeedData.homeID)
+        await m.join(InMemorySiteRepository([SeedData.home, SeedData.gardenHouse]))
+        #expect(m.flow == .setup(SeedData.homeID))
+        #expect(m.siteID == SeedData.homeID)
+        #expect(m.sites.count == 2)
+    }
+
     @Test func switchingToAnEmptyAccountStartsSetup() async {
         let m = make(InMemorySiteRepository([SeedData.home]))
         await m.start()

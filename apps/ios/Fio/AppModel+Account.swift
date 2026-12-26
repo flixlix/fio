@@ -13,6 +13,12 @@ extension AppModel {
         await start()
     }
 
+    func join(_ repository: any SiteRepository) async {
+        guard flow != nil else { return await use(repository) }
+        self.repository = repository
+        if let list = try? await repository.list(), !list.isEmpty { sites = list }
+    }
+
     func reloadSites() async {
         guard flow == nil, let list = try? await repository.list() else { return }
         sites = list

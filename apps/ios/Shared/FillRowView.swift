@@ -102,7 +102,7 @@ struct FillRowView: View {
         .onChange(of: free == 0) { _, full in justFilled = full }
         .flowBottomBar {
             PrimaryButton(row < panel.rowCount ? "Next row" : "Continue") {
-                navigator.push(row < panel.rowCount ? .fill(panelID: panelID, row: row + 1) : afterRows)
+                navigator.push(row < panel.rowCount ? .fill(panelID: panelID, row: row + 1) : editor.stepAfterRows)
             }
         }
     }
@@ -112,8 +112,6 @@ struct FillRowView: View {
         cascade = []
         if change(.switchAdd(panelId: panelID, switches: [sw])) { selectedID = sw.id }
     }
-
-    private var afterRows: FlowStep { editor.site.roomNames.isEmpty ? .rooms : .choose }
 
     @discardableResult
     private func change(_ op: SiteOp) -> Bool {

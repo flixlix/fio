@@ -94,6 +94,7 @@ struct StartView: View {
 struct PanelSizeView: View {
     let panelID: String
 
+    @Environment(\.photoSteps) private var photoSteps
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
     @State private var rows = 3
@@ -129,11 +130,19 @@ struct PanelSizeView: View {
         .flowChrome()
         .flowBottomBar {
             PrimaryButton("Continue", action: next)
+            if photoSteps != nil, isBlank {
+                SecondaryButton("Use a photo instead") { navigator.push(.photo(panelID: panelID)) }
+            }
         }
         .onAppear(perform: load)
     }
 
+    private var isBlank: Bool {
+        editor.site.panel(id: panelID)?.switches.allSatisfy { $0.things.isEmpty && $0.label.isEmpty } ?? false
+    }
+
     private func load() {
+        editor.dropCheck()
         guard !loaded, let panel = editor.site.panel(id: panelID) else { return }
         loaded = true
         rows = min(12, max(1, panel.rowCount))

@@ -5,6 +5,7 @@ struct FlowView: View {
     let flow: Flow
 
     @Environment(AppModel.self) private var model
+    @Environment(\.photoSteps) private var photoSteps
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editor: SiteEditor?
     @State private var navigator = FlowNavigator()
@@ -61,6 +62,7 @@ struct FlowView: View {
         case .oneThing: OneThingView()
         case .size(let panelID): PanelSizeView(panelID: panelID)
         case .fill(let panelID, let row): FillRowView(panelID: panelID, row: row)
+        case .photo, .checkRow: photoSteps?.view(step)
         case .rooms: RoomsSetupView()
         case .choose: ChooseWayView(celebratesSetup: true)
         case .nextSwitch(let ref): NextSwitchView(requested: ref)
@@ -81,8 +83,17 @@ private struct FlowChrome: ViewModifier {
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
 
+    @State private var confirmsLeaving = false
+
     func body(content: Content) -> some View {
         content
+            .confirmationDialog(
+                "Leave without saving the panel?", isPresented: $confirmsLeaving, titleVisibility: .visible
+            ) {
+                Button("Leave", role: .destructive, action: leave)
+            } message: {
+                Text("What fio read from the photo goes away.")
+            }
             .toolbar {
                 if navigator.path.isEmpty {
                     ToolbarItem(placement: .cancellationAction) {
@@ -90,11 +101,15 @@ private struct FlowChrome: ViewModifier {
                     }
                 } else {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(editor.isDraft ? "Cancel" : "Close", systemImage: "xmark", action: leave)
+                        Button(editor.isDraft ? "Cancel" : "Close", systemImage: "xmark", action: close)
                             .labelStyle(.iconOnly)
                     }
                 }
             }
+    }
+
+    private func close() {
+        if editor.check == nil { leave() } else { confirmsLeaving = true }
     }
 
     private func leave() {

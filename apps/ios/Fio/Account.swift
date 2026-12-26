@@ -42,6 +42,8 @@ final class Account {
 
     var isSignedIn: Bool { session != nil }
 
+    var canRead: Bool { isSignedIn && !needsSignIn }
+
     func sendCode(to email: String) async {
         let address = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard address.contains("@"), address.contains(".") else {
@@ -70,7 +72,7 @@ final class Account {
             if synced == nil {
                 synced = SyncedSiteRepository(api: api, directory: accountDirectory)
                 await adoptLocalSites()
-                await model.use(repository)
+                await model.join(repository)
             }
             await refresh(model: model)
         }
@@ -85,6 +87,15 @@ final class Account {
         if status.signedOut {
             needsSignIn = true
             problem = "Your sign-in has ended. Sign in again to keep syncing."
+        }
+    }
+
+    func read(_ photos: [PanelPhoto]) async throws -> PanelReading {
+        do {
+            return try await api.readPanel(photos)
+        } catch FioAPIError.signedOut {
+            needsSignIn = true
+            throw FioAPIError.signedOut
         }
     }
 
