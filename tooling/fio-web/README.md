@@ -80,7 +80,8 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | sign-in      | `/sign-in` → email + password → "Synced as" (`--db`)        |
 | synced       | signed in: viewer and editor from `/api/v1` (`--db`)        |
 | edit-breaker | editor → Breakers → relabel                                 |
-| labels       | editor → Data → Download labels (checks the PDF)            |
+| labels       | editor → Data → measure a row → Download labels             |
+| label-link   | signed in: download twice, still one share link (`--db`)    |
 | crawl        | every same-origin link from `/` (phone, light)              |
 
 Flows live in `src/flows.ts` and use roles and labels only. `src/changed.ts` maps paths to flows; `packages/ui`, `packages/core`, styles and the lockfile run everything.

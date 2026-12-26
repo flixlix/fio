@@ -4,7 +4,9 @@ export type SwitchPatch = Partial<
   Pick<Switch, "code" | "type" | "rating" | "label" | "slots" | "rcdId">
 >
 export type PanelPatch = Partial<
-  Pick<Panel, "name" | "roomId" | "rowCount" | "slotsPerRow">
+  Pick<Panel, "name" | "roomId" | "rowCount" | "slotsPerRow"> & {
+    slotWidthMm: number | null
+  }
 >
 export type ThingPatch = Partial<Pick<Thing, "name" | "kind" | "roomId">>
 

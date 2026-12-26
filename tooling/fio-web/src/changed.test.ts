@@ -26,8 +26,9 @@ describe("changed files to flows", () => {
     ])
   })
 
-  it("maps the print package to the labels flow", () => {
+  it("maps the print package to the flows that print or show a QR code", () => {
     expect(mapChanges(["packages/print/src/layout.ts"]).flows).toStrictEqual([
+      "setup",
       "labels",
     ])
   })
@@ -38,7 +39,14 @@ describe("changed files to flows", () => {
         "apps/web/src/components/editor/share-links-card.tsx",
         "apps/web/src/routes/s.$siteId.tsx",
       ]).flows
-    ).toStrictEqual(["viewer", "find-breaker", "labels", "share-link", "crawl"])
+    ).toStrictEqual([
+      "viewer",
+      "find-breaker",
+      "labels",
+      "share-link",
+      "label-link",
+      "crawl",
+    ])
   })
 
   it("maps site menu files to the manage-sites flow", () => {
@@ -47,7 +55,13 @@ describe("changed files to flows", () => {
         "apps/web/src/components/site-actions-menu.tsx",
         "apps/web/src/components/editor/data-card.tsx",
       ]).flows
-    ).toStrictEqual(["home", "manage-sites", "labels", "share-link"])
+    ).toStrictEqual([
+      "home",
+      "manage-sites",
+      "labels",
+      "share-link",
+      "label-link",
+    ])
   })
 
   it("maps sign-in and account files to the signed-in flows", () => {

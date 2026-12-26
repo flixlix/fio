@@ -16,6 +16,8 @@ export const limits = {
   slots: 12,
   minSlotsPerRow: 4,
   maxSlotsPerRow: 48,
+  minSlotWidthMm: 12,
+  maxSlotWidthMm: 30,
 } as const
 
 export const phoneSchema = z.string().trim().max(limits.phone)
@@ -62,6 +64,11 @@ export const panelSchema = z.object({
     .int()
     .min(limits.minSlotsPerRow)
     .max(limits.maxSlotsPerRow),
+  slotWidthMm: z
+    .number()
+    .min(limits.minSlotWidthMm)
+    .max(limits.maxSlotWidthMm)
+    .exactOptional(),
   switches: z.array(switchSchema),
 })
 

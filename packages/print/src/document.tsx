@@ -1,21 +1,29 @@
 import { Document } from "@react-pdf/renderer"
-import type { Site } from "@workspace/core"
+import type { SiteIndex } from "@workspace/core"
+import type { LabelFonts } from "./fonts"
 import { StripsPage } from "./strips-page"
 import { TablePage } from "./table-page"
 
-export type LabelOptions = { url: string | null }
-
 export function LabelsDocument({
-  site,
-  options,
+  index,
+  fonts,
+  url,
+  printedOn,
 }: {
-  site: Site
-  options: LabelOptions
+  index: SiteIndex
+  fonts: LabelFonts
+  url: string | null
+  printedOn: string
 }) {
   return (
-    <Document title={`${site.name} labels`} creator="fio" producer="fio">
-      <StripsPage site={site} />
-      <TablePage site={site} url={options.url} />
+    <Document
+      title={`${index.name} labels`}
+      creator="fio"
+      producer="fio"
+      pdfVersion="1.7"
+    >
+      <StripsPage index={index} fonts={fonts} printedOn={printedOn} />
+      <TablePage index={index} url={url} printedOn={printedOn} />
     </Document>
   )
 }

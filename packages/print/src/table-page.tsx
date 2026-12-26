@@ -1,57 +1,89 @@
 import { Page, Text, View } from "@react-pdf/renderer"
-import { roomIndex } from "@workspace/core"
-import type { Site, Switch } from "@workspace/core"
+import type { SiteIndex } from "@workspace/core"
 import { mmToPt } from "./layout"
+import { PageFooter } from "./page-footer"
 import { QrCode } from "./qr-code"
 import { styles } from "./styles"
+import { switchRows } from "./table-rows"
+import type { TableRow } from "./table-rows"
 
 const qrSizeMm = 40
+const headingRoom = 60
 
-function feeds(sw: Switch, rooms: ReturnType<typeof roomIndex>): string {
-  return sw.things
-    .map((thing) => {
-      const room = thing.roomId === null ? null : rooms.get(thing.roomId)
-      return room ? `${room.room.name}: ${thing.name}` : thing.name
-    })
-    .join(", ")
+function RowView({ row }: { row: TableRow }) {
+  return (
+    <View style={styles.tableRow} wrap={false}>
+      <Text style={styles.codeCell}>{row.code}</Text>
+      <Text style={styles.colDetail}>{row.detail}</Text>
+      <View style={styles.colFeeds}>
+        {row.title !== "" && <Text style={styles.strong}>{row.title}</Text>}
+        {row.lines.map((line) => (
+          <Text key={line}>{line}</Text>
+        ))}
+      </View>
+    </View>
+  )
 }
 
-function BreakerTable({ site }: { site: Site }) {
-  const rooms = roomIndex(site)
-  const switches = site.panels.flatMap((panel) => panel.switches)
+function Table({ heading, rows }: { heading: string; rows: TableRow[] }) {
+  if (rows.length === 0) return null
   return (
     <View style={styles.table}>
-      <View style={styles.tableHead}>
-        <Text style={styles.colCode}>Breaker</Text>
-        <Text style={styles.colRating}>Rating</Text>
-        <Text style={styles.colLabel}>Label</Text>
+      <Text style={styles.heading} minPresenceAhead={headingRoom}>
+        {heading}
+      </Text>
+      <View fixed style={styles.tableHead}>
+        <Text style={styles.colCode}>Switch</Text>
+        <Text style={styles.colDetail}>Rating</Text>
         <Text style={styles.colFeeds}>Feeds</Text>
       </View>
-      {switches.map((sw) => (
-        <View key={sw.id} style={styles.tableRow} wrap={false}>
-          <Text style={styles.colCode}>{sw.code}</Text>
-          <Text style={styles.colRating}>{sw.rating}</Text>
-          <Text style={styles.colLabel}>{sw.label}</Text>
-          <Text style={styles.colFeeds}>{feeds(sw, rooms)}</Text>
-        </View>
+      {rows.map((row) => (
+        <RowView key={row.key} row={row} />
       ))}
     </View>
   )
 }
 
-export function TablePage({ site, url }: { site: Site; url: string | null }) {
+function Header({ name, url }: { name: string; url: string | null }) {
+  return (
+    <View style={styles.header}>
+      <View style={styles.headerText}>
+        <Text style={styles.title}>{name}</Text>
+        {url !== null && (
+          <Text style={styles.lead}>
+            Something went off? Scan the code to see which switch it is and what
+            it feeds. No app needed.
+          </Text>
+        )}
+        <Text style={styles.muted}>
+          Check with a voltage tester before you touch any wires.
+        </Text>
+      </View>
+      {url !== null && <QrCode text={url} sizePt={mmToPt(qrSizeMm)} />}
+    </View>
+  )
+}
+
+export function TablePage({
+  index,
+  url,
+  printedOn,
+}: {
+  index: SiteIndex
+  url: string | null
+  printedOn: string
+}) {
   return (
     <Page size="A4" style={styles.page}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>{site.name}</Text>
-          <Text style={styles.muted}>
-            Always check the wires are dead with a voltage tester.
-          </Text>
-        </View>
-        {url !== null && <QrCode text={url} sizePt={mmToPt(qrSizeMm)} />}
-      </View>
-      <BreakerTable site={site} />
+      <Header name={index.name} url={url} />
+      {index.panels.map((panel) => (
+        <Table
+          key={panel.panel.id}
+          heading={panel.panel.name}
+          rows={switchRows(panel)}
+        />
+      ))}
+      <PageFooter printedOn={printedOn} />
     </Page>
   )
 }

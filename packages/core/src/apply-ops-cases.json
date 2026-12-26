@@ -246,7 +246,7 @@
       ]
     },
     {
-      "name": "remove room unlinks things, ports and panel",
+      "name": "remove room unlinks things and panel",
       "ops": [
         {
           "type": "room.remove",
@@ -278,6 +278,37 @@
           "panelId": "panel_a",
           "patch": {
             "rowCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "save the measured slot width",
+      "ops": [
+        {
+          "type": "panel.update",
+          "panelId": "panel_a",
+          "patch": {
+            "slotWidthMm": 17.75
+          }
+        }
+      ]
+    },
+    {
+      "name": "go back to the usual slot width",
+      "ops": [
+        {
+          "type": "panel.update",
+          "panelId": "panel_a",
+          "patch": {
+            "slotWidthMm": 17.75
+          }
+        },
+        {
+          "type": "panel.update",
+          "panelId": "panel_a",
+          "patch": {
+            "slotWidthMm": null
           }
         }
       ]

@@ -26,6 +26,8 @@ enum StorageKeys {
 
     static func mapping(_ site: SiteID) -> String { "mapping.\(site)" }
 
+    static func labelLink(_ site: SiteID) -> String { "labelLink.\(site)" }
+
     static func printed(_ site: SiteID) -> String { "printed.\(site)" }
 }
 

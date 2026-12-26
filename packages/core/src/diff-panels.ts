@@ -2,6 +2,7 @@ import type { DiffContext } from "./diff-context"
 import { changed, emit, idSet, isEmpty } from "./diff-context"
 import { diffSwitches } from "./diff-switches"
 import { panelOf } from "./op-helpers"
+import type { PanelPatch } from "./op-types"
 import type { Panel } from "./schema"
 
 const panelKeys = ["name", "roomId", "slotsPerRow"] as const
@@ -13,7 +14,11 @@ function diffPanel(context: DiffContext, panel: Panel, index: number) {
     emit(context, { type: "panel.add", panel, index })
     return
   }
-  const patch = changed(panelOf(context.work, panel.id), panel, panelKeys)
+  const current = panelOf(context.work, panel.id)
+  const patch: PanelPatch = changed(current, panel, panelKeys)
+  if (current.slotWidthMm !== panel.slotWidthMm) {
+    patch.slotWidthMm = panel.slotWidthMm ?? null
+  }
   if (!isEmpty(patch)) {
     emit(context, { type: "panel.update", panelId: panel.id, patch })
   }
