@@ -1,7 +1,5 @@
-import { capitalize } from "./ai-text"
 import type { PanelIndex, PanelSwitch } from "./site-types"
-
-export { capitalize } from "./ai-text"
+import { capitalize } from "./text"
 
 const SMALL_ROWS: Record<number, readonly string[]> = {
   1: [""],

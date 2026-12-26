@@ -61,11 +61,6 @@ const rules: readonly Rule[] = [
   },
   {
     pattern:
-      /^apps\/web\/src\/(?:routes\/s\.\$siteId\.ask|components\/ask-|lib\/use-ask)/u,
-    flows: ["ask"],
-  },
-  {
-    pattern:
       /^apps\/web\/src\/(?:components\/(?:command-palette|find-results)|lib\/search-params)/u,
     flows: ["find-breaker"],
   },

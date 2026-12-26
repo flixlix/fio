@@ -6,6 +6,7 @@ import { useMemo } from "react"
 
 import { LegalLinks } from "@/components/legal-page"
 import { AccountBar } from "@/components/account-bar"
+import { BrandMark } from "@/components/brand-mark"
 import { SiteActionsMenu } from "@/components/site-actions-menu"
 import { SiteAvatar } from "@/components/site-avatar"
 import { editedAgo, mappedLine } from "@/data/home-sites"
@@ -57,21 +58,42 @@ function SiteRow({ site, index }: { site: HomeSite; index: number }) {
   )
 }
 
+function PhoneIntro({ empty }: { empty: boolean }) {
+  return (
+    <div className="flex flex-col gap-10 pb-4 lg:hidden">
+      <BrandMark alt="fio" className="h-6 w-auto self-start" />
+      {empty && (
+        <p
+          className={cn(
+            RISE,
+            "text-2xl leading-snug font-semibold tracking-tight text-balance"
+          )}
+        >
+          Write down once what each breaker turns off.{" "}
+          <span className="text-muted-foreground">Next time, just search.</span>
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function HomeSites({ sites }: { sites: HomeSite[] }) {
   const empty = sites.length === 0
   const after = FIRST_ROW + Math.max(sites.length, 1)
   return (
     <section
       aria-labelledby="your-sites"
-      className="relative isolate flex flex-col overflow-hidden bg-muted/60 px-5 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:justify-center lg:px-16"
+      className="relative isolate flex flex-col overflow-hidden bg-muted/60 px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:justify-center lg:px-16 lg:pt-8"
     >
       <div aria-hidden className={GRID} />
       <div className="mx-auto flex w-full max-w-md flex-col gap-4">
+        <PhoneIntro empty={empty} />
         <div
           className={cn(
             RISE,
             riseDelay(FIRST_ROW - 1),
-            "flex items-baseline justify-between"
+            "flex items-baseline justify-between",
+            empty && "max-lg:hidden"
           )}
         >
           <h2 id="your-sites" className="text-lg font-semibold tracking-tight">
@@ -86,7 +108,7 @@ export function HomeSites({ sites }: { sites: HomeSite[] }) {
             className={cn(
               RISE,
               riseDelay(FIRST_ROW),
-              "rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-balance text-muted-foreground"
+              "rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-balance text-muted-foreground max-lg:hidden"
             )}
           >
             No homes yet. Set one up, or try fio with example data.

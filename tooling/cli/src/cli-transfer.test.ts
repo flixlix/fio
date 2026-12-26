@@ -35,25 +35,6 @@ describe("fio transfer", () => {
     ])
   })
 
-  it("turns a sentence into ops with the mock AI editor", async () => {
-    const { data } = harness()
-    await data(["seed"])
-    await expect(
-      data([
-        "propose",
-        "site_seed",
-        "Port 20 office desk, PoE phone",
-        "--apply",
-      ])
-    ).resolves.toMatchObject({
-      proposal: { ops: [{ type: "port.set", n: 20 }] },
-    })
-    await expect(data(["port", "site_seed", "20"])).resolves.toMatchObject({
-      room: "Office",
-      poe: true,
-    })
-  })
-
   it("prints schemas", async () => {
     const { run, data, code } = harness()
     const ops = await run(["schema", "ops"])

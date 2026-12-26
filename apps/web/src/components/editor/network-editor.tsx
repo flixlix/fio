@@ -19,7 +19,6 @@ import {
 } from "@workspace/ui/components/select"
 import { RiAddLine, RiSettings3Line } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
-import { DescribeBox } from "./describe-card"
 import { BulkPorts, CabinetSettings } from "./network-editor-settings"
 import { CabinetPorts, PortCountField } from "./network-editor-cabinet"
 
@@ -160,12 +159,6 @@ export function NetworkEditor({
       />
       {settingsOpen && <CabinetSettings cabinet={cabinet} />}
       <CabinetPorts key={cabinet.id} cabinet={cabinet} initialPort={port} />
-      <DescribeBox
-        id="describe-network"
-        cabinetId={cabinet.id}
-        label="Describe ports in your own words"
-        placeholder="e.g. Moved port 11 to port 20"
-      />
       <BulkPorts cabinet={cabinet} />
       <PortCountField cabinet={cabinet} />
     </div>
