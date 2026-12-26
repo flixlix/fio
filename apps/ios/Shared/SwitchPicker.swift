@@ -5,7 +5,7 @@ struct SwitchPicker: View {
     let site: Site
     @Binding var selection: SwitchRef?
     var state: (Switch) -> SwitchState = { _ in .todo }
-    var canPick: (Switch) -> Bool = { $0.type.isMappable }
+    var canPick: ((Switch) -> Bool)?
     var start: SwitchRef?
 
     @State private var panelID = ""
@@ -29,7 +29,7 @@ struct SwitchPicker: View {
                     state: { tileState($0) },
                     focus: selection?.switchId,
                     onTap: { sw in
-                        guard canPick(sw) else { return }
+                        guard isPickable(sw) else { return }
                         selection = SwitchRef(panelId: panel.id, switchId: sw.id)
                     }
                 )
@@ -44,8 +44,10 @@ struct SwitchPicker: View {
 
     private func tileState(_ sw: Switch) -> SwitchState {
         if selection?.switchId == sw.id { return .off }
-        return canPick(sw) ? state(sw) : .dimmed
+        return isPickable(sw) ? state(sw) : .dimmed
     }
+
+    private func isPickable(_ sw: Switch) -> Bool { canPick?(sw) ?? site.mapsThings(sw) }
 
     private func showStart() {
         if let shown = selection ?? start, let sw = site.sw(shown) {

@@ -4,7 +4,7 @@ import SwiftUI
 struct PowerOutView: View {
     var body: some View {
         SiteContent { index in
-            let big = index.switches.filter { $0.type == .main || $0.type == .rcd }
+            let big = index.switches.filter(index.cutsPower)
             List {
                 Section {
                     SmellNote()

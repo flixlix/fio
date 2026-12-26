@@ -55,6 +55,10 @@ extension SwitchType {
     }
 }
 
+extension SwitchType {
+    var name: String { self == .rcd || self == .main ? title : "" }
+}
+
 func plural(_ count: Int, _ word: String) -> String {
     "\(count) \(count == 1 ? word : word + "s")"
 }
@@ -62,15 +66,12 @@ func plural(_ count: Int, _ word: String) -> String {
 extension SiteIndex {
     func title(of sw: Switch) -> String {
         if !sw.label.isEmpty { return sw.label }
-        return sw.type == .breaker ? "Breaker \(sw.code)" : sw.code
+        return sw.type == .breaker ? "Switch \(sw.code)" : sw.code
     }
 
     func summary(of sw: Switch) -> String {
-        if sw.type == .breaker {
-            let feeds = Lookup.feeds(sw)
-            return feeds.isEmpty ? "Nothing recorded yet" : feeds
-        }
-        return sw.label.isEmpty ? sw.type.title : sw.label
+        if sw.type == .main, sw.label.isEmpty, sw.things.isEmpty { return sw.type.title }
+        return [feeds(sw), sw.type.name].first { !$0.isEmpty } ?? "Nothing recorded yet"
     }
 
     func title(ofPort n: Int, cabinetID: String) -> String {

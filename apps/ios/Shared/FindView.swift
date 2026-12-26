@@ -47,7 +47,7 @@ struct FindView: View {
                 }
             }
         }
-        let loose = index.breakers.flatMap { sw in
+        let loose = index.switches.flatMap { sw in
             sw.things.filter { index.room(id: $0.roomId) == nil }.map { (sw, $0) }
         }
         if !loose.isEmpty {
