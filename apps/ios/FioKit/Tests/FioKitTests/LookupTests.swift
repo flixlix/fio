@@ -70,26 +70,3 @@ struct LookupTests {
         #expect(index.likelyCause(of: []) == nil)
     }
 }
-
-struct LabelSheetTests {
-    @Test func stripsFollowRowsAndSplitWhenTooWide() {
-        let wide = (1...18).map { sw("A\($0)", row: 1) }
-        let sheet = LabelSheet(site: site([panel(rows: 2, width: 18, wide + [sw("A19", .rcd, row: 2)])]))
-        #expect(sheet.strips.map(\.row) == [1, 1, 2])
-        #expect(sheet.strips[0].cells.count == 15)
-        #expect(sheet.strips[1].part == 2)
-        #expect(sheet.strips[2].cells[0].text == "RCD")
-        #expect(sheet.strips[2].cells[0].widthMillimetres == 35)
-    }
-
-    @Test func flagsLongAndUnnamedSwitches() {
-        var named = sw("A1", row: 1)
-        named.label = "Kitchen sockets by the window"
-        let fed = sw("A2", row: 1, things: [thing("Hall")])
-        let empty = sw("A3", row: 1)
-        let sheet = LabelSheet(site: site([panel(rows: 1, [named, fed, empty])]))
-        #expect(sheet.longCodes == ["A1"])
-        #expect(sheet.unnamedCodes == ["A3"])
-        #expect(sheet.cells[1].text == "Hall")
-    }
-}

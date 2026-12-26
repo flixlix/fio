@@ -26,16 +26,33 @@ private struct LabelsContent: View {
     let site: Site
 
     @Environment(AppModel.self) private var model
+    @Environment(Account.self) private var account
+    @AppStorage("labels.qrCode") private var wantsCode = true
+    @State private var codeProblem: String?
     @State private var panelID = ""
     @State private var row = 1
     @State private var pdf: Data?
     @State private var file: URL?
+    @State private var rendered: String?
+    @State private var isSavingWidth = false
+    @FocusState private var isMeasuring: Bool
 
     private var sheet: LabelSheet { LabelSheet(site: site) }
+    private var renderKey: String { "\(site.version) \(wantsCode)" }
+    private var isReady: Bool { rendered == renderKey && !isSavingWidth }
     private var panel: Panel? { site.panels.first { $0.id == panelID } ?? site.panels.first }
-    private var link: URL { DeepLink(site: site.id).universalURL }
 
     var body: some View {
+        ScrollViewReader { list in
+            sections
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                    guard isMeasuring else { return }
+                    withAnimation { list.scrollTo(RowWidthField.rowID, anchor: .center) }
+                }
+        }
+    }
+
+    @ViewBuilder private var sections: some View {
         let sheet = sheet
         List {
             Section {
@@ -43,31 +60,7 @@ private struct LabelsContent: View {
                     "Strips to cut out and stick under each row, plus a page with the QR code and the full table for the panel door."
                 )
             }
-            if let record = model.printRecord(for: site.id), site.version > record.version {
-                Section {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(plural(site.version - record.version, "change")) since you printed").font(
-                                .fio(.body, .semibold))
-                            Text(
-                                "Printed \(record.date.formatted(date: .abbreviated, time: .omitted)). Print again so the labels match the panel."
-                            )
-                            .font(.fio(.subheadline))
-                            .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "clock.arrow.circlepath").foregroundStyle(Color.fioOff)
-                    }
-                }
-            }
-            let long = sheet.longCodes
-            if !long.isEmpty {
-                Section {
-                    Label(
-                        "\(Lookup.join(long)) \(long.count == 1 ? "has a long label" : "have long labels") and \(long.count == 1 ? "prints" : "print") smaller.",
-                        systemImage: "info.circle")
-                }
-            }
+            PrintedBefore(site: site)
             let unnamed = sheet.unnamedCodes
             if !unnamed.isEmpty {
                 Section {
@@ -97,12 +90,32 @@ private struct LabelsContent: View {
                 } header: {
                     Text("Preview")
                 }
+                if let measured = panel.rowToMeasure {
+                    RowWidthField(
+                        panel: panel, row: measured, isSaving: $isSavingWidth, isFocused: $isMeasuring
+                    )
+                    .id(panel.id)
+                }
+            }
+            Section {
+                if account.isSignedIn {
+                    Toggle("Add QR code", isOn: $wantsCode)
+                }
+            } footer: {
+                Text(codeNote)
             }
         }
         .listStyle(.insetGrouped)
-        .flowBottomBar {
+        .toolbar {
+            if isMeasuring {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { isMeasuring = false }
+                }
+            }
+        }
+        .flowBottomBar(hidden: isMeasuring) {
             PrimaryButton("Print") { startPrint() }
-                .disabled(pdf == nil)
+                .disabled(!isReady)
             if let file {
                 ShareLink(item: file) {
                     Text("Save or send the PDF")
@@ -110,16 +123,38 @@ private struct LabelsContent: View {
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .background(Color(.tertiarySystemFill), in: Capsule())
                 }
+                .disabled(!isReady)
             }
         }
         .onAppear {
             if panelID.isEmpty { panelID = site.panels.first?.id ?? "" }
         }
         .onChange(of: panelID) { row = 1 }
-        .task(id: site.version) { render() }
+        .task(id: renderKey) { await render() }
     }
 
-    private func render() {
+    private var codeNote: String {
+        guard account.isSignedIn else {
+            return "Sign in to add a QR code that opens a read-only view of this home, for anyone who scans it."
+        }
+        return codeProblem ?? "Scanning it opens a read-only view of this home. Codes you printed before keep working."
+    }
+
+    private func codeLink() async -> URL? {
+        codeProblem = nil
+        guard account.isSignedIn, wantsCode else { return nil }
+        do {
+            return try await model.labelLink(for: site.id, using: account)
+        } catch {
+            codeProblem = "There is no QR code on this print: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
+    private func render() async {
+        let key = renderKey
+        let link = await codeLink()
+        guard !Task.isCancelled else { return }
         let data = LabelsPDF.make(site: site, link: link)
         pdf = data
         let name = site.name.isEmpty ? "fio" : site.name.replacingOccurrences(of: "/", with: "-")
@@ -130,6 +165,7 @@ private struct LabelsContent: View {
         } catch {
             file = nil
         }
+        rendered = key
     }
 
     private func startPrint() {
@@ -139,7 +175,7 @@ private struct LabelsContent: View {
         info.jobName = "\(site.name) labels"
         let controller = UIPrintInteractionController.shared
         controller.printInfo = info
-        controller.printingItem = pdf
+        controller.printPageRenderer = ActualSizePrinter(pdf: pdf)
         let site = site
         let model = model
         _ = controller.present(animated: true) { _, completed, _ in
