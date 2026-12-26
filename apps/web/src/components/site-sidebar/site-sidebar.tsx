@@ -1,6 +1,5 @@
 import * as React from "react"
-import { Link } from "@tanstack/react-router"
-import { RiBookOpenLine, RiSettings3Line } from "@remixicon/react"
+import { RiSettings3Line } from "@remixicon/react"
 import { Sidebar, SidebarRail } from "@workspace/ui/components/sidebar"
 import {
   SidebarContent,
@@ -11,28 +10,12 @@ import {
 } from "@workspace/ui/components/sidebar-menu"
 
 import type { Tab } from "@/components/editor/edit-page-tabs"
-import {
-  ActionItem,
-  EditItem,
-  NavItem,
-  ViewItem,
-} from "@/components/site-sidebar/links"
-import type { LinkProps } from "@/components/site-sidebar/links"
+import { ActionItem, EditItem, ViewItem } from "@/components/site-sidebar/links"
 import { SettingsDialog } from "@/components/editor/settings-dialog"
 import { SiteHeading } from "@/components/site-sidebar/site-heading"
 import { SITE_TABS } from "@/components/site-tabs"
 
 const editTabs: Tab[] = ["missing", "data"]
-
-function SetupItem({ params }: { params: { siteId: string } }) {
-  const render = React.useCallback(
-    (props: LinkProps) => (
-      <Link {...props} to="/setup/$siteId" params={params} />
-    ),
-    [params]
-  )
-  return <NavItem label="Setup guide" icon={RiBookOpenLine} render={render} />
-}
 
 export function SiteSidebar({
   siteId,
@@ -79,7 +62,6 @@ export function SiteSidebar({
         {editable && (
           <SidebarFooter>
             <SidebarMenu>
-              <SetupItem params={params} />
               <ActionItem
                 label="Settings"
                 icon={RiSettings3Line}
