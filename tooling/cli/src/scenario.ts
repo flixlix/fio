@@ -6,14 +6,7 @@ import {
   newSwitch,
   parseSite,
 } from "@workspace/core"
-import type {
-  Cabinet,
-  Floor,
-  Panel,
-  Site,
-  Switch,
-  Thing,
-} from "@workspace/core"
+import type { Floor, Panel, Site, Switch, Thing } from "@workspace/core"
 import { parse as parseYaml } from "yaml"
 
 import { invalid } from "./errors"
@@ -21,7 +14,6 @@ import { claim, roomRef, slug } from "./scenario-context"
 import type { Context } from "./scenario-context"
 import { scenarioSchema } from "./scenario-schema"
 import type {
-  CabinetSpec,
   FloorSpec,
   PanelSpec,
   Scenario,
@@ -131,22 +123,6 @@ function buildPanel(context: Context, spec: PanelSpec): BuiltPanel {
   return { panel, pending }
 }
 
-function buildCabinet(context: Context, spec: CabinetSpec): Cabinet {
-  return {
-    id: claim(context, spec.id ?? null, `cab_${slug(spec.name)}`),
-    name: spec.name,
-    roomId: roomRef(context, spec.room ?? null, spec.name),
-    portCount: spec.portCount,
-    ports: spec.ports.map((port) => ({
-      n: port.n,
-      roomId: roomRef(context, port.room ?? null, `Port ${String(port.n)}`),
-      jack: port.jack,
-      device: port.device,
-      poe: port.poe,
-    })),
-  }
-}
-
 export function buildScenario(scenario: Scenario): Site {
   const context: Context = { ids: new Set(), rooms: new Map(), errors: [] }
   const floors = scenario.floors.map((floor) => buildFloor(context, floor))
@@ -160,9 +136,6 @@ export function buildScenario(scenario: Scenario): Site {
     updatedAt: scenario.updatedAt ?? defaultUpdatedAt,
     floors,
     panels: built.map((b) => b.panel),
-    cabinets: scenario.cabinets.map((cabinet) =>
-      buildCabinet(context, cabinet)
-    ),
   }
   if (context.errors.length > 0) {
     throw invalid(

@@ -20,7 +20,7 @@ export const Route = createRootRoute({
       },
       {
         name: "description",
-        content: "Your electrical panel and network cabinet, mapped.",
+        content: "Your electrical panel, mapped.",
       },
       {
         name: "theme-color",
@@ -37,7 +37,7 @@ export const Route = createRootRoute({
       { property: "og:title", content: "fio" },
       {
         property: "og:description",
-        content: "Your electrical panel and network cabinet, mapped.",
+        content: "Your electrical panel, mapped.",
       },
       { property: "og:image", content: "/og.png" },
       { property: "og:image:width", content: "1200" },
@@ -50,7 +50,7 @@ export const Route = createRootRoute({
       { name: "twitter:title", content: "fio" },
       {
         name: "twitter:description",
-        content: "Your electrical panel and network cabinet, mapped.",
+        content: "Your electrical panel, mapped.",
       },
       { name: "twitter:image", content: "/og.png" },
     ],

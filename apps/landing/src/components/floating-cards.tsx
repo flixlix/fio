@@ -95,10 +95,10 @@ function RightCards() {
             "flex w-60 rotate-4 flex-col gap-1 [--float-delay:-3s] [--float-duration:9s]"
           )}
         >
-          <span className="font-mono text-xs text-primary">Port 3</span>
+          <span className="font-mono text-xs text-primary">A4</span>
           <span className="font-medium">Hallway ceiling</span>
           <span className="text-sm text-muted-foreground">
-            Access point · PoE
+            Row 1, 4th from the left
           </span>
         </div>
       </Floater>

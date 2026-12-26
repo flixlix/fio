@@ -26,13 +26,6 @@ import Testing
         #expect(m.findPath == [.sw("sw_gh_f2")])
     }
 
-    @Test func portLinkOpensThePanelTab() async {
-        let m = make()
-        await m.open(URL(string: "fio://site/site_seed/p9")!)
-        #expect(m.tab == .panel)
-        #expect(m.panelPath == [.port(cabinetID: "cab_main", n: 9)])
-    }
-
     @Test func clipUsesFindStack() async {
         let m = make(single: true)
         await m.open(URL(string: "https://app.fio.how/s/site_seed#fi1")!)
@@ -91,7 +84,6 @@ import Testing
         let m = make()
         await m.start()
         #expect(m.link(for: .sw("sw_fi2"))?.universalURL.absoluteString == "https://app.fio.how/s/site_seed/fi2")
-        #expect(m.link(for: .port(cabinetID: "cab_main", n: 3))?.key == "p3")
     }
 
     @Test func siteWithoutPanelsOpensSetup() async {

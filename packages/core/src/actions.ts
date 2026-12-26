@@ -3,7 +3,6 @@ import { createId } from "./ids"
 import type { Op } from "./op-types"
 import { SCHEMA_VERSION } from "./schema"
 import type {
-  Cabinet,
   Floor,
   Panel,
   Room,
@@ -37,14 +36,7 @@ export function newPanel(name = "Electrical panel"): Panel {
   }
 }
 
-export function newCabinet(name = "Network cabinet", portCount = 24): Cabinet {
-  return { id: createId("cab"), name, roomId: null, portCount, ports: [] }
-}
-
-export function newSite(
-  name: string,
-  options: { panel?: boolean; cabinet?: boolean } = {}
-): Site {
+export function newSite(name: string, options: { panel?: boolean } = {}): Site {
   return {
     schemaVersion: SCHEMA_VERSION,
     id: createId("site"),
@@ -53,7 +45,6 @@ export function newSite(
     updatedAt: new Date().toISOString(),
     floors: [],
     panels: options.panel === false ? [] : [newPanel()],
-    cabinets: options.cabinet === false ? [] : [newCabinet()],
   }
 }
 

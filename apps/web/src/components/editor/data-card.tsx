@@ -44,8 +44,8 @@ function ExportCard({ site }: { site: Site }) {
       <CardHeader>
         <CardTitle>Export</CardTitle>
         <CardDescription>
-          A JSON file with everything: floors, rooms, panels, breakers and
-          ports. Keep it as a backup or move it to another device.
+          A JSON file with everything: floors, rooms, panels and breakers. Keep
+          it as a backup or move it to another device.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">

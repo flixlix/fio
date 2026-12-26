@@ -22,7 +22,7 @@ import { SettingsDialog } from "@/components/editor/settings-dialog"
 import { SiteHeading } from "@/components/site-sidebar/site-heading"
 import { SITE_TABS } from "@/components/site-tabs"
 
-const editTabs: Tab[] = ["missing", "network", "data"]
+const editTabs: Tab[] = ["missing", "data"]
 
 function SetupItem({ params }: { params: { siteId: string } }) {
   const render = React.useCallback(

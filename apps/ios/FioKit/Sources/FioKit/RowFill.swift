@@ -60,8 +60,7 @@ extension Site {
             name: name,
             updatedAt: now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)),
             floors: [Floor(id: FioID.make("floor"), name: "Ground floor", rooms: [])],
-            panels: [],
-            cabinets: []
+            panels: []
         )
     }
 

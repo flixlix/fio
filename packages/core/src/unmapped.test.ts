@@ -5,7 +5,7 @@ import { buildSiteIndex } from "./site-index"
 import { nextUnmapped } from "./unmapped"
 
 function panelOf(...labels: string[]) {
-  const site = newSite("Home", { panel: false, cabinet: false })
+  const site = newSite("Home", { panel: false })
   const switches = labels.map((label, i) =>
     newSwitch(`F${i + 1}`, 1, {
       label: label === "lamp" ? "" : label,

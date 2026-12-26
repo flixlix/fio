@@ -75,9 +75,9 @@ describe("fio sites", () => {
       "Test flat",
       "--id",
       "site_test",
-      "--no-cabinet",
+      "--no-panel",
     ])
-    expect(created).toMatchObject({ id: "site_test", cabinets: [] })
+    expect(created).toMatchObject({ id: "site_test", panels: [] })
     await expect(code(["remove", "site_test"], { tty: true })).resolves.toBe(1)
     await expect(code(["remove", "site_test"], { tty: false })).resolves.toBe(0)
     await expect(data(["list"])).resolves.toStrictEqual([])
@@ -104,10 +104,10 @@ describe("fio apply", () => {
     await data(["seed"])
     const ops = [
       {
-        type: "port.set",
-        cabinetId: "cab_main",
-        n: 20,
-        patch: { device: "Printer" },
+        type: "switch.update",
+        panelId: "panel_main",
+        switchId: "sw_f7",
+        patch: { label: "Printer" },
       },
     ]
     const reply = await data(["apply", "site_seed", "-"], JSON.stringify(ops))

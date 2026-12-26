@@ -31,25 +31,10 @@ describe("fio queries", () => {
     await expect(code(["which", "last", "jacuzzi"])).resolves.toBe(3)
   })
 
-  it("tells where a port leads", async () => {
-    const { data, code } = await seededFlat()
-    await expect(
-      data(["port", "site_small_flat", "P3"])
-    ).resolves.toMatchObject({
-      room: "Hall",
-      device: "Wi-Fi access point",
-      poe: true,
-    })
-    await expect(data(["port", "site_small_flat", "5"])).resolves.toMatchObject(
-      { spare: true }
-    )
-    await expect(code(["port", "site_small_flat", "9"])).resolves.toBe(3)
-  })
-
   it("searches by room", async () => {
     const { data } = await seededFlat()
     await expect(data(["search", "last", "bedroom"])).resolves.toMatchObject({
-      results: [{ code: "F3" }, { code: "F4" }, { key: "P2" }],
+      results: [{ code: "F3" }, { code: "F4" }],
     })
   })
 })

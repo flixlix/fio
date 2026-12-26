@@ -39,7 +39,7 @@ const exitLines = [
   `  ${String(exitCodes.ok)}  ok`,
   `  ${String(exitCodes.failed)}  the command ran but the answer is a failure (validate found errors, remove not confirmed, HTTP error)`,
   `  ${String(exitCodes.usage)}  bad usage: unknown command or option, wrong number of arguments`,
-  `  ${String(exitCodes.notFound)}  site, port or search result not found`,
+  `  ${String(exitCodes.notFound)}  site or search result not found`,
   `  ${String(exitCodes.invalid)}  input is invalid: ops, scenario or site file does not match its schema`,
   `  ${String(exitCodes.conflict)}  ops do not apply to the current site (conflict)`,
   `  ${String(exitCodes.unavailable)}  the target is unreachable (HTTP)`,

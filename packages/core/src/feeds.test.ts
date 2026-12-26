@@ -32,7 +32,7 @@ const door = newSwitch("B2", 1, {
 
 function site(): Site {
   return {
-    ...newSite("Home", { panel: false, cabinet: false }),
+    ...newSite("Home", { panel: false }),
     panels: [
       { ...newPanel("Main"), switches: [main, wide, oven, toGarage] },
       { ...newPanel("Garage"), switches: [garageMain, door] },

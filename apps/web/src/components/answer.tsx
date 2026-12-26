@@ -21,7 +21,7 @@ import { SafetyNote } from "@/components/safety-note"
 import { SwitchFeeds } from "@/components/switch-feeds"
 import { ItemRow } from "@/components/switch-rows"
 import { useMediaQuery } from "@/lib/hooks"
-import { useOnPanelPage } from "@/lib/panel-page"
+import { useOnDrawingPage } from "@/lib/drawing-page"
 import { useSite } from "@/lib/site-context"
 import { switchName, typeName } from "@/lib/switch-names"
 import { sharedRoom } from "@/lib/things"
@@ -95,7 +95,7 @@ function Things({ sw, panel, picked }: BodyProps) {
 
 function useConnects() {
   const { canEdit } = useSite()
-  const onPanel = useOnPanelPage()
+  const onPanel = useOnDrawingPage()
   const isDesktop = useMediaQuery("(min-width: 1024px)")
   return canEdit && onPanel && isDesktop
 }

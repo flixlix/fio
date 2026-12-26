@@ -47,28 +47,7 @@ extension LabelsPDF {
         let switchRows = index.switches.map { sw in
             [sw.code, sw.rating, feeds(sw, index: index)]
         }
-        y = drawRows(switchRows, columns: switchColumns, from: y, margin: margin, in: context)
-
-        let ports = index.allPorts.filter { $0.port.roomId != nil || !$0.port.jack.isEmpty || !$0.port.device.isEmpty }
-        guard !ports.isEmpty else { return }
-        y += mm(8)
-        let portColumns = [
-            Column(title: "Port", width: mm(18)),
-            Column(title: "PoE", width: mm(16)),
-            Column(title: "Room and jack", width: mm(70)),
-            Column(title: "Device", width: width - mm(104)),
-        ]
-        let portRows = ports.map { item in
-            [
-                index.site.cabinets.count > 1
-                    ? index.portLabel(item.port.n, cabinetID: item.cabinetID) : "\(item.port.n)",
-                item.port.poe ? "PoE" : "",
-                [index.roomName(item.port.roomId), item.port.jack].compactMap { $0 }.filter { !$0.isEmpty }.joined(
-                    separator: ", "),
-                item.port.device,
-            ]
-        }
-        _ = drawRows(portRows, columns: portColumns, from: y, margin: margin, in: context)
+        drawRows(switchRows, columns: switchColumns, from: y, margin: margin, in: context)
     }
 
     static func feeds(_ sw: Switch, index: SiteIndex) -> String {
@@ -85,7 +64,7 @@ extension LabelsPDF {
     static func drawRows(
         _ rows: [[String]], columns: [Column], from start: CGFloat, margin: CGFloat,
         in context: UIGraphicsPDFRendererContext
-    ) -> CGFloat {
+    ) {
         let padding: CGFloat = 4
         let bodyFont = font(9)
         let codeFont = font(9, .semibold, mono: true)
@@ -136,6 +115,5 @@ extension LabelsPDF {
             UIColor.lightGray.setStroke()
             line.stroke()
         }
-        return y
     }
 }

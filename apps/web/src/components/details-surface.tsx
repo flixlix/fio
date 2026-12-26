@@ -6,15 +6,16 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@workspace/ui/components/drawer"
-import type { SiteItem } from "@workspace/core"
+import type { PanelSwitch } from "@workspace/core"
 import { useEffect, useEffectEvent, useState } from "react"
 import type { ElementType } from "react"
 
 import { ItemDetails } from "@/components/item-details"
 import { PhonePickBar } from "@/components/panel-page/panel-relation"
 import { SwitchForm } from "@/components/panel-page/switch-form"
+import { useOnDrawingPage } from "@/lib/drawing-page"
 import { useMaybePanelFeeds } from "@/lib/panel-feeds"
-import { useOnPanelPage, usePanelMode } from "@/lib/panel-page"
+import { usePanelMode } from "@/lib/panel-page"
 import { usePanelPeek } from "@/lib/panel-peek"
 import { useSelection } from "@/lib/selection"
 import { useSite } from "@/lib/site-context"
@@ -24,13 +25,13 @@ function Details({
   things,
   title = "h2",
 }: {
-  item: SiteItem
+  item: PanelSwitch
   things: readonly string[]
   title?: ElementType
 }) {
   const { editing } = usePanelMode()
-  if (editing && item.type === "sw") {
-    return <SwitchForm key={item.sw.id} sw={item.sw} title={title} />
+  if (editing) {
+    return <SwitchForm key={item.id} sw={item} title={title} />
   }
   return <ItemDetails item={item} things={things} title={title} />
 }
@@ -39,12 +40,12 @@ function usePicking() {
   return (useMaybePanelFeeds()?.feeding.mode ?? null) !== null
 }
 
-function useFollowRenamed(item: SiteItem | null) {
+function useFollowRenamed(item: PanelSwitch | null) {
   const { index } = useSite()
   const { open } = useSelection()
   const [seen, setSeen] = useState({ key: "", id: "" })
-  if (item?.type === "sw" && item.key !== seen.key) {
-    setSeen({ key: item.key, id: item.sw.id })
+  if (item && item.key !== seen.key) {
+    setSeen({ key: item.key, id: item.id })
   }
   const key = index.switches.find((sw) => sw.id === seen.id)?.key ?? ""
   const renamed = seen.key !== "" && key !== "" && key !== seen.key
@@ -76,7 +77,7 @@ export function DetailsDrawer() {
           className="pb-[env(safe-area-inset-bottom)]"
         >
           <DrawerDescription className="sr-only">
-            Details for the selected switch or port
+            Details for the selected switch
           </DrawerDescription>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-6">
             {shown.item && (
@@ -89,7 +90,7 @@ export function DetailsDrawer() {
           </div>
         </DrawerContent>
       </Drawer>
-      {picking && item?.type === "sw" && <PhonePickBar sw={item.sw} />}
+      {picking && item && <PhonePickBar sw={item} />}
     </>
   )
 }
@@ -99,13 +100,10 @@ function usePaneItem() {
   const { item, things } = useSelection()
   const { peekedId } = usePanelPeek()
   const { editing } = usePanelMode()
-  const onPanel = useOnPanelPage()
+  const onPanel = useOnDrawingPage()
   const peek =
     onPanel && !editing ? index.switches.find((sw) => sw.id === peekedId) : null
-  const pointed = peek
-    ? ({ type: "sw", key: peek.key, sw: peek } as const)
-    : null
-  return { item: item ?? pointed, things, pinned: item !== null, onPanel }
+  return { item: item ?? peek ?? null, things, pinned: item !== null, onPanel }
 }
 
 function PaneHint() {

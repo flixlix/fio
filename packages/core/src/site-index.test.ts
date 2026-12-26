@@ -4,13 +4,11 @@ import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
 import { codesInWords } from "./feeds"
-import { entriesForRoom, resolveItem, searchSite } from "./site-search"
+import { entriesForRoom, resolveSwitch, searchSite } from "./site-search"
 import { must } from "./testing"
 
 function keys(site: Site, query: string, loose = false) {
-  return searchSite(buildSiteIndex(site), query, { loose }).map(
-    (r) => r.item.key
-  )
+  return searchSite(buildSiteIndex(site), query, { loose }).map((r) => r.sw.key)
 }
 
 function siteWithSecondBathroom() {
@@ -56,9 +54,9 @@ describe("site index building", () => {
     )
     expect(new Set(baths.map((r) => r.slug)).size).toBe(2)
     const second = entriesForRoom(index, "room_bath2")
-    expect(second.map((e) => e.sw?.code)).toStrictEqual(["F1"])
+    expect(second.map((e) => e.sw.code)).toStrictEqual(["F1"])
     const first = entriesForRoom(index, bathId)
-    expect(first.map((e) => e.sw?.code)).not.toContain("F1")
+    expect(first.map((e) => e.sw.code)).not.toContain("F1")
   })
 
   it("gives a duplicate code in one panel the next free key", () => {
@@ -81,20 +79,11 @@ describe("site index building", () => {
   })
 })
 
-describe("item lookup", () => {
+describe("switch lookup", () => {
   const index = buildSiteIndex(createSeedSite())
 
   it("finds switches case-insensitively", () => {
-    expect(resolveItem(index, "fi1")?.key).toBe("FI1")
-  })
-
-  it("finds used and spare ports and rejects out-of-range ones", () => {
-    expect(resolveItem(index, "P12")).toMatchObject({ type: "port", n: 12 })
-    expect(resolveItem(index, "port 20")).toMatchObject({
-      type: "port",
-      port: null,
-    })
-    expect(resolveItem(index, "P99")).toBeNull()
+    expect(resolveSwitch(index, "fi1")?.key).toBe("FI1")
   })
 })
 

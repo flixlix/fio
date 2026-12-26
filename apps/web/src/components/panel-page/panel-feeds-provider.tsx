@@ -13,7 +13,7 @@ export function PanelFeedsProvider({ children }: { children: ReactNode }) {
   const { peekedId } = usePanelPeek()
   const { editing } = usePanelMode()
   const switches = useSwitches()
-  const selectedId = item?.type === "sw" ? item.sw.id : ""
+  const selectedId = item?.id ?? ""
   const feeding = useFeeding(
     switches.find((sw) => sw.id === selectedId) ?? null
   )

@@ -3,12 +3,11 @@ import { useCallback } from "react"
 
 import { validateBox } from "@/lib/box-search"
 import type { BoxSearch } from "@/lib/box-search"
+import { useOnDrawingPage } from "@/lib/drawing-page"
 import { keepOpenOnBack } from "@/lib/selection"
 import { useSite } from "@/lib/site-context"
 
 export type PanelSearch = BoxSearch & { view?: "list"; edit?: true }
-
-const PANEL_PATH = /^\/s\/[^/]+\/panel\/?$/u
 
 export function validatePanel(search: Record<string, unknown>): PanelSearch {
   return {
@@ -18,15 +17,9 @@ export function validatePanel(search: Record<string, unknown>): PanelSearch {
   }
 }
 
-export function useOnPanelPage() {
-  return useLocation({
-    select: ({ pathname }) => PANEL_PATH.test(pathname),
-  })
-}
-
 export function usePanelMode() {
   const { canEdit } = useSite()
-  const onPanel = useOnPanelPage()
+  const onPanel = useOnDrawingPage()
   const search = useLocation({
     select: (location) => validatePanel(location.search),
     structuralSharing: true,

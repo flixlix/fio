@@ -1,5 +1,5 @@
 import { thingSwitches } from "./feeds"
-import type { Floor, Panel, Port, Room, Site, Switch } from "./schema"
+import type { Floor, Panel, Room, Site, Switch } from "./schema"
 
 export type PlacedSwitch = {
   sw: Switch
@@ -71,10 +71,6 @@ export function findSwitchByCode(panel: Panel, code: string): Switch | null {
   return panel.switches.find((m) => m.code.toUpperCase() === key) ?? null
 }
 
-export function portInUse(port: Port): boolean {
-  return port.roomId !== null || port.device !== "" || port.jack !== ""
-}
-
 export type SiteStats = {
   floors: number
   rooms: number
@@ -83,9 +79,6 @@ export type SiteStats = {
   rcds: number
   things: number
   breakersWithThings: number
-  cabinets: number
-  ports: number
-  portsInUse: number
 }
 
 export function siteStats(site: Site): SiteStats {
@@ -99,11 +92,5 @@ export function siteStats(site: Site): SiteStats {
     rcds: switches.filter((m) => m.type === "rcd").length,
     things: switches.reduce((n, m) => n + m.things.length, 0),
     breakersWithThings: breakers.filter((m) => m.things.length > 0).length,
-    cabinets: site.cabinets.length,
-    ports: site.cabinets.reduce((n, c) => n + c.portCount, 0),
-    portsInUse: site.cabinets.reduce(
-      (n, c) => n + c.ports.filter((p) => portInUse(p)).length,
-      0
-    ),
   }
 }

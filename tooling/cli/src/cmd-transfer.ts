@@ -30,8 +30,8 @@ export const seed: Command = {
   summary: "Save the example site, or a site built from a scenario file",
   usage: "fio seed [--scenario <file|->] [--id <id>] [--name <name>]",
   description: [
-    'Without --scenario it saves core\'s seed site (id site_seed, "Lindenweg 12": 3 floors, 14 rooms, 2 RCDs, 19 breakers, 14 of 24 ports in use).',
-    "A scenario is JSON or YAML that describes floors, panels and cabinets by name; see `fio schema scenario` and tooling/cli/scenarios/.",
+    'Without --scenario it saves core\'s seed site (id site_seed, "Lindenweg 12": 3 floors, 14 rooms, 2 RCDs, 19 breakers).',
+    "A scenario is JSON or YAML that describes floors and panels by name; see `fio schema scenario` and tooling/cli/scenarios/.",
     "Ids in scenarios are derived from names (room_kitchen, sw_f1), so seeding the same scenario twice gives the same ids. Seeding an existing id overwrites it.",
   ],
   options: {

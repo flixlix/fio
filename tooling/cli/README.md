@@ -16,21 +16,20 @@ tooling/cli/bin/fio ...               # without pnpm
 
 ## Commands
 
-| Command                              | What it does                                                                     |
-| ------------------------------------ | -------------------------------------------------------------------------------- |
-| `list`                               | Sites in the target, newest first                                                |
-| `show <site>`                        | Floors, rooms, panel rows, ports and issue counts                                |
-| `create <name>`                      | Empty site with one panel and one cabinet (`--no-panel`, `--no-cabinet`, `--id`) |
-| `seed`                               | Save core's example site (`site_seed`), or `--scenario <file>`                   |
-| `import <file\|->` / `export <site>` | `{ "format": "fio.site", "site": … }` files and bare sites                       |
-| `remove <site>`                      | Delete a site (asks for `--yes` only in a terminal)                              |
-| `apply <site> [ops\|-]`              | Apply ops validated with `opsSchema` (`--file`, `--dry-run`, `--mutation-id`)    |
-| `which <site> <query>`               | Which breaker feeds a room, light, socket or appliance                           |
-| `port <site> <n>`                    | Where a patch port leads                                                         |
-| `search <site> <query>`              | Strict search over switches and ports (`--loose`)                                |
-| `validate [<site>]`                  | `siteIssues`; `--file` checks a file, `--strict` fails on warnings               |
-| `schema <ops\|site\|scenario>`       | JSON Schema; `schema ops` lists each op type and its fields                      |
-| `storage <site...\|all>`             | localStorage entries that load sites into the web app                            |
+| Command                              | What it does                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `list`                               | Sites in the target, newest first                                             |
+| `show <site>`                        | Floors, rooms, panel rows and issue counts                                    |
+| `create <name>`                      | Empty site with one panel (`--no-panel`, `--id`)                              |
+| `seed`                               | Save core's example site (`site_seed`), or `--scenario <file>`                |
+| `import <file\|->` / `export <site>` | `{ "format": "fio.site", "site": … }` files and bare sites                    |
+| `remove <site>`                      | Delete a site (asks for `--yes` only in a terminal)                           |
+| `apply <site> [ops\|-]`              | Apply ops validated with `opsSchema` (`--file`, `--dry-run`, `--mutation-id`) |
+| `which <site> <query>`               | Which breaker feeds a room, light, socket or appliance                        |
+| `search <site> <query>`              | Strict search over switches (`--loose`)                                       |
+| `validate [<site>]`                  | `siteIssues`; `--file` checks a file, `--strict` fails on warnings            |
+| `schema <ops\|site\|scenario>`       | JSON Schema; `schema ops` lists each op type and its fields                   |
+| `storage <site...\|all>`             | localStorage entries that load sites into the web app                         |
 
 `<site>` is an id, a name (case-insensitive) or `last` (most recently updated).
 
@@ -48,7 +47,7 @@ Text output is plain (no colours, no prompts unless stdin is a terminal). With `
 | 0    | ok                                                                                         |
 | 1    | ran, but the answer is a failure (validate found errors, remove not confirmed, HTTP error) |
 | 2    | usage: unknown command or option, wrong number of arguments                                |
-| 3    | site, port or search result not found                                                      |
+| 3    | site or search result not found                                                            |
 | 4    | invalid input: ops, scenario or site file does not match its schema                        |
 | 5    | conflict: ops do not apply to the current site                                             |
 | 6    | target unreachable (HTTP)                                                                  |
@@ -84,10 +83,6 @@ panels:
           things:
             - { name: Counter sockets, kind: socket, room: Kitchen }
         - F2-F4
-cabinets:
-  - portCount: 8
-    ports:
-      - { n: 1, room: Kitchen, jack: Wall, device: Fridge screen, poe: true }
 ```
 
 Each panel row is a list of switches: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `slots`, `fedBy` (code of the switch that feeds it, same panel first) and `things`. `fio schema scenario` prints the full schema. Unknown rooms or switches fail with exit 4 and a list of what is wrong.

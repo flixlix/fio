@@ -35,8 +35,7 @@ private struct FixtureOp: Decodable {
 
     static let notPorted: Set<String> = [
         "floor.move", "floor.remove", "room.rename", "room.move", "panel.remove",
-        "switch.move", "cabinet.add", "cabinet.update", "cabinet.remove",
-        "port.set", "port.clear",
+        "switch.move",
     ]
 
     let type: String

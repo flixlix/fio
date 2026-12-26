@@ -30,7 +30,7 @@ export const list: Command = {
 
 export const show: Command = {
   name: "show",
-  summary: "Show a site: floors, rooms, panel rows, ports and issue counts",
+  summary: "Show a site: floors, rooms, panel rows and issue counts",
   usage: "fio show <site>",
   description: [
     "<site> is a site id, a site name (case-insensitive) or `last` for the most recently updated site.",
@@ -50,11 +50,11 @@ export const show: Command = {
 
 export const create: Command = {
   name: "create",
-  summary: "Create an empty site with one panel and one cabinet",
-  usage: "fio create <name> [--id <id>] [--no-panel] [--no-cabinet]",
+  summary: "Create an empty site with one panel",
+  usage: "fio create <name> [--id <id>] [--no-panel]",
   description: [
     "Creates a site the way the setup flow does (core newSite) and saves it to the target.",
-    "Prints the new site id. Use `fio apply` to add floors, switches and ports.",
+    "Prints the new site id. Use `fio apply` to add floors and switches.",
   ],
   options: {
     id: {
@@ -66,20 +66,15 @@ export const create: Command = {
       type: "boolean",
       description: "Add an empty panel (default on; --no-panel to skip)",
     },
-    cabinet: {
-      type: "boolean",
-      description: "Add an empty cabinet (default on; --no-cabinet to skip)",
-    },
   },
   examples: [
     'fio create "Test flat"',
-    'fio create "Flat" --id site_flat --no-cabinet --json',
+    'fio create "Flat" --id site_flat --no-panel --json',
   ],
   args: { min: 1, max: 1 },
   run: async ({ args, options, target }) => {
     const base = newSite(args[0] ?? "", {
       panel: options["panel"] !== false,
-      cabinet: options["cabinet"] !== false,
     })
     const id = stringOption(options, "id")
     const site = await target().repository.save(

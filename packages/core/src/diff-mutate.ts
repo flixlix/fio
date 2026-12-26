@@ -122,23 +122,6 @@ function mutateSwitches(panel: Panel, random: Random, tag: string) {
   sortByRow(panel)
 }
 
-function mutateCabinets(site: Site, random: Random, tag: string) {
-  site.cabinets = shuffle(random, site.cabinets)
-  for (const cabinet of site.cabinets) {
-    cabinet.ports = cabinet.ports.filter(() => chance(random, half + third))
-    const n = 1 + Math.floor(random() * cabinet.portCount)
-    const ports = cabinet.ports.filter((p) => p.n !== n)
-    ports.push({
-      n,
-      roomId: null,
-      jack: `J${tag}`,
-      device: "AP",
-      poe: chance(random, half),
-    })
-    cabinet.ports = ports.toSorted((a, b) => a.n - b.n)
-  }
-}
-
 export function mutateSite(site: Site, random: Random, tag: string): Site {
   const next = structuredClone(site)
   if (chance(random, third)) next.name = `Site ${tag}`
@@ -146,6 +129,5 @@ export function mutateSite(site: Site, random: Random, tag: string): Site {
   next.panels = shuffle(random, next.panels)
   for (const panel of next.panels) mutateSwitches(panel, random, tag)
   relinkFeeds(next, random)
-  mutateCabinets(next, random, tag)
   return next
 }

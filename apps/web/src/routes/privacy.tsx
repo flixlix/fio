@@ -40,9 +40,9 @@ function AccountData() {
           the account ID from Google or Apple if you use them.
         </li>
         <li>
-          <strong>Your homes</strong>: panels, switches, rooms, things, cabinets
-          and ports, your electrician&apos;s number if you save one, plus who
-          you share each home with.
+          <strong>Your homes</strong>: panels, switches, rooms and things, your
+          electrician&apos;s number if you save one, plus who you share each
+          home with.
         </li>
         <li>
           <strong>Sessions</strong>: the IP address and browser of each
