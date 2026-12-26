@@ -170,8 +170,8 @@ function DesktopSidebar({
   return (
     <div
       className={cn(
-        "group peer relative hidden w-(--sidebar-width) shrink-0 overflow-clip text-sidebar-foreground transition-[width] duration-200 ease-linear motion-reduce:transition-none lg:block",
-        "border-r bg-sidebar data-[collapsible=icon]:w-(--sidebar-width-icon) data-[collapsible=offcanvas]:w-0 data-[collapsible=offcanvas]:border-r-0"
+        "group peer relative hidden w-[calc(var(--sidebar-width)+0.75rem)] shrink-0 text-sidebar-foreground transition-[width] duration-200 ease-out motion-reduce:transition-none lg:block",
+        "data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+0.75rem)] data-[collapsible=offcanvas]:w-0 data-[collapsible=offcanvas]:overflow-clip"
       )}
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
@@ -181,7 +181,7 @@ function DesktopSidebar({
         aria-label={label}
         data-slot="sidebar-container"
         className={cn(
-          "sticky top-0 flex h-svh w-(--sidebar-width) flex-col bg-sidebar group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+          "sticky top-3 z-30 mt-3 ml-3 flex h-[calc(100svh-1.5rem)] w-(--sidebar-width) flex-col overflow-clip rounded-2xl bg-sidebar shadow-md ring-1 ring-sidebar-border transition-[width] duration-200 ease-out group-data-[collapsible=icon]:w-(--sidebar-width-icon) motion-reduce:transition-none",
           className
         )}
         {...props}
