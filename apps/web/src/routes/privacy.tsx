@@ -37,7 +37,7 @@ function AccountData() {
         <li>
           <strong>Your sign-in details</strong>: passkeys (a public key only,
           never your fingerprint or face), a hashed password if you set one, or
-          the account ID from Google or Apple if you use them.
+          your name and account ID from Google or Apple if you use them.
         </li>
         <li>
           <strong>Your homes</strong>: panels, switches, rooms and things, your
@@ -69,6 +69,11 @@ function Processors() {
           </li>
         ))}
       </ul>
+      <p>
+        If you choose to sign in with Google or Apple, they confirm who you are
+        and learn that you use fio. They never see your homes, and what they do
+        with that is covered by their own privacy policies.
+      </p>
       <p>
         Cloudflare and Sentry are US companies. Transfers to them rely on the
         EU-US Data Privacy Framework and the EU standard contractual clauses.

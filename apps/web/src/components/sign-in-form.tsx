@@ -5,6 +5,7 @@ import type { SubmitEvent } from "react"
 import { LinkSent } from "@/components/sign-in-parts"
 import { EmailStep, LinkStep, PasswordStep } from "@/components/sign-in-steps"
 import { CreateStep } from "@/components/sign-in-create-step"
+import type { SocialProvider } from "@/lib/sign-in-methods"
 import { useSignIn } from "@/lib/use-sign-in"
 
 type Step = "email" | "password" | "link" | "create"
@@ -17,14 +18,14 @@ function nextStep(found: EmailStatus | null): Step {
   return "create"
 }
 
-function useSignInFlow() {
+function useSignInFlow(problem: string | null) {
   const auth = useSignIn()
   const [step, setStep] = React.useState<Step>("email")
   const [unsure, setUnsure] = React.useState(false)
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [name, setName] = React.useState("")
-  const [hint, setHint] = React.useState<string | null>(null)
+  const [hint, setHint] = React.useState<string | null>(problem)
   const error =
     hint ?? (auth.status.kind === "error" ? auth.status.message : null)
 
@@ -77,8 +78,14 @@ function useSignInFlow() {
   }
 }
 
-export function SignInForm() {
-  const flow = useSignInFlow()
+export function SignInForm({
+  social,
+  problem,
+}: {
+  social: readonly SocialProvider[]
+  problem: string | null
+}) {
+  const flow = useSignInFlow(problem)
   const { auth } = flow
   const busy = auth.status.kind === "busy"
   if (auth.status.kind === "link-sent") {
@@ -125,6 +132,10 @@ export function SignInForm() {
       {...shared}
       onEmail={flow.handleEmailChange}
       onSubmit={flow.handleEmail}
+      social={social}
+      onSocial={(name) => {
+        void auth.withSocial(name)
+      }}
     />
   )
 }

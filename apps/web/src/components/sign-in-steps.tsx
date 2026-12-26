@@ -9,7 +9,9 @@ import {
   TextButton,
   TextField,
 } from "@/components/sign-in-parts"
+import { SocialButtons } from "@/components/social-buttons"
 import { STEP_IN } from "@/lib/motion"
+import type { SocialProvider } from "@/lib/sign-in-methods"
 
 export type StepProps = {
   email: string
@@ -49,7 +51,11 @@ export function EmailStep({
   onEmail,
   onSubmit,
   onPasskey,
+  social,
+  onSocial,
 }: Omit<StepProps, "onBack" | "onLink"> & {
+  social: readonly SocialProvider[]
+  onSocial: (name: SocialProvider) => void
   onEmail: (email: string) => void
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void
 }) {
@@ -73,6 +79,7 @@ export function EmailStep({
       <div className="flex flex-col gap-3">
         <SubmitButton busy={busy}>Continue</SubmitButton>
         <FieldSeparator>or</FieldSeparator>
+        <SocialButtons names={social} busy={busy} onPick={onSocial} />
         <PasskeyButton busy={busy} onPasskey={onPasskey} />
       </div>
     </form>
