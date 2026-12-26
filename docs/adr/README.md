@@ -18,5 +18,6 @@ Short records of the backend decisions for fio. Each one states the context, the
 | [0012](0012-any-switch-can-feed-any-other.md)  | Any switch can feed any other, its type is a label      | Accepted                  |
 | [0013](0013-panel-photos-read-by-claude.md)    | Claude reads a panel photo, the person checks it        | Accepted                  |
 | [0014](0014-home-in-addresses.md)              | Web addresses say home, stored ids keep `site_`         | Accepted                  |
+| [0015](0015-labels-translated-by-claude.md)    | Claude translates labels, the person saves them         | Accepted                  |
 
-Records 0001 to 0010 were accepted on 2026-12-20, 0011 on 2026-12-21, 0012 to 0014 on 2026-12-26.
+Records 0001 to 0010 were accepted on 2026-12-20, 0011 on 2026-12-21, 0012 to 0015 on 2026-12-26.

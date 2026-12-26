@@ -9,6 +9,7 @@ import { opsRoutes } from "./routes-ops"
 import { photoRoutes } from "./routes-photos"
 import { shareLinkRoutes } from "./routes-share-links"
 import { siteRoutes } from "./routes-sites"
+import { translationRoutes } from "./routes-translations"
 import { status } from "./status"
 
 export const apiBasePath = "/api/v1"
@@ -44,6 +45,7 @@ export function createApi(deps: ApiDeps) {
   app.route("/", memberRoutes(deps))
   app.route("/", accountRoutes(deps))
   app.route("/", photoRoutes(deps))
+  app.route("/", translationRoutes(deps))
   app.doc31("/openapi.json", apiInfo)
   return app
 }

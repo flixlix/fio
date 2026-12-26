@@ -58,12 +58,23 @@ struct FindView: View {
             }
         }
         if !index.named.isEmpty {
-            Section("Named on the panel") {
+            Section {
                 ForEach(index.named) { sw in
                     NavigationLink(value: Route.sw(sw.id)) {
                         LabeledContent(sw.label) {
                             Text(sw.code).font(.fio(.body, .semibold, mono: true)).foregroundStyle(.primary)
                         }
+                    }
+                }
+            } header: {
+                HStack {
+                    Text("Named on the panel")
+                    Spacer()
+                    if !model.usesSingleStack {
+                        Button("Edit") { model.editsLabels = true }
+                            .font(.fio(.body, .medium))
+                            .textCase(nil)
+                            .accessibilityLabel("Edit all labels")
                     }
                 }
             }

@@ -41,6 +41,7 @@ public struct FioAPI: Sendable {
     public static let production = URL(string: "https://\(DeepLink.universalHost)")!
 
     static let photoTimeout: TimeInterval = 200
+    private static let translationTimeout: TimeInterval = 130
     private static let usualTimeout: TimeInterval = 20
     public static let linkRefused = "OAUTH_LINK_ERROR"
 
@@ -128,6 +129,15 @@ public struct FioAPI: Sendable {
         return try JSONDecoder().decode(PanelReading.self, from: data)
     }
 
+    public func translate(_ labels: [String], to language: String) async throws -> [String: String] {
+        let (data, _) = try await call(
+            "POST", "/api/v1/label-translations",
+            data: JSONEncoder().encode(LabelsToTranslate(language: language, labels: labels)),
+            timeout: Self.translationTimeout)
+        let translated = try JSONDecoder().decode(TranslatedLabels.self, from: data).labels
+        return Dictionary(zip(labels, translated), uniquingKeysWith: { first, _ in first })
+    }
+
     private func escape(_ id: SiteID) -> String {
         id.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_"))) ?? id
     }
@@ -175,6 +185,15 @@ public struct FioAPI: Sendable {
         let message = body?.error ?? body?.message ?? HTTPURLResponse.localizedString(forStatusCode: status)
         throw FioAPIError.server(status: status, code: body?.code, message: message)
     }
+}
+
+private struct LabelsToTranslate: Encodable {
+    var language: String
+    var labels: [String]
+}
+
+private struct TranslatedLabels: Decodable {
+    var labels: [String]
 }
 
 private struct SignInBody: Decodable {

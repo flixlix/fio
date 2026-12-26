@@ -29,6 +29,13 @@
       "when": 1798309007974,
       "tag": "0003_photo_readings",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798313938170,
+      "tag": "0004_label_translations",
+      "breakpoints": true
     }
   ]
 }

@@ -32,6 +32,14 @@ struct RootView: View {
                 .environment(account)
                 .font(.fio(.body))
         }
+        .sheet(isPresented: $model.editsLabels) {
+            if let site = model.index?.site {
+                EditLabelsView(site: site)
+                    .environment(model)
+                    .environment(account)
+                    .font(.fio(.body))
+            }
+        }
         .sheet(item: $model.editedPanel) { panel in
             if let site = model.index?.site {
                 PanelDetailsView(site: site, panel: panel)
@@ -141,6 +149,7 @@ private struct PanelMenu: View {
     var body: some View {
         if let site = model.index?.site {
             if !site.panels.isEmpty {
+                Button("Edit labels", systemImage: "character.cursor.ibeam") { model.editsLabels = true }
                 Button("Print labels", systemImage: "printer") { model.showsLabels = true }
                 Button("Map the switches", systemImage: "checklist") { model.flow = .mapping(site.id) }
                 if site.panels.count == 1 {
