@@ -22,9 +22,9 @@ struct PanelPhotoView: View {
                 Text(advice)
                     .font(.fio(.callout))
                     .foregroundStyle(.secondary)
+                ProblemText(text: problem).font(.fio(.callout))
                 if let photo { PhotoCard(photo: photo) }
                 if let labels { PhotoCard(photo: labels) }
-                ProblemText(text: problem).font(.fio(.callout))
                 if photo != nil, reading == nil, editor.check == nil {
                     if labels == nil {
                         SecondaryButton("Add a photo of the label list") { addsLabels = true }
@@ -39,7 +39,7 @@ struct PanelPhotoView: View {
             .padding(.vertical, 20)
         }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle("Photo of the panel")
+        .navigationTitle("Panel photo")
         .flowChrome()
         .flowBottomBar { actions }
         .sheet(isPresented: $addsLabels) {
