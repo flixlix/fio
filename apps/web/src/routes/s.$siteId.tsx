@@ -3,6 +3,10 @@ import type { Site } from "@workspace/core"
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router"
 import { useCallback, useMemo, useState } from "react"
 
+import {
+  DrawerPage,
+  DrawerPageProvider,
+} from "@workspace/ui/components/drawer-page"
 import { SidebarInset } from "@workspace/ui/components/sidebar"
 import { Toaster } from "@workspace/ui/components/toast"
 
@@ -18,6 +22,8 @@ import { useMediaQuery } from "@/lib/hooks"
 import { isShareToken, readSharedSite } from "@/lib/share-links"
 import { SiteContext } from "@/lib/site-context"
 import { usePaletteShortcuts } from "@/lib/site-hooks"
+
+const inset = <SidebarInset />
 
 type SiteSearch = { item?: string; for?: string }
 
@@ -120,26 +126,28 @@ function SiteShell({
 
   return (
     <SiteContext value={value}>
-      <RoomySidebar>
-        <SiteSidebar
-          siteId={siteId}
-          siteName={site.name}
-          editable={canEdit}
-          editTab={null}
-        />
-        <SidebarInset>
-          <MobileHeader />
-          <DesktopHeader />
-          <div className="lg:flex">
-            <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
-              <Outlet />
-            </main>
-            {isDesktop && <DetailsPane />}
-          </div>
-        </SidebarInset>
-      </RoomySidebar>
-      <BottomTabs />
-      {!isDesktop && <DetailsDrawer />}
+      <DrawerPageProvider>
+        <RoomySidebar>
+          <SiteSidebar
+            siteId={siteId}
+            siteName={site.name}
+            editable={canEdit}
+            editTab={null}
+          />
+          <DrawerPage render={inset}>
+            <MobileHeader />
+            <DesktopHeader />
+            <div className="lg:flex">
+              <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
+                <Outlet />
+              </main>
+              {isDesktop && <DetailsPane />}
+            </div>
+          </DrawerPage>
+        </RoomySidebar>
+        <BottomTabs />
+        {!isDesktop && <DetailsDrawer />}
+      </DrawerPageProvider>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </SiteContext>
   )

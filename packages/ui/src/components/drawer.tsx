@@ -4,11 +4,17 @@ import * as React from "react"
 import * as DrawerPrimitive from "@ui-sdk/react/drawer"
 import { cn } from "cn"
 
+import {
+  DrawerPageFrame,
+  DrawerStageContext,
+} from "@workspace/ui/components/drawer-page"
+
 type SwipeDirection = "up" | "down" | "left" | "right"
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
   modal: React.ComponentProps<typeof DrawerPrimitive.Drawer>["modal"]
+  recedes: boolean
   showSwipeHandle: boolean
   swipeDirection: SwipeDirection
 }
@@ -42,18 +48,24 @@ function Drawer({
   swipeDirection?: SwipeDirection
 }) {
   const hasSnapPoints = (props.snapPoints?.length ?? 0) > 0
+  const stage = React.useContext(DrawerStageContext)
+  const recedes = stage?.recedes === true && modal === true
   const contextValue = React.useMemo(
-    () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
-    [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
+    () => ({ hasSnapPoints, modal, recedes, showSwipeHandle, swipeDirection }),
+    [hasSnapPoints, modal, recedes, showSwipeHandle, swipeDirection]
   )
 
   return (
     <DrawerContext.Provider value={contextValue}>
-      <DrawerPrimitive.Drawer
-        modal={modal}
-        side={SIDES[swipeDirection]}
-        {...props}
-      />
+      <DrawerStageContext value={null}>
+        <DrawerPrimitive.Drawer
+          modal={modal}
+          side={SIDES[swipeDirection]}
+          driver="pointer"
+          {...(stage ? { controller: stage.controller } : {})}
+          {...props}
+        />
+      </DrawerStageContext>
     </DrawerContext.Provider>
   )
 }
@@ -76,10 +88,7 @@ function DrawerOverlay({
 }: React.ComponentProps<typeof DrawerPrimitive.DrawerBackdrop>) {
   return (
     <DrawerPrimitive.DrawerBackdrop
-      className={cn(
-        "fixed inset-0 bg-black/30 select-none supports-backdrop-filter:backdrop-blur-sm",
-        className
-      )}
+      className={cn("fixed inset-0 bg-black/40 select-none", className)}
       {...props}
     />
   )
@@ -111,7 +120,8 @@ function DrawerContent({
 > & {
   children?: React.ReactNode
 }) {
-  const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
+  const { hasSnapPoints, modal, recedes, showSwipeHandle, swipeDirection } =
+    useDrawer()
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
 
@@ -123,11 +133,12 @@ function DrawerContent({
         data-swipe-direction={swipeDirection}
         data-snap-points={hasSnapPoints}
         className={cn(
-          "group/drawer-popup flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col rounded-[min(var(--radius-4xl),24px)] border border-popover bg-popover text-sm text-popover-foreground shadow-xl outline-none [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] [--drawer-stacked-shadow:0_-20px_25px_-5px_rgb(0_0_0/0.1),0_-8px_10px_-6px_rgb(0_0_0/0.1)] data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)] data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow) data-[swipe-axis=x]:sm:max-w-sm dark:border-border",
+          "group/drawer-popup relative flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col rounded-[min(var(--radius-4xl),24px)] border border-popover bg-popover text-sm text-popover-foreground shadow-xl outline-none [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] [--drawer-stacked-shadow:0_-20px_25px_-5px_rgb(0_0_0/0.1),0_-8px_10px_-6px_rgb(0_0_0/0.1)] data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)] data-[swipe-direction=down]:rounded-b-none data-[swipe-direction=down]:border-b-0 data-[swipe-direction=down]:after:absolute data-[swipe-direction=down]:after:inset-x-0 data-[swipe-direction=down]:after:top-full data-[swipe-direction=down]:after:h-[50vh] data-[swipe-direction=down]:after:bg-popover data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow) data-[swipe-axis=x]:sm:max-w-sm dark:border-border",
           className
         )}
         {...props}
       >
+        {recedes && <DrawerPageFrame />}
         {showSwipeHandle && <DrawerSwipeHandle />}
         <div
           data-slot="drawer-content"
