@@ -54,7 +54,7 @@ struct NextSwitchView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ProgressHeader(
-                    title: "\(mapped) of \(total) switches mapped",
+                    title: switchesUnknown(total - mapped),
                     value: Double(mapped) / Double(max(1, total))
                 )
                 if let finishedPanel, let panel {

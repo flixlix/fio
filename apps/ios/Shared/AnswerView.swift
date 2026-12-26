@@ -6,6 +6,7 @@ struct AnswerView: View {
     var thingIDs: [String] = []
 
     @Environment(AppModel.self) private var model
+    @State private var isEditing = false
 
     var body: some View {
         SiteContent { index in
@@ -13,10 +14,19 @@ struct AnswerView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(eyebrow(sw, index)).font(.fio(.body)).foregroundStyle(.secondary)
-                            Text(sw.code).fioHeading(.largeTitle)
+                            if let room = room(sw, index) {
+                                Text(room).font(.fio(.body)).foregroundStyle(.secondary)
+                            }
+                            Text(title(sw, index)).fioHeading(.largeTitle)
+                            if !thingIDs.isEmpty {
+                                Text("Switch off \(sw.label.isEmpty ? sw.code : sw.label)")
+                                    .font(.fio(.title3, .medium))
+                            }
                             Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
                                 .font(.fio(.title3))
+                            Text([sw.code, sw.rating].filter { !$0.isEmpty }.joined(separator: " · "))
+                                .font(.fio(.subheadline, .medium, mono: true))
+                                .foregroundStyle(.secondary)
                         }
                         RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id)
                             .allowsHitTesting(false)
@@ -35,12 +45,18 @@ struct AnswerView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Color(.systemBackground), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .toolbar { ShareSiteLinkButton(route: .sw(switchID)) }
+        .toolbar {
+            ShareSiteLinkButton(route: .sw(switchID))
+            if !model.usesSingleStack {
+                Button(isEditing ? "Done" : "Edit") { isEditing.toggle() }
+            }
+        }
     }
 
     @ViewBuilder
     private func details(_ sw: Switch, _ panel: Panel, _ index: SiteIndex) -> some View {
-        if sw.type == .main { Text("Cuts power to everything on this panel.").font(.fio(.body)) }
+        if sw.type == .main { Text("Turns off everything on this panel.").font(.fio(.body)) }
+        if sw.type == .rcd { Text("It’s the one with the test button.").font(.fio(.body)) }
         if index.mapsThings(sw) {
             if let moved = sw.things.first(where: { $0.id == model.movedThingID }) {
                 MovedNote(name: moved.name, code: sw.code)
@@ -53,29 +69,30 @@ struct AnswerView: View {
                     title: thingIDs.isEmpty ? "Turns off" : "Also turns off",
                     things: sw.things.filter { !thingIDs.contains($0.id) },
                     roomID: sw.things.first { thingIDs.contains($0.id) }?.roomId, index: index)
-                MoveThing(
-                    sw: sw, panel: panel,
-                    things: thingIDs.isEmpty ? sw.things : sw.things.filter { thingIDs.contains($0.id) },
-                    index: index)
+                if isEditing {
+                    MoveThing(
+                        sw: sw, panel: panel,
+                        things: thingIDs.isEmpty ? sw.things : sw.things.filter { thingIDs.contains($0.id) },
+                        index: index)
+                }
             }
             SafetyNote()
         }
-        FeedSections(sw: sw, panelID: panel.id, index: index)
-        TypeSection(sw: sw, panelID: panel.id)
+        FeedSections(sw: sw, panelID: panel.id, index: index, isEditing: isEditing)
+        if isEditing { TypeSection(sw: sw, panelID: panel.id) }
         if sw.type == .main { SafetyNote() }
     }
 
-    private func eyebrow(_ sw: Switch, _ index: SiteIndex) -> String {
+    private func title(_ sw: Switch, _ index: SiteIndex) -> String {
         let picked = sw.things.filter { thingIDs.contains($0.id) }
-        guard let first = picked.first else {
-            let hint = sw.type == .rcd ? "the one with the test button" : ""
-            return [sw.label.isEmpty ? sw.type.name : sw.label, hint, sw.rating].filter { !$0.isEmpty }
-                .joined(separator: " · ")
-        }
-        guard let room = index.roomName(first.roomId), picked.allSatisfy({ $0.roomId == first.roomId }) else {
-            return Lookup.join(picked.map(\.name))
-        }
-        return "\(Lookup.join(picked.map { ShortName.of($0.name, in: room) })) · \(room)"
+        return picked.isEmpty ? index.title(of: sw) : Lookup.join(picked.map(\.name))
+    }
+
+    private func room(_ sw: Switch, _ index: SiteIndex) -> String? {
+        let picked = sw.things.filter { thingIDs.contains($0.id) }
+        guard let room = index.roomName(picked.first?.roomId), picked.allSatisfy({ $0.roomId == picked[0].roomId })
+        else { return nil }
+        return picked.contains { ShortName.of($0.name, in: room) == $0.name } ? room : nil
     }
 }
 
@@ -124,8 +141,8 @@ private struct NothingOnSwitch: View {
     let siteID: SiteID
 
     private var note: String {
-        if sw.isNothingFound { return "Nobody knows yet what it turns off." }
-        return sw.isSpare ? "Nothing is on it." : "Nothing recorded on it yet."
+        if sw.isNothingFound || sw.label.isEmpty { return "Nobody knows yet what it turns off." }
+        return sw.isSpare ? "Nothing is on it." : "This is the label on the panel. Nobody has tried it yet."
     }
 
     var body: some View {
@@ -133,7 +150,7 @@ private struct NothingOnSwitch: View {
             Text(note)
                 .foregroundStyle(.secondary)
             if !model.usesSingleStack {
-                Button("Find out what it turns off") {
+                Button("Try it and note what stops") {
                     model.flow = .mapNext(siteID, SwitchRef(panelId: panelID, switchId: sw.id))
                 }
                 .font(.fio(.body, .medium))

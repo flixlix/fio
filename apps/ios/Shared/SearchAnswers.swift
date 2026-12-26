@@ -8,8 +8,7 @@ struct SearchAnswers: View {
     var body: some View {
         let results = index.search(query)
         if results.isEmpty {
-            ContentUnavailableView.search(text: query)
-                .listRowBackground(Color.clear)
+            NotWrittenDown(siteID: index.site.id)
         } else {
             Section {
                 ForEach(results) { result in
@@ -24,19 +23,34 @@ struct SearchAnswers: View {
     }
 }
 
+private struct NotWrittenDown: View {
+    @Environment(AppModel.self) private var model
+    let siteID: SiteID
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Not written down yet", systemImage: "magnifyingglass")
+        } description: {
+            if !model.usesSingleStack {
+                Text("Switch things off one by one until it stops, and fio remembers it.")
+            }
+        } actions: {
+            if !model.usesSingleStack {
+                Button("Find its switch") { model.flow = .mapping(siteID) }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .listRowBackground(Color.clear)
+    }
+}
+
 private struct MatchRow: View {
     let result: SearchResult
     let index: SiteIndex
 
     var body: some View {
         if let sw = index.sw(id: result.switchID) {
-            HStack(spacing: 12) {
-                CodeBadge(code: sw.code)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title(sw)).lineLimit(2)
-                    Text(detail(sw)).font(.fio(.footnote)).foregroundStyle(.secondary)
-                }
-            }
+            CodeRow(title: title(sw), detail: detail(sw), code: sw.code)
         }
     }
 

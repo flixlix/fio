@@ -13,7 +13,7 @@ struct PowerOutView: View {
                     Section {
                         ForEach(big) { sw in
                             NavigationLink(value: Route.sw(sw.id)) {
-                                SwitchRow(sw: sw, title: index.summary(of: sw), detail: index.location(of: sw))
+                                SwitchRow(sw: sw, title: index.name(of: sw), detail: index.location(of: sw))
                             }
                         }
                     } header: {

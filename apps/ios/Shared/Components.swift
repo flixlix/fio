@@ -53,24 +53,16 @@ extension SwitchType {
     }
 }
 
-extension SwitchType {
-    var name: String { self == .rcd || self == .main ? title : "" }
+func switchesUnknown(_ count: Int) -> String {
+    switch count {
+    case 0: "No unknown switches left"
+    case 1: "1 switch still unknown"
+    default: "\(count) switches still unknown"
+    }
 }
 
 func plural(_ count: Int, _ word: String) -> String {
     "\(count) \(count == 1 ? word : word + "s")"
-}
-
-extension SiteIndex {
-    func title(of sw: Switch) -> String {
-        if !sw.label.isEmpty { return sw.label }
-        return sw.type == .breaker ? "Switch \(sw.code)" : sw.code
-    }
-
-    func summary(of sw: Switch) -> String {
-        if sw.type == .main, sw.label.isEmpty, sw.things.isEmpty { return sw.type.title }
-        return [feeds(sw), sw.type.name].first { !$0.isEmpty } ?? "Nothing recorded yet"
-    }
 }
 
 struct CodeBadge: View {
