@@ -136,7 +136,6 @@ function SiteShell({
             siteId={siteId}
             siteName={site.name}
             editable={canEdit}
-            editTab={null}
           />
           <SidebarInset data-drawer-page>
             <MobileHeader />

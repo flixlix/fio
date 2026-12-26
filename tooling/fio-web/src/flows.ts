@@ -17,6 +17,7 @@ const order = [
   "panel-list",
   "edit-panel",
   "edit-rooms",
+  "backup",
   "sign-in",
   "synced",
   "labels",
