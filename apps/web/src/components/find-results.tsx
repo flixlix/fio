@@ -8,24 +8,17 @@ import {
   searchSite,
   slugify,
 } from "@workspace/core"
-import type {
-  PanelSwitch,
-  RoomView,
-  SearchResult,
-  SiteIndex,
-} from "@workspace/core"
-import { Link } from "@tanstack/react-router"
+import type { PanelSwitch, SearchResult, SiteIndex } from "@workspace/core"
 import { useDeferredValue, useEffect, useMemo } from "react"
 
 import { ListSection } from "@/components/list-section"
-import { LIST_ROW } from "@/components/list-row"
-import { Chevron, ItemRow } from "@/components/switch-rows"
+import { RoomLink } from "@/components/room-link"
+import { ItemRow } from "@/components/switch-rows"
 import { countOf, track } from "@/lib/analytics"
 import { StartMapping } from "@/components/switch-edit/start-mapping"
 import { useSite } from "@/lib/site-context"
 import { sharedRoom } from "@/lib/things"
 
-const wholeRoom = { whole: true } as const
 const SEARCH_SETTLE_MS = 1500
 
 function placeOf(index: SiteIndex, sw: PanelSwitch) {
@@ -62,29 +55,6 @@ function ResultRow({ result }: { result: SearchResult }) {
       detail={room === "" ? place : `${room} · ${place}`}
       things={things}
     />
-  )
-}
-
-function RoomRow({ room }: { room: RoomView }) {
-  const { siteId } = useSite()
-  const params = useMemo(
-    () => ({ siteId, room: room.slug }),
-    [siteId, room.slug]
-  )
-  return (
-    <li>
-      <Link
-        to="/s/$siteId/r/$room"
-        params={params}
-        search={wholeRoom}
-        className={LIST_ROW}
-      >
-        <span className="min-w-0 flex-1">
-          The whole {room.name.toLowerCase()}
-        </span>
-        <Chevron />
-      </Link>
-    </li>
   )
 }
 
@@ -132,7 +102,7 @@ export function Results({ query }: { query: string }) {
           title={results.length === 1 ? "1 match" : `${results.length} matches`}
         >
           {room && roomSwitches(index, room.id).length > 1 && (
-            <RoomRow room={room} />
+            <RoomLink room={room} />
           )}
           {results.map((result) => (
             <ResultRow key={result.sw.key} result={result} />

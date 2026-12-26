@@ -93,13 +93,6 @@ extension SiteIndex {
         return path
     }
 
-    public func sharedFeeder(of switches: [Switch]) -> Switch? {
-        guard let first = switches.first, switches.count > 1 else { return nil }
-        return feeders(of: first).first { feeder in
-            switches.dropFirst().allSatisfy { sw in feeders(of: sw).contains { $0.id == feeder.id } }
-        }
-    }
-
     public func mapsThings(_ sw: Switch) -> Bool {
         !sw.things.isEmpty || (sw.type == .breaker && switches(fedBy: sw).isEmpty)
     }

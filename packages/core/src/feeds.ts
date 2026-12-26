@@ -49,18 +49,6 @@ export function powerPath(index: SiteIndex, sw: PanelSwitch): PanelSwitch[] {
   return path
 }
 
-export function sharedFeeder(
-  switches: readonly PanelSwitch[]
-): PanelSwitch | null {
-  const [first, ...rest] = switches
-  if (!first || rest.length === 0) return null
-  return (
-    feedersOf(first).find((feeder) =>
-      rest.every((sw) => feedersOf(sw).includes(feeder))
-    ) ?? null
-  )
-}
-
 export function mapsThings(
   sw: Pick<PanelSwitch, "type" | "feeds" | "things">
 ): boolean {
