@@ -4,20 +4,26 @@ import type { Panel, SwitchChange } from "@workspace/core"
 
 export type SetupStep = "size" | "fix"
 
-const letter = "A"
+const firstLetter = "A"
 
 type Draft = {
   name: string
   step: SetupStep
   panelName: string
+  letter: string
   panel: Panel
   selectedId: string | null
 }
 
-const unnamedPanel = `Panel ${letter}`
+type Size = { rowCount: number; slotsPerRow: number }
 
-function drawn(name: string, rowCount: number, slotsPerRow: number) {
-  return fillPanel({ ...newPanel(name), rowCount, slotsPerRow }, letter)
+function panelTitle(panelName: string, letter: string) {
+  return panelName.trim() || `Panel ${letter}`
+}
+
+function drawn(letter: string, panelName: string, size: Size) {
+  const name = panelTitle(panelName, letter)
+  return fillPanel({ ...newPanel(name), ...size }, letter)
 }
 
 const defaultRows = 3
@@ -27,7 +33,11 @@ const initial: Draft = {
   name: "",
   step: "size",
   panelName: "",
-  panel: drawn(unnamedPanel, defaultRows, defaultSlots),
+  letter: firstLetter,
+  panel: drawn(firstLetter, "", {
+    rowCount: defaultRows,
+    slotsPerRow: defaultSlots,
+  }),
   selectedId: null,
 }
 
@@ -69,11 +79,10 @@ export function useSetupDraft() {
       setDraft((d) => ({
         ...d,
         selectedId: null,
-        panel: drawn(
-          d.panel.name,
-          size.rowCount ?? d.panel.rowCount,
-          size.slotsPerRow ?? d.panel.slotsPerRow
-        ),
+        panel: drawn(d.letter, d.panelName, {
+          rowCount: size.rowCount ?? d.panel.rowCount,
+          slotsPerRow: size.slotsPerRow ?? d.panel.slotsPerRow,
+        }),
       }))
     },
     []
@@ -84,7 +93,7 @@ export function useSetupDraft() {
       const update = () => {
         setDraft((d) => ({
           ...d,
-          panel: reshapeSwitch(d.panel, change, letter),
+          panel: reshapeSwitch(d.panel, change, d.letter),
         }))
       }
       if (options.animate) animated(update)
@@ -97,7 +106,7 @@ export function useSetupDraft() {
     setDraft((d) => ({
       ...d,
       selectedId: null,
-      panel: dropSwitch(d.panel, id, letter),
+      panel: dropSwitch(d.panel, id, d.letter),
     }))
   }, [])
 
@@ -105,13 +114,22 @@ export function useSetupDraft() {
     setDraft((d) => ({ ...d, name }))
   }, [])
 
-  const setPanelName = React.useCallback((panelName: string) => {
-    setDraft((d) => ({
-      ...d,
-      panelName,
-      panel: { ...d.panel, name: panelName.trim() || unnamedPanel },
-    }))
-  }, [])
+  const describePanel = React.useCallback(
+    (change: { panelName?: string; letter?: string }) => {
+      setDraft((d) => {
+        const panelName = change.panelName ?? d.panelName
+        const letter = change.letter ?? d.letter
+        const name = panelTitle(panelName, letter)
+        const switches = d.panel.switches.map((sw, i) => ({
+          ...sw,
+          code: `${letter}${i + 1}`,
+        }))
+        const panel = { ...d.panel, name, switches }
+        return { ...d, panelName, letter, panel }
+      })
+    },
+    []
+  )
 
   const setStep = React.useCallback((step: SetupStep) => {
     setDraft((d) => ({ ...d, step, selectedId: null }))
@@ -127,7 +145,7 @@ export function useSetupDraft() {
     reshape,
     drop,
     setName,
-    setPanelName,
+    describePanel,
     setStep,
     select,
   }

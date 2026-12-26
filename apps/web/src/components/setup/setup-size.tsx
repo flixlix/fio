@@ -3,9 +3,13 @@ import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { RiArrowRightLine } from "@remixicon/react"
+import { letterChoices } from "@workspace/core"
 
+import { LetterPicker } from "@/components/editor/letter-picker"
 import { StepperField } from "@/components/setup/stepper-field"
 import type { SetupDraft } from "@/components/setup/use-setup-draft"
+
+const letters = letterChoices([])
 
 function NameField({
   id,
@@ -36,6 +40,32 @@ function NameField({
   )
 }
 
+function PanelFields({ setup }: { setup: SetupDraft }) {
+  const { draft, describePanel } = setup
+  return (
+    <>
+      <NameField
+        id="new-panel-name"
+        label="Which panel is it?"
+        placeholder="Top floor, garage… (optional)"
+        value={draft.panelName}
+        onChange={(panelName) => {
+          describePanel({ panelName })
+        }}
+      />
+      <LetterPicker
+        id="new-panel-letter"
+        className="h-11 bg-card"
+        value={draft.letter}
+        choices={letters}
+        onChange={(letter) => {
+          describePanel({ letter })
+        }}
+      />
+    </>
+  )
+}
+
 export function SetupSize({
   setup,
   children,
@@ -43,7 +73,7 @@ export function SetupSize({
   setup: SetupDraft
   children: React.ReactNode
 }) {
-  const { draft, resize, setName, setPanelName, setStep } = setup
+  const { draft, resize, setName, setStep } = setup
   return (
     <form
       className="flex flex-col gap-6"
@@ -68,13 +98,7 @@ export function SetupSize({
         value={draft.name}
         onChange={setName}
       />
-      <NameField
-        id="new-panel-name"
-        label="Which panel is it?"
-        placeholder="Top floor, garage… (optional)"
-        value={draft.panelName}
-        onChange={setPanelName}
-      />
+      <PanelFields setup={setup} />
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
         <StepperField
           label="Rows"

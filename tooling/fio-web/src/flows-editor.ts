@@ -36,8 +36,12 @@ export const editorFlows: readonly Flow[] = [
       await page
         .getByRole("textbox", { name: "Which panel is it?" })
         .fill("Top floor")
+      await page
+        .getByRole("combobox", { name: "Codes on its switches" })
+        .click()
+      await page.getByRole("option", { name: /^B1,/u }).click()
       await page.getByRole("button", { name: "Looks about right" }).click()
-      await page.getByRole("button", { name: /^A1(?:,|$)/u }).click()
+      await page.getByRole("button", { name: /^B1(?:,|$)/u }).click()
       await page
         .getByRole("group", { name: "Width in slots" })
         .getByRole("button", { name: "3" })
@@ -77,6 +81,10 @@ export const editorFlows: readonly Flow[] = [
       await page.getByRole("button", { name: "Edit panel" }).click()
       await page.getByRole("button", { name: "Add another panel" }).waitFor()
       await capture("edit-panel")
+      const settings = page.getByRole("button", { name: "Panel settings" })
+      await settings.click()
+      await capture("edit-panel-settings")
+      await settings.click()
       await page.getByRole("button", { name: /^F11,/u }).click()
       const name = page.getByRole("textbox", { name: "Name", exact: true })
       await name.fill("Garden office")
