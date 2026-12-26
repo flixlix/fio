@@ -24,9 +24,11 @@ struct CheckRowView: View {
         let selected = switches.first { $0.id == selectedID } ?? unsure ?? switches.first
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Does this match your panel? Tap a switch to change it.")
-                    .font(.fio(.callout))
-                    .foregroundStyle(.secondary)
+                if row == 1 {
+                    Text("Does this match your panel? Tap a switch to change it.")
+                        .font(.fio(.callout))
+                        .foregroundStyle(.secondary)
+                }
                 if check.rows.indices.contains(row - 1) {
                     RowPhoto(
                         photo: check.photo, row: check.rows[row - 1],
@@ -64,17 +66,19 @@ struct CheckRowView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Check row \(row)")
         .flowChrome()
-        .flowBottomBar { button(selected, check, next: unsure, in: panel) }
+        .flowBottomBar { button(selected, check, among: switches, in: panel) }
     }
 
     @ViewBuilder
-    private func button(_ selected: Switch?, _ check: PhotoCheck, next: Switch?, in panel: Panel) -> some View {
+    private func button(
+        _ selected: Switch?, _ check: PhotoCheck, among switches: [Switch], in panel: Panel
+    ) -> some View {
         if let selected, !check.doubts(on: selected).isEmpty {
             PrimaryButton("\(selected.code) is right") {
                 editor.settle(selected)
-                selectedID = nil
+                selectedID = switches.first { $0.id != selected.id && !check.doubts(on: $0).isEmpty }?.id ?? selected.id
             }
-        } else if let next {
+        } else if let next = switches.first(where: { !check.doubts(on: $0).isEmpty }) {
             PrimaryButton("Check \(next.code)") { selectedID = next.id }
         } else if row < panel.rowCount {
             PrimaryButton("Next row") { navigator.push(.checkRow(panelID: panelID, row: row + 1)) }

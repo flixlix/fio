@@ -61,6 +61,8 @@ public struct SiteIndex: Sendable {
         }
     }
 
+    public var named: [Switch] { switches.filter { $0.things.isEmpty && !$0.panelWords.isEmpty } }
+
     public func sw(id: String) -> Switch? { switchByID[id] }
 
     public func sw(key: String) -> Switch? {

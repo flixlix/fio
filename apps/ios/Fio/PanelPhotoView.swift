@@ -84,6 +84,9 @@ struct PanelPhotoView: View {
         } else {
             PrimaryButton(account.canRead ? "Read the photo" : "Sign in to read the photo", action: read)
             SecondaryButton("Use another photo", action: startOver)
+            if problem != nil {
+                SecondaryButton("Fill in the rows by hand") { navigator.pop() }
+            }
         }
     }
 

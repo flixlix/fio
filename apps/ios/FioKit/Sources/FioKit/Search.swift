@@ -40,6 +40,10 @@ extension SiteIndex {
             if entry.switchID != direct, grouped[entry.switchID] == nil { order.append(entry.switchID) }
             grouped[entry.switchID, default: []].append(entry)
         }
+        for sw in named where sw.id != direct {
+            let words = FioText.words(sw.label).joined(separator: " ")
+            if tokens.allSatisfy(words.contains) { order.append(sw.id) }
+        }
 
         return order.map { SearchResult(switchID: $0, matches: grouped[$0] ?? [], isDirect: $0 == direct) }
     }

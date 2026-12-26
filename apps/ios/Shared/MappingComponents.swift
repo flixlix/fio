@@ -14,7 +14,7 @@ struct SwitchTile: View {
     let state: SwitchState
 
     var body: some View {
-        Text(state == .unsure ? "\(sw.code)?" : sw.code)
+        Text(state == .unsure ? "?" : sw.code)
             .font(.fio(.subheadline, .semibold, mono: true))
             .monospacedDigit()
             .lineLimit(1)

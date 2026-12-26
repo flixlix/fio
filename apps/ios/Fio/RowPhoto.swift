@@ -7,7 +7,7 @@ struct RowPhoto: View {
     let selected: ReadSwitch?
 
     @State private var width: CGFloat = 0
-    private let height: CGFloat = 150
+    private let height: CGFloat = 130
     private let margin = 0.25
 
     private var area: CGRect {
