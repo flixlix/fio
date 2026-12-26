@@ -10,6 +10,7 @@ import { Kbd } from "@workspace/ui/components/kbd"
 import { cssVars } from "@workspace/ui/lib/css-vars"
 import { RiAddLine } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
+import type { TileWords } from "@/lib/switch-names"
 import { PanelBoard } from "./panel-board"
 import { useSwitchKeys } from "./panel-editor-hooks"
 import { linkOf } from "./use-feed-gestures"
@@ -75,6 +76,7 @@ type BoardProps = {
   panel: Panel
   editing: boolean
   selected: Switch | null
+  wordsOf: (sw: Switch) => TileWords
   feeding: Feeding
   gestures: ReturnType<typeof useFeedGestures>
   onSelect: (id: string | null) => void
@@ -168,6 +170,7 @@ export function Board(props: BoardProps) {
       <div {...gestures.handlers}>
         <PanelBoard
           dense
+          wordsOf={props.wordsOf}
           panel={panel}
           selectedId={selectedId}
           dropId={target && "switchId" in target ? target.switchId : null}

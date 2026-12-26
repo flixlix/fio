@@ -5,6 +5,7 @@ import {
   joinWords,
   mapsThings,
   positionSentence,
+  shortThingName,
   wayTo,
 } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
@@ -33,7 +34,8 @@ function eyebrow(sw: PanelSwitch, picked: ThingView[]) {
     const hint = sw.type === "rcd" ? "the one with the test button" : ""
     return [name, hint, sw.rating].filter((part) => part !== "").join(" · ")
   }
-  return [joinWords(picked.map((thing) => thing.name)), sharedRoom(picked)]
+  const room = sharedRoom(picked)
+  return [joinWords(picked.map((t) => shortThingName(t.name, room))), room]
     .filter((part) => part !== "")
     .join(" · ")
 }
