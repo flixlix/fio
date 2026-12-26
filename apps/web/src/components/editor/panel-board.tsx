@@ -191,7 +191,7 @@ function SwitchTile({
       >
         {sw.code}
       </span>
-      <span className="line-clamp-3 hidden max-w-full text-[11px] leading-snug break-words hyphens-auto text-muted-foreground sm:block">
+      <span className="line-clamp-3 hidden max-w-full text-[11px] leading-snug break-words hyphens-auto text-muted-foreground group-hover:text-foreground group-data-related:text-foreground sm:block">
         {sw.label}
       </span>
       {hasContent(badge) && <span className="mt-auto flex">{badge}</span>}

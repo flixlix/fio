@@ -33,7 +33,7 @@ export const editorFlows: readonly Flow[] = [
       await page.getByRole("button", { name: "Looks about right" }).click()
       await page.getByRole("switch", { name: "Main switch top left" }).click()
       await page.locator("#preset-rcd").click()
-      await page.getByRole("button", { name: /^A6,/u }).click()
+      await page.getByRole("button", { name: /^A6(?:,|$)/u }).click()
       await capture("setup-fix")
       await page.getByRole("button", { name: "That's my panel" }).click()
       await page.waitForURL(/\/setup\/site_/u)
