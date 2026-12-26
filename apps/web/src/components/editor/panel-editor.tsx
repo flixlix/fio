@@ -170,7 +170,7 @@ export function PanelEditor({
   return (
     <div className="flex flex-col gap-4">
       <PanelHeader panel={panel} onPanelChange={onPanelChange} />
-      <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_20rem] 2xl:items-start">
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[minmax(0,1fr)_20rem] 2xl:items-start">
         <Board {...selection} />
         {wide ? (
           <SwitchSidebar {...selection} />

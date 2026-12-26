@@ -14,6 +14,8 @@ import {
   RiSubtractLine,
 } from "@remixicon/react"
 
+import { useQuickAdd } from "./use-quick-add"
+
 type InputProps = Omit<React.ComponentProps<typeof Input>, "value" | "onChange">
 
 export function CommitInput({
@@ -56,8 +58,6 @@ export function CommitInput({
   )
 }
 
-export type QuickAddResult = { keep: string; error: string }
-
 export function QuickAdd({
   placeholder,
   label,
@@ -71,22 +71,7 @@ export function QuickAdd({
   buttonLabel?: string
   id?: string
 }) {
-  const [text, setText] = React.useState("")
-  const [error, setError] = React.useState<string | null>(null)
-  const errorId = React.useId()
-  const submit = () => {
-    if (!text.trim()) return
-    const result = onSubmit(text)
-    if (isQuickAddResult(result)) {
-      setText(result.keep)
-      setError(result.error)
-      return
-    }
-    setError(null)
-    if (result !== false) setText("")
-  }
-  const invalid =
-    error === null ? {} : { "aria-invalid": true, "aria-describedby": errorId }
+  const { inputProps, submit, error, errorId, filled } = useQuickAdd(onSubmit)
   return (
     <Field className="gap-1.5">
       <InputGroup className="h-10 sm:h-9">
@@ -94,27 +79,14 @@ export function QuickAdd({
           id={id}
           aria-label={label}
           placeholder={placeholder}
-          value={text}
-          enterKeyHint="done"
           autoCapitalize="characters"
-          autoComplete="off"
           spellCheck={false}
-          {...invalid}
-          onChange={(e) => {
-            setText(e.target.value)
-            setError(null)
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault()
-              submit()
-            }
-          }}
+          {...inputProps}
         />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             variant="secondary"
-            disabled={!text.trim()}
+            disabled={!filled}
             onClick={submit}
           >
             {buttonLabel}
@@ -124,15 +96,6 @@ export function QuickAdd({
       </InputGroup>
       {error !== null && <FieldError id={errorId}>{error}</FieldError>}
     </Field>
-  )
-}
-
-function isQuickAddResult(value: unknown): value is QuickAddResult {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "keep" in value &&
-    "error" in value
   )
 }
 
