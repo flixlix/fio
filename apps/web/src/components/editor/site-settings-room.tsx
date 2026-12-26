@@ -1,6 +1,5 @@
 import * as React from "react"
 import type { Floor, Room, Site } from "@workspace/core"
-import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -13,7 +12,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { RiDeleteBinLine, RiMore2Line } from "@remixicon/react"
+import { RiDeleteBinLine } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
 
@@ -77,12 +76,9 @@ export function RoomChip({ room, floor }: { room: Room; floor: Floor }) {
             <Button
               {...props}
               variant="secondary"
-              size="sm"
-              className="max-w-full"
+              className="h-9 max-w-full font-normal sm:h-8"
             >
               <span className="truncate">{room.name}</span>
-              {usage > 0 && <Badge variant="outline">{usage}</Badge>}
-              <RiMore2Line data-icon="inline-end" />
             </Button>
           )}
         />
