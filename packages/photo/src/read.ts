@@ -15,16 +15,32 @@ export type PhotoResult =
 
 export type ReadPhotos = (photos: Photo[]) => Promise<PhotoResult>
 
-const model = "claude-opus-5-6"
+export type Tokens = { input: number; output: number }
+
+export type ReaderOptions = {
+  model: string
+  fallback: boolean
+  onTokens?: (tokens: Tokens) => void
+}
+
+const appOptions: ReaderOptions = { model: "claude-opus-5-6", fallback: true }
 const maxTokens = 20_000
 const timeout = 170_000
 
-async function ask(client: Anthropic, photos: Photo[]) {
+const withFallback = {
+  betas: ["server-side-fallback-2026-07-01"],
+  fallbacks: "default" as const,
+}
+
+async function ask(
+  client: Anthropic,
+  photos: Photo[],
+  { model, fallback, onTokens }: ReaderOptions
+) {
   const answer = await client.beta.messages.parse({
     model,
     max_tokens: maxTokens,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...(fallback ? withFallback : {}),
     system: prompt,
     output_config: { effort: "medium", format: zodOutputFormat(answerSchema) },
     messages: [
@@ -45,15 +61,20 @@ async function ask(client: Anthropic, photos: Photo[]) {
       },
     ],
   })
+  const { input_tokens: input, output_tokens: output } = answer.usage
+  onTokens?.({ input, output })
   return answer
 }
 
-export function createPhotoReader(client: Anthropic): ReadPhotos {
+export function createPhotoReader(
+  client: Anthropic,
+  options: ReaderOptions = appOptions
+): ReadPhotos {
   return async (photos) => {
     const [panel] = photos
     if (!panel) return { status: "no-panel" }
     try {
-      const answer = await ask(client, photos)
+      const answer = await ask(client, photos, options)
       if (answer.stop_reason === "refusal") return { status: "no-panel" }
       if (answer.stop_reason !== "end_turn" || !answer.parsed_output) {
         return { status: "failed", reason: String(answer.stop_reason) }
@@ -67,6 +88,6 @@ export function createPhotoReader(client: Anthropic): ReadPhotos {
   }
 }
 
-export function claudeClient(apiKey: string): Anthropic {
+export function claudeClient(apiKey?: string): Anthropic {
   return new Anthropic({ apiKey, timeout, maxRetries: 1 })
 }

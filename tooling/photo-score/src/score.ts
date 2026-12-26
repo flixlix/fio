@@ -2,12 +2,17 @@ import { limits, switchTypes } from "@workspace/core"
 import type { PanelReading, SwitchReading } from "@workspace/photo"
 import { z } from "zod"
 
+const wordsSchema = z
+  .union([z.string(), z.array(z.string()).min(1)])
+  .default("")
+  .transform((words) => [words].flat())
+
 const expectedSwitchSchema = z.object({
   slots: z.number().int().min(1).max(limits.slots),
   gap: z.number().int().min(0).default(0),
   type: z.enum(switchTypes).default("breaker"),
-  rating: z.string().default(""),
-  label: z.string().default(""),
+  rating: wordsSchema,
+  label: wordsSchema,
 })
 
 export const expectedSchema = z.object({
@@ -15,7 +20,7 @@ export const expectedSchema = z.object({
   rows: z.array(z.array(expectedSwitchSchema)),
 })
 
-type Expected = z.infer<typeof expectedSchema>
+export type Expected = z.infer<typeof expectedSchema>
 type ExpectedSwitch = z.infer<typeof expectedSwitchSchema>
 type Tally = { right: number; of: number }
 type Pair = { want: ExpectedSwitch; got: SwitchReading | undefined }
@@ -23,7 +28,20 @@ type Pair = { want: ExpectedSwitch; got: SwitchReading | undefined }
 export type Score = Map<string, Tally>
 
 function plain(text = ""): string {
-  return text.trim().toLowerCase().replaceAll(/\s+/gu, " ")
+  return text
+    .normalize("NFD")
+    .replaceAll(/\p{Mark}/gu, "")
+    .toLowerCase()
+    .replaceAll(/[^\p{Letter}\p{Number}]+/gu, " ")
+    .trim()
+}
+
+function matches(want: string[], got = ""): boolean {
+  return want.some((words) => plain(words) === plain(got))
+}
+
+function isWritten(words: string[]): boolean {
+  return words.some((text) => plain(text) !== "")
 }
 
 function count(pairs: Pair[], test: (pair: Pair) => boolean): Tally {
@@ -31,8 +49,7 @@ function count(pairs: Pair[], test: (pair: Pair) => boolean): Tally {
 }
 
 function isLabelWrong({ want, got }: Pair): boolean {
-  const label = plain(got?.label)
-  return label !== "" && label !== plain(want.label)
+  return plain(got?.label) !== "" && !matches(want.label, got?.label)
 }
 
 function isWrongUnmarked(pair: Pair): boolean {
@@ -64,15 +81,15 @@ export function scoreReading(expected: Expected, reading: PanelReading): Score {
     [
       "ratings",
       count(
-        pairs.filter(({ want }) => want.rating !== ""),
-        ({ want, got }) => plain(want.rating) === plain(got?.rating)
+        pairs.filter(({ want }) => isWritten(want.rating)),
+        ({ want, got }) => matches(want.rating, got?.rating)
       ),
     ],
     [
       "labels",
       count(
-        pairs.filter(({ want }) => want.label !== ""),
-        ({ want, got }) => plain(want.label) === plain(got?.label)
+        pairs.filter(({ want }) => isWritten(want.label)),
+        ({ want, got }) => matches(want.label, got?.label)
       ),
     ],
     ["wrong labels", count(pairs, isLabelWrong)],
