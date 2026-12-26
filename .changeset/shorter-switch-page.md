@@ -2,4 +2,4 @@
 "web": patch
 ---
 
-The page for a switch is shorter and shows only what the switch turns off.
+The page for a switch is shorter, without the long help at the end.
