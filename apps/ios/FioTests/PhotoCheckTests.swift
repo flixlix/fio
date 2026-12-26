@@ -6,17 +6,17 @@ import UIKit
 @testable import Fio
 
 @MainActor struct PhotoCheckTests {
-    private let reading = PanelReading(
-        slotsPerRow: 12,
-        rows: [
-            PanelReading.Row(
-                left: 0, top: 0, right: 1, bottom: 1,
-                switches: [
-                    PanelReading.SwitchReading(
-                        slots: 1, gap: 2, type: .breaker, rating: "B16", label: "Oven", unsure: [.label],
-                        left: 0.1, right: 0.2)
-                ])
-        ])
+    private let reading: PanelReading
+
+    init() throws {
+        let json = """
+            {"slotsPerRow": 12, "rows": [{"left": 0, "top": 0, "right": 1, "bottom": 1, "switches": [
+              {"slots": 1, "gap": 2, "type": "breaker", "rating": "B16", "label": "Oven", "unsure": ["label"],
+               "left": 0.1, "right": 0.2}
+            ]}]}
+            """
+        reading = try JSONDecoder().decode(PanelReading.self, from: Data(json.utf8))
+    }
 
     private func setUp() async throws -> (editor: SiteEditor, repository: InMemorySiteRepository, before: Site) {
         let repository = InMemorySiteRepository([SeedData.gardenHouse])
