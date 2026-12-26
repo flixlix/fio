@@ -15,6 +15,10 @@ type DrawerContextProps = {
 
 const DrawerContext = React.createContext<DrawerContextProps | null>(null)
 
+const PAGE_BEHIND = { drop: 14, shrink: 0.06, radius: 12 }
+const SCALE_QUERY =
+  "(max-width: 1023px) and (prefers-reduced-motion: no-preference)"
+
 const SIDES = {
   down: "bottom",
   up: "top",
@@ -52,6 +56,7 @@ function Drawer({
       <DrawerPrimitive.Drawer
         modal={modal}
         side={SIDES[swipeDirection]}
+        driver="pointer"
         {...props}
       />
     </DrawerContext.Provider>
@@ -76,10 +81,7 @@ function DrawerOverlay({
 }: React.ComponentProps<typeof DrawerPrimitive.DrawerBackdrop>) {
   return (
     <DrawerPrimitive.DrawerBackdrop
-      className={cn(
-        "fixed inset-0 bg-black/30 select-none supports-backdrop-filter:backdrop-blur-sm",
-        className
-      )}
+      className={cn("fixed inset-0 bg-black/40 select-none", className)}
       {...props}
     />
   )
@@ -99,6 +101,50 @@ function DrawerSwipeHandle({
       {...props}
     />
   )
+}
+
+function pagesBehind() {
+  if (!matchMedia(SCALE_QUERY).matches) return []
+  return [...document.querySelectorAll<HTMLElement>("[data-drawer-page]")].map(
+    (page) => ({ page, top: -page.getBoundingClientRect().top })
+  )
+}
+
+function scalePageBehind(marker: HTMLSpanElement | null) {
+  const sheet = marker?.closest("[data-swipe-axis]")
+  const pages = pagesBehind()
+  const { body } = document
+  let frame = 0
+  let last = -1
+  const follow = (popup: Element) => {
+    const open = Number(
+      getComputedStyle(popup).getPropertyValue("--drawer-progress")
+    )
+    if (open !== last) {
+      for (const { page, top } of pages) {
+        page.style.transformOrigin = `50% ${top}px`
+        page.style.transform = `translateY(${open * PAGE_BEHIND.drop}px) scale(${1 - open * PAGE_BEHIND.shrink})`
+        page.style.clipPath = `inset(${top}px 0 calc(100% - ${top}px - 100lvh) round ${open * PAGE_BEHIND.radius}px)`
+      }
+    }
+    last = open
+    frame = requestAnimationFrame(() => {
+      follow(popup)
+    })
+  }
+  if (sheet && pages.length > 0) {
+    body.style.backgroundColor = "black"
+    follow(sheet)
+  }
+  return () => {
+    cancelAnimationFrame(frame)
+    body.style.backgroundColor = ""
+    for (const { page } of pages) {
+      page.style.transformOrigin = ""
+      page.style.transform = ""
+      page.style.clipPath = ""
+    }
+  }
 }
 
 function DrawerContent({
@@ -123,11 +169,12 @@ function DrawerContent({
         data-swipe-direction={swipeDirection}
         data-snap-points={hasSnapPoints}
         className={cn(
-          "group/drawer-popup flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col rounded-[min(var(--radius-4xl),24px)] border border-popover bg-popover text-sm text-popover-foreground shadow-xl outline-none [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] [--drawer-stacked-shadow:0_-20px_25px_-5px_rgb(0_0_0/0.1),0_-8px_10px_-6px_rgb(0_0_0/0.1)] data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)] data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow) data-[swipe-axis=x]:sm:max-w-sm dark:border-border",
+          "group/drawer-popup relative flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col rounded-[min(var(--radius-4xl),24px)] border border-popover bg-popover text-sm text-popover-foreground shadow-xl outline-none [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] [--drawer-stacked-shadow:0_-20px_25px_-5px_rgb(0_0_0/0.1),0_-8px_10px_-6px_rgb(0_0_0/0.1)] data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)] data-[swipe-direction=down]:rounded-b-none data-[swipe-direction=down]:border-b-0 data-[swipe-direction=down]:after:absolute data-[swipe-direction=down]:after:inset-x-0 data-[swipe-direction=down]:after:top-full data-[swipe-direction=down]:after:h-[50vh] data-[swipe-direction=down]:after:bg-popover data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow) data-[swipe-axis=x]:sm:max-w-sm dark:border-border",
           className
         )}
         {...props}
       >
+        {modal === true && <span ref={scalePageBehind} hidden />}
         {showSwipeHandle && <DrawerSwipeHandle />}
         <div
           data-slot="drawer-content"

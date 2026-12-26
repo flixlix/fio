@@ -127,7 +127,7 @@ function SiteShell({
           editable={canEdit}
           editTab={null}
         />
-        <SidebarInset>
+        <SidebarInset data-drawer-page>
           <MobileHeader />
           <DesktopHeader />
           <div className="lg:flex">
