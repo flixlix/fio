@@ -75,7 +75,8 @@ jobs:
             '{DATABASE_URL: $database, BETTER_AUTH_SECRET: $secret, BETTER_AUTH_URL: $url,
               AUTH_EMAIL_PASSWORD: "true", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "",
               APPLE_CLIENT_ID: "", APPLE_CLIENT_SECRET: "", APPLE_APP_BUNDLE_ID: "",
-              RESEND_API_KEY: "", EMAIL_FROM: "", SENTRY_DSN: ""}' \
+              RESEND_API_KEY: "", EMAIL_FROM: "", SENTRY_DSN: "",
+              ANTHROPIC_API_KEY: ""}' \
             > "$RUNNER_TEMP/preview-secrets.json"
           jq 'map_values("")' "$RUNNER_TEMP/preview-secrets.json" > "$RUNNER_TEMP/base-secrets.json"
 

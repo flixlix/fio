@@ -64,6 +64,7 @@ export default defineConfig({
       RESEND_API_KEY: bindings.secret(),
       EMAIL_FROM: bindings.secret(),
       SENTRY_DSN: bindings.secret(),
+      ANTHROPIC_API_KEY: bindings.secret(),
     },
   },
 })

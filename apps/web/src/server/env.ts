@@ -22,4 +22,5 @@ export type WorkerEnv = {
   RESEND_API_KEY?: string
   EMAIL_FROM?: string
   SENTRY_DSN?: string
+  ANTHROPIC_API_KEY?: string
 }

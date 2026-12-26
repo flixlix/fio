@@ -3,7 +3,7 @@ import type {
   MessageBatch,
   ScheduledController,
 } from "@cloudflare/workers-types/index.ts"
-import { withSentry } from "@sentry/cloudflare"
+import { httpServerIntegration, withSentry } from "@sentry/cloudflare"
 import handler from "@tanstack/react-start/server-entry"
 import type { EmailJob, WorkerEnv } from "./server/env"
 import { runEmailBatch, runScheduled } from "./server/jobs"
@@ -40,6 +40,11 @@ export default withSentry(
     dsn: env.SENTRY_DSN ?? "",
     enabled: (env.SENTRY_DSN ?? "") !== "",
     tracesSampleRate,
+    integrations: [
+      httpServerIntegration({
+        ignoreRequestBody: (url) => url.includes("/panel-readings"),
+      }),
+    ],
   }),
   worker
 )

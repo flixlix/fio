@@ -14,6 +14,7 @@
     "db:generate": "vp run --filter @workspace/db generate",
     "fio": "vpx ./tooling/cli/src/bin.ts",
     "fio-web": "vpx ./tooling/fio-web/src/bin.ts",
+    "photo-score": "vpx ./tooling/photo-score/src/bin.ts",
     "changeset": "changeset",
     "release:version": "changeset version && vpx ./tooling/lint/src/release-notes.ts apps/web/CHANGELOG.md"
   },

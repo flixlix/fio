@@ -1,5 +1,6 @@
 import type { Database, MemberRole } from "@workspace/db"
 import { memberRole } from "@workspace/db"
+import type { ReadPhotos } from "@workspace/photo"
 import { HTTPException } from "hono/http-exception"
 import { status } from "./status"
 
@@ -22,6 +23,7 @@ export type ApiDeps = {
   publicUrl: string
   now: () => Date
   sendEmail: (email: ApiEmail) => Promise<void>
+  readPhotos: ReadPhotos | null
 }
 
 export function requireUser(deps: ApiDeps): ApiUser {
