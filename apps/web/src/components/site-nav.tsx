@@ -18,6 +18,7 @@ export function BottomTabs() {
   const current = PANEL_PATH.test(pathname) ? "/s/$siteId/panel" : "/s/$siteId"
   return (
     <nav
+      data-drawer-page
       aria-label="Sections"
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
     >

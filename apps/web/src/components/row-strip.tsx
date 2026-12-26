@@ -30,6 +30,7 @@ export function RowStrip({
     () => panel.rows.find((r) => r.row === row)?.switches ?? [],
     [panel, row]
   )
+  const used = switches.reduce((sum, m) => sum + m.slots, 0)
   const style = useMemo(
     () => ({
       gridTemplateColumns: `repeat(${panel.cols}, minmax(${SLOT}, 1fr))`,
@@ -47,13 +48,15 @@ export function RowStrip({
       className="relative grid [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-2xl border bg-card"
       style={style}
     >
-      {switches.map((m) => (
+      {switches.map((m, i) => (
         <StripCell
           key={m.id}
           itemKey={m.key}
           code={m.code}
           slots={m.slots}
           active={m.key === activeKey}
+          first={i === 0}
+          last={i === switches.length - 1 && used >= panel.cols}
           interactive={interactive}
         />
       ))}
@@ -66,12 +69,16 @@ function StripCell({
   code,
   slots,
   active,
+  first,
+  last,
   interactive,
 }: {
   itemKey: string
   code: string
   slots: number
   active: boolean
+  first: boolean
+  last: boolean
   interactive: boolean
 }) {
   const style = useMemo(() => ({ gridColumn: `span ${slots}` }), [slots])
@@ -87,7 +94,11 @@ function StripCell({
       {active && (
         <span
           aria-hidden
-          className="absolute inset-0 animate-in rounded-lg ring-2 ring-primary duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] animation-delay-150 fill-mode-both zoom-in-95 fade-in ring-inset"
+          className={cn(
+            "absolute inset-0 animate-in rounded-lg ring-2 ring-primary duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] animation-delay-150 fill-mode-both zoom-in-95 fade-in ring-inset",
+            first && "rounded-l-2xl",
+            last && "rounded-r-2xl"
+          )}
         />
       )}
       {interactive ? (
