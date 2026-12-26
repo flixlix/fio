@@ -3,7 +3,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { BrandMark } from "@/components/brand-mark"
 
-const steps = ["Your panel", "What's different", "Ready"] as const
+const steps = ["Your panel", "Wider switches", "Ready"] as const
 
 export function SetupHeader({
   siteName,

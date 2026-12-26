@@ -1,5 +1,10 @@
 import type { Panel } from "@workspace/core"
-import { limits } from "@workspace/core"
+import {
+  letterChoices,
+  letterOnCodes,
+  letterOps,
+  limits,
+} from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
@@ -7,6 +12,7 @@ import { RiDeleteBinLine } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
 import { CommitInput, Stepper } from "./fields"
+import { LetterPicker } from "./letter-picker"
 import { RoomPicker } from "./room-picker"
 
 function NameAndRoom({ panel }: { panel: Panel }) {
@@ -40,6 +46,24 @@ function NameAndRoom({ panel }: { panel: Panel }) {
   )
 }
 
+function Letter({ panel }: { panel: Panel }) {
+  const { site, run } = useEditor()
+  const letter = letterOnCodes(panel)
+  if (letter === null) return null
+  return (
+    <LetterPicker
+      id="panel-letter"
+      value={letter}
+      choices={letterChoices(site.panels, panel)}
+      onChange={(next) => {
+        run(letterOps(panel, next), {
+          undoLabel: `Codes start with ${next} now. Labels you printed need printing again`,
+        })
+      }}
+    />
+  )
+}
+
 export function PanelSettings({
   panel,
   onDeleted,
@@ -53,6 +77,7 @@ export function PanelSettings({
       <CardContent>
         <FieldGroup>
           <NameAndRoom panel={panel} />
+          <Letter panel={panel} />
           <Field orientation="horizontal">
             <FieldLabel>Slots per row</FieldLabel>
             <Stepper

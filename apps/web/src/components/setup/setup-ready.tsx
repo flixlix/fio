@@ -7,7 +7,6 @@ import { Toaster } from "@workspace/ui/components/toast"
 import { PanelBoard } from "@/components/editor/panel-board"
 import { SettingsDialog } from "@/components/editor/settings-dialog"
 import { LabelsCard, StartCard } from "@/components/setup/ready-cards"
-import { TypeBadge } from "@/components/setup/setup-board"
 import { SetupHeader } from "@/components/setup/setup-header"
 import { useEditor } from "@/lib/editor"
 import { FADE, RISE, riseDelay } from "@/lib/motion"
@@ -69,7 +68,6 @@ export function SetupReady() {
     },
     [navigate, site.id]
   )
-  const badge = React.useCallback((sw: Switch) => <TypeBadge sw={sw} />, [])
   const title =
     site.panels.length === 1 && site.panels[0]
       ? `${site.panels[0].name} is ready`
@@ -90,11 +88,7 @@ export function SetupReady() {
               key={panel.id}
               className={cn(RISE, riseDelay(i + 1), "max-sm:hidden")}
             >
-              <PanelBoard
-                panel={panel}
-                onActivate={open}
-                renderTileBadge={badge}
-              />
+              <PanelBoard panel={panel} onActivate={open} />
             </div>
           ))}
           <div className={cn(FADE, riseDelay(lastDelay), "max-sm:order-last")}>

@@ -55,11 +55,9 @@ private struct LabelsContent: View {
     @ViewBuilder private var sections: some View {
         let sheet = sheet
         List {
-            Section {
-                LeadText(
-                    "Strips to cut out and stick under each row, plus a page with the QR code and the full table for the panel door."
-                )
-            }
+            LeadSection(
+                "Strips to cut out and stick under each row, plus a page with the QR code and the full table for the panel door."
+            )
             PrintedBefore(site: site)
             let unnamed = sheet.unnamedCodes
             if !unnamed.isEmpty {

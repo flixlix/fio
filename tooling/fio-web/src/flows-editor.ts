@@ -25,7 +25,7 @@ export const editorFlows: readonly Flow[] = [
   {
     name: "setup",
     summary:
-      "Start a new home: size the panel, mark the main switch and one per row, finish",
+      "Start a new home: name and size the panel, widen the first switch, finish",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit("/setup")
@@ -33,10 +33,19 @@ export const editorFlows: readonly Flow[] = [
       await page
         .getByRole("textbox", { name: "What do you call this place?" })
         .fill("Probe flat")
+      await page
+        .getByRole("textbox", { name: "Which panel is it?" })
+        .fill("Top floor")
+      await page
+        .getByRole("combobox", { name: "Codes on its switches" })
+        .click()
+      await page.getByRole("option", { name: /^B1,/u }).click()
       await page.getByRole("button", { name: "Looks about right" }).click()
-      await page.getByRole("switch", { name: "Main switch top left" }).click()
-      await page.locator("#preset-rcd").click()
-      await page.getByRole("button", { name: /^A6(?:,|$)/u }).click()
+      await page.getByRole("button", { name: /^B1(?:,|$)/u }).click()
+      await page
+        .getByRole("group", { name: "Width in slots" })
+        .getByRole("button", { name: "3" })
+        .click()
       await capture("setup-fix")
       await page.getByRole("button", { name: "That's my panel" }).click()
       await page.waitForURL(/\/setup\/site_|\/home\/\w+\/setup/u)
@@ -72,6 +81,10 @@ export const editorFlows: readonly Flow[] = [
       await page.getByRole("button", { name: "Edit panel" }).click()
       await page.getByRole("button", { name: "Add another panel" }).waitFor()
       await capture("edit-panel")
+      const settings = page.getByRole("button", { name: "Panel settings" })
+      await settings.click()
+      await capture("edit-panel-settings")
+      await settings.click()
       await page.getByRole("button", { name: /^F11,/u }).click()
       const name = page.getByRole("textbox", { name: "Name", exact: true })
       await name.fill("Garden office")
