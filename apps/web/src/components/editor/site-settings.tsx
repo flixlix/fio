@@ -13,7 +13,7 @@ import { useEditor } from "@/lib/editor"
 import { CommitInput } from "./fields"
 import { splitList } from "./fields-text"
 import { QuietAdd } from "./quiet-add"
-import { FloorRow } from "./site-editor-floor"
+import { FloorRow } from "./site-settings-floor"
 
 const floorPresets = [
   "Basement",
@@ -32,7 +32,7 @@ function SiteNameField() {
         <FieldLabel htmlFor="site-name">Name</FieldLabel>
         <CommitInput
           id="site-name"
-          className="h-10 sm:h-9 sm:max-w-sm"
+          className="h-10 sm:h-9"
           value={site.name}
           onCommit={(name) => {
             run({ type: "site.rename", name }, { merge: "site.name" })
@@ -47,7 +47,7 @@ function SiteNameField() {
   )
 }
 
-export function SiteEditor() {
+export function SiteSettings() {
   const { site, run } = useEditor()
   const existing = new Set(site.floors.map((f) => f.name.toLowerCase()))
   const presets = floorPresets.filter((p) => !existing.has(p.toLowerCase()))
@@ -61,10 +61,13 @@ export function SiteEditor() {
   }
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <SiteNameField />
 
-      <section aria-label="Floors and rooms">
+      <section aria-labelledby="floors-heading">
+        <h3 id="floors-heading" className="mb-3 font-medium">
+          Rooms and floors
+        </h3>
         {site.floors.length > 0 && (
           <ul className="divide-y border-y">
             {site.floors.map((floor, index) => (
@@ -80,7 +83,7 @@ export function SiteEditor() {
 
         <div
           data-empty={site.floors.length === 0}
-          className="group/add flex flex-wrap items-start gap-1.5 py-4 sm:-ml-2.5"
+          className="group/add flex flex-wrap items-start gap-1.5 pt-3 sm:-ml-2.5"
         >
           <QuietAdd
             label="Add floors"

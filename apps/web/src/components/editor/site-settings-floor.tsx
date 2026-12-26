@@ -17,7 +17,7 @@ import { useEditor } from "@/lib/editor"
 import { splitList } from "./fields-text"
 import { QuietAdd } from "./quiet-add"
 import { RenameDialog } from "./rename-dialog"
-import { RoomChip } from "./site-editor-room"
+import { RoomChip } from "./site-settings-room"
 
 type Run = ReturnType<typeof useEditor>["run"]
 type FloorProps = { floor: Floor; index: number; count: number }
@@ -145,9 +145,9 @@ export function FloorRow({ floor, index, count }: FloorProps) {
   const { run } = useEditor()
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
-      <h2 className="py-1.5 text-sm leading-6 font-medium wrap-break-word sm:py-1">
+      <h4 className="py-1.5 text-sm leading-6 font-medium wrap-break-word sm:py-1">
         {floor.name}
-      </h2>
+      </h4>
       <div className="flex min-w-0 flex-wrap items-start gap-1.5 max-sm:order-last max-sm:col-span-full">
         {floor.rooms.length > 0 && (
           <ul className="contents" aria-label={`Rooms on ${floor.name}`}>

@@ -1,5 +1,5 @@
 ---
-"web": patch
+"web": minor
 ---
 
-The rooms and floors page is calmer: one plain list, without boxes or numbers.
+Rooms and floors moved from their own page to a calm list in Settings.
