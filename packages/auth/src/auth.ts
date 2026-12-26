@@ -14,6 +14,7 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { bearer, emailOTP, magicLink } from "better-auth/plugins"
 import { emailStatus } from "./email-status"
+import { socialProviders } from "./providers"
 import type { AuthSettings } from "./settings"
 
 export type AuthEmail = {
@@ -37,19 +38,9 @@ export function passkeyRpId(baseURL: string): string {
   return new URL(baseURL).hostname.replace(/^app\./u, "")
 }
 
-function socialProviders(settings: AuthSettings) {
-  return {
-    ...(settings.google && { google: settings.google }),
-    ...(settings.apple && {
-      apple: {
-        clientId: settings.apple.clientId,
-        clientSecret: settings.apple.clientSecret,
-        ...(settings.apple.appBundleIdentifier !== null && {
-          appBundleIdentifier: settings.apple.appBundleIdentifier,
-        }),
-      },
-    }),
-  }
+async function withoutPhoto<Created extends object>(user: Created) {
+  await Promise.resolve()
+  return { data: { ...user, image: null } }
 }
 
 function emailCode(options: AuthOptions) {
@@ -122,6 +113,8 @@ export function createAuth(options: AuthOptions) {
     rateLimit: { enabled: settings.rateLimit, storage: "database" },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     socialProviders: socialProviders(settings),
+    account: { encryptOAuthTokens: true },
+    databaseHooks: { user: { create: { before: withoutPhoto } } },
     plugins: [
       bearer(),
       emailStatus(),

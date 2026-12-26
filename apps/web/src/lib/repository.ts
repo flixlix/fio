@@ -22,8 +22,8 @@ let adopting: Promise<AdoptReport> | null = null
 
 const lastSiteKey = "fio:last-site"
 const modeKey = "fio:mode"
-const linkSentKey = "fio:link-sent"
-const linkLifetimeMs = 900_000
+const signInStartedKey = "fio:link-sent"
+const signInLifetimeMs = 900_000
 
 function hasLocalStorage(): boolean {
   return "localStorage" in globalThis
@@ -82,28 +82,28 @@ export async function adoptLocal(): Promise<AdoptReport> {
   return report
 }
 
-export function rememberLinkSent(): boolean {
+export function rememberSignInStarted(): boolean {
   try {
-    globalThis.localStorage.setItem(linkSentKey, String(Date.now()))
+    globalThis.localStorage.setItem(signInStartedKey, String(Date.now()))
     return true
   } catch {
     return false
   }
 }
 
-function forgetLinkSent(): boolean {
+function forgetSignInStarted(): boolean {
   try {
-    globalThis.localStorage.removeItem(linkSentKey)
+    globalThis.localStorage.removeItem(signInStartedKey)
     return true
   } catch {
     return false
   }
 }
 
-function linkPending(): boolean {
+function signInPending(): boolean {
   try {
-    const sent = Number(globalThis.localStorage.getItem(linkSentKey))
-    return sent > 0 && Date.now() - sent < linkLifetimeMs
+    const sent = Number(globalThis.localStorage.getItem(signInStartedKey))
+    return sent > 0 && Date.now() - sent < signInLifetimeMs
   } catch {
     return false
   }
@@ -129,7 +129,7 @@ async function checkSession(): Promise<RepositoryMode> {
     const mode = data ? "remote" : "local"
     setRepositoryMode(mode)
     if (mode === "remote") {
-      forgetLinkSent()
+      forgetSignInStarted()
       await adoptLocal()
     }
     return mode
@@ -140,7 +140,7 @@ async function checkSession(): Promise<RepositoryMode> {
 
 export async function ensureRepositoryMode(): Promise<RepositoryMode> {
   if (!hasLocalStorage()) return "local"
-  if (storedMode() === "local" && !linkPending()) return "local"
+  if (storedMode() === "local" && !signInPending()) return "local"
   checked ??= checkSession()
   const mode = await checked
   return mode

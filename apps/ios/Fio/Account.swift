@@ -20,6 +20,7 @@ final class Account {
     var notice: String?
     var isShowing = false
     private(set) var needsSignIn = false
+    private(set) var methods = SignInMethods()
     private var isAdopting = false
 
     let api: FioAPI
@@ -49,7 +50,7 @@ final class Account {
             return
         }
         if let session, session.email.lowercased() != address {
-            problem = "This phone is signed in as \(session.email). Sign out first to use another account."
+            problem = Self.otherAccount(than: session)
             return
         }
         await working {
@@ -62,18 +63,47 @@ final class Account {
         guard case .code(let email) = step else { return }
         let digits = code.filter(\.isNumber)
         await working {
-            let session = try await api.signIn(email: email, code: digits)
-            SessionKeychain.write(session)
-            self.session = session
-            step = .email
-            needsSignIn = false
-            if synced == nil {
-                synced = SyncedSiteRepository(api: api, directory: accountDirectory)
-                await adoptLocalSites()
-                await model.use(repository)
-            }
-            await refresh(model: model)
+            await open(try await api.signIn(email: email, code: digits), model: model)
         }
+    }
+
+    func loadMethods() async {
+        guard let methods = try? await api.signInMethods() else { return }
+        self.methods = methods
+    }
+
+    func signIn(model: AppModel, with provider: (FioAPI) async throws -> AuthSession) async {
+        await working {
+            do {
+                let new = try await provider(api)
+                if let session, session.email.lowercased() != new.email.lowercased() {
+                    await api.end(new)
+                    problem = Self.otherAccount(than: session)
+                    return
+                }
+                await open(new, model: model)
+            } catch FioAPIError.server(_, let code, _) where code == FioAPI.linkRefused {
+                problem =
+                    "This email already has an account. Sign in with a code once. After that, Google and Apple work too."
+            } catch FioAPIError.offline {
+                throw FioAPIError.offline
+            } catch {
+                problem = Self.socialProblem
+            }
+        }
+    }
+
+    private func open(_ session: AuthSession, model: AppModel) async {
+        SessionKeychain.write(session)
+        self.session = session
+        step = .email
+        needsSignIn = false
+        if synced == nil {
+            synced = SyncedSiteRepository(api: api, directory: accountDirectory)
+            await adoptLocalSites()
+            await model.use(repository)
+        }
+        await refresh(model: model)
     }
 
     func refresh(model: AppModel) async {
@@ -153,6 +183,12 @@ final class Account {
         } catch {
             problem = error.localizedDescription
         }
+    }
+
+    static let socialProblem = "That didn’t work. Try again, or use a code by email."
+
+    private static func otherAccount(than session: AuthSession) -> String {
+        "This phone is signed in as \(session.email). Sign out first to use another account."
     }
 
     static func describe(_ report: AdoptReport) -> String? {

@@ -6,9 +6,10 @@ import { track } from "@/lib/analytics"
 import { authClient } from "@/lib/auth-client"
 import {
   adoptLocal,
-  rememberLinkSent,
+  rememberSignInStarted,
   setRepositoryMode,
 } from "@/lib/repository"
+import type { SocialProvider } from "@/lib/sign-in-methods"
 
 export type SignInStatus =
   | { kind: "idle" }
@@ -58,7 +59,7 @@ export function useSignIn() {
       setStatus(failed(error.message))
       return
     }
-    rememberLinkSent()
+    rememberSignInStarted()
     track("Sign-in link sent", {})
     setStatus({ kind: "link-sent", email })
   }, [])
@@ -74,6 +75,17 @@ export function useSignIn() {
     await finish()
   }, [finish])
 
+  const withSocial = React.useCallback(async (provider: SocialProvider) => {
+    setStatus({ kind: "busy" })
+    rememberSignInStarted()
+    const { error } = await authClient.signIn.social({
+      provider,
+      callbackURL: "/",
+      errorCallbackURL: "/sign-in",
+    })
+    if (error) setStatus(failed(error.message))
+  }, [])
+
   const checkEmail = React.useCallback(
     async (email: string): Promise<EmailStatus | null> => {
       setStatus({ kind: "busy" })
@@ -87,5 +99,12 @@ export function useSignIn() {
     []
   )
 
-  return { status, withPassword, withLink, withPasskey, checkEmail }
+  return {
+    status,
+    withPassword,
+    withLink,
+    withPasskey,
+    withSocial,
+    checkEmail,
+  }
 }

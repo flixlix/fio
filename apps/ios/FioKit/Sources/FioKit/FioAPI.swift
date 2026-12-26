@@ -39,6 +39,8 @@ public struct AuthSession: Codable, Hashable, Sendable {
 public struct FioAPI: Sendable {
     public static let production = URL(string: "https://\(DeepLink.universalHost)")!
 
+    public static let linkRefused = "OAUTH_LINK_ERROR"
+
     let baseURL: URL
     let transport: any HTTPTransport
     let token: @Sendable () async -> String?
@@ -61,6 +63,10 @@ public struct FioAPI: Sendable {
     public func signIn(email: String, code: String) async throws -> AuthSession {
         let (data, response) = try await call(
             "POST", "/api/auth/sign-in/email-otp", body: ["email": email, "otp": code])
+        return try session(from: data, response)
+    }
+
+    func session(from data: Data, _ response: HTTPURLResponse) throws -> AuthSession {
         let body = try JSONDecoder().decode(SignInBody.self, from: data)
         let token = response.value(forHTTPHeaderField: "set-auth-token") ?? body.token
         return AuthSession(token: token, email: body.user.email, name: body.user.name)
@@ -116,11 +122,11 @@ public struct FioAPI: Sendable {
         id.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_"))) ?? id
     }
 
-    private func call(_ method: String, _ path: String) async throws -> (Data, HTTPURLResponse) {
+    func call(_ method: String, _ path: String) async throws -> (Data, HTTPURLResponse) {
         try await call(method, path, data: nil)
     }
 
-    private func call(_ method: String, _ path: String, body: some Encodable) async throws -> (Data, HTTPURLResponse) {
+    func call(_ method: String, _ path: String, body: some Encodable) async throws -> (Data, HTTPURLResponse) {
         try await call(method, path, data: JSONEncoder().encode(body))
     }
 
@@ -151,8 +157,8 @@ public struct FioAPI: Sendable {
         let status = response.statusCode
         if (200..<300).contains(status) { return }
         if status >= 500 { throw FioAPIError.offline }
-        if status == 401 { throw FioAPIError.signedOut }
         let body = try? JSONDecoder().decode(ErrorBody.self, from: data)
+        if status == 401, body?.code != Self.linkRefused { throw FioAPIError.signedOut }
         let message = body?.error ?? body?.message ?? HTTPURLResponse.localizedString(forStatusCode: status)
         throw FioAPIError.server(status: status, code: body?.code, message: message)
     }
