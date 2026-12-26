@@ -49,6 +49,7 @@ The phone never shows the whole panel: one row at a time, the position in words 
 - **Answer**, the same page for every switch: its code, where it sits, its row, and what else it turns off. "Move" puts a thing on the switch that really turns it off, suggesting the nearest in the same room first. "Fed by" and "Feeds" show which switches go off together, and change it one row at a time. A label is cleared when it only named the thing that leaves, or would hide the one that arrives.
 - **Room** says which switches turn the whole room off, then lists its things under the switch that feeds them.
 - **Panel**: one row at a time with a row stepper; tap a switch for its answer. With more than one panel, a picker at the top switches between them. "Map A4 next" with the count so far shows until every switch is mapped.
+- **Label** on a switch's page has its own Edit (`Shared/LabelSection.swift`). **Edit labels** (Panel menu, or Edit above "Named on the panel" in Find, `Fio/EditLabelsView.swift`) lists every switch with its label to type over, capitalizes them all, or translates them all with Claude Haiku (needs an account). The old label stays under each changed one, and nothing changes until Save. The rules are in FioKit's `LabelEdits`.
 - **Print labels** (Panel menu, `Fio/LabelsView.swift`): an A4 PDF with a strip per row, then the full table. Cells are 17.5 mm per slot, or the panel's own width once someone measures a row. AirPrint goes through `ActualSizePrinter`, which draws the pages unscaled on any paper. Signed in, the table carries a QR code for a share link, and printing again keeps the same link. Switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device).
 - The tab bar sits on the left on iOS 26. iOS has no setting for that, so `LeadingTabBar` shifts what the native bar draws. It looks for the capsule among the bar's direct subviews: check it on each major iOS version.
 - Each tab has one menu. Find's is about the site: switch home, scan a code, share link, Homes, account. Panel's is about the panel: print labels, map the switches, add a panel.
@@ -106,5 +107,5 @@ The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens it
 ## Not done yet
 
 - Sync and sign-in (need a backend). Edits are saved in memory only. The repository has no change subscription yet.
-- Editing a switch's rating or label.
+- Editing a switch's rating.
 - The domain, AASA file and App Store Connect setup for universal links and the App Clip.

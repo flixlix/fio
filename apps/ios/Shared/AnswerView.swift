@@ -13,7 +13,10 @@ struct AnswerView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(eyebrow(sw, index)).font(.fio(.body)).foregroundStyle(.secondary)
+                            let eyebrow = eyebrow(sw, index)
+                            if !eyebrow.isEmpty {
+                                Text(eyebrow).font(.fio(.body)).foregroundStyle(.secondary)
+                            }
                             Text(sw.code).fioHeading(.largeTitle)
                             Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
                                 .font(.fio(.title3))
@@ -21,6 +24,7 @@ struct AnswerView: View {
                         RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
+                        LabelSection(sw: sw)
                         details(sw, panel, index)
                     }
                     .padding(20)
@@ -69,7 +73,7 @@ struct AnswerView: View {
         let picked = sw.things.filter { thingIDs.contains($0.id) }
         guard let first = picked.first else {
             let hint = sw.type == .rcd ? "the one with the test button" : ""
-            return [sw.label.isEmpty ? sw.type.name : sw.label, hint, sw.rating].filter { !$0.isEmpty }
+            return [sw.type.name, hint, sw.rating].filter { !$0.isEmpty }
                 .joined(separator: " · ")
         }
         guard let room = index.roomName(first.roomId), picked.allSatisfy({ $0.roomId == first.roomId }) else {

@@ -76,6 +76,7 @@ final class AppModel {
     var notice: String?
     var flow: Flow?
     var showsLabels = false
+    var editsLabels = false
     var editedPanel: Panel?
     var showsSites = false
     var wantsNewSite = false
