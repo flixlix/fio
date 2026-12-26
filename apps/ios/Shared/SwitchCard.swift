@@ -8,15 +8,19 @@ struct SwitchCard: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var title: String { index.title(of: sw) }
+
     var body: some View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(index.title(of: sw)).fioHeading(.title3)
-                        Text("\(sw.code) · \(index.location(of: sw))")
-                            .font(.fio(.subheadline))
-                            .foregroundStyle(.secondary)
+                        Text(title).fioHeading(.title3)
+                        Text(
+                            title.contains(sw.code) ? index.location(of: sw) : "\(sw.code) · \(index.location(of: sw))"
+                        )
+                        .font(.fio(.subheadline))
+                        .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
