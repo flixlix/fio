@@ -27,7 +27,7 @@ struct FindView: View {
 
     @ViewBuilder
     private func start(_ index: SiteIndex) -> some View {
-        if index.entries.isEmpty {
+        if index.entries.isEmpty, index.named.isEmpty {
             NothingMapped(index: index)
         }
         if !index.site.panels.isEmpty {
@@ -54,6 +54,17 @@ struct FindView: View {
             Section("Not in a room") {
                 ForEach(loose, id: \.1.id) { sw, thing in
                     ThingLink(sw: sw, thing: thing)
+                }
+            }
+        }
+        if !index.named.isEmpty {
+            Section("Named on the panel") {
+                ForEach(index.named) { sw in
+                    NavigationLink(value: Route.sw(sw.id)) {
+                        LabeledContent(sw.label) {
+                            Text(sw.code).font(.fio(.body, .semibold, mono: true)).foregroundStyle(.primary)
+                        }
+                    }
                 }
             }
         }

@@ -40,6 +40,17 @@ struct SearchTests {
         #expect(results.first?.isDirect == true)
     }
 
+    @Test func findsASwitchByTheWordsOnThePanel() {
+        var oven = sw("A1", row: 1)
+        oven.label = "Backofen Küche"
+        var empty = sw("A2", row: 1)
+        empty.label = Switch.nothingFoundLabel
+        let index = SiteIndex(site([panel(rows: 1, [oven, empty])]))
+        #expect(index.named.map(\.id) == [oven.id])
+        #expect(index.search("kuche backofen").map(\.switchID) == [oven.id])
+        #expect(index.search("nothing").isEmpty)
+    }
+
     @Test func noMatch() {
         #expect(index.search("sauna").isEmpty)
     }

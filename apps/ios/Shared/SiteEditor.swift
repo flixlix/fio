@@ -10,6 +10,7 @@ final class SiteEditor {
     private(set) var isDraft: Bool
     var problem: String?
     var letters: [String: String] = [:]
+    var check: PhotoCheck?
 
     private let model: AppModel
     @ObservationIgnored private var saving: Task<Void, Never>?
@@ -25,6 +26,8 @@ final class SiteEditor {
         site.panel(id: id)?.letterOnCodes ?? letters[id] ?? site.letter(ofPanel: id)
     }
 
+    var stepAfterRows: FlowStep { site.roomNames.isEmpty ? .rooms : .choose }
+
     var progress: Mapping { Mapping(site: site, state: mapping) }
 
     @discardableResult
@@ -35,13 +38,17 @@ final class SiteEditor {
             problem = String(describing: error)
             return false
         }
-        if !isDraft { save() }
+        if !isDraft, check == nil { save() }
         return true
     }
 
     @discardableResult
     func perform(_ op: SiteOp) -> Bool {
         perform([op])
+    }
+
+    func restore(_ earlier: Site) {
+        site = earlier
     }
 
     func commit() {
@@ -136,6 +143,8 @@ enum FlowStep: Hashable {
     case oneThing
     case size(panelID: String)
     case fill(panelID: String, row: Int)
+    case photo(panelID: String)
+    case checkRow(panelID: String, row: Int)
     case rooms
     case choose
     case nextSwitch(SwitchRef?)
@@ -158,6 +167,16 @@ final class FlowNavigator {
 
     func pop() {
         if !path.isEmpty { path.removeLast() }
+    }
+
+    func leavePhoto(to step: FlowStep) {
+        path.removeAll {
+            switch $0 {
+            case .photo, .checkRow: true
+            default: false
+            }
+        }
+        path.append(step)
     }
 
     func replaceTop(with step: FlowStep) {

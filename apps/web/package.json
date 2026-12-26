@@ -25,6 +25,7 @@
     "@workspace/core": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/illustrations": "workspace:*",
+    "@workspace/photo": "workspace:*",
     "@workspace/print": "workspace:*",
     "@workspace/ui": "workspace:*",
     "better-auth": "^1.7.31",

@@ -35,6 +35,7 @@ pnpm dev
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID` | `bindings.text("…")` in `cloudflare.config.ts` | Not secret, and not added yet: Sign in with Apple stays off without them. fio signs its own client secret with the key, so nothing expires |
 
 | `RESEND_API_KEY`, `EMAIL_FROM` | Secrets | Send queued email through Resend; without a key, queued email is dropped (use `AUTH_EMAIL_PASSWORD=true` locally) |
+| `ANTHROPIC_API_KEY` | Secret | Read panel photos with Claude; off when unset. Set a monthly spending limit in the Claude Console |
 | `SENTRY_DSN` | Secret | Report Worker errors to Sentry; off when unset |
 
 ## Deploy
@@ -58,7 +59,7 @@ Production runs at https://fio.how: the domain is registered at Vercel, its DNS 
 
 `packages/db` holds the Drizzle schema, migrations and the site store (ADRs 0001 and 0002).
 
-- Tables: Better Auth's `users`, `sessions`, `accounts` and `verifications`; `sites` (the site document as `jsonb` plus `version`), `site_members`, `site_ops` (the append-only op log), `share_links` and `site_invites`.
+- Tables: Better Auth's `users`, `sessions`, `accounts` and `verifications`; `sites` (the site document as `jsonb` plus `version`), `site_members`, `site_ops` (the append-only op log), `share_links` and `site_invites`; `photo_readings` (how many panel photos each person had read, per month).
 - Neon URLs (`*.neon.tech`) use Neon's HTTP driver; any other URL uses postgres.js over TCP, which is how the Worker reaches the local server.
 - Writes check the version without locks: one SQL statement updates the site only if its version is unchanged and appends the op row, so it works over Neon's HTTP driver. A lost race re-reads and retries.
 - Tests run against in-process PGlite with the real migrations.
@@ -89,6 +90,7 @@ Production runs at https://fio.how: the domain is registered at Vercel, its DNS 
 | `GET /shared/{token}`                                   | Anyone         | Read through a share link; `public` links hide device names; cached at the edge for 60 s |
 | `GET /sites/{id}/members`, `DELETE …/{userId}`          | Member, owner  | List members; remove one (or yourself)                                                   |
 | `POST /sites/{id}/invites`, `POST /invites/accept`      | Owner, invitee | Email an invite link; accept it as the signed-in user                                    |
+| `POST /panel-readings`                                  | Signed in      | Read a panel photo with Claude (ADR 0013); proposes rows and switches, stores no photo   |
 
 ## Web client and offline sync
 

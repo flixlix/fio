@@ -6,6 +6,7 @@ import type { ApiDeps } from "./context"
 import { accountRoutes } from "./routes-account"
 import { memberRoutes } from "./routes-members"
 import { opsRoutes } from "./routes-ops"
+import { photoRoutes } from "./routes-photos"
 import { shareLinkRoutes } from "./routes-share-links"
 import { siteRoutes } from "./routes-sites"
 import { status } from "./status"
@@ -42,6 +43,7 @@ export function createApi(deps: ApiDeps) {
   app.route("/", shareLinkRoutes(deps))
   app.route("/", memberRoutes(deps))
   app.route("/", accountRoutes(deps))
+  app.route("/", photoRoutes(deps))
   app.doc31("/openapi.json", apiInfo)
   return app
 }

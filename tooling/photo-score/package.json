@@ -1,0 +1,20 @@
+{
+  "name": "@workspace/photo-score",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vp test run --fsModuleCache=false"
+  },
+  "dependencies": {
+    "@workspace/core": "workspace:*",
+    "@workspace/photo": "workspace:*",
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "typescript": "^6.0.3",
+    "vite-plus": "catalog:"
+  }
+}

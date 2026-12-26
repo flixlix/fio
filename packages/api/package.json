@@ -14,6 +14,7 @@
     "@workspace/brand": "workspace:*",
     "@workspace/core": "workspace:*",
     "@workspace/db": "workspace:*",
+    "@workspace/photo": "workspace:*",
     "hono": "^4.13.27"
   },
   "devDependencies": {

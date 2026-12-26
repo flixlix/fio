@@ -22,6 +22,13 @@
       "when": 1797810421694,
       "tag": "0002_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798309007974,
+      "tag": "0003_photo_readings",
+      "breakpoints": true
     }
   ]
 }

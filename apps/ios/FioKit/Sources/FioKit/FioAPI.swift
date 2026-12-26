@@ -12,6 +12,7 @@ public enum FioAPIError: Error, Equatable, Sendable {
     public static let notFound = 404
     public static let conflict = 409
     static let tooManyRequests = 429
+    static let unavailable = 503
 }
 
 extension FioAPIError: LocalizedError {
@@ -39,6 +40,8 @@ public struct AuthSession: Codable, Hashable, Sendable {
 public struct FioAPI: Sendable {
     public static let production = URL(string: "https://\(DeepLink.universalHost)")!
 
+    static let photoTimeout: TimeInterval = 200
+    private static let usualTimeout: TimeInterval = 20
     public static let linkRefused = "OAUTH_LINK_ERROR"
 
     let baseURL: URL
@@ -118,6 +121,13 @@ public struct FioAPI: Sendable {
         return try JSONDecoder().decode(LabelLink.self, from: data)
     }
 
+    public func readPanel(_ photos: [PanelPhoto]) async throws -> PanelReading {
+        let (data, _) = try await call(
+            "POST", "/api/v1/panel-readings", data: JSONEncoder().encode(["photos": photos]),
+            timeout: Self.photoTimeout)
+        return try JSONDecoder().decode(PanelReading.self, from: data)
+    }
+
     private func escape(_ id: SiteID) -> String {
         id.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_"))) ?? id
     }
@@ -130,10 +140,13 @@ public struct FioAPI: Sendable {
         try await call(method, path, data: JSONEncoder().encode(body))
     }
 
-    private func call(_ method: String, _ path: String, data: Data?) async throws -> (Data, HTTPURLResponse) {
+    private func call(
+        _ method: String, _ path: String, data: Data?, timeout: TimeInterval = usualTimeout
+    ) async throws -> (Data, HTTPURLResponse) {
         guard let url = URL(string: path, relativeTo: baseURL) else { throw FioAPIError.offline }
         var request = URLRequest(url: url)
         request.httpMethod = method
+        request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "accept")
         if let data {
             request.httpBody = data
@@ -156,9 +169,9 @@ public struct FioAPI: Sendable {
         let (data, response) = result
         let status = response.statusCode
         if (200..<300).contains(status) { return }
-        if status >= 500 { throw FioAPIError.offline }
         let body = try? JSONDecoder().decode(ErrorBody.self, from: data)
         if status == 401, body?.code != Self.linkRefused { throw FioAPIError.signedOut }
+        if status >= 500, status != FioAPIError.unavailable || body?.error == nil { throw FioAPIError.offline }
         let message = body?.error ?? body?.message ?? HTTPURLResponse.localizedString(forStatusCode: status)
         throw FioAPIError.server(status: status, code: body?.code, message: message)
     }

@@ -39,6 +39,7 @@ export async function createClientHarness() {
         sendEmail: async () => {
           await Promise.resolve()
         },
+        readPhotos: null,
       })
       const response = await api.request(
         input.replace("https://fio.test", ""),

@@ -6,6 +6,10 @@ import Foundation
     import FoundationNetworking
 #endif
 
+private struct SentPhoto: Decodable {
+    var data: String
+}
+
 actor FakeServer: HTTPTransport {
     static let code = "123456"
     static let token = "signed-token"
@@ -17,6 +21,8 @@ actor FakeServer: HTTPTransport {
     var codesSent: [String] = []
     var linkNames: [String] = []
     var revokedLinks: Set<String> = []
+    var reading: (status: Int, body: String) = (200, "{}")
+    var photosSent: [[String]] = []
     var googleForm = ""
     var social: [String: Any] = [:]
     var refusesLink = false
@@ -28,6 +34,8 @@ actor FakeServer: HTTPTransport {
     func setAccepts(_ value: Bool) { accepts = value }
 
     func revoke(_ link: String) { revokedLinks.insert(link) }
+
+    func setReading(_ status: Int, _ body: String) { reading = (status, body) }
 
     func refuseLink() { refusesLink = true }
 
@@ -56,6 +64,11 @@ actor FakeServer: HTTPTransport {
         if busy { return reply(url, 429, ["error": "Too many requests"]) }
         guard accepts, request.value(forHTTPHeaderField: "authorization") == "Bearer \(Self.token)" else {
             return reply(url, 401, ["error": "Sign in first"])
+        }
+        if parts.last == "panel-readings" {
+            let body = try JSONDecoder().decode([String: [SentPhoto]].self, from: request.httpBody ?? Data())
+            photosSent.append(body["photos", default: []].map(\.data))
+            return (Data(reading.body.utf8), response(url, reading.status))
         }
         return try sitesRoute(method, Array(parts.dropFirst(3)), request, url)
     }

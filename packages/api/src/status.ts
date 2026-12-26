@@ -9,5 +9,8 @@ export const status = {
   forbidden: 403,
   notFound: 404,
   conflict: 409,
+  unprocessable: 422,
+  tooManyRequests: 429,
   serverError: 500,
+  unavailable: 503,
 } as const
