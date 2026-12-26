@@ -33,6 +33,8 @@ The folder holds, for each panel:
 }
 ```
 
+Capitals, accents and punctuation don't count. When more than one reading is right, give a list: `"label": ["Kitchen", "3 Kitchen"]`.
+
 "Wrong labels" and "wrong and not marked" should be 0: those are the mistakes a person can miss. Run it before and after changing `packages/photo/src/prompt.ts` or the model.
 
 Every photo is sent to Claude and costs money. Keep the photos out of this repository: it is public, and a panel's labels say a lot about a home.
