@@ -128,7 +128,7 @@ export function PanelEditor({
   return (
     <div className="flex flex-col gap-4">
       <PanelHeader panel={panel} onPanelChange={onPanelChange} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
         <Board
           panel={panel}
           pinnedId={pinned?.id ?? null}

@@ -91,7 +91,7 @@ private struct FixtureOp: Decodable {
         let p = try c.nestedContainer(keyedBy: FixtureKey.self, forKey: FixtureKey("patch"))
         return PanelPatch(
             name: try p.optional("name"), roomId: try p.nullable("roomId"), rowCount: try p.optional("rowCount"),
-            slotsPerRow: try p.optional("slotsPerRow"))
+            slotsPerRow: try p.optional("slotsPerRow"), slotWidthMm: try p.nullable("slotWidthMm"))
     }
 
     private static func switchPatch(_ c: KeyedDecodingContainer<FixtureKey>) throws -> SwitchPatch? {

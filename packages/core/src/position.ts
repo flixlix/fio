@@ -1,9 +1,8 @@
-import { capitalize } from "./ai-text"
 import { codesInWords } from "./feeds"
 import { joinWords } from "./join-words"
 import type { PanelIndex, PanelSwitch, SiteIndex } from "./site-types"
+import { capitalize } from "./text"
 
-export { capitalize } from "./ai-text"
 export { joinWords } from "./join-words"
 
 const SMALL_ROWS: Record<number, readonly string[]> = {

@@ -15,7 +15,6 @@ import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
 import { useEditor } from "@/lib/editor"
 import { AddThing } from "./breaker-editor-add"
 import { ThingRow } from "./breaker-editor-thing"
-import { DescribeBox } from "./describe-card"
 import { CommitInput } from "./fields"
 
 type CardProps = { panel: Panel; sw: Switch }
@@ -125,13 +124,6 @@ export function BreakerCard({ panel, sw }: CardProps) {
       <BreakerHeader sw={sw} update={update} />
       <CardContent className="flex flex-col gap-6">
         <LabelAndRating sw={sw} update={update} />
-        <DescribeBox
-          id={`describe-${sw.id}`}
-          scopeCode={sw.code}
-          panelId={panel.id}
-          label={`What does ${sw.code} feed?`}
-          placeholder="e.g. the kitchen sockets and the dishwasher"
-        />
         <ThingList panel={panel} sw={sw} />
       </CardContent>
     </Card>

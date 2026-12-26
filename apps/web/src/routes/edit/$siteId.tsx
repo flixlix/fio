@@ -18,15 +18,6 @@ export const Route = createFileRoute("/edit/$siteId")({
   component: EditRoute,
 })
 
-const tabClasses: Record<Tab, string> = {
-  describe: "flex flex-col gap-8",
-  rooms: "",
-  panel: "",
-  breakers: "",
-  network: "",
-  data: "",
-}
-
 function EditRoute() {
   const { siteId } = Route.useParams()
   return (
@@ -59,14 +50,12 @@ function useEditNavigation() {
 
 function Editor({ siteId }: { siteId: string }) {
   const search = Route.useSearch()
-  const tab: Tab = search.tab ?? "describe"
+  const tab: Tab = search.tab ?? "missing"
   const { setSearch, fix } = useEditNavigation()
 
   return (
     <EditorSidebarShell siteId={siteId} tab={tab}>
-      <div className={tabClasses[tab]}>
-        <TabPane tab={tab} search={search} setSearch={setSearch} onFix={fix} />
-      </div>
+      <TabPane tab={tab} search={search} setSearch={setSearch} onFix={fix} />
     </EditorSidebarShell>
   )
 }

@@ -105,11 +105,18 @@ export const editorFlows: readonly Flow[] = [
   },
   {
     name: "labels",
-    summary: "Open the editor's Data tab and download the labels PDF",
+    summary:
+      "Open the editor's Data tab, measure a row and download the labels PDF",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}?tab=data`)
       await capture("data")
+      const width = page.getByRole("textbox", { name: "Width of row 1" })
+      if ((await width.count()) > 0) {
+        await width.fill("213")
+        await width.press("Enter")
+        await page.getByRole("status").filter({ hasText: "Saved" }).waitFor()
+      }
       const [download] = await Promise.all([
         page.waitForEvent("download"),
         page.getByRole("button", { name: "Download labels" }).click(),

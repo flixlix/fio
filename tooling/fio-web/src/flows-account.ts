@@ -69,7 +69,7 @@ export const accountFlows: readonly Flow[] = [
       await capture("synced-site")
       await visit(`/edit/${site}`)
       await page
-        .getByRole("heading", { level: 1, name: "Describe changes" })
+        .getByRole("heading", { level: 1, name: "What's missing" })
         .waitFor()
       await capture("synced-edit")
     },
@@ -106,6 +106,31 @@ export const accountFlows: readonly Flow[] = [
       await capture("shared-site")
       await visit(`/s/${token}/panel`)
       await capture("shared-panel")
+    },
+  },
+  {
+    name: "label-link",
+    summary:
+      "Download the labels twice and keep one share link for their QR code (needs --db)",
+    variants: "all",
+    needsDb: true,
+    signedIn: true,
+    run: async ({ page, visit, capture }) => {
+      await visit(`/edit/${site}?tab=data`)
+      const button = page.getByRole("button", { name: "Download labels" })
+      const printed = page
+        .getByRole("list", { name: "Share links" })
+        .getByRole("button", { name: /^Revoke Printed labels/u })
+      await Promise.all([page.waitForEvent("download"), button.click()])
+      await printed.first().waitFor()
+      const before = await printed.count()
+      await visit(`/edit/${site}?tab=data`)
+      await Promise.all([page.waitForEvent("download"), button.click()])
+      await printed.first().waitFor()
+      if ((await printed.count()) !== before) {
+        throw new Error("Printing again added a share link")
+      }
+      await capture("label-link")
     },
   },
 ]

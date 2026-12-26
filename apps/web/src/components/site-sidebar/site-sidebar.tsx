@@ -17,7 +17,7 @@ import { SiteHeading } from "@/components/site-sidebar/site-heading"
 import { SITE_TABS } from "@/components/site-tabs"
 
 const editTabs: Tab[] = [
-  "describe",
+  "missing",
   "panel",
   "breakers",
   "network",

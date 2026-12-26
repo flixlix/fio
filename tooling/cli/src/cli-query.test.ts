@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 
 import { describe, expect, it } from "vite-plus/test"
-import { z } from "zod"
 
 import { harness, smallFlat } from "./testing"
 
@@ -17,13 +16,6 @@ const unlabelSpare = JSON.stringify([
 const dupe =
   '{"type":"switch.update","panelId":"panel_main","switchId":"sw_f2","patch":{"code":"F1"}}'
 
-const answerSchema = z.object({ answer: z.string() }).loose()
-
-async function answer(reply: Promise<unknown>) {
-  const { answer: text } = answerSchema.parse(await reply)
-  return text
-}
-
 async function seededFlat() {
   const h = harness()
   await h.data(["seed", "--scenario", smallFlat])
@@ -36,9 +28,6 @@ describe("fio queries", () => {
     await expect(data(["which", "last", "dishwasher"])).resolves.toMatchObject({
       results: [{ code: "F2", fedBy: "FI1", location: "Row 1, slot 7" }],
     })
-    await expect(
-      answer(data(["which", "last", "dishwasher"]))
-    ).resolves.toContain("Switch off **F2**")
     await expect(code(["which", "last", "jacuzzi"])).resolves.toBe(3)
   })
 
@@ -62,13 +51,6 @@ describe("fio queries", () => {
     await expect(data(["search", "last", "bedroom"])).resolves.toMatchObject({
       results: [{ code: "F3" }, { code: "F4" }, { key: "P2" }],
     })
-  })
-
-  it("answers questions like the assistant", async () => {
-    const { data } = await seededFlat()
-    await expect(
-      answer(data(["ask", "last", "what is on poe"]))
-    ).resolves.toContain("P3: Wi-Fi access point")
   })
 })
 

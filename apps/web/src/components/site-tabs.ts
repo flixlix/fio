@@ -1,13 +1,8 @@
-import {
-  RiLayoutGridLine,
-  RiRouterLine,
-  RiSearchLine,
-  RiSparkling2Line,
-} from "@remixicon/react"
+import { RiLayoutGridLine, RiRouterLine, RiSearchLine } from "@remixicon/react"
 import type { RemixiconComponentType } from "@remixicon/react"
 
 export type SiteTab = {
-  to: "/s/$siteId" | "/s/$siteId/panel" | "/s/$siteId/ports" | "/s/$siteId/ask"
+  to: "/s/$siteId" | "/s/$siteId/panel" | "/s/$siteId/ports"
   label: string
   icon: RemixiconComponentType
   activeOptions: { exact: boolean; includeSearch: false }
@@ -39,12 +34,6 @@ export const SITE_TABS: SiteTab[] = [
     to: "/s/$siteId/ports",
     label: "Network",
     icon: RiRouterLine,
-    activeOptions: PREFIX,
-  },
-  {
-    to: "/s/$siteId/ask",
-    label: "Ask",
-    icon: RiSparkling2Line,
     activeOptions: PREFIX,
   },
 ]

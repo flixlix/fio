@@ -1,9 +1,4 @@
-import {
-  answerFor,
-  buildSiteIndex,
-  resolveItem,
-  searchSite,
-} from "@workspace/core"
+import { buildSiteIndex, resolveItem, searchSite } from "@workspace/core"
 
 import { flag, resolveSite, restText, stringOption } from "./command"
 import type { Command } from "./command"
@@ -17,8 +12,8 @@ export const which: Command = {
   summary: "Which breaker (or port) feeds a room, light, socket or appliance",
   usage: "fio which <site> <query...>",
   description: [
-    'Answers "which breaker do I switch off for X" the way the viewer and the assistant do (core searchSite, loose).',
-    "data.answer is the assistant's text; data.results lists each breaker or port with what matched, everything it feeds, its location and the switch that feeds it.",
+    'Answers "which breaker do I switch off for X" the way the viewer does (core searchSite, loose).',
+    "data.results lists each breaker or port with what matched, everything it feeds, its location and the switch that feeds it.",
     "Exits 3 when nothing matches.",
   ],
   examples: [
@@ -36,7 +31,7 @@ export const which: Command = {
       searchSite(index, query, { loose: true })
     )
     return {
-      data: { query, answer: answerFor(index, query), results },
+      data: { query, results },
       text:
         results.length === 0
           ? `Nothing matches "${query}".`
@@ -123,25 +118,5 @@ export const port: Command = {
     }
     const data = itemData(index, item)
     return { data, text: itemLine(data) }
-  },
-}
-
-export const ask: Command = {
-  name: "ask",
-  summary: "Ask the site assistant a question (deterministic mock answer)",
-  usage: "fio ask <site> <question...>",
-  description: [
-    "Returns the same text the mock assistant streams in the app's Ask tab (core answerFor).",
-  ],
-  examples: [
-    'fio ask site_seed "which breaker for the dishwasher?"',
-    'fio ask last "what is on PoE" --json',
-  ],
-  args: { min: 2, max: Number.POSITIVE_INFINITY },
-  run: async ({ args, target }) => {
-    const site = await resolveSite(target(), args[0] ?? "")
-    const question = restText(args, 1)
-    const answer = answerFor(buildSiteIndex(site), question)
-    return { data: { question, answer }, text: answer }
   },
 }

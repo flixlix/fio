@@ -21,8 +21,9 @@ import { RiPrinterLine } from "@remixicon/react"
 
 import { downloadLabels } from "@/lib/labels"
 import { remoteRepository, repositoryMode } from "@/lib/repository"
-import { createShareLink } from "@/lib/share-links"
+import { labelLinkUrl } from "@/lib/label-link"
 import { CopyListButton } from "@/components/copy-list-button"
+import { RowWidthFields } from "./row-width-field"
 
 async function qrUrl(
   site: Site,
@@ -32,7 +33,7 @@ async function qrUrl(
   if (!wanted) return null
   try {
     await remoteRepository().flush()
-    const url = await createShareLink(site.id, "Printed labels")
+    const url = await labelLinkUrl(site.id)
     onLinkCreated()
     return url
   } catch {
@@ -65,8 +66,8 @@ function QrSwitch({
       <div className="flex flex-col gap-1">
         <FieldLabel htmlFor="labels-qr">Add QR code</FieldLabel>
         <FieldDescription>
-          Scanning it opens a read-only view of this home. Each download with a
-          QR code creates a new share link.
+          Scanning it opens a read-only view of this home. Codes you printed
+          before keep working.
         </FieldDescription>
       </div>
       <Switch id="labels-qr" checked={checked} onCheckedChange={onChange} />
@@ -94,12 +95,13 @@ export function LabelsCard({
       <CardHeader>
         <CardTitle>Labels</CardTitle>
         <CardDescription>
-          A PDF to print: strips to stick under each row of breakers and a table
-          of every breaker.
+          A PDF to print: a strip to stick under each row and a table for the
+          panel door.
           {signedIn ? "" : " Sign in to add a QR code to the table."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        <RowWidthFields panels={site.panels} />
         {signedIn && <QrSwitch checked={withQr} onChange={setWithQr} />}
         <div className="flex flex-wrap gap-2">
           <Button

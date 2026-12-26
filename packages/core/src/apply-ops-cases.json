@@ -307,6 +307,37 @@
       ]
     },
     {
+      "name": "save the measured slot width",
+      "ops": [
+        {
+          "type": "panel.update",
+          "panelId": "panel_a",
+          "patch": {
+            "slotWidthMm": 17.75
+          }
+        }
+      ]
+    },
+    {
+      "name": "go back to the usual slot width",
+      "ops": [
+        {
+          "type": "panel.update",
+          "panelId": "panel_a",
+          "patch": {
+            "slotWidthMm": 17.75
+          }
+        },
+        {
+          "type": "panel.update",
+          "panelId": "panel_a",
+          "patch": {
+            "slotWidthMm": null
+          }
+        }
+      ]
+    },
+    {
       "name": "remove panel",
       "ops": [
         {
