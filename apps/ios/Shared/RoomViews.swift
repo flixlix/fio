@@ -19,7 +19,6 @@ struct RoomView: View {
                                 "To turn off the whole room, switch off \(Lookup.codes(contents.breakers.map(\.sw)))."
                             )
                             .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets())
                         }
                         ForEach(contents.breakers) { breaker in
                             Section {
@@ -27,14 +26,14 @@ struct RoomView: View {
                                     ThingLink(sw: breaker.sw, thing: $0, showsCode: false)
                                 }
                             } header: {
-                                HStack(spacing: 8) {
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
                                     CodeBadge(code: breaker.sw.code)
                                     Text(index.location(of: breaker.sw))
                                 }
                                 .textCase(nil)
                             }
                         }
-                        Section { SafetyNote().listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
+                        Section { SafetyNote().listRowBackground(Color.clear) }
                     }
                 }
                 .listStyle(.insetGrouped)
