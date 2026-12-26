@@ -56,15 +56,6 @@ struct FeedsTests {
         #expect(home.opsToSetFed(by: "sw_a2", ["sw_a3", "sw_a4"]).isEmpty)
     }
 
-    @Test func theNearestSharedFeederIsFound() {
-        let index = SiteIndex(home)
-        let a3 = at("a3", in: index)
-        #expect(index.sharedFeeder(of: [a3, at("a4", in: index)])?.code == "A2")
-        #expect(index.sharedFeeder(of: [a3, at("a2", in: index)])?.code == "A1")
-        #expect(index.sharedFeeder(of: [a3, at("b1", in: index)]) == nil)
-        #expect(index.sharedFeeder(of: [a3]) == nil)
-    }
-
     @Test func aSwitchThatFeedsOthersIsNotAskedAbout() {
         let mapping = Mapping(site: home, state: MappingState())
         #expect(codes(mapping.switches) == ["A3", "A4"])

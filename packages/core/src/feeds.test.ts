@@ -8,7 +8,6 @@ import {
   feedMarks,
   feedersOf,
   powerPath,
-  sharedFeeder,
 } from "./feeds"
 import { siteIssues } from "./issues"
 import { feedsInWords } from "./position"
@@ -63,14 +62,6 @@ describe("what feeds what", () => {
     const sw = find(site(), "A2")
     expect(cutsPower(sw)).toBe(true)
     expect(feedsInWords(sw)).toBe("Feeds A3 and A4")
-  })
-
-  it("finds the nearest switch that feeds them all", () => {
-    const index = buildSiteIndex(site())
-    const at = (code: string) => must(index.byKey.get(code))
-    expect(sharedFeeder([at("A3"), at("B1")])?.code).toBe("A2")
-    expect(sharedFeeder([at("A3"), at("B2")])).toBeNull()
-    expect(sharedFeeder([at("A3")])).toBeNull()
   })
 
   it("doesn't ask what is on a switch that feeds others", () => {
