@@ -13,6 +13,7 @@ struct PanelDrawing: View {
     @ScaledMetric(relativeTo: .footnote) private var textScale: CGFloat = 1
 
     private let padding: CGFloat = 10
+    private let rowInset: CGFloat = 3
 
     private var layout: PanelLayout { PanelLayout(panel) }
     private var rowHeight: CGFloat { (layout.rows.count > 5 ? 56 : 80) * max(1, textScale * 0.75) }
@@ -20,11 +21,14 @@ struct PanelDrawing: View {
     var body: some View {
         let layout = layout
         let connected = selected.map(index.connected) ?? []
-        let content = max(width, CGFloat(layout.columns) * minimumSlot + padding * 2)
-        ScrollView(.horizontal, showsIndicators: false) {
+        let content = max(
+            width,
+            DINRailLayout.width(columns: layout.columns, slot: max(.fioTapTarget, minimumSlot))
+                + (padding + rowInset) * 2)
+        ScrollView(.horizontal) {
             VStack(spacing: padding) {
                 ForEach(layout.rows) { row in
-                    PanelDrawingRow(row: row, columns: layout.columns, height: rowHeight) { sw in
+                    PanelDrawingRow(row: row, columns: layout.columns, height: rowHeight, inset: rowInset) { sw in
                         Button {
                             taps += 1
                             onTap(sw)
@@ -44,6 +48,7 @@ struct PanelDrawing: View {
             .frame(width: content)
         }
         .scrollDisabled(content <= width + 1)
+        .scrollIndicatorsFlash(onAppear: true)
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
         } action: {
@@ -68,6 +73,7 @@ private struct PanelDrawingRow<Tile: View>: View {
     let row: PanelRow
     let columns: Int
     let height: CGFloat
+    let inset: CGFloat
     @ViewBuilder let tile: (Switch) -> Tile
 
     var body: some View {
@@ -84,7 +90,7 @@ private struct PanelDrawingRow<Tile: View>: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: height)
-        .padding(3)
+        .padding(inset)
         .background(Color(.systemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
