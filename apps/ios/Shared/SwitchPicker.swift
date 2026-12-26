@@ -33,6 +33,7 @@ struct SwitchPicker: View {
                         selection = SwitchRef(panelId: panel.id, switchId: sw.id)
                     }
                 )
+                .id("\(panel.id) \(row)")
             }
         }
         .onAppear(perform: showStart)
