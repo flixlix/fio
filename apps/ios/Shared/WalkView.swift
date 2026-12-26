@@ -117,7 +117,7 @@ struct WalkView: View {
             .onChange(of: things.count) {
                 showName(proxy)
             }
-            .onChange(of: trimmed.isEmpty) {
+            .onChange(of: trimmed) {
                 if !trimmed.isEmpty { showName(proxy) }
             }
         }

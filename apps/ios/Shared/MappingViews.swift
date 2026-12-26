@@ -84,7 +84,7 @@ struct NextSwitchView: View {
                 } else {
                     if let previous, let code = editor.site.sw(previous)?.code { BackOn(code: code) }
                     DoneCard(
-                        title: "Every switch is mapped",
+                        title: "You’ve been through every switch",
                         text: "Each switch has been switched off and checked. See what’s left, or close.")
                 }
             }
