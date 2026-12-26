@@ -10,12 +10,6 @@ import { downloadSite } from "@/lib/hooks"
 
 const ERROR_DETAILS_SHOWN = 3
 
-function restoreError(error: unknown): string {
-  return error instanceof ImportError
-    ? [error.message, ...error.details.slice(0, ERROR_DETAILS_SHOWN)].join(" ")
-    : "Couldn't read that file."
-}
-
 export function BackupSettings({ onRestored }: { onRestored: () => void }) {
   const { site, replace } = useEditor()
   const fileRef = React.useRef<HTMLInputElement>(null)
@@ -29,7 +23,14 @@ export function BackupSettings({ onRestored }: { onRestored: () => void }) {
       setError("")
       onRestored()
     } catch (error_) {
-      setError(restoreError(error_))
+      setError(
+        error_ instanceof ImportError
+          ? [
+              error_.message,
+              ...error_.details.slice(0, ERROR_DETAILS_SHOWN),
+            ].join(" ")
+          : "Couldn't read that file."
+      )
     }
   }
 

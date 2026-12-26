@@ -98,20 +98,20 @@ export function LabelsCard({
       <CardContent className="flex flex-col gap-4">
         <RowWidthFields panels={site.panels} />
         {signedIn && <QrSwitch checked={withQr} onChange={setWithQr} />}
-          <Button
-            className="self-start"
-            disabled={busy}
-            onClick={() => {
-              void download()
-            }}
-          >
-            {busy ? (
-              <Spinner data-icon="inline-start" />
-            ) : (
-              <RiPrinterLine data-icon="inline-start" />
-            )}
-            Download labels
-          </Button>
+        <Button
+          className="self-start"
+          disabled={busy}
+          onClick={() => {
+            void download()
+          }}
+        >
+          {busy ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <RiPrinterLine data-icon="inline-start" />
+          )}
+          Download labels
+        </Button>
       </CardContent>
     </Card>
   )

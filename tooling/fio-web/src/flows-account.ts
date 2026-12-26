@@ -18,6 +18,21 @@ async function createShareLink(page: Page, name: string): Promise<string> {
   return new URL(url).pathname.split("/").at(-1) ?? ""
 }
 
+async function countActiveLinks(page: Page): Promise<number> {
+  const response = await page.request.get(
+    new URL(`/api/v1/sites/${site}/share-links`, page.url()).toString()
+  )
+  const links: unknown = await response.json()
+  if (!Array.isArray(links)) throw new TypeError("No list of share links")
+  return links.filter(
+    (link: unknown) =>
+      typeof link === "object" &&
+      link !== null &&
+      "revokedAt" in link &&
+      link.revokedAt === null
+  ).length
+}
+
 function addLocalSite({ from, name }: { from: string; name: string }) {
   const storage = globalThis.localStorage
   const source: unknown = JSON.parse(
@@ -96,17 +111,6 @@ export const accountFlows: readonly Flow[] = [
       await page.getByRole("alertdialog").waitFor()
       await capture("stop-sharing")
       await page.getByRole("button", { name: "Cancel" }).click()
-      await page
-        .getByRole("button", { name: "Revoke Electrician" })
-        .first()
-        .click()
-      await page
-        .getByRole("alertdialog")
-        .getByRole("button", { name: "Revoke" })
-        .click()
-      await page.getByText("Revoked Electrician").first().waitFor()
-      await links.getByText("Revoked").first().waitFor()
-      await capture("share-link-revoked")
       await page.context().clearCookies()
       await visit(`/s/${token}`)
       await page.getByRole("searchbox").waitFor()
@@ -118,24 +122,32 @@ export const accountFlows: readonly Flow[] = [
   {
     name: "label-link",
     summary:
-      "Download the labels twice and keep one share link for their QR code (needs --db)",
+      "Download the labels twice, keep one share link for their QR code, then stop sharing (needs --db)",
     variants: "all",
     needsDb: true,
     signedIn: true,
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}?tab=data`)
       const button = page.getByRole("button", { name: "Download labels" })
-      const printed = page
-        .getByRole("list", { name: "Share links" })
-        .getByRole("button", { name: /^Revoke Printed labels/u })
+      const stop = page.getByRole("button", { name: "Stop sharing" })
       await Promise.all([page.waitForEvent("download"), button.click()])
-      await printed.first().waitFor()
-      const before = await printed.count()
+      await stop.waitFor()
+      const before = await countActiveLinks(page)
       await visit(`/edit/${site}?tab=data`)
       await Promise.all([page.waitForEvent("download"), button.click()])
-      await printed.first().waitFor()
-      if ((await printed.count()) !== before) {
+      await stop.waitFor()
+      if ((await countActiveLinks(page)) !== before) {
         throw new Error("Printing again added a share link")
+      }
+      await stop.click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Stop sharing" })
+        .click()
+      await page.getByText("Sharing stopped").first().waitFor()
+      await stop.waitFor({ state: "detached" })
+      if ((await countActiveLinks(page)) !== 0) {
+        throw new Error("A share link still works after sharing stopped")
       }
       await capture("label-link")
     },

@@ -38,7 +38,8 @@ const rules: readonly Rule[] = [
     flows: ["labels", "share-link", "label-link"],
   },
   {
-    pattern: /^apps\/web\/src\/components\/editor\/(?:settings-dialog|backup-settings|remove-home)\.tsx$/u,
+    pattern:
+      /^apps\/web\/src\/components\/editor\/(?:settings-dialog|backup-settings|remove-home)\.tsx$/u,
     flows: ["edit-rooms", "backup"],
   },
   { pattern: /^packages\/illustrations\//u, flows: ["home"] },
