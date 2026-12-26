@@ -18,7 +18,7 @@ struct SwitchTile: View {
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .padding(.horizontal, 2)
+            .padding(.horizontal, 4)
             .foregroundStyle(ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
