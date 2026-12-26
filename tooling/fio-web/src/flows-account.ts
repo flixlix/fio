@@ -80,7 +80,7 @@ export const accountFlows: readonly Flow[] = [
   {
     name: "share-link",
     summary:
-      "Open a share link without an account, then list and revoke links in the editor (needs --db)",
+      "Open a share link without an account, then stop sharing in the editor (needs --db)",
     variants: "all",
     needsDb: true,
     signedIn: true,
@@ -89,9 +89,15 @@ export const accountFlows: readonly Flow[] = [
       const token = await createShareLink(page, "Label on panel")
       await createShareLink(page, "Electrician")
       await visit(`/edit/${site}?tab=data`)
-      const links = page.getByRole("list", { name: "Share links" })
-      await links.waitFor()
+      await page
+        .getByRole("button", { name: /^(?:Stop sharing|Revoke Electrician)$/u })
+        .first()
+        .waitFor()
       await capture("share-links")
+      await page.getByRole("button", { name: "Stop sharing" }).click()
+      await page.getByRole("alertdialog").waitFor()
+      await capture("stop-sharing")
+      await page.getByRole("button", { name: "Cancel" }).click()
       await page
         .getByRole("button", { name: "Revoke Electrician" })
         .first()

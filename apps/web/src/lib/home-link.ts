@@ -30,14 +30,14 @@ function remember(siteId: string, link: z.infer<typeof storedSchema>): boolean {
   }
 }
 
-export async function labelLinkUrl(siteId: string): Promise<string> {
+export async function homeLinkUrl(siteId: string): Promise<string> {
   const stored = readStored(siteId)
   if (stored !== null) {
     const links = await listShareLinks(siteId)
     const link = links.find(({ id }) => id === stored.id)
     if (link && shareLinkState(link) === "active") return stored.url
   }
-  const created = await createShareLink(siteId, "Printed labels")
+  const created = await createShareLink(siteId)
   remember(siteId, created)
   return created.url
 }

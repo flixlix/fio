@@ -119,7 +119,7 @@ export const editorFlows: readonly Flow[] = [
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}?tab=data`)
       await capture("data")
-      const width = page.getByRole("textbox", { name: "Width of row 1" })
+      const width = page.getByRole("textbox", { name: /row 1/u })
       if ((await width.count()) > 0) {
         await width.fill("213")
         await width.press("Enter")
