@@ -8,6 +8,10 @@ const siteRoute = getRouteApi("/s/$siteId")
 
 const opened = { inApp: false }
 
+export function keepOpenOnBack() {
+  opened.inApp = false
+}
+
 export const NO_THINGS: readonly string[] = []
 
 type ItemSearch = { item?: string; for?: string }

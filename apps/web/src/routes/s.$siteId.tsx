@@ -15,6 +15,7 @@ import { readSite } from "@/data/reader"
 import { useEditor } from "@/lib/editor"
 import { EditorProvider } from "@/lib/editor-provider"
 import { useMediaQuery } from "@/lib/hooks"
+import { PanelPeekProvider } from "@/components/panel-page/panel-peek-provider"
 import { isShareToken, readSharedSite } from "@/lib/share-links"
 import { SiteContext } from "@/lib/site-context"
 import { usePaletteShortcuts } from "@/lib/site-hooks"
@@ -130,12 +131,14 @@ function SiteShell({
         <SidebarInset>
           <MobileHeader />
           <DesktopHeader />
-          <div className="lg:flex">
-            <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
-              <Outlet />
-            </main>
-            {isDesktop && <DetailsPane />}
-          </div>
+          <PanelPeekProvider>
+            <div className="lg:flex">
+              <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
+                <Outlet />
+              </main>
+              {isDesktop && <DetailsPane />}
+            </div>
+          </PanelPeekProvider>
         </SidebarInset>
       </RoomySidebar>
       <BottomTabs />

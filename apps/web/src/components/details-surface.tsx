@@ -6,13 +6,53 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@workspace/ui/components/drawer"
+import { resolveItem } from "@workspace/core"
+import type { SiteItem } from "@workspace/core"
 import { useEffect, useEffectEvent, useState } from "react"
+import type { ElementType } from "react"
 
 import { ItemDetails } from "@/components/item-details"
+import { SwitchForm } from "@/components/panel-page/switch-form"
+import { useOnPanelPage, usePanelMode } from "@/lib/panel-page"
+import { usePanelPeek } from "@/lib/panel-peek"
 import { useSelection } from "@/lib/selection"
+import { useSite } from "@/lib/site-context"
+
+function Details({
+  item,
+  things,
+  title = "h2",
+}: {
+  item: SiteItem
+  things: readonly string[]
+  title?: ElementType
+}) {
+  const { editing } = usePanelMode()
+  if (editing && item.type === "sw") {
+    return (
+      <SwitchForm key={item.sw.id} sw={item.sw} title={title} relation={null} />
+    )
+  }
+  return <ItemDetails item={item} things={things} title={title} />
+}
+
+function useFollowRenamed(item: SiteItem | null) {
+  const { index } = useSite()
+  const { open } = useSelection()
+  const [seen, setSeen] = useState({ key: "", id: "" })
+  if (item?.type === "sw" && item.key !== seen.key) {
+    setSeen({ key: item.key, id: item.sw.id })
+  }
+  const key = index.switches.find((sw) => sw.id === seen.id)?.key ?? ""
+  const renamed = seen.key !== "" && key !== "" && key !== seen.key
+  useEffect(() => {
+    if (renamed && !item) open(key)
+  }, [renamed, item, key, open])
+}
 
 export function DetailsDrawer() {
   const { item, things, close } = useSelection()
+  useFollowRenamed(item)
   const [shown, setShown] = useState({ item, things })
   if (item && (item !== shown.item || things !== shown.things)) {
     setShown({ item, things })
@@ -35,7 +75,7 @@ export function DetailsDrawer() {
         </DrawerDescription>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-6">
           {shown.item && (
-            <ItemDetails
+            <Details
               item={shown.item}
               things={shown.things}
               title={DrawerTitle}
@@ -47,10 +87,33 @@ export function DetailsDrawer() {
   )
 }
 
+function usePaneItem() {
+  const { index } = useSite()
+  const { item, things } = useSelection()
+  const { peeked } = usePanelPeek()
+  const { editing } = usePanelMode()
+  const onPanel = useOnPanelPage()
+  const peek = onPanel && !editing ? resolveItem(index, peeked) : null
+  return { item: item ?? peek, things, pinned: item !== null, onPanel }
+}
+
+function PaneHint() {
+  const { editing } = usePanelMode()
+  return (
+    <p className="text-muted-foreground">
+      {editing
+        ? "Click a switch to change it."
+        : "Point at a switch to see what it turns off. Click to keep it open."}
+    </p>
+  )
+}
+
 export function DetailsPane() {
-  const { item, things, close } = useSelection()
+  const { item: selected, close } = useSelection()
+  const { item, things, pinned, onPanel } = usePaneItem()
+  useFollowRenamed(selected)
   const onEscape = useEffectEvent((event: KeyboardEvent) => {
-    if (!item || event.key !== "Escape" || event.defaultPrevented) return
+    if (!pinned || event.key !== "Escape" || event.defaultPrevented) return
     const { target } = event
     if (target instanceof Element && target.closest("dialog, [popover]")) return
     close()
@@ -66,24 +129,26 @@ export function DetailsPane() {
     }
   }, [])
 
-  if (!item) return null
+  if (!item && !onPanel) return null
   return (
     <aside
-      key={item.key}
+      key={item?.key ?? ""}
       aria-label="Details"
       className="sticky top-16 hidden h-[calc(100svh-4rem)] w-80 shrink-0 overflow-y-auto border-l bg-background lg:block xl:w-96"
     >
       <div className="relative p-6">
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="absolute top-4 right-4"
-          aria-label="Close details"
-          onClick={close}
-        >
-          <RiCloseLine />
-        </Button>
-        <ItemDetails item={item} things={things} />
+        {pinned && (
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="absolute top-4 right-4"
+            aria-label="Close details"
+            onClick={close}
+          >
+            <RiCloseLine />
+          </Button>
+        )}
+        {item ? <Details item={item} things={things} /> : <PaneHint />}
       </div>
     </aside>
   )
