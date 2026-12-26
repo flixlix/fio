@@ -89,13 +89,13 @@ private struct NothingMapped: View {
 struct ThingLink: View {
     let sw: Switch
     let thing: Thing
-    var showsCode = true
+    var shortName: String?
 
     var body: some View {
         NavigationLink(value: Route.answer(switchID: sw.id, thingIDs: [thing.id])) {
             HStack {
-                ThingLabel(name: thing.name, symbol: thing.kind.symbol)
-                if showsCode {
+                ThingLabel(name: shortName ?? thing.name, symbol: thing.kind.symbol)
+                if shortName == nil {
                     Spacer(minLength: 8)
                     Text(sw.code)
                         .font(.fio(.body, .semibold, mono: true))

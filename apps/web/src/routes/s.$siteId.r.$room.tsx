@@ -5,6 +5,7 @@ import {
   positionSentence,
   roomSwitches,
   slugify,
+  thingsByRoom,
 } from "@workspace/core"
 import type { RoomSwitch, RoomView } from "@workspace/core"
 import { useMemo } from "react"
@@ -28,9 +29,11 @@ function SwitchSection({ entry: { sw, things } }: { entry: RoomSwitch }) {
     : ""
   return (
     <ListSection sw={sw} title={place}>
-      {things.map((thing) => (
-        <ThingRow key={thing.id} sw={sw} thing={thing} showCode={false} />
-      ))}
+      {thingsByRoom(things).flatMap((group) =>
+        group.things.map(({ thing, name }) => (
+          <ThingRow key={thing.id} sw={sw} thing={thing} shortName={name} />
+        ))
+      )}
     </ListSection>
   )
 }

@@ -31,11 +31,11 @@ export function Chevron() {
 export function ThingRow({
   sw,
   thing,
-  showCode = true,
+  shortName = "",
 }: {
   sw: PanelSwitch
   thing: ThingView
-  showCode?: boolean
+  shortName?: string
 }) {
   const things = useMemo(() => [thing.id], [thing.id])
   return (
@@ -45,8 +45,10 @@ export function ThingRow({
           kind={thing.kind}
           className="size-5 shrink-0 text-muted-foreground"
         />
-        <span className="min-w-0 flex-1 truncate">{thing.name}</span>
-        {showCode && (
+        <span className="min-w-0 flex-1 truncate">
+          {shortName || thing.name}
+        </span>
+        {shortName === "" && (
           <span className="text-sm font-medium text-muted-foreground tabular-nums">
             {sw.code}
           </span>

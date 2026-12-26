@@ -22,8 +22,11 @@ struct RoomView: View {
                         }
                         ForEach(contents.breakers) { breaker in
                             Section {
-                                ForEach(breaker.things) {
-                                    ThingLink(sw: breaker.sw, thing: $0, showsCode: false)
+                                let names = index.thingsByRoom(breaker.things).flatMap(\.things)
+                                ForEach(breaker.things) { thing in
+                                    ThingLink(
+                                        sw: breaker.sw, thing: thing,
+                                        shortName: names.first { $0.id == thing.id }?.name ?? thing.name)
                                 }
                             } header: {
                                 HStack(alignment: .firstTextBaseline, spacing: 8) {
