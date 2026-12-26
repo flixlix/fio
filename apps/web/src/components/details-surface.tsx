@@ -16,7 +16,6 @@ import { SwitchForm } from "@/components/panel-page/switch-form"
 import { useOnDrawingPage } from "@/lib/drawing-page"
 import { useMaybePanelFeeds } from "@/lib/panel-feeds"
 import { usePanelMode } from "@/lib/panel-page"
-import { usePanelPeek } from "@/lib/panel-peek"
 import { useSelection } from "@/lib/selection"
 import { useSite } from "@/lib/site-context"
 
@@ -95,24 +94,13 @@ export function DetailsDrawer() {
   )
 }
 
-function usePaneItem() {
-  const { index } = useSite()
-  const { item, things } = useSelection()
-  const { peekedId } = usePanelPeek()
-  const { editing } = usePanelMode()
-  const onPanel = useOnDrawingPage()
-  const peek =
-    onPanel && !editing ? index.switches.find((sw) => sw.id === peekedId) : null
-  return { item: item ?? peek ?? null, things, pinned: item !== null, onPanel }
-}
-
 function PaneHint() {
   const { editing } = usePanelMode()
   return (
     <p className="text-muted-foreground">
       {editing
         ? "Click a switch to change it."
-        : "Point at a switch to see what it turns off. Click to keep it open."}
+        : "Click a switch to see what it turns off."}
     </p>
   )
 }
@@ -138,24 +126,21 @@ function useCloseOnEscape(enabled: boolean, close: () => void) {
 }
 
 export function DetailsPane() {
-  const { item: selected, open, close } = useSelection()
+  const { item, things, close } = useSelection()
   const picking = usePicking()
-  const { item, things, pinned, onPanel } = usePaneItem()
-  useFollowRenamed(selected)
-  useCloseOnEscape(pinned && !picking, close)
+  const onPanel = useOnDrawingPage()
+  useFollowRenamed(item)
+  useCloseOnEscape(item !== null && !picking, close)
 
   if (!item && !onPanel) return null
   return (
     <aside
       key={item?.key ?? ""}
       aria-label="Details"
-      onPointerDownCapture={() => {
-        if (item && !pinned) open(item.key)
-      }}
       className="sticky top-16 hidden h-[calc(100svh-4rem)] w-80 shrink-0 overflow-y-auto border-l bg-background lg:block xl:w-96"
     >
       <div className="relative p-6 pb-32">
-        {pinned && (
+        {item && (
           <Button
             variant="ghost"
             size="icon-lg"

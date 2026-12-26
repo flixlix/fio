@@ -3,7 +3,6 @@ import type { PanelIndex, PanelSwitch } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 import { ItemLink } from "@/components/item-link"
-import { usePanelPeek } from "@/lib/panel-peek"
 import { switchName } from "@/lib/switch-names"
 import { moveFocus } from "./panel-view-keys"
 
@@ -15,18 +14,12 @@ const CELL = cn(
 
 const SLOT_MIN = "3.75rem"
 
-function highlightSets(
-  panel: PanelIndex,
-  selectedKey: string,
-  peekedId: string
-) {
+function highlightSets(panel: PanelIndex, selectedKey: string) {
   const key = selectedKey.toUpperCase()
   const selected = panel.switches.find((m) => m.key === key)
-  const pointed = panel.switches.find((m) => m.id === peekedId)
   const related = new Set<string>()
-  const source = selected ?? pointed
-  if (source) {
-    for (const m of allFedBy(source)) related.add(m.key)
+  if (selected) {
+    for (const m of allFedBy(selected)) related.add(m.key)
   }
   return { selected: selected?.key ?? "", related }
 }
@@ -40,8 +33,7 @@ export function PanelView({
   selectedKey?: string
   className?: string
 }) {
-  const { peekedId } = usePanelPeek()
-  const { selected, related } = highlightSets(panel, selectedKey, peekedId)
+  const { selected, related } = highlightSets(panel, selectedKey)
   const gridStyle = useMemo(
     () => ({ gridTemplateColumns: `repeat(${panel.cols}, minmax(0, 1fr))` }),
     [panel.cols]
@@ -133,7 +125,6 @@ function SwitchCell({
   related: boolean
 }) {
   const style = useMemo(() => ({ gridColumn: `span ${m.slots}` }), [m.slots])
-  const { peek } = usePanelPeek()
   const name = switchName(m)
   const dataState = {
     "data-selected": selected,
@@ -148,9 +139,6 @@ function SwitchCell({
       aria-current={selected}
       data-switch=""
       onKeyDown={moveFocus}
-      onPointerEnter={() => {
-        peek(m.id)
-      }}
       data-row={m.row}
       data-col={m.slot}
       className={cn(
