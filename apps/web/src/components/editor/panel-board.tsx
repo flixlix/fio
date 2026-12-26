@@ -10,7 +10,7 @@ import { TileText } from "@/components/tile-text"
 import { FADED_TILE, RELATED_TILE } from "@/lib/feed-tile"
 import { typeName } from "@/lib/switch-names"
 import type { TileWords } from "@/lib/switch-names"
-import { RestOfRow, RowRange } from "./panel-row-extras"
+import { Gap, RestOfRow, RowRange } from "./panel-row-extras"
 import type { RenderFree, RowLayout } from "./panel-row-extras"
 
 type TileKeyDown = (
@@ -64,28 +64,30 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
           aria-label={`Row ${row.row}`}
         >
           {row.switches.map(({ sw }) => (
-            <li
-              key={sw.id}
-              className="col-span-(--u) flex"
-              style={cssVars({
-                "--u": Math.min(sw.slots, panel.slotsPerRow),
-              })}
-            >
-              <SwitchTile
-                sw={sw}
-                words={wordsOf(sw)}
-                selected={sw.id === selectedId}
-                drop={sw.id === props.dropId}
-                transition={props.tileTransitions ?? false}
-                quiet={props.quietCodes ?? false}
-                dense={props.dense ?? false}
-                faded={faded?.(sw) ?? false}
-                related={related?.(sw) ?? false}
-                badge={renderTileBadge?.(sw)}
-                onActivate={props.onActivate}
-                onKeyDown={props.onTileKeyDown}
-              />
-            </li>
+            <React.Fragment key={sw.id}>
+              <Gap slots={sw.gap ?? 0} />
+              <li
+                className="col-span-(--u) flex"
+                style={cssVars({
+                  "--u": Math.min(sw.slots, panel.slotsPerRow),
+                })}
+              >
+                <SwitchTile
+                  sw={sw}
+                  words={wordsOf(sw)}
+                  selected={sw.id === selectedId}
+                  drop={sw.id === props.dropId}
+                  transition={props.tileTransitions ?? false}
+                  quiet={props.quietCodes ?? false}
+                  dense={props.dense ?? false}
+                  faded={faded?.(sw) ?? false}
+                  related={related?.(sw) ?? false}
+                  badge={renderTileBadge?.(sw)}
+                  onActivate={props.onActivate}
+                  onKeyDown={props.onTileKeyDown}
+                />
+              </li>
+            </React.Fragment>
           ))}
           <RestOfRow row={row} free={free} renderFree={props.renderFree} />
         </ul>

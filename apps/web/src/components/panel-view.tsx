@@ -1,7 +1,7 @@
-import { feedMarks } from "@workspace/core"
+import { feedMarks, slotsUsed } from "@workspace/core"
 import type { PanelIndex, PanelSwitch } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
-import { useMemo } from "react"
+import { Fragment, useMemo } from "react"
 import { FeedMark } from "@/components/feed-mark"
 import { ItemLink } from "@/components/item-link"
 import { FADED_TILE, RELATED_TILE } from "@/lib/feed-tile"
@@ -65,13 +65,15 @@ export function PanelView({
             </span>
             <div className="grid min-w-0 flex-1 gap-1" style={gridStyle}>
               {switches.map((m) => (
-                <SwitchCell
-                  key={m.id}
-                  sw={m}
-                  selected={m.key === key}
-                  mark={marks.get(m.id) ?? ""}
-                  faded={marks.size > 0 && m.key !== key && !marks.has(m.id)}
-                />
+                <Fragment key={m.id}>
+                  <Gap slots={m.gap ?? 0} />
+                  <SwitchCell
+                    sw={m}
+                    selected={m.key === key}
+                    mark={marks.get(m.id) ?? ""}
+                    faded={marks.size > 0 && m.key !== key && !marks.has(m.id)}
+                  />
+                </Fragment>
               ))}
               <FreeSpace cols={panel.cols} switches={switches} />
             </div>
@@ -82,6 +84,14 @@ export function PanelView({
   )
 }
 
+const NOTE = "flex items-center justify-center text-xs text-muted-foreground"
+
+function Gap({ slots }: { slots: number }) {
+  const style = useMemo(() => ({ gridColumn: `span ${slots}` }), [slots])
+  if (slots <= 0) return null
+  return <div className={NOTE} style={style}>{`${slots} free`}</div>
+}
+
 function FreeSpace({
   cols,
   switches,
@@ -89,15 +99,11 @@ function FreeSpace({
   cols: number
   switches: PanelSwitch[]
 }) {
-  const used = switches.reduce((n, m) => n + m.slots, 0)
-  const free = cols - used
+  const free = cols - slotsUsed(switches)
   const style = useMemo(() => ({ gridColumn: `span ${free} / -1` }), [free])
   if (free <= 0) return null
   return (
-    <div
-      className="flex items-center justify-center text-xs text-muted-foreground"
-      style={style}
-    >
+    <div className={NOTE} style={style}>
       {`${free} free`}
     </div>
   )

@@ -1,6 +1,7 @@
+import { slotsUsed } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
-import { useLayoutEffect, useMemo, useRef } from "react"
+import { Fragment, useLayoutEffect, useMemo, useRef } from "react"
 
 import { ItemLink } from "@/components/item-link"
 
@@ -30,7 +31,7 @@ export function RowStrip({
     () => panel.rows.find((r) => r.row === row)?.switches ?? [],
     [panel, row]
   )
-  const used = switches.reduce((sum, m) => sum + m.slots, 0)
+  const used = slotsUsed(switches)
   const style = useMemo(
     () => ({
       gridTemplateColumns: `repeat(${panel.cols}, minmax(${SLOT}, 1fr))`,
@@ -49,19 +50,27 @@ export function RowStrip({
       style={style}
     >
       {switches.map((m, i) => (
-        <StripCell
-          key={m.id}
-          itemKey={m.key}
-          code={m.code}
-          slots={m.slots}
-          active={m.key === activeKey}
-          first={i === 0}
-          last={i === switches.length - 1 && used >= panel.cols}
-          interactive={interactive}
-        />
+        <Fragment key={m.id}>
+          <Gap slots={m.gap ?? 0} />
+          <StripCell
+            itemKey={m.key}
+            code={m.code}
+            slots={m.slots}
+            active={m.key === activeKey}
+            first={i === 0 && (m.gap ?? 0) === 0}
+            last={i === switches.length - 1 && used >= panel.cols}
+            interactive={interactive}
+          />
+        </Fragment>
       ))}
     </ul>
   )
+}
+
+function Gap({ slots }: { slots: number }) {
+  const style = useMemo(() => ({ gridColumn: `span ${slots}` }), [slots])
+  if (slots <= 0) return null
+  return <li aria-hidden className="border-r bg-muted/40" style={style} />
 }
 
 function StripCell({

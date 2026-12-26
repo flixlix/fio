@@ -1,4 +1,4 @@
-import { feedsInWords, slotWidthOf } from "@workspace/core"
+import { feedsInWords, slotWidthOf, slotsUsed } from "@workspace/core"
 import type { PanelIndex, PanelSwitch } from "@workspace/core"
 
 export const stripHeightMm = 14
@@ -57,16 +57,19 @@ function rowCells(
   switches: readonly PanelSwitch[]
 ): StripCell[] {
   const slotMm = slotWidthOf(panel)
-  const cells = switches.map((sw) => ({
-    code: sw.code,
-    label: labelOf(sw),
-    widthMm: sw.slots * slotMm,
-  }))
-  const used = switches.reduce((sum, sw) => sum + sw.slots, 0)
+  const blank = (slots: number) => ({
+    code: "",
+    label: "",
+    widthMm: slots * slotMm,
+  })
+  const cells = switches.flatMap((sw) => [
+    ...(typeof sw.gap === "number" ? [blank(sw.gap)] : []),
+    { code: sw.code, label: labelOf(sw), widthMm: sw.slots * slotMm },
+  ])
   const rowMm = panel.slotsPerRow * slotMm
-  const free = panel.slotsPerRow - used
+  const free = panel.slotsPerRow - slotsUsed(switches)
   return free > 0 && rowMm <= printableWidthMm + roundingMm
-    ? [...cells, { code: "", label: "", widthMm: free * slotMm }]
+    ? [...cells, blank(free)]
     : cells
 }
 

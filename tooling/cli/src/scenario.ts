@@ -63,6 +63,7 @@ function switchOverrides(spec: SwitchObject) {
   if (typeof spec.rating === "string") overrides.rating = spec.rating
   if (typeof spec.label === "string") overrides.label = spec.label
   if (typeof spec.slots === "number") overrides.slots = spec.slots
+  if (typeof spec.gap === "number") overrides.gap = spec.gap
   return overrides
 }
 

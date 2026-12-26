@@ -30,6 +30,10 @@ _Avoid_: Rail, DIN rail, line
 The width of the narrowest **Switch**. A **Row** holds a fixed number of **Slots**, and a wide **Switch** takes several.
 _Avoid_: Unit, module width, TE, space
 
+**Gap**:
+Empty **Slots** before a **Switch** in its **Row**, such as a blank cover.
+_Avoid_: Blank, spacer, offset
+
 **Switch**:
 Anything that sits in a **Row** and can be switched off. The person can label it an **RCD**, a **Main switch** or other.
 _Avoid_: Module, device, fuse

@@ -1,4 +1,4 @@
-import { limits } from "@workspace/core"
+import { limits, slotsUsed } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
@@ -80,6 +80,7 @@ export function WidthAndPosition({
 }: FieldProps & { panel: Panel; move: SwitchMove }) {
   const rowSwitches = panel.switches.filter((m) => m.row === sw.row)
   const index = rowSwitches.findIndex((m) => m.id === sw.id)
+  const free = Math.max(0, panel.slotsPerRow - slotsUsed(rowSwitches))
   return (
     <div className="grid grid-cols-2 gap-4">
       <Field>
@@ -91,6 +92,18 @@ export function WidthAndPosition({
           max={limits.slots}
           onChange={(slots) => {
             update({ slots }, "slots")
+          }}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>Empty slots before</FieldLabel>
+        <Stepper
+          label="Empty slots before"
+          value={sw.gap ?? 0}
+          min={0}
+          max={(sw.gap ?? 0) + free}
+          onChange={(gap) => {
+            update({ gap }, "gap")
           }}
         />
       </Field>

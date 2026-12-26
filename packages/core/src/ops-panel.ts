@@ -43,9 +43,11 @@ function addSwitches(panel: Panel, op: OpOf<"switch.add">) {
 
 function updateSwitch(site: Site, op: OpOf<"switch.update">) {
   const m = switchOf(panelOf(site, op.panelId), op.switchId)
-  const { rcdId, ...patch } = op.patch
+  const { rcdId, gap, ...patch } = op.patch
   if (rcdId === null || typeof rcdId === "string") setFeeder(site, m, rcdId)
   Object.assign(m, patch)
+  if (gap === 0) delete m.gap
+  else if (typeof gap === "number") m.gap = gap
 }
 
 function slotIndex(panel: Panel, row: number, index: number): number {
@@ -64,6 +66,7 @@ function moveSwitch(panel: Panel, op: OpOf<"switch.move">) {
   panel.rowCount = Math.max(panel.rowCount, row)
   panel.switches = panel.switches.filter((x) => x.id !== m.id)
   m.row = row
+  delete m.gap
   panel.switches.splice(slotIndex(panel, row, op.index), 0, m)
   sortSwitches(panel)
 }

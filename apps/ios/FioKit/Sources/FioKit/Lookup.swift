@@ -1,9 +1,9 @@
 import Foundation
 
 extension Position {
-    public static func place(index: Int, count: Int, isFull: Bool) -> String {
+    public static func place(index: Int, count: Int, startsAtEdge: Bool, isFull: Bool) -> String {
         if count <= 1, isFull { return "the only switch" }
-        if index <= 0 { return "far left" }
+        if index <= 0, startsAtEdge { return "far left" }
         guard isFull else { return "\(ordinal(index + 1)) from the left" }
         if index >= count - 1 { return "far right" }
         let fromRight = count - index
@@ -13,8 +13,9 @@ extension Position {
     public static func words(_ sw: Switch, in panel: Panel) -> String {
         let row = panel.switches.filter { $0.row == sw.row }
         let index = row.firstIndex { $0.id == sw.id } ?? 0
-        let used = row.reduce(0) { $0 + max(1, $1.slots) }
-        let place = place(index: index, count: row.count, isFull: used >= panel.slotsPerRow)
+        let place = place(
+            index: index, count: row.count, startsAtEdge: row.first?.emptyBefore ?? 0 == 0,
+            isFull: row.slotsUsed >= panel.slotsPerRow)
         guard let rowText = Position.row(sw.row, of: panel.rowCount) else { return place }
         return rowText + ", " + place
     }

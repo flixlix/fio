@@ -415,6 +415,63 @@
       ]
     },
     {
+      "name": "leave empty slots before a switch",
+      "ops": [
+        {
+          "type": "switch.update",
+          "panelId": "panel_a",
+          "switchId": "sw_f1",
+          "patch": {
+            "gap": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "close the empty slots again",
+      "ops": [
+        {
+          "type": "switch.update",
+          "panelId": "panel_a",
+          "switchId": "sw_f1",
+          "patch": {
+            "gap": 3
+          }
+        },
+        {
+          "type": "switch.update",
+          "panelId": "panel_a",
+          "switchId": "sw_f1",
+          "patch": {
+            "gap": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "add a switch after empty slots",
+      "ops": [
+        {
+          "type": "switch.add",
+          "panelId": "panel_a",
+          "switches": [
+            {
+              "id": "sw_new",
+              "code": "F9",
+              "type": "breaker",
+              "rating": "",
+              "label": "",
+              "row": 2,
+              "slots": 1,
+              "gap": 4,
+              "rcdId": null,
+              "things": []
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "changing a switch's type keeps what it feeds",
       "ops": [
         {
@@ -470,6 +527,26 @@
           "switchId": "sw_f3",
           "row": 3,
           "index": 0
+        }
+      ]
+    },
+    {
+      "name": "moving a switch closes the empty slots before it",
+      "ops": [
+        {
+          "type": "switch.update",
+          "panelId": "panel_a",
+          "switchId": "sw_f1",
+          "patch": {
+            "gap": 3
+          }
+        },
+        {
+          "type": "switch.move",
+          "panelId": "panel_a",
+          "switchId": "sw_f1",
+          "row": 2,
+          "index": 1
         }
       ]
     },

@@ -23,6 +23,14 @@ struct LabelSheetTests {
         #expect(strip.cells.last?.switchId == nil)
     }
 
+    @Test func leavesABlankCellWhereTheRowIsEmpty() {
+        var spaced = sw("A2", row: 1)
+        spaced.gap = 2
+        let strip = LabelSheet(site: site([panel(rows: 1, width: 4, [sw("A1", row: 1), spaced])])).strips[0]
+        #expect(strip.cells.map(\.code) == ["A1", "", "A2"])
+        #expect(strip.cells.map(\.widthMillimetres) == [17.5, 35, 17.5])
+    }
+
     @Test func saysWhatASwitchFeedsAndFlagsEmptyOnes() {
         let fed = sw("A2", row: 1, things: [thing("Hall")])
         let sheet = LabelSheet(site: site([panel(rows: 1, [fed, sw("A3", row: 1)])]))
@@ -39,6 +47,9 @@ struct SlotWidthTests {
         #expect(row?.slots == 2)
         #expect([row?.first.code, row?.last.code] == ["A2", "A3"])
         #expect(panel(rows: 1, []).rowToMeasure == nil)
+        var spaced = two
+        spaced[1].gap = 3
+        #expect(panel(rows: 2, spaced).rowToMeasure?.slots == 2)
     }
 
     @Test(arguments: [(210, 17.5), (213, 17.75), (214, 17.833)])

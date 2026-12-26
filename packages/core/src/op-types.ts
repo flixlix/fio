@@ -1,7 +1,7 @@
 import type { Floor, Panel, Room, Site, Switch, Thing } from "./schema"
 
 export type SwitchPatch = Partial<
-  Pick<Switch, "code" | "type" | "rating" | "label" | "slots" | "rcdId">
+  Pick<Switch, "code" | "type" | "rating" | "label" | "slots" | "gap" | "rcdId">
 >
 export type PanelPatch = Partial<
   Pick<Panel, "name" | "roomId" | "rowCount" | "slotsPerRow"> & {

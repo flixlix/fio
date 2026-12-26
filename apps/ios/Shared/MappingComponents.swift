@@ -94,7 +94,7 @@ struct RowStrip: View {
 
     private var tileHeight: CGFloat { height * max(1, textScale * 0.75) }
     private var switches: [Switch] { panel.switches.filter { $0.row == row } }
-    private var used: Int { switches.reduce(0) { $0 + max(1, $1.slots) } }
+    private var used: Int { switches.slotsUsed }
     private var free: Int { max(0, panel.slotsPerRow - used) }
     private var showsFree: Bool { showsFreeSlots && free > 0 }
     private var columns: Int { max(1, used + (showsFree ? free : 0)) }
@@ -108,6 +108,14 @@ struct RowStrip: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 DINRailLayout(columns: columns, spacing: 0) {
                     ForEach(switches) { sw in
+                        if sw.emptyBefore > 0 {
+                            FreeSlots(slots: sw.emptyBefore)
+                                .frame(height: tileHeight)
+                                .overlay(alignment: .trailing) {
+                                    Rectangle().fill(Color(.separator)).frame(width: 0.5)
+                                }
+                                .layoutValue(key: SwitchSlots.self, value: sw.emptyBefore)
+                        }
                         tile(sw)
                             .frame(height: tileHeight)
                             .overlay(alignment: .trailing) {

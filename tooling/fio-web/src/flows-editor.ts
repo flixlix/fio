@@ -25,7 +25,7 @@ export const editorFlows: readonly Flow[] = [
   {
     name: "setup",
     summary:
-      "Start a new home: name and size the panel, widen the first switch, finish",
+      "Start a new home: name and size the panel, widen the first switch, leave a slot empty, finish",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit("/setup")
@@ -47,6 +47,9 @@ export const editorFlows: readonly Flow[] = [
         .getByRole("button", { name: "3" })
         .click()
       await capture("setup-fix")
+      await page.getByRole("button", { name: /^B5(?:,|$)/u }).click()
+      await page.getByRole("button", { name: "Leave this slot empty" }).click()
+      await capture("setup-empty-slot")
       await page.getByRole("button", { name: "That's my panel" }).click()
       await page.waitForURL(/\/setup\/site_|\/home\/\w+\/setup/u)
       await page.getByRole("heading", { level: 1 }).waitFor()

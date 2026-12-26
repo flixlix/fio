@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { slotsUsed } from "./derive"
 import { feedsInWords, nextTo, positionSentence } from "./position"
 import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
+import { must } from "./testing"
 
 function fullRowOnly(site: Site): Site {
   return {
@@ -13,6 +15,29 @@ function fullRowOnly(site: Site): Site {
       const switches = panel.switches.filter((sw) => sw.row === 1)
       const slotsPerRow = switches.reduce((sum, sw) => sum + sw.slots, 0)
       return { ...panel, rowCount: 1, slotsPerRow, switches }
+    }),
+  }
+}
+
+function withGaps(site: Site): Site {
+  const gaps = new Map([
+    [0, 2],
+    [2, 1],
+  ])
+  return {
+    ...site,
+    id: "site_gaps",
+    panels: site.panels.map((panel) => {
+      const switches = structuredClone(panel.switches).filter(
+        (sw) => sw.row === 1
+      )
+      for (const [i, gap] of gaps) Object.assign(must(switches[i]), { gap })
+      return {
+        ...panel,
+        rowCount: 1,
+        slotsPerRow: slotsUsed(switches),
+        switches,
+      }
     }),
   }
 }
@@ -53,9 +78,12 @@ function wordsFor(site: Site) {
 describe("wording fixture for other platforms", () => {
   it("matches the committed words", async () => {
     const seed = createSeedSite()
-    const words = [seed, fullRowOnly(seed), twoPanels(seed)].map((site) =>
-      wordsFor(site)
-    )
+    const words = [
+      seed,
+      fullRowOnly(seed),
+      twoPanels(seed),
+      withGaps(seed),
+    ].map((site) => wordsFor(site))
     await expect(`${JSON.stringify(words, null, 2)}\n`).toMatchFileSnapshot(
       "../fixtures/wording.json"
     )

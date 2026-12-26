@@ -21,10 +21,12 @@ export type MeasuredRow = {
 export function rowToMeasure(panel: Panel): MeasuredRow | null {
   let widest: MeasuredRow | null = null
   for (const { row, switches, usedSlots } of layoutPanel(panel)) {
-    const first = switches[0]?.sw
-    const last = switches.at(-1)?.sw
-    if (first && last && usedSlots > (widest?.slots ?? 0)) {
-      widest = { row, slots: usedSlots, first, last }
+    const [first] = switches
+    const last = switches.at(-1)
+    if (!first || !last) continue
+    const slots = usedSlots + 1 - first.slot
+    if (slots > (widest?.slots ?? 0)) {
+      widest = { row, slots, first: first.sw, last: last.sw }
     }
   }
   return widest

@@ -31,7 +31,7 @@ struct FillRowView: View {
         let free = fill.freeSlots(inRow: row)
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Go left to right and tap how many slots each breaker takes. Leave blank covers out.")
+                Text("Go left to right and tap how many slots each breaker takes. A blank cover is an empty slot.")
                     .font(.fio(.callout))
                     .foregroundStyle(.secondary)
 
@@ -81,6 +81,10 @@ struct FillRowView: View {
                             change(
                                 .switchUpdate(panelId: panelID, switchId: selected.id, patch: SwitchPatch(slots: slots))
                             )
+                        },
+                        gaps: fill.allowedGap(for: selected),
+                        onGap: { gap in
+                            change(.switchUpdate(panelId: panelID, switchId: selected.id, patch: SwitchPatch(gap: gap)))
                         },
                         onRemove: {
                             cascade = []
@@ -149,6 +153,8 @@ private struct WidthCard: View {
     let sw: Switch
     let range: ClosedRange<Int>
     let onSlots: (Int) -> Void
+    let gaps: ClosedRange<Int>
+    let onGap: (Int) -> Void
     let onRemove: () -> Void
 
     var body: some View {
@@ -171,6 +177,11 @@ private struct WidthCard: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
                     .frame(minWidth: 44, minHeight: 44)
+            }
+            if gaps.upperBound > 0 {
+                Stepper(value: Binding(get: { sw.emptyBefore }, set: { onGap($0) }), in: gaps) {
+                    LabeledContent("Empty slots before", value: "\(sw.emptyBefore)")
+                }
             }
         }
         .padding(16)

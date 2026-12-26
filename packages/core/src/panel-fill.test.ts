@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { newPanel } from "./actions"
+import { layoutPanel } from "./derive"
 import { dropSwitch, fillPanel, panelLetter, reshapeSwitch } from "./panel-fill"
 import type { Panel } from "./schema"
 
@@ -7,6 +8,10 @@ function shape(panel: Panel) {
   return panel.switches.map(
     (sw) => `${sw.row}:${sw.code}:${sw.type}:${sw.slots}`
   )
+}
+
+function layoutOf(panel: Panel) {
+  return layoutPanel(panel).flatMap((row) => row.switches.map((s) => s.slot))
 }
 
 function idAt(panel: Panel, index: number): string {
@@ -99,5 +104,23 @@ describe(dropSwitch, () => {
       "1:A2:breaker:1",
       "1:A3:breaker:1",
     ])
+    expect(layoutOf(dropSwitch(panel, second, "A"))).toStrictEqual([1, 3, 4])
+  })
+
+  it("keeps growing the gap, and lets a wider neighbour take it back", () => {
+    const panel = fillPanel(blank(1, 6), "A")
+    const once = dropSwitch(panel, idAt(panel, 1), "A")
+    const twice = dropSwitch(once, idAt(once, 1), "A")
+    expect(layoutOf(twice)).toStrictEqual([1, 4, 5, 6])
+    const wide = reshapeSwitch(twice, { id: idAt(twice, 0), slots: 3 }, "A")
+    expect(layoutOf(wide)).toStrictEqual([1, 4, 5, 6])
+    const wider = reshapeSwitch(twice, { id: idAt(twice, 0), slots: 4 }, "A")
+    expect(layoutOf(wider)).toStrictEqual([1, 5, 6])
+  })
+
+  it("leaves the next row alone when the last switch of a row goes", () => {
+    const panel = fillPanel(blank(2, 2), "A")
+    const next = dropSwitch(panel, idAt(panel, 1), "A")
+    expect(next.switches.some((sw) => "gap" in sw)).toBe(false)
   })
 })

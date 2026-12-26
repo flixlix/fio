@@ -53,15 +53,19 @@ public struct LabelSheet: Sendable {
     }
 
     private static func cells(of row: PanelRow, in panel: Panel) -> [LabelCell] {
-        let cells = row.switches.map { placed in
-            LabelCell(
-                switchId: placed.sw.id, code: placed.sw.code, text: text(for: placed.sw),
-                widthMillimetres: Double(max(1, placed.sw.slots)) * panel.slotWidth)
+        func blank(_ slots: Int) -> LabelCell {
+            LabelCell(code: "", text: "", widthMillimetres: Double(slots) * panel.slotWidth)
+        }
+        let cells = row.switches.map(\.sw).flatMap { sw in
+            let cell = LabelCell(
+                switchId: sw.id, code: sw.code, text: text(for: sw),
+                widthMillimetres: Double(max(1, sw.slots)) * panel.slotWidth)
+            return sw.emptyBefore > 0 ? [blank(sw.emptyBefore), cell] : [cell]
         }
         let free = panel.slotsPerRow - row.usedSlots
         let rowWidth = Double(panel.slotsPerRow) * panel.slotWidth
         guard free > 0, rowWidth <= printableWidthMillimetres + rounding else { return cells }
-        return cells + [LabelCell(code: "", text: "", widthMillimetres: Double(free) * panel.slotWidth)]
+        return cells + [blank(free)]
     }
 
     private static func split(_ cells: [LabelCell]) -> [[LabelCell]] {

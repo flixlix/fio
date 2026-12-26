@@ -18,6 +18,7 @@ const switchObjectSchema = z.strictObject({
   rating: z.string().optional(),
   label: z.string().optional(),
   slots: z.number().int().min(1).max(limits.slots).optional(),
+  gap: z.number().int().min(1).max(limits.maxSlotsPerRow).optional(),
   fedBy: z.string().optional(),
   things: z.array(thingSpecSchema).default([]),
 })

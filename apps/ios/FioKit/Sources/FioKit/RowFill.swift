@@ -1,5 +1,13 @@
 import Foundation
 
+extension Switch {
+    public var emptyBefore: Int { max(0, gap ?? 0) }
+}
+
+extension Sequence<Switch> {
+    public var slotsUsed: Int { reduce(0) { $0 + $1.emptyBefore + Swift.max(1, $1.slots) } }
+}
+
 public struct RowFill: Sendable {
     public let panel: Panel
     public let letter: String
@@ -14,7 +22,7 @@ public struct RowFill: Sendable {
     }
 
     public func usedSlots(inRow row: Int) -> Int {
-        switches(inRow: row).reduce(0) { $0 + max(1, $1.slots) }
+        switches(inRow: row).slotsUsed
     }
 
     public func freeSlots(inRow row: Int) -> Int {
@@ -46,6 +54,10 @@ public struct RowFill: Sendable {
 
     public func allowedSlots(for sw: Switch) -> ClosedRange<Int> {
         1...max(1, sw.slots + freeSlots(inRow: sw.row))
+    }
+
+    public func allowedGap(for sw: Switch) -> ClosedRange<Int> {
+        0...(sw.emptyBefore + freeSlots(inRow: sw.row))
     }
 }
 

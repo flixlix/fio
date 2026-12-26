@@ -19,7 +19,7 @@ struct StripPreview: View {
             }
             ScrollView(.horizontal, showsIndicators: scrolls) {
                 HStack(spacing: 0) {
-                    ForEach(strip.cells, id: \.self) { cell in
+                    ForEach(Array(strip.cells.enumerated()), id: \.offset) { _, cell in
                         CellPreview(cell: cell, scale: scale)
                     }
                 }
