@@ -5,7 +5,6 @@ import { useSwitches } from "@/components/editor/use-feeding"
 import { useOpenSwitch } from "@/components/panel-page/use-open-switch"
 import { usePanelFeeds } from "@/lib/panel-feeds"
 import { usePanelMode } from "@/lib/panel-page"
-import { usePanelPeek } from "@/lib/panel-peek"
 import { useSite } from "@/lib/site-context"
 
 export function OwnBoard({
@@ -17,21 +16,17 @@ export function OwnBoard({
 }) {
   const { index } = useSite()
   const { editing } = usePanelMode()
-  const { peekedId, peek } = usePanelPeek()
   const { feeding, gestures } = usePanelFeeds()
   const openSwitch = useOpenSwitch()
-  const pinnedId = index.byKey.get(selectedKey)?.id ?? null
-  const shownId = pinnedId ?? (editing ? "" : peekedId)
+  const selectedId = index.byKey.get(selectedKey)?.id ?? null
   return (
     <Board
       panel={panel.panel}
       editing={editing}
-      pinnedId={pinnedId}
-      shown={useSwitches().find((sw) => sw.id === shownId) ?? null}
+      selected={useSwitches().find((sw) => sw.id === selectedId) ?? null}
       feeding={feeding}
       gestures={gestures}
       onSelect={openSwitch}
-      onPeek={peek}
     />
   )
 }
