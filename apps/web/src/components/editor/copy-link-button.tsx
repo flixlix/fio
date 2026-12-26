@@ -19,7 +19,7 @@ export function CopyLinkButton({
     setBusy(true)
     try {
       await remoteRepository().flush()
-      const url = await createShareLink(siteId, "Copied link")
+      const { url } = await createShareLink(siteId, "Copied link")
       onCreated()
       await navigator.clipboard.writeText(url)
       toast.success("Link copied")

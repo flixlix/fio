@@ -80,7 +80,10 @@ export const panelHandlers: OpHandlers<PanelOpType> = {
   "panel.update": (site, op) => {
     const panel = panelOf(site, op.panelId)
     checkRoomRef(site, op.patch.roomId)
-    Object.assign(panel, op.patch)
+    const { slotWidthMm, ...patch } = op.patch
+    Object.assign(panel, patch)
+    if (slotWidthMm === null) delete panel.slotWidthMm
+    else if (typeof slotWidthMm === "number") panel.slotWidthMm = slotWidthMm
     for (const m of panel.switches) m.row = Math.min(m.row, panel.rowCount)
     sortSwitches(panel)
   },

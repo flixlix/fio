@@ -35,13 +35,10 @@ function linksPath(siteId: string): string {
   return `/api/v1/sites/${encodeURIComponent(siteId)}/share-links`
 }
 
-function urlOf(body: unknown): string {
-  if (typeof body === "object" && body !== null && "url" in body) {
-    const { url } = body
-    if (typeof url === "string" && url !== "") return url
-  }
-  throw new Error("The share link has no url")
-}
+const createdLinkSchema = z.object({
+  id: z.string().min(1),
+  url: z.string().min(1),
+})
 
 export function isShareToken(value: string): boolean {
   return tokenPattern.test(value)
@@ -97,7 +94,7 @@ export async function createShareLink(
   siteId: string,
   kind: "Printed labels" | "Copied link",
   now: Date = new Date()
-): Promise<string> {
+): Promise<z.infer<typeof createdLinkSchema>> {
   const response = await globalThis.fetch(linksPath(siteId), {
     method: "POST",
     credentials: "same-origin",
@@ -108,6 +105,5 @@ export async function createShareLink(
   })
   if (!response.ok) throw new Error(`Share link failed: ${response.status}`)
   track("Share link created", {})
-  const body: unknown = await response.json()
-  return urlOf(body)
+  return createdLinkSchema.parse(await response.json())
 }

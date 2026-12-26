@@ -1,14 +1,24 @@
 import { pdf } from "@react-pdf/renderer"
+import { buildSiteIndex } from "@workspace/core"
 import type { Site } from "@workspace/core"
+import { askForActualSize } from "./actual-size"
 import { LabelsDocument } from "./document"
-import type { LabelOptions } from "./document"
+import { loadLabelFonts } from "./fonts"
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long" })
 
 export async function renderLabelsPdf(
   site: Site,
-  options: LabelOptions
+  { url, now = new Date() }: { url: string | null; now?: Date }
 ): Promise<Uint8Array<ArrayBuffer>> {
+  const fonts = await loadLabelFonts()
   const blob = await pdf(
-    <LabelsDocument site={site} options={options} />
+    <LabelsDocument
+      index={buildSiteIndex(site)}
+      fonts={fonts}
+      url={url}
+      printedOn={dateFormat.format(now)}
+    />
   ).toBlob()
-  return new Uint8Array(await blob.arrayBuffer())
+  return askForActualSize(new Uint8Array(await blob.arrayBuffer()))
 }
