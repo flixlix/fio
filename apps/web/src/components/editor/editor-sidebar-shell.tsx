@@ -35,7 +35,7 @@ export function EditorSidebarShell({
           editable
           editTab={tab}
         />
-        <SidebarInset>
+        <SidebarInset data-drawer-page>
           <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur supports-backdrop-filter:bg-background/75 lg:h-16 lg:px-6">
             <SidebarTrigger className="-ml-2 max-lg:hidden" />
             <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">

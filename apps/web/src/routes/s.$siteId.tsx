@@ -132,7 +132,7 @@ function SiteShell({
               editable={canEdit}
               editTab={null}
             />
-            <SidebarInset>
+            <SidebarInset data-drawer-page>
               <MobileHeader />
               <DesktopHeader />
               <div className="lg:flex">
@@ -147,7 +147,7 @@ function SiteShell({
           {!isDesktop && <DetailsDrawer />}
           <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         </Feeds>
-      </PanelPeekProvider>{" "}
+      </PanelPeekProvider>
     </SiteContext>
   )
 }

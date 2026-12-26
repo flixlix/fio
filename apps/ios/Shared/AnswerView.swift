@@ -27,6 +27,7 @@ struct AnswerView: View {
                         .padding(20)
                     }
                 }
+                .id(sw.id)
                 .background(Color(.systemBackground))
             } else {
                 ContentUnavailableView("Not on this panel", systemImage: "questionmark.square.dashed")

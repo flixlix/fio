@@ -14,7 +14,7 @@ struct FeedSections: View {
         let fed = index.switches(fedBy: sw)
         Group {
             if feeder != nil || !model.usesSingleStack {
-                section("Fed by", button: "Change", opens: .fedBy) {
+                section("Fed by", button: feeder == nil ? "Choose" : "Change", opens: .fedBy) {
                     if let feeder {
                         link(feeder, detail: Position.capitalized(index.way(from: sw, to: feeder)))
                     } else {
@@ -148,8 +148,11 @@ struct FeedSheet: View {
     private var note: String {
         if mode == .fedBy { return "Tap the switch that \(sw.code) goes off with. Tap it again to clear it." }
         guard !moving.isEmpty else { return "Tap every switch that goes off with \(sw.code)." }
+        let feeders = index.switches.filter { other in moving.contains { $0.feederId == other.id } }
+        let verb = feeders.count == 1 ? "feeds" : "feed"
+        let them = moving.count == 1 ? "it" : "them"
         return
-            "\(Lookup.codes(moving)) \(moving.count == 1 ? "has" : "have") another feeder now. Done moves \(moving.count == 1 ? "it" : "them") to \(sw.code)."
+            "\(Lookup.codes(feeders)) \(verb) \(Lookup.codes(moving)) now. Done moves \(them) to \(sw.code)."
     }
 
     private func pick(_ id: String) {
