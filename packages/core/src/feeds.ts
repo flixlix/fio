@@ -50,10 +50,12 @@ export function powerPath(index: SiteIndex, sw: PanelSwitch): PanelSwitch[] {
 }
 
 export function mapsThings(
-  sw: Pick<PanelSwitch, "type" | "feeds" | "things">
+  sw: Pick<PanelSwitch, "type" | "label" | "feeds" | "things">
 ): boolean {
   if (sw.things.length > 0) return true
-  return sw.type === "breaker" && sw.feeds.length === 0
+  const explainsItself =
+    sw.type === "main" || (sw.type === "other" && sw.label !== "")
+  return !explainsItself && sw.feeds.length === 0
 }
 
 export function thingSwitches(

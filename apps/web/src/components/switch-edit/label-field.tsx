@@ -1,3 +1,4 @@
+import { saysEmpty } from "@workspace/core"
 import type { PanelSwitch } from "@workspace/core"
 
 import { CommitInput } from "@/components/editor/fields"
@@ -7,15 +8,18 @@ import { useEditor } from "@/lib/editor"
 export function LabelField({ sw }: { sw: PanelSwitch }) {
   const { run } = useEditor()
   const id = `label-${sw.id}`
+  const isEmpty = sw.things.length === 0
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="font-medium">
-        Label
+        {isEmpty ? "Written next to it on the panel" : "Label"}
       </label>
       <CommitInput
         id={id}
         className={FIELD}
-        value={sw.label}
+        allowEmpty={isEmpty}
+        placeholder={isEmpty ? "Optional" : ""}
+        value={saysEmpty(sw.label) ? "" : sw.label}
         onCommit={(label) => {
           run(
             {

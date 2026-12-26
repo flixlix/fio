@@ -123,10 +123,8 @@ private struct NothingOnSwitch: View {
     let panelID: String
     let siteID: SiteID
 
-    private var isEmpty: Bool { sw.isSpare || sw.isNothingFound }
-
     private var note: String {
-        if sw.isNothingFound { return "Tried it. Nothing seemed to go off." }
+        if sw.isNothingFound { return "Nobody knows yet what it turns off." }
         return sw.isSpare ? "Nothing is on it." : "Nothing recorded on it yet."
     }
 
@@ -135,12 +133,8 @@ private struct NothingOnSwitch: View {
             Text(note)
                 .foregroundStyle(.secondary)
             if !model.usesSingleStack {
-                Button(isEmpty ? "Check it again later" : "Find out what it feeds") {
-                    if isEmpty {
-                        Task { await model.checkLater(SwitchRef(panelId: panelID, switchId: sw.id)) }
-                    } else {
-                        model.flow = .mapping(siteID)
-                    }
+                Button("Find out what it turns off") {
+                    model.flow = .mapNext(siteID, SwitchRef(panelId: panelID, switchId: sw.id))
                 }
                 .font(.fio(.body, .medium))
             }

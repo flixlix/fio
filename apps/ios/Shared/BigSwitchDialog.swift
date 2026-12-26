@@ -64,6 +64,10 @@ struct BigSwitchDialog: ViewModifier {
 
     private func confirm(_ ref: SwitchRef, as type: SwitchType) {
         guard let sw = editor.site.sw(ref) else { return }
+        if type == .rcd, sw.type == .rcd {
+            leaveOut(ref)
+            return
+        }
         let main = type == .main ? editor.site.mainSwitch(besides: ref) : nil
         ask = Ask(ref: ref, type: type, code: sw.code, otherMain: main?.code)
     }
@@ -71,6 +75,13 @@ struct BigSwitchDialog: ViewModifier {
     private func mark(_ ask: Ask, as type: SwitchType) {
         let patch = SwitchPatch(type: type)
         let ref = ask.ref
-        if editor.perform(.switchUpdate(panelId: ref.panelId, switchId: ref.switchId, patch: patch)) { onMark(ref) }
+        if editor.perform(.switchUpdate(panelId: ref.panelId, switchId: ref.switchId, patch: patch)) {
+            if type == .main { onMark(ref) } else { leaveOut(ref) }
+        }
+    }
+
+    private func leaveOut(_ ref: SwitchRef) {
+        editor.updateMapping { state in _ = state.feedsOthers.insert(ref.switchId) }
+        onMark(ref)
     }
 }

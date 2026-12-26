@@ -50,7 +50,7 @@ struct WrongSwitchSheet: View {
                 Section {
                     SwitchPicker(
                         site: site, selection: $target,
-                        canPick: { site.mapsThings($0) && $0.id != sw.id },
+                        canPick: { $0.id != sw.id },
                         start: SwitchRef(panelId: panel.id, switchId: sw.id)
                     )
                     .padding(.vertical, 8)

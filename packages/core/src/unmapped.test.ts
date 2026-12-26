@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { newPanel, newSite, newSwitch, newThing } from "./actions"
 import { buildSiteIndex } from "./site-index"
+import { must } from "./testing"
 import { nextUnmapped } from "./unmapped"
 
 function panelOf(...labels: string[]) {
@@ -30,6 +31,13 @@ describe(nextUnmapped, () => {
 
   it("starts over from the left at the end", () => {
     expect(nextCode(2, "", "lamp", "lamp")).toBe("F1")
+  })
+
+  it("goes on to an RCD before an earlier gap", () => {
+    const panel = must(panelOf("", "lamp", ""))
+    const [, from, rcd] = panel.switches
+    must(rcd).type = "rcd"
+    expect(nextUnmapped(panel, must(from))?.code).toBe("F3")
   })
 
   it("skips spares and switches with a name", () => {

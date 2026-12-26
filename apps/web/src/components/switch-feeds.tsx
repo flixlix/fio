@@ -54,7 +54,7 @@ function Feeds({
 
 function emptyText(sw: PanelSwitch) {
   if (sw.things.length > 0) return "Nothing else recorded."
-  if (sw.label === TRIED_LABEL) return "Tried it. Nothing seemed to go off."
+  if (sw.label === TRIED_LABEL) return "Nobody knows yet what it turns off."
   return sw.label === SPARE_LABEL ? "Nothing." : "Nothing recorded yet."
 }
 
@@ -142,7 +142,7 @@ export function SwitchFeeds({
           action={unmapped ? "" : "Done"}
           onAction={finish}
         >
-          <SwitchEditor panel={panel} sw={sw} onSpare={finish} />
+          <SwitchEditor panel={panel} sw={sw} onDone={finish} />
         </Feeds>
       ) : (
         <Feeds title={title} action={canEdit ? "Edit" : ""} onAction={start}>

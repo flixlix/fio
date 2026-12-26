@@ -54,8 +54,8 @@ struct MappingReviewView: View {
             }
         case .nothingAttached(let ref, let code):
             OpenCard(
-                title: "\(code) has nothing attached",
-                text: "Nothing went dark when you tried it. Check outside, the garage and the attic.",
+                title: "Nobody knows yet what \(code) turns off",
+                text: "Check outside, the garage and the attic.",
                 action: "Map \(code) again"
             ) {
                 navigator.push(.nextSwitch(ref))
