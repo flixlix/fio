@@ -1,39 +1,20 @@
 import * as React from "react"
-import { switchTypeLabels } from "@workspace/core"
-import type { Switch, SwitchType } from "@workspace/core"
+import type { Switch } from "@workspace/core"
 
 import { PanelBoard } from "@/components/editor/panel-board"
 import { RISE, riseDelay } from "@/lib/motion"
 import type { SetupDraft } from "@/components/setup/use-setup-draft"
 
-const typeKeys: Record<string, SwitchType> = {
-  b: "breaker",
-  r: "rcd",
-  m: "main",
-  o: "other",
-}
-
 const maxKeyWidth = 4
 const typed = { animate: false }
-
-export function TypeBadge({ sw }: { sw: Switch }) {
-  if (sw.type === "breaker") return null
-  return (
-    <span className="text-[11px] text-muted-foreground">
-      {switchTypeLabels[sw.type]}
-    </span>
-  )
-}
 
 function useTileKeys(setup: SetupDraft, editable: boolean) {
   const { reshape, drop } = setup
   return React.useCallback(
     (e: React.KeyboardEvent<HTMLButtonElement>, sw: Switch) => {
       if (!editable || e.metaKey || e.ctrlKey || e.altKey) return
-      const type = typeKeys[e.key.toLowerCase()]
       const slots = Number(e.key)
-      if (type) reshape({ id: sw.id, type }, typed)
-      else if (slots >= 1 && slots <= maxKeyWidth) {
+      if (slots >= 1 && slots <= maxKeyWidth) {
         reshape({ id: sw.id, slots }, typed)
       } else if (e.key === "Delete" || e.key === "Backspace") drop(sw.id)
       else return
@@ -78,7 +59,6 @@ export function SetupBoard({
     },
     [editable, select, setStep]
   )
-  const badge = React.useCallback((sw: Switch) => <TypeBadge sw={sw} />, [])
   const intro = useIntroRows(draft.panel.rowCount)
   const count = draft.panel.switches.length
   return (
@@ -95,15 +75,14 @@ export function SetupBoard({
         selectedId={draft.selectedId}
         onActivate={onActivate}
         onTileKeyDown={onTileKeyDown}
-        renderTileBadge={badge}
         rowClassName={intro.rowClassName}
         tileTransitions
         quietCodes
       />
       <p className="hidden text-sm text-muted-foreground pointer-fine:block">
         {editable
-          ? "Keys on a selected switch: B R M O change the type, 1–4 the width, Delete leaves the slot empty."
-          : "Hover a switch to see its code. Codes run left to right; a second panel would use B."}
+          ? "Keys on a selected switch: 1–4 change the width, Delete leaves the slot empty."
+          : "Hover a switch to see its code. Codes run left to right."}
       </p>
     </div>
   )

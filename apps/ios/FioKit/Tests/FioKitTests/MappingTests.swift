@@ -6,7 +6,7 @@ import Testing
 func sw(_ code: String, _ type: SwitchType = .breaker, row: Int, slots: Int? = nil, things: [Thing] = []) -> Switch {
     Switch(
         id: "sw_\(code.lowercased())", code: code, type: type, rating: "", label: "", row: row,
-        slots: slots ?? Codes.defaultSlots(type), feederId: nil, things: things)
+        slots: slots ?? [.rcd: 2, .main: 3][type, default: 1], feederId: nil, things: things)
 }
 
 func thing(_ name: String, _ kind: ThingKind = .light) -> Thing {
@@ -43,13 +43,6 @@ struct CodeTests {
     @Test func compareCodesIsNumeric() {
         let sorted = ["A10", "A2", "a1", "B1"].sorted { Codes.compareCodes($0, $1) == .orderedAscending }
         #expect(sorted == ["a1", "A2", "A10", "B1"])
-    }
-
-    @Test func defaultsMatchCore() {
-        #expect(SwitchType.allCases.map(Codes.defaultSlots) == [1, 2, 3, 1])
-        #expect(Codes.defaultRating(.rcd) == "40 A 30 mA")
-        #expect(Codes.defaultRating(.breaker).isEmpty)
-        #expect(Codes.defaultRating(.other).isEmpty)
     }
 
     @Test func panelLetters() {
@@ -196,31 +189,5 @@ struct MappingTests {
         #expect(try JSONDecoder().decode(MappingState.self, from: data) == state)
         let older = Data(#"{"checked":["sw_a4"],"pending":[]}"#.utf8)
         #expect(try JSONDecoder().decode(MappingState.self, from: older) == MappingState(checked: ["sw_a4"]))
-    }
-}
-
-struct RowFillTests {
-    @Test func addsWithTheNextCodeAndDefaultWidth() {
-        let fill = RowFill(panel: panel(rows: 3, [sw("A1", .main, row: 1)]), letter: "A")
-        let rcd = fill.make(.rcd, row: 1)
-        #expect(rcd.code == "A2")
-        #expect(rcd.slots == 2)
-        #expect(rcd.rating == "40 A 30 mA")
-        #expect(fill.freeSlots(inRow: 1) == 9)
-    }
-
-    @Test func fillTheRestUsesEveryFreeSlot() {
-        let fill = RowFill(
-            panel: panel(rows: 3, [sw("A1", .main, row: 1), sw("A2", .rcd, row: 1)]), letter: "A")
-        #expect(fill.fillRest(row: 1).map(\.code) == ["A3", "A4", "A5", "A6", "A7", "A8", "A9"])
-        #expect(fill.fillRest(row: 2).count == 12)
-    }
-
-    @Test func widthChangeCannotOverfill() {
-        let p = panel(rows: 1, width: 4, [sw("A1", row: 1), sw("A2", .rcd, row: 1)])
-        let fill = RowFill(panel: p, letter: "A")
-        #expect(fill.allowedSlots(for: p.switches[1]) == 1...3)
-        #expect(!fill.canAdd(.rcd, row: 1))
-        #expect(fill.canAdd(.breaker, row: 1))
     }
 }

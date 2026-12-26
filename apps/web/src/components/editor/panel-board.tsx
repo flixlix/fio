@@ -3,7 +3,6 @@ import { layoutPanel } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { cssVars } from "@workspace/ui/lib/css-vars"
-import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { typeName } from "@/lib/switch-names"
@@ -20,7 +19,6 @@ export type PanelBoardProps = {
   selectedId?: string | null
   onActivate: (sw: Switch) => void
   onTileKeyDown?: TileKeyDown
-  renderTileBadge?: (sw: Switch) => React.ReactNode
   dimmed?: (sw: Switch) => boolean
   related?: (sw: Switch) => boolean
   renderFree?: RenderFree
@@ -35,7 +33,7 @@ export type PanelBoardProps = {
 const emptyStyle: React.CSSProperties = {}
 
 function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
-  const { panel, selectedId, dimmed, related, renderTileBadge } = props
+  const { panel, selectedId, dimmed, related } = props
   const free = panel.slotsPerRow - row.usedSlots
   return (
     <div
@@ -74,7 +72,6 @@ function BoardRow({ row, props }: { row: RowLayout; props: PanelBoardProps }) {
                 dense={props.dense ?? false}
                 dimmed={dimmed?.(sw) ?? false}
                 related={related?.(sw) ?? false}
-                badge={renderTileBadge?.(sw)}
                 onActivate={props.onActivate}
                 onKeyDown={props.onTileKeyDown}
               />
@@ -124,7 +121,6 @@ function SwitchTile({
   drop,
   dimmed,
   related,
-  badge,
   transition,
   quiet,
   dense,
@@ -136,7 +132,6 @@ function SwitchTile({
   drop: boolean
   dimmed: boolean
   related: boolean
-  badge: React.ReactNode
   transition: boolean
   quiet: boolean
   dense: boolean
@@ -186,7 +181,6 @@ function SwitchTile({
       <span className="line-clamp-3 hidden max-w-full text-[11px] leading-snug break-words hyphens-auto text-muted-foreground group-hover:text-foreground group-data-related:text-foreground sm:block">
         {sw.label}
       </span>
-      {hasContent(badge) && <span className="mt-auto flex">{badge}</span>}
     </button>
   )
 }

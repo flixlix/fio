@@ -9,6 +9,7 @@ final class SiteEditor {
     private(set) var mapping: MappingState
     private(set) var isDraft: Bool
     var problem: String?
+    var letters: [String: String] = [:]
 
     private let model: AppModel
     @ObservationIgnored private var saving: Task<Void, Never>?
@@ -18,6 +19,10 @@ final class SiteEditor {
         self.site = site
         self.isDraft = isDraft
         mapping = model.mappingState(for: site.id)
+    }
+
+    func letter(ofPanel id: String) -> String {
+        site.panel(id: id)?.letterOnCodes ?? letters[id] ?? site.letter(ofPanel: id)
     }
 
     var progress: Mapping { Mapping(site: site, state: mapping) }

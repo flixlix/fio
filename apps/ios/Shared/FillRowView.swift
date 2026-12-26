@@ -16,7 +16,7 @@ struct FillRowView: View {
     var body: some View {
         Group {
             if let panel {
-                content(panel, RowFill(panel: panel, letter: editor.site.letter(ofPanel: panelID)))
+                content(panel, RowFill(panel: panel, letter: editor.letter(ofPanel: panelID)))
             } else {
                 ContentUnavailableView("Panel not found", systemImage: "square.grid.3x2")
             }
@@ -31,7 +31,7 @@ struct FillRowView: View {
         let free = fill.freeSlots(inRow: row)
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Tap what you see, left to right. Leave blank covers out.")
+                Text("Go left to right and tap how many slots each breaker takes. Leave blank covers out.")
                     .font(.fio(.callout))
                     .foregroundStyle(.secondary)
 
@@ -56,18 +56,16 @@ struct FillRowView: View {
                     )
                 }
 
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-                    ForEach(palette(panel), id: \.self) { type in
-                        PaletteTile(type: type) { add(type, fill) }
-                            .disabled(!fill.canAdd(type, row: row))
+                HStack(spacing: 10) {
+                    ForEach(1...4, id: \.self) { slots in
+                        WidthTile(slots: slots) { add(slots, fill) }
+                            .disabled(slots > free)
                     }
                 }
-                Text("The RCD is the one with the test button.")
-                    .font(.fio(.footnote))
-                    .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
                 if free > 0 {
-                    SecondaryButton("Fill the rest with breakers") {
+                    SecondaryButton("Fill the rest with 1-slot breakers") {
                         let added = fill.fillRest(row: row)
                         cascade = added.map(\.id)
                         if change(.switchAdd(panelId: panelID, switches: added)) { selectedID = added.last?.id }
@@ -93,27 +91,25 @@ struct FillRowView: View {
                     )
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 20)
         }
         .background(Color(.systemGroupedBackground))
         .onChange(of: free == 0) { _, full in justFilled = full }
         .flowBottomBar {
             PrimaryButton(row < panel.rowCount ? "Next row" : "Continue") {
-                navigator.push(row < panel.rowCount ? .fill(panelID: panelID, row: row + 1) : .choose)
+                navigator.push(row < panel.rowCount ? .fill(panelID: panelID, row: row + 1) : afterRows)
             }
         }
     }
 
-    private func palette(_ panel: Panel) -> [SwitchType] {
-        let hasMain = panel.switches.contains { $0.type == .main }
-        return hasMain ? [.breaker, .rcd, .other] : [.breaker, .rcd, .main, .other]
-    }
-
-    private func add(_ type: SwitchType, _ fill: RowFill) {
-        let sw = fill.make(type, row: row)
+    private func add(_ slots: Int, _ fill: RowFill) {
+        let sw = fill.make(slots: slots, row: row)
         cascade = []
         if change(.switchAdd(panelId: panelID, switches: [sw])) { selectedID = sw.id }
     }
+
+    private var afterRows: FlowStep { editor.site.roomNames.isEmpty ? .rooms : .choose }
 
     @discardableResult
     private func change(_ op: SiteOp) -> Bool {
@@ -122,33 +118,31 @@ struct FillRowView: View {
 
 }
 
-private struct PaletteTile: View {
-    let type: SwitchType
+private struct WidthTile: View {
+    let slots: Int
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .strokeBorder(
-                        Color.primary, style: StrokeStyle(lineWidth: 1.5, dash: type == .other ? [3, 3] : [])
-                    )
-                    .frame(width: CGFloat(Codes.defaultSlots(type)) * 12 + 4, height: 22)
-                Text(type.title).font(.fio(.body, .semibold))
+            VStack(spacing: 2) {
+                Text("\(slots)").font(.fio(.title2, .semibold))
+                Text(slots == 1 ? "slot" : "slots").font(.fio(.footnote)).foregroundStyle(.secondary)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 4)
             .background(
                 Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
             .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(ShrinkOnPress())
-        .accessibilityLabel("Add \(type.title)")
+        .accessibilityLabel("Add a breaker, \(plural(slots, "slot")) wide")
     }
-
 }
 
 private struct WidthCard: View {
@@ -161,7 +155,7 @@ private struct WidthCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(sw.code) · \(sw.type.title)").font(.fio(.headline, .semibold))
+                    Text(sw.code).font(.fio(.headline, .semibold))
                     Text(plural(sw.slots, "slot"))
                         .font(.fio(.footnote))
                         .foregroundStyle(.secondary)

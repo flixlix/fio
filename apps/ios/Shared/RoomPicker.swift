@@ -8,43 +8,26 @@ struct RoomPicker: View {
     let onAdd: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
 
-    private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var rooms: [Room] { site.floors.flatMap(\.rooms) }
 
     var body: some View {
         NavigationStack {
             List {
-                if trimmed.isEmpty {
-                    Section {
-                        row("No room", selected: current == nil) { onPick(nil) }
-                    }
+                Section {
+                    AddRoomField(suggestions: site.roomNames, startsFocused: rooms.isEmpty, onPick: pickOrAdd)
                 }
-                ForEach(site.floors) { floor in
-                    let rooms = floor.rooms.filter(matches)
-                    if !rooms.isEmpty {
-                        Section(site.floors.count > 1 ? floor.name : "Rooms") {
-                            ForEach(rooms) { room in
-                                row(room.name, selected: room.id == current) { onPick(room.id) }
-                            }
+                ForEach(site.floors.filter { !$0.rooms.isEmpty }) { floor in
+                    Section(site.floors.count > 1 ? floor.name : "Rooms") {
+                        ForEach(floor.rooms) { room in
+                            row(room.name, selected: room.id == current) { onPick(room.id) }
                         }
                     }
                 }
-                if !trimmed.isEmpty, !Suggest.isExact(trimmed, in: site.roomNames) {
-                    Section {
-                        Button {
-                            onAdd(trimmed)
-                            dismiss()
-                        } label: {
-                            Label("Add “\(trimmed)” as a room", systemImage: "plus")
-                        }
-                    }
+                Section {
+                    row("No room", selected: current == nil) { onPick(nil) }
                 }
             }
-            .searchable(
-                text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search or add a room"
-            )
-            .onSubmit(of: .search, submit)
             .navigationTitle("Room")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -55,8 +38,13 @@ struct RoomPicker: View {
         }
     }
 
-    private func matches(_ room: Room) -> Bool {
-        trimmed.isEmpty || FioText.normalize(room.name).contains(FioText.normalize(trimmed))
+    private func pickOrAdd(_ name: String) {
+        if let room = rooms.first(where: { Suggest.isExact(name, in: [$0.name]) }) {
+            onPick(room.id)
+        } else {
+            onAdd(name)
+        }
+        dismiss()
     }
 
     private func row(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -73,17 +61,6 @@ struct RoomPicker: View {
             }
         }
         .tint(.primary)
-    }
-
-    private func submit() {
-        guard !trimmed.isEmpty else { return }
-        if let room = site.floors.flatMap(\.rooms).first(where: matches) {
-            onPick(room.id)
-            dismiss()
-        } else {
-            onAdd(trimmed)
-            dismiss()
-        }
     }
 }
 

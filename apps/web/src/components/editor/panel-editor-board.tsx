@@ -2,6 +2,7 @@ import {
   addSwitchesOp,
   feedLinks,
   getsPowerFrom,
+  letterFor,
   nextCode,
 } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
@@ -120,9 +121,12 @@ function MoveMark({ gestures }: Pick<BoardProps, "gestures">) {
 }
 
 function useAddSwitch(panel: Panel, onSelect: BoardProps["onSelect"]) {
-  const { run } = useEditor()
+  const { site, run } = useEditor()
   return (row: number) => {
-    const code = nextCode(panel.switches.map((sw) => sw.code))
+    const code = nextCode(
+      panel.switches.map((sw) => sw.code),
+      letterFor(site.panels, panel)
+    )
     const { op, added } = addSwitchesOp(panel, [code], { row })
     if (run(op, { undoLabel: `Added ${code}` })) onSelect(added[0]?.id ?? null)
   }
