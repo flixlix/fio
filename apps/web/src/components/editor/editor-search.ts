@@ -22,10 +22,6 @@ export function issueSearch(target: IssueTarget): SearchPatch<PanelSearch> {
   }
 }
 
-export function panelProps(search: PanelSearch) {
-  return typeof search.panel === "string" ? { panelId: search.panel } : {}
-}
-
 export function portProps(search: PanelSearch) {
   return typeof search.port === "number" ? { port: search.port } : {}
 }
