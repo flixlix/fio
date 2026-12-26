@@ -41,7 +41,9 @@ describe("changed files to flows", () => {
       ]).flows
     ).toStrictEqual([
       "viewer",
+      "example-home",
       "find-breaker",
+      "synced",
       "labels",
       "share-link",
       "label-link",

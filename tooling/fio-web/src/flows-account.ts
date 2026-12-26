@@ -2,7 +2,7 @@ import type { Page } from "playwright-core"
 
 import { account } from "./account"
 import type { Flow } from "./types"
-import { site, viewer } from "./flow-paths"
+import { example, site, viewer } from "./flow-paths"
 
 async function createShareLink(page: Page, name: string): Promise<string> {
   const response = await page.request.post(
@@ -59,7 +59,7 @@ export const accountFlows: readonly Flow[] = [
   {
     name: "synced",
     summary:
-      "Signed in: the viewer and editor read site_seed from /api/v1 (needs --db)",
+      "Signed in: the viewer and editor read site_seed from /api/v1, and the example home opens (needs --db)",
     variants: "all",
     needsDb: true,
     signedIn: true,
@@ -72,6 +72,9 @@ export const accountFlows: readonly Flow[] = [
         .getByRole("heading", { level: 1, name: "What's missing" })
         .waitFor()
       await capture("synced-edit")
+      await visit(example)
+      await capture("synced-example")
+      await page.getByRole("searchbox").waitFor()
     },
   },
   {
