@@ -13,8 +13,18 @@ enum PersonaHome {
             id: "site_persona", name: "Home", updatedAt: "2026-12-20T09:00:00.000Z",
             floors: [Floor(id: "floor_1", name: "Ground floor", rooms: [Room(id: "room_hall", name: "Hall"), Room(id: "room_kitchen", name: "Kitchen"), Room(id: "room_living", name: "Living room"), Room(id: "room_bath", name: "Bathroom"), Room(id: "room_bedroom", name: "Bedroom")])],
             panels: [
-                Panel(id: "panel_1", name: "Panel", roomId: "room_hall", rowCount: 3, slotsPerRow: 12, switches: switches)
+                Panel(id: "panel_1", name: "Panel", roomId: "room_hall", rowCount: 3, slotsPerRow: 12, switches: switches),
+                Panel(id: "panel_2", name: "Garage", roomId: nil, rowCount: 8, slotsPerRow: 18, switches: garage)
             ])
+    }
+
+    private static var garage: [Switch] {
+        (0..<112).map { n in
+            Switch(
+                id: "sw_b\(n + 1)", code: "B\(n + 1)", type: n == 0 ? .main : .breaker, rating: "B16",
+                label: n == 0 ? "" : "Machine \(n)", row: n / 14 + 1, slots: n % 14 == 0 ? 3 : 1, gap: nil,
+                feederId: n % 14 == 0 ? nil : "sw_b\(n / 14 * 14 + 1)", things: [])
+        }
     }
 
     private static var switches: [Switch] {
