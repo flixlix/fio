@@ -15,7 +15,7 @@ export const expectedSchema = z.object({
   rows: z.array(z.array(expectedSwitchSchema)),
 })
 
-type Expected = z.infer<typeof expectedSchema>
+export type Expected = z.infer<typeof expectedSchema>
 type ExpectedSwitch = z.infer<typeof expectedSwitchSchema>
 type Tally = { right: number; of: number }
 type Pair = { want: ExpectedSwitch; got: SwitchReading | undefined }
