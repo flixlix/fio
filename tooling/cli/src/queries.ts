@@ -1,8 +1,4 @@
-import {
-  indexCabinetOf,
-  indexPanelOf,
-  locationOf,
-} from "@workspace/core"
+import { indexCabinetOf, indexPanelOf, locationOf } from "@workspace/core"
 import type {
   IndexEntry,
   SearchResult,

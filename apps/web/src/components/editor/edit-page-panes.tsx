@@ -8,7 +8,6 @@ import {
   portProps,
   switchProps,
 } from "@/components/editor/editor-search"
-import { FeedsEditor } from "@/components/editor/feeds-editor"
 import { NetworkEditor } from "@/components/editor/network-editor"
 import { PanelEditor } from "@/components/editor/panel-editor"
 import { Review } from "@/components/editor/review"
@@ -53,9 +52,6 @@ function PanelPane({ tab, search, setSearch }: PaneProps) {
         }}
       />
     )
-  }
-  if (tab === "feeds") {
-    return <FeedsEditor {...panelProps(search)} onPanelChange={onPanelChange} />
   }
   return (
     <BreakerEditor

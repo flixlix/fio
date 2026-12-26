@@ -40,7 +40,9 @@ function Feeder({ sw }: { sw: PanelSwitch }) {
   if (sw.feeds.length === 0) return null
   return (
     <>
-      <ListSection title={sw.things.length > 0 ? "Also turns off" : "Turns off"}>
+      <ListSection
+        title={sw.things.length > 0 ? "Also turns off" : "Turns off"}
+      >
         {sw.feeds.map((fed) => (
           <ItemRow
             key={fed.id}

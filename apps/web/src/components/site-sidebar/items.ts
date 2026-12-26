@@ -3,7 +3,6 @@ import {
   RiFlashlightLine,
   RiHome4Line,
   RiLayoutRowLine,
-  RiNodeTree,
   RiPlugLine,
   RiPrinterLine,
 } from "@remixicon/react"
@@ -15,7 +14,6 @@ export const editIcons: Record<Tab, RemixiconComponentType> = {
   describe: RiChat3Line,
   rooms: RiHome4Line,
   panel: RiLayoutRowLine,
-  feeds: RiNodeTree,
   breakers: RiFlashlightLine,
   network: RiPlugLine,
   data: RiPrinterLine,

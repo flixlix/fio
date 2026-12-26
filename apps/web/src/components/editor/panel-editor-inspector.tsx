@@ -8,17 +8,19 @@ import { RiDeleteBinLine, RiFileCopyLine } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
 import {
   CodeAndLabel,
-  FedByField,
   RatingField,
   TypeField,
 } from "./panel-editor-inspector-fields"
+import { FeedSections } from "./panel-feeds"
+import type { Feeding } from "./use-feeding"
 import { WidthAndPosition } from "./panel-editor-position"
 
 type InspectorProps = {
   panel: Panel
   sw: Switch
-  onDeleted: () => void
-  onSelect: (id: string) => void
+  feeding: Feeding
+  canDrop: boolean
+  onSelect: (id: string | null) => void
   onEditBreaker: ((switchId: string) => void) | undefined
 }
 
@@ -29,7 +31,7 @@ function BreakerSummary({
   return (
     <div className="flex items-center justify-between gap-2 rounded-2xl bg-muted px-3 py-2">
       <span className="text-sm">
-        Feeds <Badge variant="secondary">{sw.things.length}</Badge>{" "}
+        Turns off <Badge variant="secondary">{sw.things.length}</Badge>{" "}
         {sw.things.length === 1 ? "thing" : "things"}
       </span>
       {onEditBreaker && (
@@ -50,9 +52,8 @@ function BreakerSummary({
 function InspectorActions({
   panel,
   sw,
-  onDeleted,
   onSelect,
-}: Omit<InspectorProps, "onEditBreaker">) {
+}: Pick<InspectorProps, "panel" | "sw" | "onSelect">) {
   const { run } = useEditor()
   return (
     <div className="flex gap-2">
@@ -81,7 +82,7 @@ function InspectorActions({
             },
             { undoLabel: `Deleted ${sw.code}` }
           )
-          onDeleted()
+          onSelect(null)
         }}
       >
         <RiDeleteBinLine data-icon="inline-start" />
@@ -114,13 +115,16 @@ export function SwitchInspector(props: InspectorProps) {
   return (
     <FieldGroup className="gap-5">
       <CodeAndLabel panel={panel} sw={sw} update={update} />
+      <FeedSections
+        sw={sw}
+        feeding={props.feeding}
+        onSelect={props.onSelect}
+        canDrop={props.canDrop}
+      />
       <TypeField sw={sw} update={update} />
       <RatingField sw={sw} update={update} />
-      <FedByField sw={sw} update={update} />
       <WidthAndPosition panel={panel} sw={sw} update={update} move={move} />
-      {hasThings && (
-        <BreakerSummary sw={sw} onEditBreaker={onEditBreaker} />
-      )}
+      {hasThings && <BreakerSummary sw={sw} onEditBreaker={onEditBreaker} />}
       <InspectorActions {...props} />
     </FieldGroup>
   )

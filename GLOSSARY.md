@@ -31,15 +31,19 @@ The width of the narrowest **Switch**. A **Row** holds a fixed number of **Slots
 _Avoid_: Unit, module width, TE, space
 
 **Switch**:
-Anything that sits in a **Row** and can be switched off: a **Breaker**, an **RCD**, a **Main switch** or another device.
+Anything that sits in a **Row** and can be switched off. The person can label it an **RCD**, a **Main switch** or other.
 _Avoid_: Module, device, fuse
 
 **Breaker**:
-A **Switch** that cuts power to the **Things** behind it.
+The everyday word for a **Switch** that turns off **Things**.
 _Avoid_: Circuit, circuit breaker, MCB, fuse
 
+**Feeds**:
+What goes off with a **Switch**: its **Things** and any other **Switches**. Seen from the other side, a **Switch** is "fed by" one other **Switch**, in any **Panel**.
+_Avoid_: Protects, behind, upstream, downstream
+
 **RCD**:
-A **Switch** that protects a group of **Breakers** and cuts them all together.
+A **Switch** with a test button.
 _Avoid_: GFCI, FI, residual current device, RCBO
 
 **Main switch**:

@@ -2,8 +2,8 @@ import {
   checkRoomRef,
   insert,
   panelOf,
-  setFeeder,
   releaseFed,
+  setFeeder,
   sortSwitches,
   switchOf,
 } from "./op-helpers"
@@ -44,7 +44,7 @@ function addSwitches(panel: Panel, op: OpOf<"switch.add">) {
 function updateSwitch(site: Site, op: OpOf<"switch.update">) {
   const m = switchOf(panelOf(site, op.panelId), op.switchId)
   const { rcdId, ...patch } = op.patch
-  if (rcdId !== undefined) setFeeder(site, m, rcdId)
+  if (rcdId === null || typeof rcdId === "string") setFeeder(site, m, rcdId)
   Object.assign(m, patch)
 }
 

@@ -1,29 +1,9 @@
 import { layoutPanel, roomIndex } from "./derive"
+import { cabinetIssues } from "./cabinet-issues"
 import { feedLinks, getsPowerFrom } from "./feeds"
-import type { Cabinet, Panel, Site, Switch } from "./schema"
+import type { Panel, Site, Switch } from "./schema"
+import type { Issue } from "./issue-types"
 import { saysEmpty } from "./unmapped"
-
-export type IssueLevel = "error" | "warning"
-
-export type Issue = {
-  level: IssueLevel
-  code:
-    | "duplicate-code"
-    | "bad-feed"
-    | "missing-room"
-    | "row-overflow"
-    | "empty-breaker"
-    | "unlabelled-breaker"
-    | "port-out-of-range"
-    | "duplicate-port"
-    | "port-no-room"
-    | "duplicate-id"
-  message: string
-  panelId?: string
-  switchId?: string
-  cabinetId?: string
-  port?: number
-}
 
 type FeedLinks = {
   links: ReturnType<typeof feedLinks>
@@ -158,59 +138,6 @@ function panelIssues(
     ...duplicateCodeIssues(panel),
     ...overflowIssues(panel),
   ]
-}
-
-type PortCheck = {
-  when: (port: Cabinet["ports"][number]) => boolean
-  level: IssueLevel
-  code: Issue["code"]
-  message: (port: Cabinet["ports"][number]) => string
-}
-
-function cabinetIssues(cabinet: Cabinet, rooms: Set<string>): Issue[] {
-  const counts = new Map<number, number>()
-  for (const port of cabinet.ports) {
-    counts.set(port.n, (counts.get(port.n) ?? 0) + 1)
-  }
-  const checks: PortCheck[] = [
-    {
-      when: (port) => (counts.get(port.n) ?? 0) > 1,
-      level: "error",
-      code: "duplicate-port",
-      message: (port) => `Port ${port.n} appears twice in ${cabinet.name}`,
-    },
-    {
-      when: (port) => port.n > cabinet.portCount,
-      level: "error",
-      code: "port-out-of-range",
-      message: (port) =>
-        `Port ${port.n} is beyond the ${cabinet.portCount} ports of ${cabinet.name}`,
-    },
-    {
-      when: (port) => port.roomId !== null && !rooms.has(port.roomId),
-      level: "error",
-      code: "missing-room",
-      message: (port) => `Port ${port.n} is in a room that no longer exists`,
-    },
-    {
-      when: (port) =>
-        port.roomId === null && (port.device !== "" || port.jack !== ""),
-      level: "warning",
-      code: "port-no-room",
-      message: (port) => `Port ${port.n} has no room`,
-    },
-  ]
-  return cabinet.ports.flatMap((port) =>
-    checks
-      .filter((check) => check.when(port))
-      .map((check) => ({
-        level: check.level,
-        code: check.code,
-        message: check.message(port),
-        cabinetId: cabinet.id,
-        port: port.n,
-      }))
-  )
 }
 
 export function siteIssues(site: Site): Issue[] {
