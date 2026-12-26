@@ -74,6 +74,6 @@ export const styles = StyleSheet.create({
   codeCell: { width: "10%", paddingRight: 6, fontWeight: semiBoldWeight },
   colCode: { width: "10%", paddingRight: 6 },
   colDetail: { width: "14%", paddingRight: 6 },
-  colWhere: { width: "28%", paddingRight: 6 },
-  colFeeds: { width: "48%" },
+  colPlace: { width: "28%", paddingRight: 6 },
+  colFeeds: { flex: 1 },
 })

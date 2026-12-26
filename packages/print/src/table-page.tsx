@@ -10,18 +10,26 @@ import type { TableRow } from "./table-rows"
 const qrSizeMm = 40
 const headingRoom = 60
 
-type Columns = [string, string, string, string]
+type Columns = { code: string; detail: string; place?: string; feeds: string }
 
-const switchColumns: Columns = ["Switch", "Rating", "Where", "Feeds"]
-const portColumns: Columns = ["Port", "Power", "Room and jack", "Device"]
+const switchColumns: Columns = {
+  code: "Switch",
+  detail: "Rating",
+  feeds: "Feeds",
+}
+const portColumns: Columns = {
+  code: "Port",
+  detail: "Power",
+  place: "Room and jack",
+  feeds: "Device",
+}
 
 function RowView({ row }: { row: TableRow }) {
-  const [code, detail, where] = row.cells
   return (
     <View style={styles.tableRow} wrap={false}>
-      <Text style={styles.codeCell}>{code}</Text>
-      <Text style={styles.colDetail}>{detail}</Text>
-      <Text style={styles.colWhere}>{where}</Text>
+      <Text style={styles.codeCell}>{row.code}</Text>
+      <Text style={styles.colDetail}>{row.detail}</Text>
+      {"place" in row && <Text style={styles.colPlace}>{row.place}</Text>}
       <View style={styles.colFeeds}>
         {row.title !== "" && <Text style={styles.strong}>{row.title}</Text>}
         {row.lines.map((line) => (
@@ -42,17 +50,18 @@ function Table({
   rows: TableRow[]
 }) {
   if (rows.length === 0) return null
-  const [code, detail, where, feeds] = columns
   return (
     <View style={styles.table}>
       <Text style={styles.heading} minPresenceAhead={headingRoom}>
         {heading}
       </Text>
       <View fixed style={styles.tableHead}>
-        <Text style={styles.colCode}>{code}</Text>
-        <Text style={styles.colDetail}>{detail}</Text>
-        <Text style={styles.colWhere}>{where}</Text>
-        <Text style={styles.colFeeds}>{feeds}</Text>
+        <Text style={styles.colCode}>{columns.code}</Text>
+        <Text style={styles.colDetail}>{columns.detail}</Text>
+        {"place" in columns && (
+          <Text style={styles.colPlace}>{columns.place}</Text>
+        )}
+        <Text style={styles.colFeeds}>{columns.feeds}</Text>
       </View>
       {rows.map((row) => (
         <RowView key={row.key} row={row} />
