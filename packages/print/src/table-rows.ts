@@ -1,9 +1,4 @@
-import {
-  capitalize,
-  portInUse,
-  positionInWords,
-  protectsRange,
-} from "@workspace/core"
+import { portInUse, protectsRange } from "@workspace/core"
 import type {
   CabinetIndex,
   PanelIndex,
@@ -13,7 +8,9 @@ import type {
 
 export type TableRow = {
   key: string
-  cells: [string, string, string]
+  code: string
+  detail: string
+  place?: string
   title: string
   lines: string[]
 }
@@ -38,7 +35,8 @@ function cutsInWords(panel: PanelIndex, sw: PanelSwitch): string[] {
 export function switchRows(panel: PanelIndex): TableRow[] {
   return panel.switches.map((sw) => ({
     key: sw.id,
-    cells: [sw.code, sw.rating, capitalize(positionInWords(panel, sw))],
+    code: sw.code,
+    detail: sw.rating,
     title: sw.label,
     lines: [...cutsInWords(panel, sw), ...byRoom(sw.things)],
   }))
@@ -49,13 +47,11 @@ export function portRows({ ports }: CabinetIndex): TableRow[] {
     .filter((port) => portInUse(port))
     .map((port) => ({
       key: port.key,
-      cells: [
-        String(port.n),
-        port.poe ? "PoE" : "",
-        [port.roomId === null ? "" : port.room, port.jack]
-          .filter(Boolean)
-          .join(", "),
-      ],
+      code: String(port.n),
+      detail: port.poe ? "PoE" : "",
+      place: [port.roomId === null ? "" : port.room, port.jack]
+        .filter(Boolean)
+        .join(", "),
       title: "",
       lines: port.device === "" ? [] : [port.device],
     }))
