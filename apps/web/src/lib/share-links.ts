@@ -38,10 +38,6 @@ const createdLinkSchema = z.object({
   url: z.string().min(1),
 })
 
-export function formatShareDate(iso: string): string {
-  return dateFormat.format(new Date(iso))
-}
-
 export function shareLinkState(
   link: ShareLink,
   now: Date = new Date()
@@ -86,7 +82,6 @@ export async function revokeShareLink(
 
 export async function createShareLink(
   siteId: string,
-  kind: "Printed labels" | "Copied link",
   now: Date = new Date()
 ): Promise<z.infer<typeof createdLinkSchema>> {
   const response = await globalThis.fetch(linksPath(siteId), {
@@ -94,7 +89,7 @@ export async function createShareLink(
     credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      name: `${kind} ${dateFormat.format(now)}`,
+      name: `Home link ${dateFormat.format(now)}`,
     }),
   })
   if (!response.ok) throw new Error(`Share link failed: ${response.status}`)

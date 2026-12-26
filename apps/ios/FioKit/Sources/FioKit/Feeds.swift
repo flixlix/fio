@@ -83,16 +83,6 @@ extension SiteIndex {
         feeder(of: sw).map { [$0] + feeders(of: $0) } ?? []
     }
 
-    public func powerPath(of sw: Switch) -> [Switch] {
-        var path: [Switch] = []
-        var next = above(sw)
-        while let at = next, at.id != sw.id, !path.contains(where: { $0.id == at.id }) {
-            path.append(at)
-            next = above(at)
-        }
-        return path
-    }
-
     public func mapsThings(_ sw: Switch) -> Bool {
         !sw.things.isEmpty || (sw.type == .breaker && switches(fedBy: sw).isEmpty)
     }
@@ -111,13 +101,5 @@ extension SiteIndex {
         guard let panel = panel(of: target) else { return "" }
         if self.panel(of: sw)?.id == panel.id { return Position.nextTo(target, from: sw, in: panel) }
         return "\(panel.name), \(Position.words(target, in: panel))"
-    }
-
-    private func above(_ sw: Switch) -> Switch? {
-        if let feeder = feeder(of: sw) { return feeder }
-        guard let main = panel(of: sw)?.switches.first(where: { $0.type == .main }), main.id != sw.id,
-            !feeders(of: main).contains(where: { $0.id == sw.id })
-        else { return nil }
-        return main
     }
 }

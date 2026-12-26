@@ -60,8 +60,7 @@ function WidthInput({
   return (
     <Field data-invalid={refused}>
       <FieldLabel htmlFor={id}>
-        Width of row {measured.row}
-        {named && ` in ${panel.name}`}
+        How wide is row {measured.row} in {named ? panel.name : "your panel"}?
       </FieldLabel>
       <InputGroup className="h-10 max-w-32 sm:h-9">
         <InputGroupInput
@@ -92,7 +91,7 @@ function WidthInput({
       ) : (
         <FieldDescription id={`${id}-help`}>
           Measure from the left edge of {measured.first.code} to the right edge
-          of {measured.last.code}, so the labels match your switches exactly.
+          of {measured.last.code}, so the labels line up.
         </FieldDescription>
       )}
     </Field>
