@@ -61,6 +61,7 @@ targets:
     entitlements:
       path: Generated/Fio.entitlements
       properties:
+        com.apple.developer.applesignin: [Default]
         com.apple.developer.associated-domains:
           - applinks:app.fio.how
           - applinks:fio.how

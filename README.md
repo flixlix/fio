@@ -30,8 +30,9 @@ pnpm dev
 | `BETTER_AUTH_SECRET` | Secret | Signs sessions; at least 32 characters (`openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | Secret | Public base URL, for example `http://localhost:3000` |
 | `AUTH_EMAIL_PASSWORD` | Secret | `true` turns on email and password sign-up (for local testing) |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Secrets | Turn on Google sign-in when both are set |
-| `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_ID` | Secrets | Turn on Sign in with Apple when the ID and secret are set |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Secrets | Turn on Google sign-in when both are set; the ID is the web client ID, then a comma and the iOS client ID for the iPhone app |
+| `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_ID` | Secrets | Sign in with Apple: the Services ID, the contents of the `.p8` key, and `app.fio.Fio` for the iPhone app |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID` | `bindings.text("…")` in `cloudflare.config.ts` | Not secret, and not added yet: Sign in with Apple stays off without them. fio signs its own client secret with the key, so nothing expires |
 
 | `RESEND_API_KEY`, `EMAIL_FROM` | Secrets | Send queued email through Resend; without a key, queued email is dropped (use `AUTH_EMAIL_PASSWORD=true` locally) |
 | `ANTHROPIC_API_KEY` | Secret | Read panel photos with Claude; off when unset. Set a monthly spending limit in the Claude Console |
@@ -69,7 +70,9 @@ Production runs at https://fio.how: the domain is registered at Vercel, its DNS 
 `packages/auth` configures Better Auth (ADR 0005) on the same database. The Worker serves it under `/api/auth/*`.
 
 - Always on: magic link (the email goes to `EMAIL_QUEUE`) and passkeys.
-- Configurable: Google and Apple turn on when their client ID and secret are set; email and password turns on with `AUTH_EMAIL_PASSWORD=true`.
+- Configurable: Google and Apple turn on when their settings are filled in; email and password turns on with `AUTH_EMAIL_PASSWORD=true`. `/api/sign-in-methods` tells the web and iPhone apps which buttons to show.
+- Redirect addresses: `https://app.fio.how/api/auth/callback/google` and `https://app.fio.how/api/auth/callback/apple`. The iPhone app sends the provider's ID token to `/api/auth/sign-in/social` instead.
+- Google or Apple with the email of an existing account opens that account, but only when that email was confirmed before (a sign-in link or code does that). A password account that never confirmed its email is refused, so nobody can prepare an account for someone else's address.
 - The web app uses the session cookie. Native apps send `Authorization: Bearer <token>`, where the token comes from the `set-auth-token` response header on sign-in (bearer plugin).
 
 ## API

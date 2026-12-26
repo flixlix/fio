@@ -47,7 +47,7 @@ const rules: readonly Rule[] = [
   { pattern: /^apps\/web\/src\/lib\/labels\.ts$/u, flows: ["labels"] },
   {
     pattern:
-      /^apps\/web\/src\/(?:routes\/sign-in|components\/(?:sign-in-form|account-bar)|lib\/(?:use-sign-in|auth-client))/u,
+      /^apps\/web\/src\/(?:routes\/sign-in|components\/(?:sign-in-form|social-buttons|account-bar)|lib\/(?:use-sign-in|sign-in-methods|auth-client))/u,
     flows: ["home", "sign-in", "synced"],
   },
   {

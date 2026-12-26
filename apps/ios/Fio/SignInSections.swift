@@ -50,6 +50,8 @@ struct SignInSections: View {
             email = account.session?.email ?? email
             focused = true
         }
+        SocialSignInSection()
+            .task { await account.loadMethods() }
         if account.isSignedIn {
             Section { SignOutButton() }
         }

@@ -23,6 +23,9 @@ actor FakeServer: HTTPTransport {
     var revokedLinks: Set<String> = []
     var reading: (status: Int, body: String) = (200, "{}")
     var photosSent: [[String]] = []
+    var googleForm = ""
+    var social: [String: Any] = [:]
+    var refusesLink = false
 
     init(_ sites: [Site] = []) {
         self.sites = Dictionary(sites.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
@@ -34,6 +37,12 @@ actor FakeServer: HTTPTransport {
 
     func setReading(_ status: Int, _ body: String) { reading = (status, body) }
 
+    func refuseLink() { refusesLink = true }
+
+    func socialToken() -> [String: String] {
+        (social["idToken"] as? [String: Any] ?? [:]).compactMapValues { $0 as? String }
+    }
+
     func setBusy(_ value: Bool) { busy = value }
 
     func setOnline(_ value: Bool) { online = value }
@@ -43,6 +52,14 @@ actor FakeServer: HTTPTransport {
         let url = request.url!
         let parts = url.path.split(separator: "/").map(String.init)
         let method = request.httpMethod ?? "GET"
+        if url.host == "oauth2.googleapis.com" {
+            googleForm = String(data: request.httpBody ?? Data(), encoding: .utf8) ?? ""
+            return reply(url, 200, ["id_token": "google-token"])
+        }
+        if url.path == "/api/sign-in-methods" {
+            return reply(url, 200, ["google": true, "googleIosClientId": NSNull(), "apple": true, "appleOnIos": true])
+        }
+        if url.path == "/api/auth/sign-in/social" { return try socialSignIn(request, url) }
         if parts.starts(with: ["api", "auth"]) { return try auth(Array(parts.dropFirst(2)), request, url) }
         if busy { return reply(url, 429, ["error": "Too many requests"]) }
         guard accepts, request.value(forHTTPHeaderField: "authorization") == "Bearer \(Self.token)" else {
@@ -54,6 +71,15 @@ actor FakeServer: HTTPTransport {
             return (Data(reading.body.utf8), response(url, reading.status))
         }
         return try sitesRoute(method, Array(parts.dropFirst(3)), request, url)
+    }
+
+    private func socialSignIn(_ request: URLRequest, _ url: URL) throws -> (Data, HTTPURLResponse) {
+        social = try JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Any] ?? [:]
+        if refusesLink {
+            return reply(url, 401, ["code": "OAUTH_LINK_ERROR", "message": "account not linked"])
+        }
+        let user = ["email": "luca@fio.test", "name": "Luca"]
+        return reply(url, 200, ["token": "raw", "user": user], headers: ["set-auth-token": Self.token])
     }
 
     private func auth(_ path: [String], _ request: URLRequest, _ url: URL) throws -> (Data, HTTPURLResponse) {

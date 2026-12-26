@@ -1,3 +1,4 @@
+import { signInMethods } from "@workspace/auth"
 import { apiResponse } from "./api"
 import { authFor } from "./auth"
 import { withDatabase } from "./database"
@@ -47,6 +48,9 @@ export async function routeRequest(
   if (pathname === "/api/health") {
     const health = await healthResponse(context.env)
     return health
+  }
+  if (pathname === "/api/sign-in-methods") {
+    return Response.json(signInMethods(context.env))
   }
   const backend =
     pathname.startsWith(authPrefix) || pathname.startsWith(apiPrefix)
