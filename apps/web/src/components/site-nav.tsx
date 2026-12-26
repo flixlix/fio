@@ -58,7 +58,7 @@ export function MobileHeader() {
 export function DesktopHeader() {
   const { index, openPalette } = useSite()
   return (
-    <header className="sticky top-0 z-20 hidden h-16 items-center gap-3 border-b bg-background/90 px-6 backdrop-blur-lg lg:flex">
+    <header className="sticky top-0 z-20 hidden h-16 items-center gap-3 bg-background/90 px-6 backdrop-blur-lg lg:flex">
       <SidebarTrigger className="-ml-2" />
       <span className="min-w-0 truncate text-sm text-muted-foreground">
         {index.name}
