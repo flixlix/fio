@@ -9,11 +9,9 @@ const pdfMagic = "%PDF-"
 
 async function showSections(page: Page) {
   const sections = page.getByRole("navigation", { name: "Home sections" })
-  if (!(await sections.isVisible())) {
-    await page
-      .getByRole("button", { name: /^(?:Toggle sidebar|Menu)$/u })
-      .click()
-  }
+  const menu = page.getByRole("button", { name: "Menu", exact: true })
+  await sections.or(menu).first().waitFor()
+  if (!(await sections.isVisible())) await menu.click()
   return sections
 }
 
