@@ -1,22 +1,9 @@
 import { readFileSync } from "node:fs"
 
-import type { Page } from "playwright-core"
-
 import type { Flow } from "./types"
 import { site } from "./flow-paths"
 
 const pdfMagic = "%PDF-"
-
-async function openSection(page: Page, name: string) {
-  const sections = page.getByRole("navigation", { name: "Home sections" })
-  if (!(await sections.isVisible())) {
-    await page
-      .getByRole("button", { name: /^(?:Toggle sidebar|Menu)$/u })
-      .click()
-  }
-  await sections.getByRole("link", { name }).click()
-  await page.getByRole("heading", { level: 1, name }).waitFor()
-}
 
 export const editorFlows: readonly Flow[] = [
   {
@@ -33,7 +20,7 @@ export const editorFlows: readonly Flow[] = [
       await page.getByRole("button", { name: "Looks about right" }).click()
       await page.getByRole("switch", { name: "Main switch top left" }).click()
       await page.locator("#preset-rcd").click()
-      await page.getByRole("button", { name: /^A6,/u }).click()
+      await page.getByRole("button", { name: /^A6\b/u }).click()
       await capture("setup-fix")
       await page.getByRole("button", { name: "That's my panel" }).click()
       await page.waitForURL(/\/setup\/site_/u)
@@ -83,11 +70,10 @@ export const editorFlows: readonly Flow[] = [
   {
     name: "panel-list",
     summary: "Read the panel as a list of what goes off with what",
-    variants: "desktop",
+    variants: "all",
     run: async ({ page, visit, capture }) => {
-      await visit(`/s/${site}/panel`)
-      await page.getByRole("button", { name: "List", exact: true }).click()
-      await page.getByText("Goes off with FI1").waitFor()
+      await visit(`/s/${site}/panel?view=list`)
+      await page.getByText("Cooktop").first().waitFor()
       await capture("panel-list")
     },
   },

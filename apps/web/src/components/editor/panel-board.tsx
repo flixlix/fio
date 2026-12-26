@@ -105,7 +105,8 @@ export function PanelBoard(props: PanelBoardProps) {
         aria-label={ariaLabel ?? panel.name}
         className={cn(
           "flex min-w-[calc(var(--cols)*4.25rem)] flex-col gap-3 rounded-2xl border bg-muted/40 p-3",
-          props.dense === true && "lg:min-w-[calc(var(--cols)*3.25rem)]"
+          props.dense === true &&
+            "lg:min-w-[calc(var(--cols)*3.75rem)] xl:min-w-[calc(var(--cols)*3.25rem)]"
         )}
         style={cssVars({ "--cols": panel.slotsPerRow })}
       >
@@ -182,7 +183,7 @@ function SwitchTile({
       >
         {sw.code}
       </span>
-      <span className="line-clamp-3 hidden max-w-full text-[11px] leading-snug break-words hyphens-auto text-muted-foreground sm:block">
+      <span className="line-clamp-3 hidden max-w-full text-[11px] leading-snug break-words hyphens-auto text-muted-foreground group-data-drop:text-foreground/80 group-data-related:text-foreground/80 sm:block">
         {sw.label}
       </span>
       {hasContent(badge) && <span className="mt-auto flex">{badge}</span>}

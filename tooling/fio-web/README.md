@@ -80,7 +80,7 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | setup        | name, size, presets, pick a switch → ready page             |
 | sign-in      | `/sign-in` → email + password → "Synced as" (`--db`)        |
 | synced       | signed in: viewer and editor from `/api/v1` (`--db`)        |
-| panel-list   | panel → List (desktop)                                      |
+| panel-list   | `/panel?view=list`                                          |
 | edit-panel   | panel → Edit panel → rename F11 → pick what FI1 feeds       |
 | labels       | editor → Data → Download labels (checks the PDF)            |
 | crawl        | every same-origin link from `/` (phone, light)              |

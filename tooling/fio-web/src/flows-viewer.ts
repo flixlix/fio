@@ -112,7 +112,7 @@ export const viewerFlows: readonly Flow[] = [
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit(`${viewer}/panel?item=F7`)
-      await page.getByRole("button", { name: "Edit" }).click()
+      await page.getByRole("button", { name: "Edit", exact: true }).click()
       await capture("switch-edit")
       await page.getByRole("textbox", { name: "What goes dark" }).fill("Lamp")
       await page.getByRole("button", { name: "Light", exact: true }).click()

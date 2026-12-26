@@ -21,7 +21,7 @@ import { switchUnder } from "./use-press"
 
 function KeyboardHints() {
   return (
-    <p className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground md:flex">
+    <p className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground md:flex [&_kbd]:text-foreground/80">
       <span>
         <Kbd>←</Kbd> <Kbd>→</Kbd> move focus
       </span>
