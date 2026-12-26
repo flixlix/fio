@@ -49,7 +49,10 @@ public enum Lookup {
     }
 
     public static func feeds(_ sw: Switch, limit: Int = 3) -> String {
-        if !sw.label.isEmpty { return sw.label }
+        sw.label.isEmpty ? things(sw, limit: limit) : sw.label
+    }
+
+    public static func things(_ sw: Switch, limit: Int = 3) -> String {
         let names = sw.things.map(\.name)
         guard names.count > limit else { return join(names) }
         return join(Array(names.prefix(limit - 1)) + ["\(names.count - limit + 1) more"])

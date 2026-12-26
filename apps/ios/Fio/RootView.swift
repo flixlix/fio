@@ -10,7 +10,7 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            Tab("Find", systemImage: "magnifyingglass", value: AppTab.find) {
+            Tab("Rooms", systemImage: "house", value: AppTab.find) {
                 NavigationStack(path: $model.findPath) {
                     FindView().browseChrome { SiteMenu(isScanning: $isScanning) }
                         .background(LeadingTabBar())
@@ -128,6 +128,9 @@ private struct SiteMenu: View {
                     Text(site.name).tag(Optional(site.id))
                 }
             }
+        }
+        if model.index?.site.panels.isEmpty == false {
+            Button("The power is out", systemImage: "bolt.slash") { model.push(.powerOut) }
         }
         Button("Scan a code", systemImage: "qrcode.viewfinder") { isScanning = true }
         if let link = model.link() {

@@ -43,7 +43,7 @@ struct WrongSwitchSheet: View {
                         choice(isOn: target?.switchId == other.id) {
                             target = SwitchRef(panelId: panel.id, switchId: other.id)
                         } label: {
-                            SwitchRow(sw: other, title: index.summary(of: other), detail: index.location(of: other))
+                            SwitchRow(sw: other, title: index.name(of: other), detail: index.location(of: other))
                         }
                     }
                 }

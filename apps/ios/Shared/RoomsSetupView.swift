@@ -101,7 +101,7 @@ struct ChooseWayView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if mapped > 0 {
                     ProgressHeader(
-                        title: "\(mapped) of \(total) switches mapped",
+                        title: switchesUnknown(total - mapped),
                         value: Double(mapped) / Double(max(1, total)))
                 } else if let panel = editor.site.panels.last {
                     ReadyNote(text: "\(panel.name) is ready", celebrates: celebratesSetup)

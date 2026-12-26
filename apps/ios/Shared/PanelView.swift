@@ -3,29 +3,66 @@ import SwiftUI
 
 struct PanelView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var panelID = ""
+    @State private var selectedID: String?
 
     var body: some View {
         SiteContent { index in
             let site = index.site
-            List {
-                if site.panels.count > 1 {
-                    PanelPicker(site: site, selection: $panelID)
+            if let panel = site.panel(id: panelID) ?? site.panels.first {
+                let selected = panel.switches.first { $0.id == selectedID }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 18) {
+                            if site.panels.count > 1 { PanelPicker(site: site, selection: $panelID) }
+                            PanelDrawing(panel: panel, index: index, selected: selected) { sw in
+                                selectedID = sw.id == selectedID ? nil : sw.id
+                            }
+                            if selected == nil {
+                                Text(
+                                    panel.switches.isEmpty
+                                        ? "No switches yet." : "Tap a switch to see what it turns off."
+                                )
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 16)
+                            } else if typeSize.isAccessibilitySize {
+                                card(selected, index)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                    }
+                    .safeAreaInset(edge: .bottom) {
+                        if !typeSize.isAccessibilitySize {
+                            card(selected, index)
+                                .shadow(color: .black.opacity(0.12), radius: 12, y: 2)
+                                .padding(.horizontal, 16)
+                                .padding(.bottom, 12)
+                        }
+                    }
+                    .onChange(of: selectedID) {
+                        guard let selectedID else { return }
+                        withAnimation(.snappy) { proxy.scrollTo(selectedID) }
+                    }
                 }
-                if let panel = site.panel(id: panelID) ?? site.panels.first {
-                    if !model.usesSingleStack { MapSection(site: site) }
-                    RowSections(panel: panel, index: index)
-                        .id(panel.id)
-                } else {
-                    NoPanel(siteID: site.id)
-                }
-            }
-            .listStyle(.insetGrouped)
-            .onChange(of: site.id, initial: true) {
-                if site.panel(id: panelID) == nil { panelID = site.panels.first?.id ?? "" }
+                .animation(.fioSettle, value: selectedID)
+            } else {
+                NoPanel(siteID: site.id)
             }
         }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle("Panel")
+        .onChange(of: model.siteID) { selectedID = nil }
+        .onChange(of: panelID) { selectedID = nil }
+    }
+
+    @ViewBuilder
+    private func card(_ sw: Switch?, _ index: SiteIndex) -> some View {
+        if let sw {
+            SwitchCard(sw: sw, index: index) { model.push(.sw(sw.id)) }
+                .transition(.opacity)
+        }
     }
 }
 
@@ -36,70 +73,14 @@ private struct PanelPicker: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let picker = Picker("Panel", selection: $selection) {
+        let shown = site.panel(id: selection) ?? site.panels.first
+        let picker = Picker("Panel", selection: Binding(get: { shown?.id ?? "" }, set: { selection = $0 })) {
             ForEach(site.panels) { Text($0.name).tag($0.id) }
         }
-        Section {
-            if site.panels.count > 3 || typeSize.isAccessibilitySize {
-                picker
-            } else {
-                picker
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-            }
-        }
-    }
-}
-
-private struct RowSections: View {
-    @Environment(AppModel.self) private var model
-    let panel: Panel
-    let index: SiteIndex
-    @State private var row = 1
-
-    var body: some View {
-        let switches = panel.switches.filter { $0.row == row }
-        Section {
-            VStack(spacing: 12) {
-                if panel.rowCount > 1 { RowStepper(row: $row, count: panel.rowCount) }
-                RowStrip(panel: panel, row: row, onTap: { model.push(.sw($0.id)) })
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-        }
-        Section {
-            if switches.isEmpty {
-                Text("Nothing in this row yet.").foregroundStyle(.secondary)
-            }
-            ForEach(switches) { sw in
-                NavigationLink(value: Route.sw(sw.id)) {
-                    SwitchRow(sw: sw, title: index.summary(of: sw))
-                }
-            }
-        }
-    }
-}
-
-private struct MapSection: View {
-    @Environment(AppModel.self) private var model
-    let site: Site
-
-    var body: some View {
-        let progress = Mapping(site: site, state: model.mappingState(for: site.id))
-        if let next = progress.nextSwitch(after: progress.state.last), let code = site.sw(next)?.code {
-            Section {
-                Button {
-                    model.flow = .mapNext(site.id)
-                } label: {
-                    HStack {
-                        Text("Map \(code) next")
-                        Spacer()
-                        Text("\(progress.mappedCount()) of \(progress.totalCount()) done")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
+        if site.panels.count > 3 || typeSize.isAccessibilitySize {
+            picker.pickerStyle(.menu)
+        } else {
+            picker.pickerStyle(.segmented)
         }
     }
 }
@@ -119,6 +100,5 @@ private struct NoPanel: View {
                     .buttonStyle(.borderedProminent)
             }
         }
-        .listRowBackground(Color.clear)
     }
 }

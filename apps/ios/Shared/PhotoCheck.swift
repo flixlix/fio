@@ -54,6 +54,12 @@ extension SiteEditor {
         check?.switches[sw.id]?.doubts.subtract(doubts)
     }
 
+    func addRead(nextTo sw: Switch?, before: Bool, row: Int, inPanel panelID: String) -> String? {
+        guard let panel = site.panel(id: panelID) else { return nil }
+        let new = RowFill(panel: panel, letter: letter(ofPanel: panelID)).make(row: row)
+        return correct(panel.opsToAdd(new, nextTo: sw, before: before), inPanel: panelID) ? new.id : nil
+    }
+
     @discardableResult
     func correct(_ ops: [SiteOp], inPanel panelID: String) -> Bool {
         let letter = letter(ofPanel: panelID)

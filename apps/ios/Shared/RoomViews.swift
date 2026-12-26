@@ -29,11 +29,7 @@ struct RoomView: View {
                                         shortName: names.first { $0.id == thing.id }?.name ?? thing.name)
                                 }
                             } header: {
-                                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                    CodeBadge(code: breaker.sw.code)
-                                    Text(index.location(of: breaker.sw))
-                                }
-                                .textCase(nil)
+                                Text("\(breaker.sw.code) · \(index.location(of: breaker.sw))").textCase(nil)
                             }
                         }
                         Section { SafetyNote().listRowBackground(Color.clear) }
@@ -52,18 +48,33 @@ struct RoomView: View {
 struct SwitchRow: View {
     let sw: Switch
     let title: String
-    var detail: String?
+    var detail = ""
+
+    var body: some View {
+        CodeRow(title: title, detail: detail, code: sw.code)
+    }
+}
+
+struct CodeRow: View {
+    let title: String
+    var detail = ""
+    let code: String
+
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 12) {
-            CodeBadge(code: sw.code)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-                if let detail {
+                if !detail.isEmpty {
                     Text(detail).font(.fio(.footnote)).foregroundStyle(.secondary)
                 }
             }
+            Spacer(minLength: 8)
+            Text(code)
+                .font(.fio(.subheadline, .medium, mono: true))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
         }
     }
 }

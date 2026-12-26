@@ -11,29 +11,27 @@ struct TypeSection: View {
     private var isSet: Bool { sw.type != .breaker }
 
     var body: some View {
-        if !model.usesSingleStack {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text("Type").font(.fio(.headline, .semibold))
-                    Spacer()
-                    Menu(isSet ? "Change" : "Choose") {
-                        option(.main, hint: "Turns everything on this panel off")
-                        option(.rcd, hint: "The one with the test button")
-                        option(.other)
-                        if isSet {
-                            Divider()
-                            Button("No type") { set(.breaker) }
-                        }
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Type").font(.fio(.headline, .semibold))
+                Spacer()
+                Menu(isSet ? "Change" : "Choose") {
+                    option(.main, hint: "Turns everything on this panel off")
+                    option(.rcd, hint: "The one with the test button")
+                    option(.other)
+                    if isSet {
+                        Divider()
+                        Button("No type") { set(.breaker) }
                     }
-                    .font(.fio(.body, .medium))
-                    .accessibilityLabel("\(isSet ? "Change" : "Choose") the type of \(sw.code)")
                 }
-                Text(isSet ? sw.type.title : "Nothing set")
-                    .foregroundStyle(isSet ? .primary : .secondary)
+                .font(.fio(.body, .medium))
+                .accessibilityLabel("\(isSet ? "Change" : "Choose") the type of \(sw.code)")
             }
-            .alert("That didn’t save. Try again.", isPresented: $failed) {
-                Button("OK", role: .cancel) {}
-            }
+            Text(isSet ? sw.type.title : "Nothing set")
+                .foregroundStyle(isSet ? .primary : .secondary)
+        }
+        .alert("That didn’t save. Try again.", isPresented: $failed) {
+            Button("OK", role: .cancel) {}
         }
     }
 

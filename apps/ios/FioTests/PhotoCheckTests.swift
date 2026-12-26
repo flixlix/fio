@@ -49,10 +49,15 @@ import UIKit
         #expect(editor.check == nil)
     }
 
-    @Test func keepingLeavesThePhotoStepsBehind() {
-        let navigator = FlowNavigator()
-        navigator.path = [.size(panelID: "p"), .photo(panelID: "p"), .checkRow(panelID: "p", row: 1)]
-        navigator.leavePhoto(to: .rooms)
-        #expect(navigator.path == [.size(panelID: "p"), .rooms])
+    @Test func addsASwitchThePhotoMissed() async throws {
+        let (editor, _, before) = try await setUp()
+        let panelID = before.panels[0].id
+        #expect(try editor.fill(panelID: panelID, from: reading(), photo: UIImage()))
+        let oven = try #require(editor.site.panels[0].switches.first)
+        let added = try #require(editor.addRead(nextTo: oven, before: true, row: 1, inPanel: panelID))
+        let switches = editor.site.panels[0].switches
+        #expect(switches.map(\.id) == [added, oven.id])
+        #expect(switches.map(\.code) == [oven.code, switches[1].code])
+        #expect(Set(switches.map(\.code)).count == 2)
     }
 }

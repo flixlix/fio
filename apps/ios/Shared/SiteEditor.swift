@@ -144,7 +144,7 @@ enum FlowStep: Hashable {
     case size(panelID: String)
     case fill(panelID: String, row: Int)
     case photo(panelID: String)
-    case checkRow(panelID: String, row: Int)
+    case checkPanel(panelID: String)
     case rooms
     case choose
     case nextSwitch(SwitchRef?)
@@ -167,16 +167,6 @@ final class FlowNavigator {
 
     func pop() {
         if !path.isEmpty { path.removeLast() }
-    }
-
-    func leavePhoto(to step: FlowStep) {
-        path.removeAll {
-            switch $0 {
-            case .photo, .checkRow: true
-            default: false
-            }
-        }
-        path.append(step)
     }
 
     func replaceTop(with step: FlowStep) {

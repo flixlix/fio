@@ -62,7 +62,7 @@ struct FlowView: View {
         case .oneThing: OneThingView()
         case .size(let panelID): PanelSizeView(panelID: panelID)
         case .fill(let panelID, let row): FillRowView(panelID: panelID, row: row)
-        case .photo, .checkRow: photoSteps?.view(step)
+        case .photo, .checkPanel: photoSteps?.view(step)
         case .rooms: RoomsSetupView()
         case .choose: ChooseWayView(celebratesSetup: true)
         case .nextSwitch(let ref): NextSwitchView(requested: ref)
