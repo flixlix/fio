@@ -26,7 +26,7 @@ function useCloseOnPhone() {
   }, [setOpenMobile])
 }
 
-export function NavItem({
+function NavItem({
   label,
   icon: Icon,
   render,
