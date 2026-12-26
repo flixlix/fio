@@ -43,6 +43,16 @@ private struct LabelsContent: View {
     private var panel: Panel? { site.panels.first { $0.id == panelID } ?? site.panels.first }
 
     var body: some View {
+        ScrollViewReader { list in
+            sections
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                    guard isMeasuring else { return }
+                    withAnimation { list.scrollTo(RowWidthField.rowID, anchor: .center) }
+                }
+        }
+    }
+
+    @ViewBuilder private var sections: some View {
         let sheet = sheet
         List {
             Section {
@@ -112,6 +122,13 @@ private struct LabelsContent: View {
             }
         }
         .listStyle(.insetGrouped)
+        .toolbar {
+            if isMeasuring {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { isMeasuring = false }
+                }
+            }
+        }
         .flowBottomBar(hidden: isMeasuring) {
             PrimaryButton("Print") { startPrint() }
                 .disabled(!isReady)

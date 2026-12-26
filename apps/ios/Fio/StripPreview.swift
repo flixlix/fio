@@ -61,7 +61,8 @@ private struct CellPreview: View {
         .background(Color.white)
         .overlay { Rectangle().strokeBorder(Color.gray, lineWidth: 0.5) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(cell.code), \(cell.text)")
+        .accessibilityLabel([cell.code, cell.text].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityHidden(cell.code.isEmpty && cell.text.isEmpty)
     }
 
     private func lines(_ fitted: FittedText, _ weight: FioWeight) -> some View {
