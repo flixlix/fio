@@ -1,4 +1,4 @@
-import { nextUnmapped, saysEmpty } from "@workspace/core"
+import { nextUnmapped, saysEmpty, shortThingName } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useState } from "react"
 
@@ -25,13 +25,15 @@ function EditableThing({
       <button
         type="button"
         aria-expanded={open}
-        className="group flex min-h-11 w-full items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="group flex min-h-11 w-full items-center gap-3 rounded-lg py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         onClick={() => {
           setOpen(!open)
         }}
       >
-        <span className="min-w-0 flex-1">{thing.name}</span>
-        <span className="shrink-0 text-muted-foreground">{thing.room}</span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          {shortThingName(thing.name, thing.room)}
+          <span className="text-sm text-muted-foreground">{thing.room}</span>
+        </span>
         <span className="shrink-0 text-sm font-medium text-primary">
           {open ? "Close" : "Change"}
         </span>

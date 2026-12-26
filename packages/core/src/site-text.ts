@@ -1,10 +1,13 @@
 import { mapsThings } from "./feeds"
 import { feedsInWords } from "./position"
+import { shortThingName } from "./short-name"
 import type { PanelIndex, PanelSwitch, SiteIndex } from "./site-types"
 
 function line(sw: PanelSwitch) {
   const things = sw.things.map((thing) =>
-    thing.roomId === null ? thing.name : `${thing.name} (${thing.room})`
+    thing.roomId === null
+      ? thing.name
+      : `${shortThingName(thing.name, thing.room)} (${thing.room})`
   )
   const words = things.length > 0 ? things.join(", ") : feedsInWords(sw)
   return `${sw.code}: ${words === "" ? "not written down yet" : words}`

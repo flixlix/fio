@@ -1,5 +1,15 @@
-import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
-import { SPARE_LABEL, TRIED_LABEL } from "@workspace/core"
+import type {
+  PanelIndex,
+  PanelSwitch,
+  RoomThings,
+  ThingView,
+} from "@workspace/core"
+import {
+  NO_ROOM,
+  SPARE_LABEL,
+  TRIED_LABEL,
+  thingsByRoom,
+} from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { useState } from "react"
 import type { ReactNode } from "react"
@@ -48,21 +58,35 @@ function emptyText(sw: PanelSwitch) {
   return sw.label === SPARE_LABEL ? "Nothing." : "Nothing recorded yet."
 }
 
+function RoomGroup({ group, titled }: { group: RoomThings; titled: boolean }) {
+  const room = group.room === "" ? NO_ROOM.name : group.room
+  return (
+    <li className="flex flex-col gap-1">
+      {titled && <h4 className="text-sm text-muted-foreground">{room}</h4>}
+      <ul aria-label={room} className="flex flex-col gap-1">
+        {group.things.map(({ thing, name }) => (
+          <li key={thing.id}>{name}</li>
+        ))}
+      </ul>
+    </li>
+  )
+}
+
 function FeedsList({ sw, picked }: { sw: PanelSwitch; picked: ThingView[] }) {
   const room = sharedRoom(picked)
   const others = sw.things.filter((thing) => !picked.includes(thing))
   if (others.length === 0) {
     return <p className="text-muted-foreground">{emptyText(sw)}</p>
   }
+  const groups = thingsByRoom(others)
   return (
-    <ul className="flex flex-col gap-2">
-      {others.map((thing) => (
-        <li key={thing.id} className="flex justify-between gap-4">
-          <span className="min-w-0">{thing.name}</span>
-          {thing.room !== room && (
-            <span className="shrink-0 text-muted-foreground">{thing.room}</span>
-          )}
-        </li>
+    <ul className="flex flex-col gap-4">
+      {groups.map((group) => (
+        <RoomGroup
+          key={group.roomId ?? ""}
+          group={group}
+          titled={groups.length > 1 || group.room !== room}
+        />
       ))}
     </ul>
   )

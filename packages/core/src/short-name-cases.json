@@ -1,0 +1,107 @@
+[
+  {
+    "name": "Nora Bedroom Ceiling Light",
+    "room": "Nora Bedroom",
+    "short": "Ceiling Light"
+  },
+  {
+    "name": "kitchen sockets",
+    "room": "Kitchen",
+    "short": "Sockets"
+  },
+  {
+    "name": "Kitchen: oven",
+    "room": "Kitchen",
+    "short": "Oven"
+  },
+  {
+    "name": "Kitchen - Oven",
+    "room": "Kitchen",
+    "short": "Oven"
+  },
+  {
+    "name": "Kids room lamp",
+    "room": "Kids' room",
+    "short": "Lamp"
+  },
+  {
+    "name": "Cafe lights",
+    "room": "Café",
+    "short": "Lights"
+  },
+  {
+    "name": "Ceiling light, kitchen",
+    "room": "Kitchen",
+    "short": "Ceiling light"
+  },
+  {
+    "name": "Ceiling light (Kitchen)",
+    "room": "Kitchen",
+    "short": "Ceiling light"
+  },
+  {
+    "name": "TV in the living room",
+    "room": "Living room",
+    "short": "TV"
+  },
+  {
+    "name": "Licht in der Küche",
+    "room": "Küche",
+    "short": "Licht"
+  },
+  {
+    "name": "Kitchen iPhone charger",
+    "room": "Kitchen",
+    "short": "iPhone charger"
+  },
+  {
+    "name": "Kitchen",
+    "room": "Kitchen",
+    "short": "Kitchen"
+  },
+  {
+    "name": "Kitchen 2",
+    "room": "Kitchen",
+    "short": "Kitchen 2"
+  },
+  {
+    "name": "Kitchen and hall lights",
+    "room": "Kitchen",
+    "short": "Kitchen and hall lights"
+  },
+  {
+    "name": "Kitchen & hall lights",
+    "room": "Kitchen",
+    "short": "Kitchen & hall lights"
+  },
+  {
+    "name": "Light above kitchen",
+    "room": "Kitchen",
+    "short": "Light above kitchen"
+  },
+  {
+    "name": "Licht über Küche",
+    "room": "Küche",
+    "short": "Licht über Küche"
+  },
+  {
+    "name": "Light (old kitchen)",
+    "room": "Kitchen",
+    "short": "Light (old kitchen)"
+  },
+  {
+    "name": "Bathroom fan",
+    "room": "Bath",
+    "short": "Bathroom fan"
+  },
+  {
+    "name": "Hall lamp",
+    "room": "Kitchen",
+    "short": "Hall lamp"
+  },
+  {
+    "name": "Hall lamp",
+    "room": "",
+    "short": "Hall lamp"
+  }
+]
