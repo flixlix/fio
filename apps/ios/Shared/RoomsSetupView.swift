@@ -11,9 +11,7 @@ struct RoomsSetupView: View {
 
     var body: some View {
         Form {
-            Section {
-                LeadText("Which rooms do you have? You can add more later.")
-            }
+            LeadSection("Which rooms do you have? You can add more later.")
             ForEach(editor.site.floors) { floor in
                 Section {
                     ForEach(floor.rooms) { room in
@@ -29,10 +27,10 @@ struct RoomsSetupView: View {
                         }
                     }
                 } header: {
-                    HStack {
-                        Text(floor.name)
-                        Spacer()
-                        if editor.site.floors.count > 1 {
+                    if editor.site.floors.count > 1 {
+                        HStack {
+                            Text(floor.name)
+                            Spacer()
                             Button("Rename") {
                                 floorName = floor.name
                                 renamingFloorID = floor.id

@@ -7,6 +7,7 @@ struct StartView: View {
 
     @State private var home = ""
     @State private var panelName = ""
+    @State private var letter = ""
     @State private var roomID: String?
     @State private var panelID: String?
     @State private var choosingRoom = false
@@ -16,10 +17,7 @@ struct StartView: View {
     private var isFirstPanel: Bool { editor.site.panels.allSatisfy { $0.id == panelID } }
     private var chosenPanelName: String {
         let typed = panelName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return typed.isEmpty ? "Panel \(panelLetter)" : typed
-    }
-    private var panelLetter: String {
-        panelID.map(editor.site.letter(ofPanel:)) ?? Codes.panelLetter(at: editor.site.panels.count)
+        return typed.isEmpty ? "Panel \(letter)" : typed
     }
 
     var body: some View {
@@ -31,6 +29,7 @@ struct StartView: View {
             Section("Which panel is it?") {
                 TextField("Top floor, garage… (optional)", text: $panelName)
                     .textInputAutocapitalization(.sentences)
+                LetterPicker(choices: editor.site.letterChoices(forPanel: panelID), letter: $letter)
                 if !isFirstPanel {
                     Button {
                         choosingRoom = true
@@ -67,14 +66,16 @@ struct StartView: View {
         guard !loaded else { return }
         loaded = true
         home = editor.site.name
+        letter = editor.site.letter(ofPanel: nil)
     }
 
     private func next() {
         var ops: [SiteOp] = [.siteRename(name: trimmedHome)]
         let id: String
-        if let panelID, editor.site.panel(id: panelID) != nil {
+        if let panelID, let panel = editor.site.panel(id: panelID) {
             id = panelID
             ops.append(.panelUpdate(panelId: id, patch: PanelPatch(name: chosenPanelName, roomId: .some(roomID))))
+            ops += panel.opsToUse(letter: letter)
         } else {
             let panel = Panel(
                 id: FioID.make("panel"), name: chosenPanelName, roomId: roomID, rowCount: 3, slotsPerRow: 12,
@@ -84,6 +85,7 @@ struct StartView: View {
         }
         guard editor.perform(ops) else { return }
         panelID = id
+        editor.letters[id] = letter
         if editor.isDraft { editor.commit() }
         navigator.push(.size(panelID: id))
     }
@@ -99,26 +101,30 @@ struct PanelSizeView: View {
     @State private var loaded = false
 
     var body: some View {
-        Form {
-            Section {
-                LeadText(
-                    "Count the rows, then the slots in one row. A normal breaker takes one slot."
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text("Count the rows, then the slots in one row. A normal breaker takes one slot.")
+                    .font(.fio(.callout))
+                    .foregroundStyle(.secondary)
+                VStack(spacing: 12) {
+                    Stepper(value: $rows, in: 1...12) {
+                        LabeledContent("Rows", value: "\(rows)")
+                    }
+                    Divider()
+                    Stepper(value: $slots, in: 4...24) {
+                        LabeledContent("Slots per row", value: "\(slots)")
+                    }
+                }
+                .padding(16)
+                .background(
+                    Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 26, style: .continuous)
                 )
-            }
-            Section {
-                Stepper(value: $rows, in: 1...12) {
-                    LabeledContent("Rows", value: "\(rows)")
-                }
-                Stepper(value: $slots, in: 4...24) {
-                    LabeledContent("Slots per row", value: "\(slots)")
-                }
-            }
-            Section {
                 SizePreview(rows: rows, slots: slots)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 20)
         }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle("Panel size")
         .flowChrome()
         .flowBottomBar {

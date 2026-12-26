@@ -32,6 +32,13 @@ struct RootView: View {
                 .environment(account)
                 .font(.fio(.body))
         }
+        .sheet(item: $model.editedPanel) { panel in
+            if let site = model.index?.site {
+                PanelDetailsView(site: site, panel: panel)
+                    .environment(model)
+                    .font(.fio(.body))
+            }
+        }
         .sheet(isPresented: $model.showsSites, onDismiss: startOver) {
             SitesView()
                 .environment(model)
@@ -135,6 +142,15 @@ private struct PanelMenu: View {
             if !site.panels.isEmpty {
                 Button("Print labels", systemImage: "printer") { model.showsLabels = true }
                 Button("Map the switches", systemImage: "checklist") { model.flow = .mapping(site.id) }
+                if site.panels.count == 1 {
+                    Button("Name and codes", systemImage: "pencil") { model.editedPanel = site.panels[0] }
+                } else {
+                    Menu("Name and codes", systemImage: "pencil") {
+                        ForEach(site.panels) { panel in
+                            Button(panel.name) { model.editedPanel = panel }
+                        }
+                    }
+                }
             }
             Button("Add a panel", systemImage: "plus") { model.flow = .setup(site.id) }
         }

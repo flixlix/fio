@@ -60,10 +60,6 @@ extension Site {
         )
     }
 
-    public func letter(ofPanel id: String) -> String {
-        Codes.panelLetter(at: panels.firstIndex { $0.id == id } ?? panels.count)
-    }
-
     public var roomNames: [String] {
         var seen = Set<String>()
         return floors.flatMap(\.rooms).map(\.name).filter { seen.insert(FioText.normalize($0)).inserted }

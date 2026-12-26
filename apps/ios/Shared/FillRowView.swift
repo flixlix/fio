@@ -16,7 +16,7 @@ struct FillRowView: View {
     var body: some View {
         Group {
             if let panel {
-                content(panel, RowFill(panel: panel, letter: editor.site.letter(ofPanel: panelID)))
+                content(panel, RowFill(panel: panel, letter: editor.letter(ofPanel: panelID)))
             } else {
                 ContentUnavailableView("Panel not found", systemImage: "square.grid.3x2")
             }
@@ -62,6 +62,7 @@ struct FillRowView: View {
                             .disabled(slots > free)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
 
                 if free > 0 {
                     SecondaryButton("Fill the rest with 1-slot breakers") {
@@ -90,7 +91,8 @@ struct FillRowView: View {
                     )
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 20)
         }
         .background(Color(.systemGroupedBackground))
         .onChange(of: free == 0) { _, full in justFilled = full }
@@ -130,7 +132,7 @@ private struct WidthTile: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 12)
             .padding(.horizontal, 4)
             .background(

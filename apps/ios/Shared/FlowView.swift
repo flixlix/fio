@@ -113,7 +113,7 @@ extension View {
     }
 }
 
-struct LeadText: View {
+struct LeadSection: View {
     let text: String
 
     init(_ text: String) {
@@ -121,10 +121,13 @@ struct LeadText: View {
     }
 
     var body: some View {
-        Text(text)
-            .font(.fio(.callout))
-            .foregroundStyle(.secondary)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
+        Section {
+        } header: {
+            Text(text)
+                .font(.fio(.callout))
+                .foregroundStyle(.secondary)
+                .textCase(nil)
+                .listRowInsets(EdgeInsets())
+        }
     }
 }

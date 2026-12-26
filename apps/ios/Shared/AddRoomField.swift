@@ -15,15 +15,16 @@ struct AddRoomField: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button("Add a room", systemImage: "plus") { focused = true }
-                .labelStyle(.iconOnly)
-                .accessibilityHidden(true)
-            TextField("Add a room", text: $text)
-                .textInputAutocapitalization(.sentences)
-                .focused($focused)
-                .submitLabel(.done)
-                .onSubmit { pick(query) }
+        HStack {
+            Label {
+                TextField("Add a room", text: $text)
+                    .textInputAutocapitalization(.sentences)
+                    .focused($focused)
+                    .submitLabel(.done)
+                    .onSubmit { pick(query) }
+            } icon: {
+                Image(systemName: "plus").foregroundStyle(Color.fioAccent)
+            }
             if !query.isEmpty {
                 Button("Add") { pick(query) }
                     .font(.fio(.body, .medium))
