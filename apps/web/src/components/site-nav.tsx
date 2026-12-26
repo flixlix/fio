@@ -1,7 +1,6 @@
 import { RiSearchLine } from "@remixicon/react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
-import { DrawerPage } from "@workspace/ui/components/drawer-page"
 import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
 import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 
@@ -13,19 +12,16 @@ const PANEL_PATH = /^\/s\/[^/]+\/(?:panel|ports)/u
 const EXACT = { exact: true }
 const FIND_PATH = /^\/s\/[^/]+\/?$/u
 
-const sections = (
-  <nav
-    aria-label="Sections"
-    className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
-  />
-)
-
 export function BottomTabs() {
   const { params } = useSite()
   const pathname = useLocation({ select: (l) => l.pathname })
   const current = PANEL_PATH.test(pathname) ? "/s/$siteId/panel" : "/s/$siteId"
   return (
-    <DrawerPage render={sections}>
+    <nav
+      data-drawer-page
+      aria-label="Sections"
+      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
+    >
       <ul className="mx-auto grid max-w-lg grid-cols-2">
         {PHONE_TABS.map(({ to, label, icon: Icon }) => (
           <li key={to}>
@@ -42,7 +38,7 @@ export function BottomTabs() {
           </li>
         ))}
       </ul>
-    </DrawerPage>
+    </nav>
   )
 }
 

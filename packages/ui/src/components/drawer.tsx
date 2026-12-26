@@ -4,22 +4,20 @@ import * as React from "react"
 import * as DrawerPrimitive from "@ui-sdk/react/drawer"
 import { cn } from "cn"
 
-import {
-  DrawerPageFrame,
-  DrawerStageContext,
-} from "@workspace/ui/components/drawer-page"
-
 type SwipeDirection = "up" | "down" | "left" | "right"
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
   modal: React.ComponentProps<typeof DrawerPrimitive.Drawer>["modal"]
-  recedes: boolean
   showSwipeHandle: boolean
   swipeDirection: SwipeDirection
 }
 
 const DrawerContext = React.createContext<DrawerContextProps | null>(null)
+
+const PAGE_BEHIND = { drop: 14, shrink: 0.06, radius: 12 }
+const SCALE_QUERY =
+  "(max-width: 1023px) and (prefers-reduced-motion: no-preference)"
 
 const SIDES = {
   down: "bottom",
@@ -48,24 +46,19 @@ function Drawer({
   swipeDirection?: SwipeDirection
 }) {
   const hasSnapPoints = (props.snapPoints?.length ?? 0) > 0
-  const stage = React.useContext(DrawerStageContext)
-  const recedes = stage?.recedes === true && modal === true
   const contextValue = React.useMemo(
-    () => ({ hasSnapPoints, modal, recedes, showSwipeHandle, swipeDirection }),
-    [hasSnapPoints, modal, recedes, showSwipeHandle, swipeDirection]
+    () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
+    [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
   )
 
   return (
     <DrawerContext.Provider value={contextValue}>
-      <DrawerStageContext value={null}>
-        <DrawerPrimitive.Drawer
-          modal={modal}
-          side={SIDES[swipeDirection]}
-          driver="pointer"
-          {...(stage ? { controller: stage.controller } : {})}
-          {...props}
-        />
-      </DrawerStageContext>
+      <DrawerPrimitive.Drawer
+        modal={modal}
+        side={SIDES[swipeDirection]}
+        driver="pointer"
+        {...props}
+      />
     </DrawerContext.Provider>
   )
 }
@@ -110,6 +103,50 @@ function DrawerSwipeHandle({
   )
 }
 
+function pagesBehind() {
+  if (!matchMedia(SCALE_QUERY).matches) return []
+  return [...document.querySelectorAll<HTMLElement>("[data-drawer-page]")].map(
+    (page) => ({ page, top: -page.getBoundingClientRect().top })
+  )
+}
+
+function scalePageBehind(marker: HTMLSpanElement | null) {
+  const sheet = marker?.closest("[data-swipe-axis]")
+  const pages = pagesBehind()
+  const { body } = document
+  let frame = 0
+  let last = -1
+  const follow = (popup: Element) => {
+    const open = Number(
+      getComputedStyle(popup).getPropertyValue("--drawer-progress")
+    )
+    if (open !== last) {
+      for (const { page, top } of pages) {
+        page.style.transformOrigin = `50% ${top}px`
+        page.style.transform = `translateY(${open * PAGE_BEHIND.drop}px) scale(${1 - open * PAGE_BEHIND.shrink})`
+        page.style.clipPath = `inset(${top}px 0 calc(100% - ${top}px - 100lvh) round ${open * PAGE_BEHIND.radius}px)`
+      }
+    }
+    last = open
+    frame = requestAnimationFrame(() => {
+      follow(popup)
+    })
+  }
+  if (sheet && pages.length > 0) {
+    body.style.backgroundColor = "black"
+    follow(sheet)
+  }
+  return () => {
+    cancelAnimationFrame(frame)
+    body.style.backgroundColor = ""
+    for (const { page } of pages) {
+      page.style.transformOrigin = ""
+      page.style.transform = ""
+      page.style.clipPath = ""
+    }
+  }
+}
+
 function DrawerContent({
   className,
   children,
@@ -120,8 +157,7 @@ function DrawerContent({
 > & {
   children?: React.ReactNode
 }) {
-  const { hasSnapPoints, modal, recedes, showSwipeHandle, swipeDirection } =
-    useDrawer()
+  const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
 
@@ -138,7 +174,7 @@ function DrawerContent({
         )}
         {...props}
       >
-        {recedes && <DrawerPageFrame />}
+        {modal === true && <span ref={scalePageBehind} hidden />}
         {showSwipeHandle && <DrawerSwipeHandle />}
         <div
           data-slot="drawer-content"
