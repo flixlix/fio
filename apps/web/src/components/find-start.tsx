@@ -1,7 +1,7 @@
 import { RiFlashlightLine } from "@remixicon/react"
 import { Link } from "@tanstack/react-router"
 import { roomSwitches } from "@workspace/core"
-import type { RoomView, SiteIndex } from "@workspace/core"
+import type { SiteIndex } from "@workspace/core"
 import { buttonVariants } from "@workspace/ui/components/button"
 import {
   Empty,
@@ -15,25 +15,10 @@ import { useMemo } from "react"
 
 import { LIST_ROW } from "@/components/list-row"
 import { ListSection } from "@/components/list-section"
+import { RoomLink } from "@/components/room-link"
 import { Chevron, ThingRow } from "@/components/switch-rows"
 import { StartMapping } from "@/components/switch-edit/start-mapping"
 import { useSite } from "@/lib/site-context"
-
-function RoomLink({ room }: { room: RoomView }) {
-  const { siteId } = useSite()
-  const params = useMemo(
-    () => ({ siteId, room: room.slug }),
-    [siteId, room.slug]
-  )
-  return (
-    <li>
-      <Link to="/s/$siteId/r/$room" params={params} className={LIST_ROW}>
-        <span className="min-w-0 flex-1 truncate">{room.name}</span>
-        <Chevron />
-      </Link>
-    </li>
-  )
-}
 
 function NothingMapped() {
   const { index, params, canEdit } = useSite()

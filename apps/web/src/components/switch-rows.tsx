@@ -28,7 +28,15 @@ export function Chevron() {
   )
 }
 
-export function ThingRow({ sw, thing }: { sw: PanelSwitch; thing: ThingView }) {
+export function ThingRow({
+  sw,
+  thing,
+  shortName = "",
+}: {
+  sw: PanelSwitch
+  thing: ThingView
+  shortName?: string
+}) {
   const things = useMemo(() => [thing.id], [thing.id])
   return (
     <li>
@@ -37,10 +45,14 @@ export function ThingRow({ sw, thing }: { sw: PanelSwitch; thing: ThingView }) {
           kind={thing.kind}
           className="size-5 shrink-0 text-muted-foreground"
         />
-        <span className="min-w-0 flex-1 truncate">{thing.name}</span>
-        <span className="text-sm font-medium text-muted-foreground tabular-nums">
-          {sw.code}
+        <span className="min-w-0 flex-1 truncate">
+          {shortName || thing.name}
         </span>
+        {shortName === "" && (
+          <span className="text-sm font-medium text-muted-foreground tabular-nums">
+            {sw.code}
+          </span>
+        )}
         <Chevron />
       </ItemLink>
     </li>

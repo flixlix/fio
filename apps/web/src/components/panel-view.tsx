@@ -6,7 +6,8 @@ import { FeedMark } from "@/components/feed-mark"
 import { ItemLink } from "@/components/item-link"
 import { FADED_TILE, RELATED_TILE } from "@/lib/feed-tile"
 import { useSite } from "@/lib/site-context"
-import { switchName } from "@/lib/switch-names"
+import { TileText } from "@/components/tile-text"
+import { switchName, tileWords } from "@/lib/switch-names"
 import { moveFocus } from "./panel-view-keys"
 
 const CELL = cn(
@@ -108,8 +109,8 @@ function SwitchFace({ sw: m }: { sw: PanelSwitch }) {
       <span className="text-sm font-semibold tracking-tight tabular-nums">
         {m.code}
       </span>
-      <span className="line-clamp-3 hidden text-[11px] leading-snug wrap-anywhere hyphens-auto text-muted-foreground sm:block">
-        {switchName(m)}
+      <span className="hidden text-[11px] leading-snug wrap-anywhere hyphens-auto text-muted-foreground sm:line-clamp-5 sm:in-data-related:line-clamp-3">
+        <TileText words={tileWords(m)} />
       </span>
     </>
   )

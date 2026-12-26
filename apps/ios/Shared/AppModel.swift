@@ -10,7 +10,6 @@ enum AppTab: Hashable {
 enum Route: Hashable {
     case sw(String)
     case room(String)
-    case wholeRoom(String)
     case answer(switchID: String, thingIDs: [String])
     case panel
     case powerOut
@@ -146,7 +145,7 @@ final class AppModel {
             return DeepLink(site: siteID, key: index?.key(for: sw))
         case .answer(let id, _):
             return link(for: .sw(id))
-        case .room, .wholeRoom, .panel, .powerOut, nil:
+        case .room, .panel, .powerOut, nil:
             return DeepLink(site: siteID)
         }
     }

@@ -8,7 +8,6 @@ struct RouteDestination: View {
         switch route {
         case .sw(let id): AnswerView(switchID: id)
         case .room(let id): RoomView(roomID: id)
-        case .wholeRoom(let id): WholeRoomView(roomID: id)
         case .answer(let switchID, let thingIDs): AnswerView(switchID: switchID, thingIDs: thingIDs)
         case .panel: PanelView()
         case .powerOut: PowerOutView()

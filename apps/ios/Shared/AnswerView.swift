@@ -72,11 +72,10 @@ struct AnswerView: View {
             return [sw.label.isEmpty ? sw.type.name : sw.label, hint, sw.rating].filter { !$0.isEmpty }
                 .joined(separator: " · ")
         }
-        let names = Lookup.join(picked.map(\.name))
         guard let room = index.roomName(first.roomId), picked.allSatisfy({ $0.roomId == first.roomId }) else {
-            return names
+            return Lookup.join(picked.map(\.name))
         }
-        return "\(names) · \(room)"
+        return "\(Lookup.join(picked.map { ShortName.of($0.name, in: room) })) · \(room)"
     }
 }
 
@@ -102,15 +101,15 @@ private struct ThingList: View {
         if things.isEmpty {
             Text("Nothing else recorded.").foregroundStyle(.secondary)
         } else {
-            VStack(alignment: .leading, spacing: 12) {
+            let groups = index.thingsByRoom(things)
+            VStack(alignment: .leading, spacing: 16) {
                 Text(title).font(.fio(.headline, .semibold))
-                ForEach(things) { thing in
-                    HStack {
-                        Text(thing.name)
-                        Spacer()
-                        if thing.roomId != roomID, let room = index.roomName(thing.roomId) {
-                            Text(room).foregroundStyle(.secondary)
+                ForEach(groups) { group in
+                    VStack(alignment: .leading, spacing: 6) {
+                        if groups.count > 1 || group.id != roomID {
+                            Text(group.room ?? "No room").font(.fio(.subheadline)).foregroundStyle(.secondary)
                         }
+                        ForEach(group.things) { Text($0.name) }
                     }
                 }
             }
