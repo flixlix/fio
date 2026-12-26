@@ -15,12 +15,16 @@ actor FakeServer: HTTPTransport {
     var accepts = true
     var busy = false
     var codesSent: [String] = []
+    var linkNames: [String] = []
+    var revokedLinks: Set<String> = []
 
     init(_ sites: [Site] = []) {
         self.sites = Dictionary(sites.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
     }
 
     func setAccepts(_ value: Bool) { accepts = value }
+
+    func revoke(_ link: String) { revokedLinks.insert(link) }
 
     func setBusy(_ value: Bool) { busy = value }
 
@@ -60,6 +64,7 @@ actor FakeServer: HTTPTransport {
         -> (Data, HTTPURLResponse)
     {
         let id = path.first
+        if let id, path.last == "share-links" { return try shareLinks(method, of: id, request, url) }
         switch (method, id) {
         case ("GET", nil):
             let list = sites.values.sorted { $0.updatedAt > $1.updatedAt }.map {
@@ -87,6 +92,24 @@ actor FakeServer: HTTPTransport {
         default:
             return reply(url, 404, ["error": "Not found"])
         }
+    }
+
+    private func shareLinks(_ method: String, of site: SiteID, _ request: URLRequest, _ url: URL) throws
+        -> (Data, HTTPURLResponse)
+    {
+        guard sites[site] != nil else { return reply(url, 404, ["error": "Site not found"]) }
+        if method == "GET" {
+            let list = linkNames.indices.map { index -> [String: Any] in
+                let id = "share_\(index)"
+                let revokedAt: Any = revokedLinks.contains(id) ? "2026-12-25T10:00:00.000Z" : NSNull()
+                return ["id": id, "revokedAt": revokedAt, "expiresAt": NSNull()]
+            }
+            return reply(url, 200, list)
+        }
+        let body = try JSONDecoder().decode([String: String].self, from: request.httpBody ?? Data())
+        linkNames.append(body["name"] ?? "")
+        let id = "share_\(linkNames.count - 1)"
+        return reply(url, 201, ["id": id, "url": "https://fio.test/s/token\(linkNames.count)"])
     }
 
     private func reply(_ url: URL, _ status: Int, _ body: Any, headers: [String: String] = [:]) -> (

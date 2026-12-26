@@ -68,6 +68,7 @@ const panels = [
       roomId: panel.roomId.exactOptional(),
       rowCount: panel.rowCount.exactOptional(),
       slotsPerRow: panel.slotsPerRow.exactOptional(),
+      slotWidthMm: panel.slotWidthMm.unwrap().nullable().exactOptional(),
     }),
   }),
   z.object({ type: z.literal("panel.remove"), panelId: idSchema }),

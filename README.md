@@ -104,8 +104,10 @@ In `apps/web`, signed-out users keep the local `localStorage` repository. After 
 ## Labels, backups, email and errors
 
 - **Printable labels** (ADR 0008): `packages/print` renders a PDF with `@react-pdf/renderer`:
-  - one landscape page of label strips, each cell exactly 17.5 mm per DIN switch (checked in the PDF: F1 to F2 is 49.606 pt);
-  - one page with a QR code for a share link, and the breaker and port tables.
+  - landscape pages with a strip per row, each cell as wide as its switch: 17.5 mm per slot, or the panel's own `slotWidthMm` once someone measures a row. Labels shrink to fit their cell, and a 100 mm line shows whether the printer scaled the page;
+  - a table per panel and cabinet for the panel door, with a QR code for a share link.
+
+  The PDF asks viewers to print at actual size (`PrintScaling`).
 
   It uses Geist (OFL). `downloadLabels(site, shareUrl)` in `apps/web/src/lib/labels.ts` renders it in the browser.
 

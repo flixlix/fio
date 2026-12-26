@@ -5,12 +5,17 @@ public struct PanelPatch: Hashable, Sendable {
     public var roomId: String??
     public var rowCount: Int?
     public var slotsPerRow: Int?
+    public var slotWidthMm: Double??
 
-    public init(name: String? = nil, roomId: String?? = nil, rowCount: Int? = nil, slotsPerRow: Int? = nil) {
+    public init(
+        name: String? = nil, roomId: String?? = nil, rowCount: Int? = nil, slotsPerRow: Int? = nil,
+        slotWidthMm: Double?? = nil
+    ) {
         self.name = name
         self.roomId = roomId
         self.rowCount = rowCount
         self.slotsPerRow = slotsPerRow
+        self.slotWidthMm = slotWidthMm
     }
 }
 

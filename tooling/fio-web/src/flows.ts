@@ -21,6 +21,7 @@ const order = [
   "labels",
   "share-link",
   "history",
+  "label-link",
   "legal",
   "crawl",
 ]
