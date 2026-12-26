@@ -38,7 +38,7 @@ struct FindView: View {
             }
         }
         ForEach(index.site.floors) { floor in
-            let rooms = floor.rooms.filter { index.contents(ofRoom: $0.id)?.isEmpty == false }
+            let rooms = floor.rooms.filter { index.contents(ofRoom: $0.id)?.breakers.isEmpty == false }
             if !rooms.isEmpty {
                 Section(index.site.floors.count > 1 ? floor.name : "Rooms") {
                     ForEach(rooms) { room in

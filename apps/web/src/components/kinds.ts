@@ -1,23 +1,16 @@
-import {
-  RiFridgeLine,
-  RiLightbulbLine,
-  RiPlugLine,
-  RiRouterLine,
-} from "@remixicon/react"
+import { RiFridgeLine, RiLightbulbLine, RiPlugLine } from "@remixicon/react"
 import type { RemixiconComponentType } from "@remixicon/react"
 
-import type { IndexEntryKind } from "@workspace/core"
+import type { ThingKind } from "@workspace/core"
 
-export const KIND_ICONS: Record<IndexEntryKind, RemixiconComponentType> = {
+export const KIND_ICONS: Record<ThingKind, RemixiconComponentType> = {
   light: RiLightbulbLine,
   socket: RiPlugLine,
   appliance: RiFridgeLine,
-  data: RiRouterLine,
 }
 
-export const KIND_LABELS: Record<IndexEntryKind, string> = {
+export const KIND_LABELS: Record<ThingKind, string> = {
   light: "Light",
   socket: "Socket",
   appliance: "Appliance",
-  data: "Network jack",
 }

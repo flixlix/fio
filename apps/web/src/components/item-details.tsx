@@ -1,9 +1,8 @@
-import type { SiteItem } from "@workspace/core"
+import type { PanelSwitch } from "@workspace/core"
 import type { ElementType } from "react"
 
 import { Answer } from "@/components/answer"
 import { ItemActions } from "@/components/item-actions"
-import { PortAnswer } from "@/components/port-answer"
 import { useOnDrawingPage } from "@/lib/drawing-page"
 
 export function ItemDetails({
@@ -11,18 +10,14 @@ export function ItemDetails({
   things,
   title = "h2",
 }: {
-  item: SiteItem
+  item: PanelSwitch
   things: readonly string[]
   title?: ElementType
 }) {
-  const onPage = useOnDrawingPage(item)
+  const onPage = useOnDrawingPage()
   return (
     <div className="flex flex-col gap-6">
-      {item.type === "sw" ? (
-        <Answer sw={item.sw} things={things} title={title} drawing={!onPage} />
-      ) : (
-        <PortAnswer item={item} title={title} drawing={!onPage} />
-      )}
+      <Answer sw={item} things={things} title={title} drawing={!onPage} />
       <ItemActions item={item} />
     </div>
   )

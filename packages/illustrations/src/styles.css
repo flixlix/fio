@@ -60,15 +60,6 @@
 .art-lampshade {
   fill: var(--art-knob);
 }
-.art-socket {
-  fill: var(--art-socket);
-}
-.art-clip {
-  fill: var(--art-metal);
-}
-.art-cable-fill {
-  fill: var(--art-cable);
-}
 
 .art-seam {
   fill: none;
@@ -84,10 +75,6 @@
   stroke: rgb(255 255 255 / 0.4);
   stroke-width: 1.5;
   stroke-linecap: round;
-}
-.art-pins {
-  stroke: #d8b25c;
-  stroke-width: 1.5;
 }
 .art-hinge {
   fill: none;
@@ -110,12 +97,6 @@
 .art-plus {
   stroke: var(--art-live);
   stroke-width: 2;
-  stroke-linecap: round;
-}
-.art-cable {
-  fill: none;
-  stroke: var(--art-cable);
-  stroke-width: 6;
   stroke-linecap: round;
 }
 .art-finder {

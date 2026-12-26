@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { cn } from "@workspace/ui/lib/utils"
+import type { Panel } from "@workspace/core"
 import { useMemo } from "react"
 
 import { useSite } from "@/lib/site-context"
@@ -10,22 +11,20 @@ const TAB = cn(
   "aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-xs"
 )
 
-type Box = { id: string; name: string; kind: "panel" | "cabinet" }
-
-function BoxTab({ box, current }: { box: Box; current: boolean }) {
+function BoxTab({ panel, current }: { panel: Panel; current: boolean }) {
   const { params } = useSite()
-  const search = useMemo(() => ({ box: box.id }), [box.id])
+  const search = useMemo(() => ({ box: panel.id }), [panel.id])
   return (
     <li className="flex flex-1">
       <Link
-        to={box.kind === "panel" ? "/s/$siteId/panel" : "/s/$siteId/ports"}
+        to="/s/$siteId/panel"
         params={params}
         search={search}
         replace
         aria-current={current ? "page" : false}
         className={TAB}
       >
-        {box.name}
+        {panel.name}
       </Link>
     </li>
   )
@@ -33,27 +32,12 @@ function BoxTab({ box, current }: { box: Box; current: boolean }) {
 
 export function BoxPicker({ current }: { current: string }) {
   const { index } = useSite()
-  const boxes = useMemo<Box[]>(
-    () => [
-      ...index.panels.map(({ panel }) => ({
-        id: panel.id,
-        name: panel.name,
-        kind: "panel" as const,
-      })),
-      ...index.cabinets.map(({ cabinet }) => ({
-        id: cabinet.id,
-        name: cabinet.name,
-        kind: "cabinet" as const,
-      })),
-    ],
-    [index]
-  )
-  if (boxes.length < 2) return null
+  if (index.panels.length < 2) return null
   return (
-    <nav aria-label="Panels and cabinets" className="lg:hidden">
+    <nav aria-label="Panels" className="lg:hidden">
       <ul className="flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-2xl bg-muted p-1">
-        {boxes.map((box) => (
-          <BoxTab key={box.id} box={box} current={box.id === current} />
+        {index.panels.map(({ panel }) => (
+          <BoxTab key={panel.id} panel={panel} current={panel.id === current} />
         ))}
       </ul>
     </nav>

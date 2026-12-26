@@ -4,10 +4,6 @@ export type SearchPatch<T> = {
   [K in keyof T]?: Exclude<T[K], undefined> | null
 }
 
-export function hasText(value?: string) {
-  return (value ?? "") !== ""
-}
-
 function validEntries(schema: z.ZodObject, raw: Record<string, unknown>) {
   const loose = schema.partial()
   return Object.fromEntries(

@@ -13,18 +13,13 @@ struct SearchAnswers: View {
         } else {
             Section {
                 ForEach(results) { result in
-                    NavigationLink(value: route(for: result)) {
+                    NavigationLink(
+                        value: Route.answer(switchID: result.switchID, thingIDs: result.matches.map(\.thingID))
+                    ) {
                         MatchRow(result: result, index: index)
                     }
                 }
             }
-        }
-    }
-
-    private func route(for result: SearchResult) -> Route {
-        switch result.feed {
-        case .sw(let id): .answer(switchID: id, thingIDs: result.matches.compactMap(\.thingID))
-        case .port(let cabinetID, let n): .port(cabinetID: cabinetID, n: n)
         }
     }
 }
@@ -34,15 +29,14 @@ private struct MatchRow: View {
     let index: SiteIndex
 
     var body: some View {
-        switch result.feed {
-        case .sw(let id):
-            if let sw = index.sw(id: id) {
-                row(CodeBadge(sw: sw, size: .small), title: title(sw), detail: detail(sw))
+        if let sw = index.sw(id: result.switchID) {
+            HStack(spacing: 12) {
+                CodeBadge(code: sw.code)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title(sw)).lineLimit(2)
+                    Text(detail(sw)).font(.fio(.footnote)).foregroundStyle(.secondary)
+                }
             }
-        case .port(let cabinetID, let n):
-            row(
-                CodeBadge(port: n, size: .small), title: index.title(ofPort: n, cabinetID: cabinetID),
-                detail: index.portLabel(n, cabinetID: cabinetID))
         }
     }
 
@@ -56,15 +50,5 @@ private struct MatchRow: View {
             if !$0.contains($1) { $0.append($1) }
         }
         return ([Lookup.join(rooms)] + [index.location(of: sw)]).filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    private func row(_ badge: CodeBadge, title: String, detail: String) -> some View {
-        HStack(spacing: 12) {
-            badge
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).lineLimit(2)
-                Text(detail).font(.fio(.footnote)).foregroundStyle(.secondary)
-            }
-        }
     }
 }

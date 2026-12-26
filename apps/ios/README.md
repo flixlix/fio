@@ -1,6 +1,6 @@
 # fio for iOS
 
-Native SwiftUI app for looking up which breaker feeds a light or socket and where each patch port leads, and for setting up a panel and mapping what each switch feeds.
+Native SwiftUI app for looking up which breaker feeds a light or socket, and for setting up a panel and mapping what each switch feeds.
 
 ## Layout
 
@@ -10,7 +10,7 @@ Native SwiftUI app for looking up which breaker feeds a light or socket and wher
 | `FioKit/`     | Swift package with everything that doesn't need UIKit: the data model, the repository protocol and in-memory sample, seed data, search, the "which breaker" answers, deep link parsing and the label parser. Builds and tests on Linux.      |
 | `Shared/`     | SwiftUI views and the app model, used by both the app and the App Clip. Also the asset catalog, with the app icons copied from `packages/brand/ios` (default, dark and tinted) and the brand's sky (shadcn sky preset) as the accent colour. |
 | `Fio/`        | App-only code: tab bar, menus, VisionKit scanner, App Intents and Siri shortcuts.                                                                                                                                                            |
-| `FioClip/`    | App Clip entry point. Opens a site from the cabinet QR code and shows Find without installing the app.                                                                                                                                       |
+| `FioClip/`    | App Clip entry point. Opens a site from the panel QR code and shows Find without installing the app.                                                                                                                                         |
 | `FioTests/`   | Tests for the app model: start-up, deep link routing in the app and the clip, share links.                                                                                                                                                   |
 
 ## Getting started
@@ -35,7 +35,7 @@ swift test
 
 ## Font
 
-The app and the App Clip use Geist: Regular for body text, Medium for UI labels (buttons, tab bar, segmented controls), SemiBold for headings, and Geist Mono for breaker and port codes. `Font.fio(_:_:mono:)` in `Shared/Typography.swift` wraps `Font.custom(_:size:relativeTo:)`, so Dynamic Type still scales it; `FioAppearance` sets the same faces on navigation bars, the tab bar and segmented controls through `UIFontMetrics`.
+The app and the App Clip use Geist: Regular for body text, Medium for UI labels (buttons, tab bar, segmented controls), SemiBold for headings, and Geist Mono for switch codes. `Font.fio(_:_:mono:)` in `Shared/Typography.swift` wraps `Font.custom(_:size:relativeTo:)`, so Dynamic Type still scales it; `FioAppearance` sets the same faces on navigation bars, the tab bar and segmented controls through `UIFontMetrics`.
 
 The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm package (1.10.0) and are licensed under the SIL Open Font License; `OFL.txt` sits next to them. Both targets register them through `UIAppFonts`.
 
@@ -46,7 +46,7 @@ The phone never shows the whole panel: one row at a time, the position in words 
 - **Find** opens on search, "The power is out" (which switch to look at, what to do, and your electrician's number) and the list of rooms. Tap a room, then a thing.
 - **Answer**, the same page for every switch: its code, where it sits, its row, and what else it turns off. "… still has power" names other switches to try, nearest in the same room first, and moves the thing once you know which switch it was. "… has no power" goes from the switch to the RCD upstream, with the reset steps. A label is cleared when it only named the thing that leaves, or would hide the one that arrives. An RCD's page shows the reset steps and what it turns off.
 - **The whole room** lists every switch to turn off for a job, and the shared RCD to check first when everything went dark.
-- **Panel**: one row at a time with a row stepper; tap a switch for its answer. With more than one panel, or a network cabinet, a picker at the top switches between them. A cabinet shows its ports. "Map A4 next" with the count so far shows until every switch is mapped.
+- **Panel**: one row at a time with a row stepper; tap a switch for its answer. With more than one panel, a picker at the top switches between them. "Map A4 next" with the count so far shows until every switch is mapped.
 - **Print labels** (Panel menu, `Fio/LabelsView.swift`): an A4 PDF with a strip per row, then the full table. Cells are 17.5 mm per slot, or the panel's own width once someone measures a row. AirPrint goes through `ActualSizePrinter`, which draws the pages unscaled on any paper. Signed in, the table carries a QR code for a share link, and printing again keeps the same link. Switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device).
 - The tab bar sits on the left on iOS 26. iOS has no setting for that, so `LeadingTabBar` shifts what the native bar draws. It looks for the capsule among the bar's direct subviews: check it on each major iOS version.
 - Each tab has one menu. Find's is about the site: switch home, scan a code, share link, Homes, account. Panel's is about the panel: print labels, map the switches, add a panel.
@@ -76,7 +76,7 @@ On sign-in, sites on the phone move into the account (`SiteAdoption`, the same r
 The same URL works everywhere: as a universal link, as the App Clip invocation URL and on the web. Printed QR codes hold a share link instead (`/s/<token>`), so people without an account can open them; the in-app scanner sends links it doesn't know to the browser.
 
 - `https://app.fio.how/s/<site>` opens a site; `fio.how` and `www.fio.how` links open too.
-- `https://app.fio.how/s/<site>/<key>` or `https://app.fio.how/s/<site>#<key>` also opens a switch (`f7`, `fi1`) or a port (`p8`).
+- `https://app.fio.how/s/<site>/<key>` or `https://app.fio.how/s/<site>#<key>` also opens a switch (`f7`, `fi1`).
 - `fio://site/<site>/<key>` is the custom scheme fallback.
 
 A link to a site opens Find; a link to a switch opens its answer, in the app and in the App Clip, which shows the site read only.
@@ -85,7 +85,7 @@ The host lives in `DeepLink.universalHost` and in the associated domains in `pro
 
 Until there is a backend, only the seeded sites (`site_seed`, `site_garden`) open; other links show a notice.
 
-Switch keys are the code (`f7`) when it is unique across the site's panels, otherwise `m-<switch id>`. Port keys are `p<n>` for the first cabinet and `<cabinet id>-p<n>` for the others.
+Switch keys are the code (`f7`) when it is unique across the site's panels, otherwise `s-<switch id>`.
 
 ## Siri and Shortcuts
 
@@ -93,14 +93,14 @@ Switch keys are the code (`f7`) when it is unique across the site's panels, othe
 
 ## Scanning
 
-The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens its site. Text on a printed label or table is parsed into breakers and ports (`F7 B16 Kitchen sockets`, `FI1 40A 30mA`, `Port 8 Hallway ceiling PoE`) and shown as a preview; importing it isn't built yet.
+The scanner uses VisionKit's `DataScannerViewController`. A fio QR code opens its site. Text on a printed label or table is parsed into switches (`F7 B16 Kitchen sockets`, `FI1 40A 30mA`) and shown as a preview; importing it isn't built yet.
 
 ## Data
 
-`FioKit/Sources/FioKit/Model.swift` mirrors `@workspace/core`'s schema (`packages/core/src/schema.ts`) field for field: a `Site` with `floors` → `rooms` (stable ids), `panels` → `switches` → `things` (with `roomId`), and `cabinets` → `ports`. Switch order within a row is array order and `PanelLayout` derives the DIN slots, like `layoutPanel()`. Nullable fields are written as `null`, so JSON round-trips with the web app; `SiteFile` reads and writes the `{ "format": "fio.site", "site": … }` export. Edits are `SiteOp` values named and shaped after `@workspace/core`'s ops (`site.rename`, `floor.add`, `room.add`, `panel.update`, `switch.add`, `thing.add`, `thing.move`…), applied with `Site.apply(_:)` and saved through the repository. Code helpers (`nextCode`, `splitCode`, `compareCodes`, `defaultSlots`, `defaultRating`) are ported from `codes.ts`. Data access goes through `SiteRepository` (`list`, `get`, `save`, `remove`); `InMemorySiteRepository.sample` serves the same seed site as `createSeedSite()` plus a small garden house, until a backend is chosen.
+`FioKit/Sources/FioKit/Model.swift` mirrors `@workspace/core`'s schema (`packages/core/src/schema.ts`) field for field: a `Site` with `floors` → `rooms` (stable ids) and `panels` → `switches` → `things` (with `roomId`). Switch order within a row is array order and `PanelLayout` derives the DIN slots, like `layoutPanel()`. Nullable fields are written as `null`, so JSON round-trips with the web app; `SiteFile` reads and writes the `{ "format": "fio.site", "site": … }` export. Edits are `SiteOp` values named and shaped after `@workspace/core`'s ops (`site.rename`, `floor.add`, `room.add`, `panel.update`, `switch.add`, `thing.add`, `thing.move`…), applied with `Site.apply(_:)` and saved through the repository. Code helpers (`nextCode`, `splitCode`, `compareCodes`, `defaultSlots`, `defaultRating`) are ported from `codes.ts`. Data access goes through `SiteRepository` (`list`, `get`, `save`, `remove`); `InMemorySiteRepository.sample` serves the same seed site as `createSeedSite()` plus a small garden house, until a backend is chosen.
 
 ## Not done yet
 
 - Sync and sign-in (need a backend). Edits are saved in memory only. The repository has no change subscription yet.
-- Editing a switch's rating, label or RCD group, and network cabinets in setup.
+- Editing a switch's rating, label or RCD group.
 - The domain, AASA file and App Store Connect setup for universal links and the App Clip.

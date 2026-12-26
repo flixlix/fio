@@ -5,7 +5,6 @@ export const ogSize = { width: 1200, height: 630 }
 export type SiteOgInput = {
   name: string
   breakers: number
-  ports?: number
   rooms?: number
 }
 
@@ -91,12 +90,12 @@ export const defaultOgImage = () => {
     [
       `<text x="${margin}" y="${headline.first}" ${font} font-size="${headline.size}" font-weight="600" letter-spacing="${headline.tracking}" fill="${colors.ink}">Know what every</text>`,
       `<text x="${margin}" y="${headline.second}" ${font} font-size="${headline.size}" font-weight="600" letter-spacing="${headline.tracking}" fill="${colors.ink}">breaker feeds.</text>`,
-      `<text x="${margin}" y="${headline.tagline}" ${font} font-size="${tagline.size}" font-weight="400" fill="${muted}">Your electrical panel and network cabinet, mapped.</text>`,
+      `<text x="${margin}" y="${headline.tagline}" ${font} font-size="${tagline.size}" font-weight="400" fill="${muted}">Your electrical panel, mapped.</text>`,
     ].join("")
   )
 }
 
-export const siteOgImage = ({ name, breakers, ports, rooms }: SiteOgInput) => {
+export const siteOgImage = ({ name, breakers, rooms }: SiteOgInput) => {
   const { font, margin, muted, site } = layout
   const shown = name.trim() || "Untitled"
   const title = escape(
@@ -105,7 +104,6 @@ export const siteOgImage = ({ name, breakers, ports, rooms }: SiteOgInput) => {
       : shown
   )
   const stats = [plural(breakers, "breaker", "breakers")]
-  if (typeof ports === "number") stats.push(plural(ports, "port", "ports"))
   if (typeof rooms === "number") stats.push(plural(rooms, "room", "rooms"))
   const size =
     layout.nameSizes.find(({ maxLength }) => title.length <= maxLength)?.size ??

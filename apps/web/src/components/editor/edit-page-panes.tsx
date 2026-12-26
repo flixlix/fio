@@ -1,13 +1,7 @@
 import { BreakerEditor } from "@/components/editor/breaker-editor"
 import { DataCard } from "@/components/editor/data-card"
 import type { EditSearch, Tab } from "@/components/editor/edit-page-tabs"
-import {
-  cabinetProps,
-  panelProps,
-  portProps,
-  switchProps,
-} from "@/components/editor/editor-search"
-import { NetworkEditor } from "@/components/editor/network-editor"
+import { panelProps, switchProps } from "@/components/editor/editor-search"
 import { PanelEditor } from "@/components/editor/panel-editor"
 import { RcdEditor } from "@/components/editor/rcd-editor"
 import { Review } from "@/components/editor/review"
@@ -54,19 +48,8 @@ function PanelPane({ tab, search, setSearch }: PaneProps) {
 }
 
 export function TabPane(props: PaneProps) {
-  const { tab, search, setSearch, onFix } = props
+  const { tab, onFix } = props
   if (tab === "missing") return <Review onFix={onFix} />
   if (tab === "data") return <DataCard />
-  if (tab === "network") {
-    return (
-      <NetworkEditor
-        {...cabinetProps(search)}
-        {...portProps(search)}
-        onCabinetChange={(cabinet) => {
-          setSearch({ cabinet })
-        }}
-      />
-    )
-  }
   return <PanelPane {...props} />
 }

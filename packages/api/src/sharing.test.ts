@@ -1,5 +1,4 @@
 import { newSite } from "@workspace/core"
-import type { Site } from "@workspace/core"
 import { describe, expect, it } from "vite-plus/test"
 import { z } from "zod"
 import { alice, bob, createHarness } from "./testing"
@@ -17,26 +16,9 @@ function inviteToken(text?: string): string {
   return String(match?.groups?.["token"])
 }
 
-function withPort(site: Site): Site {
-  const [cabinet] = site.cabinets
-  if (!cabinet) return site
-  return {
-    ...site,
-    electricianPhone: "+49 30 1234",
-    cabinets: [
-      {
-        ...cabinet,
-        ports: [
-          { n: 1, roomId: null, jack: "Desk", device: "Camera", poe: true },
-        ],
-      },
-    ],
-  }
-}
-
 async function withLink(visibility: "full" | "public") {
   const harness = await createHarness()
-  const site = withPort(newSite("Home"))
+  const site = { ...newSite("Home"), electricianPhone: "+49 30 1234" }
   await harness.call(alice, { method: "POST", path: "/sites", body: site })
   const response = await harness.call(alice, {
     method: "POST",
@@ -59,23 +41,18 @@ describe("share links", { timeout: pgliteTestTimeout }, () => {
     expect(shared.headers.get("cache-control")).toContain("s-maxage=60")
     await expect(shared.json()).resolves.toMatchObject({
       visibility: "full",
-      site: {
-        electricianPhone: "+49 30 1234",
-        cabinets: [{ ports: [{ device: "Camera" }] }],
-      },
+      site: { electricianPhone: "+49 30 1234" },
     })
   })
 
-  it("hides device names and the electrician's number on public links", async () => {
+  it("hides the electrician's number on public links", async () => {
     const { call, link } = await withLink("public")
     const shared = await call(null, {
       method: "GET",
       path: `/shared/${link.token}`,
     })
     const body: unknown = await shared.json()
-    expect(body).toMatchObject({
-      site: { cabinets: [{ ports: [{ device: "", jack: "Desk" }] }] },
-    })
+    expect(body).toMatchObject({ site: { name: "Home" } })
     expect(body).not.toHaveProperty("site.electricianPhone")
   })
 

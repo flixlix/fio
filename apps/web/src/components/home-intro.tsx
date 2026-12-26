@@ -23,11 +23,6 @@ const TIPS: { art: IllustrationName; lead: string; rest: string }[] = [
     lead: "Not at home?",
     rest: "Send a share link, so whoever stands at the panel sees the same map.",
   },
-  {
-    art: "ports",
-    lead: "Network cabinets too.",
-    rest: "Note which port goes to which room, right next to your breakers.",
-  },
 ]
 
 export function HomeIntro() {

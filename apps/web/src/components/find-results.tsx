@@ -18,7 +18,6 @@ import { Link } from "@tanstack/react-router"
 import { useDeferredValue, useEffect, useMemo } from "react"
 
 import { ListSection } from "@/components/list-section"
-import { portDevice, portTitle } from "@/lib/ports"
 import { LIST_ROW } from "@/components/list-row"
 import { Chevron, ItemRow } from "@/components/switch-rows"
 import { countOf, track } from "@/lib/analytics"
@@ -35,40 +34,30 @@ function placeOf(index: SiteIndex, sw: PanelSwitch) {
   return positionSentence(panel, sw, index.panels.length).slice(0, -1)
 }
 
-function hitThings({ item, hits }: SearchResult) {
-  if (item.type !== "sw") return []
-  return item.sw.things.filter((thing) =>
-    hits.some((hit) => hit.roomId === thing.roomId && hit.name === thing.name)
-  )
-}
-
 function ResultRow({ result }: { result: SearchResult }) {
   const { index } = useSite()
-  const matched = useMemo(() => hitThings(result), [result])
+  const { sw, hits } = result
+  const matched = useMemo(
+    () =>
+      sw.things.filter((thing) =>
+        hits.some(
+          (hit) => hit.roomId === thing.roomId && hit.name === thing.name
+        )
+      ),
+    [sw, hits]
+  )
   const things = useMemo(() => matched.map((thing) => thing.id), [matched])
-  const { item } = result
-  if (item.type === "port") {
-    return (
-      <ItemRow
-        itemKey={item.key}
-        code={`P${item.n}`}
-        tone="port"
-        title={portTitle(item.port, item.n)}
-        detail={portDevice(item.port)}
-      />
-    )
-  }
-  const place = placeOf(index, item.sw)
+  const place = placeOf(index, sw)
   const room = sharedRoom(matched)
   return (
     <ItemRow
-      itemKey={item.key}
-      code={item.sw.code}
-      tone={item.sw.type}
+      itemKey={sw.key}
+      code={sw.code}
+      tone={sw.type}
       title={
         joinWords(matched.map((thing) => thing.name)) ||
-        feedsInWords(item.sw) ||
-        item.sw.code
+        feedsInWords(sw) ||
+        sw.code
       }
       detail={room === "" ? place : `${room} · ${place}`}
       things={things}
@@ -146,7 +135,7 @@ export function Results({ query }: { query: string }) {
             <RoomRow room={room} />
           )}
           {results.map((result) => (
-            <ResultRow key={result.item.key} result={result} />
+            <ResultRow key={result.sw.key} result={result} />
           ))}
         </ListSection>
       ) : (

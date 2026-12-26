@@ -1,8 +1,8 @@
-import { RiLayoutGridLine, RiRouterLine, RiSearchLine } from "@remixicon/react"
+import { RiLayoutGridLine, RiSearchLine } from "@remixicon/react"
 import type { RemixiconComponentType } from "@remixicon/react"
 
 export type SiteTab = {
-  to: "/s/$siteId" | "/s/$siteId/panel" | "/s/$siteId/ports"
+  to: "/s/$siteId" | "/s/$siteId/panel"
   label: string
   icon: RemixiconComponentType
   activeOptions: { exact: boolean; includeSearch: false }
@@ -25,15 +25,4 @@ const panelTab: SiteTab = {
   activeOptions: PREFIX,
 }
 
-export const PHONE_TABS = [findTab, panelTab]
-
-export const SITE_TABS: SiteTab[] = [
-  findTab,
-  panelTab,
-  {
-    to: "/s/$siteId/ports",
-    label: "Network",
-    icon: RiRouterLine,
-    activeOptions: PREFIX,
-  },
-]
+export const SITE_TABS = [findTab, panelTab]

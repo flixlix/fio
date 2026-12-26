@@ -2,7 +2,6 @@ import {
   RiFlashlightLine,
   RiLayoutRowLine,
   RiListCheck2,
-  RiPlugLine,
   RiPrinterLine,
   RiShieldFlashLine,
 } from "@remixicon/react"
@@ -15,6 +14,5 @@ export const editIcons: Record<Tab, RemixiconComponentType> = {
   panel: RiLayoutRowLine,
   rcd: RiShieldFlashLine,
   breakers: RiFlashlightLine,
-  network: RiPlugLine,
   data: RiPrinterLine,
 }

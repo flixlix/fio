@@ -1,11 +1,11 @@
 import { KIND_ICONS, KIND_LABELS } from "@/components/kinds"
-import type { IndexEntryKind } from "@workspace/core"
+import type { ThingKind } from "@workspace/core"
 
 export function KindIcon({
   kind,
   className = "",
 }: {
-  kind: IndexEntryKind
+  kind: ThingKind
   className?: string
 }) {
   const Icon = KIND_ICONS[kind]

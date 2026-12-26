@@ -1,7 +1,7 @@
 import { getRouteApi, useNavigate, useRouter } from "@tanstack/react-router"
 import { useCallback, useMemo } from "react"
 
-import { resolveItem } from "@workspace/core"
+import { resolveSwitch } from "@workspace/core"
 import { useSite } from "@/lib/site-context"
 
 const siteRoute = getRouteApi("/s/$siteId")
@@ -32,7 +32,7 @@ export function useSelection() {
   const navigate = useNavigate()
   const router = useRouter()
   const item = useMemo(
-    () => (key === "" ? null : resolveItem(index, key)),
+    () => (key === "" ? null : resolveSwitch(index, key)),
     [index, key]
   )
 
