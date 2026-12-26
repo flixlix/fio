@@ -7,15 +7,24 @@ import { site } from "./flow-paths"
 
 const pdfMagic = "%PDF-"
 
-async function openSection(page: Page, name: string) {
+async function showSections(page: Page) {
   const sections = page.getByRole("navigation", { name: "Home sections" })
-  if (!(await sections.isVisible())) {
-    await page
-      .getByRole("button", { name: /^(?:Toggle sidebar|Menu)$/u })
-      .click()
-  }
+  const menu = page.getByRole("button", { name: "Menu", exact: true })
+  await sections.or(menu).first().waitFor()
+  if (!(await sections.isVisible())) await menu.click()
+  return sections
+}
+
+async function openSection(page: Page, name: string) {
+  const sections = await showSections(page)
   await sections.getByRole("link", { name }).click()
   await page.getByRole("heading", { level: 1, name }).waitFor()
+}
+
+async function openSettings(page: Page) {
+  const sections = await showSections(page)
+  await sections.getByRole("button", { name: "Settings" }).click()
+  await page.getByRole("dialog", { name: "Settings" }).waitFor()
 }
 
 export const editorFlows: readonly Flow[] = [
@@ -79,10 +88,12 @@ export const editorFlows: readonly Flow[] = [
   {
     name: "edit-rooms",
     summary:
-      "Add a room named like one on another floor, and one already on this floor",
+      "Settings: add a room named like one on another floor, and one already on this floor",
     variants: "all",
     run: async ({ page, visit, capture }) => {
-      await visit(`/edit/${site}?tab=rooms`)
+      await visit(`/edit/${site}`)
+      await openSettings(page)
+      await capture("settings")
       const add = page.getByRole("textbox", {
         name: "Add rooms to Ground floor",
       })

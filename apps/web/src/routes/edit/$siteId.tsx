@@ -11,9 +11,11 @@ import { SiteLoader } from "@/components/editor/site-loader"
 import { lenientSearch, patchSearch } from "@/lib/search-params"
 import type { SearchPatch } from "@/lib/search-params"
 
+const validSearch = lenientSearch(editSearchSchema)
+
 export const Route = createFileRoute("/edit/$siteId")({
   ssr: false,
-  validateSearch: lenientSearch(editSearchSchema),
+  validateSearch: validSearch,
   head: () => ({ meta: [{ title: "Edit · fio" }] }),
   component: EditRoute,
 })
@@ -49,7 +51,7 @@ function useEditNavigation() {
 }
 
 function Editor({ siteId }: { siteId: string }) {
-  const search = Route.useSearch()
+  const search = validSearch(Route.useSearch())
   const tab: Tab = search.tab ?? "missing"
   const { setSearch, fix } = useEditNavigation()
 
