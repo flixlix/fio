@@ -32,6 +32,14 @@ describe(nextUnmapped, () => {
     expect(nextCode(2, "", "lamp", "lamp")).toBe("F1")
   })
 
+  it("goes on to an RCD before an earlier gap", () => {
+    const panel = panelOf("", "lamp", "")
+    const [, from, rcd] = panel?.switches ?? []
+    if (!panel || !from || !rcd) throw new Error("no panel")
+    rcd.type = "rcd"
+    expect(nextUnmapped(panel, from)?.code).toBe("F3")
+  })
+
   it("skips spares and switches with a name", () => {
     expect(nextCode(0, "", "Spare", "Kitchen")).toBe("")
   })

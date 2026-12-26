@@ -61,11 +61,11 @@ A site with no panels opens setup. The very first one starts with a three-step i
 
 - **Setup** (about 2 minutes): the site's name, rows and slots per row, then each row left to right from a palette (Breaker, RCD, Main switch, Other). Codes are the panel letter plus a counting number (A1, A2…; the second panel is B) and widths come from the type. Mapping the whole panel then asks for rooms, from a search field that also takes free text; looking for one thing doesn't. There's one floor by default.
 - **Pick a way**, which can be switched any time:
-  - **Start at the panel**: fio picks the next switch that isn't mapped (breakers only) and says where it is in words. Switch it off, then add what went dead. Things named before can be added with one tap; a thing already on another switch is moved only after asking. A switch that turned nothing off is labelled "Nothing found" and can be checked again later; one you're not sure about can be skipped and comes back last. "Much more went off" marks the switch as the main switch, or as one that feeds others and is left out from then on.
-  - **Start at a socket or light**: name the thing, pick Socket, Light or Appliance, optionally a room and a hunch. fio then asks you to flip one switch at a time: the hunch first, then switches that aren't mapped, then mapped ones, then the main switch and those that feed others.
+  - **Start at the panel**: fio picks the next switch that isn't mapped in panel order from the last one you switched off, whatever its type, and says where it is in words. A switch left out earlier comes after that, and fio says so. A main switch, one that feeds others, or a named "Other" counts as done. Switch it off, then add what went dead. Things named before can be added with one tap; a thing already on another switch is moved only after asking. A switch that turned nothing off is labelled "Nothing found" and can be checked again later; one you're not sure about can be skipped and comes back last. "Much more went off" marks the switch as the main switch, or as one that feeds others, and counts it as mapped.
+  - **Start at a socket or light**: name the thing, pick Socket, Light or Appliance, optionally a room and a hunch. fio then asks you to flip one switch at a time: the hunch first, then one-slot switches that aren't mapped, then mapped ones, then wider switches, then those that feed others and the main switch.
 - **What's left**: switches not checked yet, switches with nothing attached and named things without a switch, each with a hint and an action.
 
-"Checked, nothing attached" and things named but not found yet live on the device (`MappingState`, per site in `UserDefaults`) until the model has a place for them.
+"Checked, nothing attached", "feeds others", the last switch you switched off and things named but not found yet live on the device (`MappingState`, per site in `UserDefaults`) until the model has a place for them.
 
 ## Account and sync
 

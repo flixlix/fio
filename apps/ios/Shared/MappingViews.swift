@@ -35,7 +35,12 @@ struct NextSwitchView: View {
     private var target: SwitchRef? {
         if let picked { return picked }
         if let requested, !usedRequest { return requested }
-        return editor.progress.nextSwitch(preferring: panelID, skipping: navigator.skipped)
+        return editor.progress.nextSwitch(after: editor.mapping.last, skipping: navigator.skipped)
+    }
+
+    private func leftOutEarlier(_ ref: SwitchRef) -> Bool {
+        guard picked == nil, requested == nil || usedRequest else { return false }
+        return editor.progress.goesBack(to: ref, from: editor.mapping.last)
     }
 
     var body: some View {
@@ -57,13 +62,16 @@ struct NextSwitchView: View {
                         title: progress.mappedCount(in: finishedPanel) == progress.totalCount(in: finishedPanel)
                             ? "\(finishedPanel.name) is done" : "Next panel",
                         text: "Go to \(panel.name) and keep going.")
-                } else if let panel, let sw {
+                } else if let ref, let panel, let sw {
                     if let previous, previous != ref, let code = editor.site.sw(previous)?.code {
                         BackOn(code: code)
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Switch off \(sw.code)").fioHeading(.largeTitle)
                         Text(Position.describe(sw, in: panel)).font(.fio(.title3)).foregroundStyle(.secondary)
+                        if leftOutEarlier(ref) {
+                            Text("You left this one out earlier.").font(.fio(.body, .medium))
+                        }
                     }
                     RowStrip(
                         panel: panel,
@@ -96,6 +104,7 @@ struct NextSwitchView: View {
                     picked = nil
                     panelID = ref.panelId
                     previous = ref
+                    editor.updateMapping { $0.last = ref }
                     navigator.push(.walk(ref))
                 }
                 SecondaryButton("Pick a different switch") { picking = true }

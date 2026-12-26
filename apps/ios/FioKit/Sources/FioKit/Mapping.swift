@@ -67,14 +67,28 @@ public struct PendingThing: Codable, Hashable, Identifiable, Sendable {
 public struct MappingState: Codable, Hashable, Sendable {
     public var checked: Set<String>
     public var pending: [PendingThing]
+    public var feedsOthers: Set<String>
+    public var last: SwitchRef?
 
-    public init(checked: Set<String> = [], pending: [PendingThing] = []) {
+    public init(
+        checked: Set<String> = [], pending: [PendingThing] = [], feedsOthers: Set<String> = [], last: SwitchRef? = nil
+    ) {
         self.checked = checked
         self.pending = pending
+        self.feedsOthers = feedsOthers
+        self.last = last
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        checked = try values.decode(Set<String>.self, forKey: .checked)
+        pending = try values.decode([PendingThing].self, forKey: .pending)
+        feedsOthers = try values.decodeIfPresent(Set<String>.self, forKey: .feedsOthers) ?? []
+        last = try values.decodeIfPresent(SwitchRef.self, forKey: .last)
     }
 }
 
-public struct SwitchRef: Hashable, Sendable, Identifiable {
+public struct SwitchRef: Codable, Hashable, Sendable, Identifiable {
     public var panelId: String
     public var switchId: String
     public var id: String { switchId }
@@ -95,13 +109,17 @@ public struct Mapping: Sendable {
     }
 
     public func switches(in panel: Panel) -> [Switch] {
-        panel.switches.filter(site.mapsThings)
+        Set(panel.switches.map(\.row)).sorted().flatMap { row in panel.switches.filter { $0.row == row } }
     }
 
     public var switches: [Switch] { site.panels.flatMap(switches(in:)) }
 
     public func isMapped(_ sw: Switch) -> Bool {
-        !sw.things.isEmpty || sw.saysEmpty || state.checked.contains(sw.id)
+        !sw.things.isEmpty || sw.saysEmpty || state.checked.contains(sw.id) || saysWhatItFeeds(sw)
+    }
+
+    private func saysWhatItFeeds(_ sw: Switch) -> Bool {
+        !site.mapsThings(sw) || (sw.type == .other && !sw.label.isEmpty) || state.feedsOthers.contains(sw.id)
     }
 
     public func mappedCount(in panel: Panel? = nil) -> Int {
@@ -113,11 +131,14 @@ public struct Mapping: Sendable {
     }
 
     public func nextSwitch(
-        preferring panelId: String?, skipping skipped: [String] = [], besides current: String? = nil
+        after last: SwitchRef?, skipping skipped: [String] = [], besides current: String? = nil
     ) -> SwitchRef? {
-        let ordered = site.panels.filter { $0.id == panelId } + site.panels.filter { $0.id != panelId }
+        let ordered =
+            site.panels.filter { $0.id == last?.panelId } + site.panels.filter { $0.id != last?.panelId }
         let left = ordered.flatMap { panel in
-            switches(in: panel)
+            let all = switches(in: panel)
+            let here = all.firstIndex { $0.id == last?.switchId } ?? 0
+            return (all[here...] + all[..<here])
                 .filter { !isMapped($0) && $0.id != current }
                 .map { SwitchRef(panelId: panel.id, switchId: $0.id) }
         }
@@ -125,17 +146,35 @@ public struct Mapping: Sendable {
             ?? skipped.lazy.compactMap { id in left.first { $0.switchId == id } }.first
     }
 
+    public func goesBack(to next: SwitchRef, from last: SwitchRef?) -> Bool {
+        guard let last, last.panelId == next.panelId, let panel = site.panel(id: next.panelId) else { return false }
+        let ids = switches(in: panel).map(\.id)
+        guard let from = ids.firstIndex(of: last.switchId), let to = ids.firstIndex(of: next.switchId) else {
+            return false
+        }
+        return to < from
+    }
+
     public func flipOrder(hunch: SwitchRef? = nil) -> [SwitchRef] {
-        let all = site.panels.flatMap { panel in panel.switches.map { (panel, $0) } }
+        let all = site.panels.flatMap { panel in switches(in: panel).map { (panel, $0) } }
         let rest = all.filter { $0.1.id != hunch?.switchId }
-        let mappable = rest.filter { site.mapsThings($0.1) }
-        let unmapped = mappable.filter { !isMapped($0.1) }
-        let mapped = mappable.filter { !$0.1.things.isEmpty }
-        let empty = mappable.filter { $0.1.things.isEmpty && isMapped($0.1) }
-        let last = rest.filter { !site.mapsThings($0.1) && $0.1.type != .other }
-        var order = (unmapped + mapped + empty + last).map { SwitchRef(panelId: $0.0.id, switchId: $0.1.id) }
+        let single = rest.filter { !cutsOthers($0.1) && $0.1.slots <= 1 }
+        let unmapped = single.filter { !isMapped($0.1) }
+        let mapped = single.filter { !$0.1.things.isEmpty }
+        let empty = single.filter { $0.1.things.isEmpty && isMapped($0.1) }
+        let wide = rest.filter { !cutsOthers($0.1) && $0.1.slots > 1 }
+        let byWidth = Set(wide.map(\.1.slots)).sorted().flatMap { slots in wide.filter { $0.1.slots == slots } }
+        let cutting = rest.filter { cutsOthers($0.1) }
+        let last = cutting.filter { $0.1.type != .main } + cutting.filter { $0.1.type == .main }
+        var order = (unmapped + mapped + empty + byWidth + last).map {
+            SwitchRef(panelId: $0.0.id, switchId: $0.1.id)
+        }
         if let hunch, all.contains(where: { $0.1.id == hunch.switchId }) { order.insert(hunch, at: 0) }
         return order
+    }
+
+    private func cutsOthers(_ sw: Switch) -> Bool {
+        sw.type == .main || sw.type == .rcd || state.feedsOthers.contains(sw.id) || site.feedsSwitches(sw)
     }
 
     public func owner(ofThingNamed name: String) -> (SwitchRef, Thing)? {
@@ -160,7 +199,7 @@ public struct Mapping: Sendable {
     public var open: [Open] {
         var items: [Open] = []
         for panel in site.panels {
-            for sw in switches(in: panel) where sw.things.isEmpty && !sw.isSpare {
+            for sw in switches(in: panel) where sw.things.isEmpty && !sw.isSpare && !saysWhatItFeeds(sw) {
                 let ref = SwitchRef(panelId: panel.id, switchId: sw.id)
                 items.append(
                     isMapped(sw)

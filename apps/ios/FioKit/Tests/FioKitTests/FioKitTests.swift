@@ -10,7 +10,7 @@ struct SeedDataTests {
         #expect(SeedData.home.name == "Lindenweg 12")
         #expect(SeedData.home.floors.flatMap(\.rooms).count == 14)
         #expect(index.switches.filter { $0.type == .rcd }.count == 2)
-        #expect(index.switches.filter(index.mapsThings).count == 19)
+        #expect(index.switches.filter(index.mapsThings).count == 20)
         #expect(index.switches.count == 23)
     }
 

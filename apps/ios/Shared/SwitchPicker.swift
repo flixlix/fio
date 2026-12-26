@@ -47,7 +47,7 @@ struct SwitchPicker: View {
         return isPickable(sw) ? state(sw) : .dimmed
     }
 
-    private func isPickable(_ sw: Switch) -> Bool { canPick?(sw) ?? site.mapsThings(sw) }
+    private func isPickable(_ sw: Switch) -> Bool { canPick?(sw) ?? true }
 
     private func showStart() {
         if let shown = selection ?? start, let sw = site.sw(shown) {

@@ -94,10 +94,11 @@ function emptyBreakerIssue(
   m: Switch,
   { feeders }: FeedLinks
 ): Issue[] {
-  if (m.type !== "breaker" || m.things.length > 0) return []
+  if (m.type === "main" || m.things.length > 0) return []
   if (feeders.has(m.id)) return []
   if (saysEmpty(m.label)) return []
   const labelled = m.label !== ""
+  if (labelled && m.type !== "breaker") return []
   return [
     {
       level: "warning",

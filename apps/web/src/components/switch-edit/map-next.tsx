@@ -1,4 +1,4 @@
-import { mapsThings, unmappedSwitches } from "@workspace/core"
+import { unmappedSwitches } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 
 import { ItemLink } from "@/components/item-link"
@@ -10,7 +10,7 @@ export function MapNext({ panel }: { panel: PanelIndex }) {
   const left = unmappedSwitches(panel)
   const [next] = left
   if (!canEdit || !next) return null
-  const total = panel.switches.filter((sw) => mapsThings(sw)).length
+  const total = panel.switches.length
   return (
     <ItemLink
       itemKey={next.key}

@@ -125,37 +125,74 @@ struct MappingTests {
             sw("A6", row: 2),
         ])
 
-    @Test func nextSwitchSkipsMappedAndAnythingButBreakers() {
+    @Test func nextSwitchSkipsMappedAndTheMainSwitch() {
         let m = Mapping(site: site([p]), state: MappingState())
-        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a4")
-        #expect(m.totalCount() == 3)
-        #expect(m.mappedCount() == 1)
+        #expect(m.nextSwitch(after: nil)?.switchId == "sw_a2")
+        #expect(m.totalCount() == 6)
+        #expect(m.mappedCount() == 2)
+    }
+
+    @Test func goesOnFromTheLastSwitchToAnRCDBeforeAnEarlierGap() {
+        let top = (1...11).map { sw("A\($0)", row: 1, things: $0 == 9 ? [] : [thing("Lamp \($0)")]) }
+        let bottom =
+            (12...15).map { sw("A\($0)", row: 2, things: [thing("Lamp \($0)")]) }
+            + [sw("A16", .rcd, row: 2, slots: 4), sw("A17", .rcd, row: 2, slots: 4)]
+        let home = site([panel(rows: 2, top + bottom)])
+        func at(_ n: Int) -> SwitchRef { SwitchRef(panelId: "panel_a", switchId: "sw_a\(n)") }
+        let m = Mapping(site: home, state: MappingState())
+        #expect(m.totalCount() == 17)
+        #expect(m.nextSwitch(after: at(14), besides: "sw_a14") == at(16))
+        #expect(m.nextSwitch(after: at(15), besides: "sw_a15") == at(16))
+        #expect(!m.goesBack(to: at(16), from: at(15)))
+        let done = Mapping(site: home, state: MappingState(checked: ["sw_a16"], feedsOthers: ["sw_a17"]))
+        #expect(done.nextSwitch(after: at(17)) == at(9))
+        #expect(done.goesBack(to: at(9), from: at(17)))
+        #expect(done.mappedCount() == 16)
+        #expect(!done.open.contains { $0 == .nothingAttached(at(17), code: "A17") })
+    }
+
+    @Test func staysOnASwitchThatWasLeftHalfway() {
+        let row = panel(rows: 1, [sw("A1", row: 1), sw("A2", row: 1), sw("A3", row: 1)])
+        let m = Mapping(site: site([row]), state: MappingState())
+        let second = SwitchRef(panelId: "panel_a", switchId: "sw_a2")
+        #expect(m.nextSwitch(after: second) == second)
+    }
+
+    @Test func followsTheRowsNotTheStoredOrder() {
+        let mixed = panel(rows: 2, [sw("A3", row: 2), sw("A1", row: 1), sw("A2", row: 1)])
+        let m = Mapping(site: site([mixed]), state: MappingState())
+        #expect(m.nextSwitch(after: nil)?.switchId == "sw_a1")
+        #expect(
+            m.nextSwitch(after: SwitchRef(panelId: "panel_a", switchId: "sw_a2"), besides: "sw_a2")?.switchId == "sw_a3"
+        )
     }
 
     @Test func checkedButEmptyCountsAsMapped() {
-        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"]))
-        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a6")
-        #expect(m.mappedCount() == 2)
+        let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a2", "sw_a4", "sw_a5"]))
+        #expect(m.nextSwitch(after: nil)?.switchId == "sw_a6")
+        #expect(m.mappedCount() == 5)
     }
 
     @Test func nextSwitchFinishesOnePanelThenOffersTheNext() {
         let second = panel("panel_b", rows: 1, [sw("B1", row: 1)])
-        let done = MappingState(checked: ["sw_a4", "sw_a6"])
+        let done = MappingState(checked: ["sw_a2", "sw_a4", "sw_a5", "sw_a6"])
         let m = Mapping(site: site([p, second]), state: done)
-        #expect(m.nextSwitch(preferring: "panel_a") == SwitchRef(panelId: "panel_b", switchId: "sw_b1"))
+        #expect(
+            m.nextSwitch(after: SwitchRef(panelId: "panel_a", switchId: "sw_a6"))
+                == SwitchRef(panelId: "panel_b", switchId: "sw_b1"))
         let fresh = Mapping(site: site([p, second]), state: MappingState())
-        #expect(fresh.nextSwitch(preferring: "panel_b")?.switchId == "sw_b1")
-        #expect(fresh.nextSwitch(preferring: nil)?.switchId == "sw_a4")
+        #expect(fresh.nextSwitch(after: SwitchRef(panelId: "panel_b", switchId: "sw_b1"))?.switchId == "sw_b1")
+        #expect(fresh.nextSwitch(after: nil)?.switchId == "sw_a2")
     }
 
     @Test func skippedSwitchesComeBackLast() {
         let many = panel(rows: 1, [sw("A1", row: 1), sw("A2", row: 1), sw("A3", row: 1)])
         let m = Mapping(site: site([many]), state: MappingState())
-        #expect(m.nextSwitch(preferring: nil, besides: "sw_a1")?.switchId == "sw_a2")
-        #expect(m.nextSwitch(preferring: nil, skipping: ["sw_a1"])?.switchId == "sw_a2")
-        #expect(m.nextSwitch(preferring: nil, skipping: ["sw_a2", "sw_a3", "sw_a1"])?.switchId == "sw_a2")
+        #expect(m.nextSwitch(after: nil, besides: "sw_a1")?.switchId == "sw_a2")
+        #expect(m.nextSwitch(after: nil, skipping: ["sw_a1"])?.switchId == "sw_a2")
+        #expect(m.nextSwitch(after: nil, skipping: ["sw_a2", "sw_a3", "sw_a1"])?.switchId == "sw_a2")
         let last = Mapping(site: site([many]), state: MappingState(checked: ["sw_a1", "sw_a2"]))
-        #expect(last.nextSwitch(preferring: nil, besides: "sw_a3") == nil)
+        #expect(last.nextSwitch(after: nil, besides: "sw_a3") == nil)
     }
 
     @Test func spareCountsAsMapped() {
@@ -163,18 +200,33 @@ struct MappingTests {
         spare.label = "Spare"
         let m = Mapping(site: site([panel(rows: 1, [spare, sw("A2", row: 1)])]), state: MappingState())
         #expect(m.mappedCount() == 1)
-        #expect(m.nextSwitch(preferring: nil)?.switchId == "sw_a2")
+        #expect(m.nextSwitch(after: nil)?.switchId == "sw_a2")
         #expect(m.open == [.notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a2"), code: "A2")])
     }
 
-    @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenMainAndRCDs() {
+    @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenRCDsAndMain() {
         let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"]))
         let codes = m.flipOrder(hunch: SwitchRef(panelId: "panel_a", switchId: "sw_a6")).compactMap {
             m.site.sw($0)?.code
         }
-        #expect(codes == ["A6", "A3", "A4", "A1", "A2"])
+        #expect(codes == ["A6", "A5", "A3", "A4", "A2", "A1"])
         let noHunch = m.flipOrder().compactMap { m.site.sw($0)?.code }
-        #expect(noHunch == ["A6", "A3", "A4", "A1", "A2"])
+        #expect(noHunch == ["A5", "A6", "A3", "A4", "A2", "A1"])
+    }
+
+    @Test func anotherKindWithANameNeedsNoMapping() {
+        var surge = sw("A1", .other, row: 1)
+        surge.label = "Surge protection"
+        let m = Mapping(site: site([panel(rows: 1, [surge, sw("A2", row: 1)])]), state: MappingState())
+        #expect(m.nextSwitch(after: nil)?.switchId == "sw_a2")
+        #expect(m.open.count == 1)
+    }
+
+    @Test func flipOrderLeavesWideSwitchesForLater() {
+        let mixed = panel(
+            rows: 1, [sw("A1", row: 1, slots: 4), sw("A2", row: 1, slots: 3), sw("A3", row: 1), sw("A4", row: 1)])
+        let m = Mapping(site: site([mixed]), state: MappingState(checked: ["sw_a3"]))
+        #expect(m.flipOrder().compactMap { m.site.sw($0)?.code } == ["A4", "A3", "A2", "A1"])
     }
 
     @Test func findsTheOwnerOfANamedThing() {
@@ -188,16 +240,22 @@ struct MappingTests {
         let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"], pending: [thing]))
         #expect(
             m.open == [
+                .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a2"), code: "A2"),
                 .nothingAttached(SwitchRef(panelId: "panel_a", switchId: "sw_a4"), code: "A4"),
+                .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a5"), code: "A5"),
                 .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a6"), code: "A6"),
                 .thingWithoutSwitch(thing),
             ])
     }
 
     @Test func stateRoundTrips() throws {
-        let state = MappingState(checked: ["sw_a4"], pending: [PendingThing(id: "thing_1", name: "TV", kind: .socket)])
+        let state = MappingState(
+            checked: ["sw_a4"], pending: [PendingThing(id: "thing_1", name: "TV", kind: .socket)],
+            feedsOthers: ["sw_a2"], last: SwitchRef(panelId: "panel_a", switchId: "sw_a4"))
         let data = try JSONEncoder().encode(state)
         #expect(try JSONDecoder().decode(MappingState.self, from: data) == state)
+        let older = Data(#"{"checked":["sw_a4"],"pending":[]}"#.utf8)
+        #expect(try JSONDecoder().decode(MappingState.self, from: older) == MappingState(checked: ["sw_a4"]))
     }
 }
 

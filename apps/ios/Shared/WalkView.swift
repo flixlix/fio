@@ -4,6 +4,8 @@ import SwiftUI
 struct WalkView: View {
     let ref: SwitchRef
 
+    private static let nameField = "name"
+
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
     @State private var name = ""
@@ -22,10 +24,14 @@ struct WalkView: View {
 
     private var sw: Switch? { editor.site.sw(ref) }
     private var code: String { sw?.code ?? "" }
-    private var nextCode: String? {
+    private var next: SwitchRef? {
         if case .flip = navigator.path.dropLast().last { return nil }
-        return editor.progress.nextSwitch(preferring: ref.panelId, skipping: navigator.skipped, besides: ref.switchId)
-            .flatMap { editor.site.sw($0)?.code }
+        return editor.progress.nextSwitch(after: ref, skipping: navigator.skipped, besides: ref.switchId)
+    }
+    private var nextCode: String? { next.flatMap { editor.site.sw($0)?.code } }
+    private var goOn: String {
+        guard let next, let nextCode else { return "Done" }
+        return editor.progress.goesBack(to: next, from: ref) ? "Go back to \(nextCode)" : "Next: \(nextCode)"
     }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -40,90 +46,96 @@ struct WalkView: View {
 
     var body: some View {
         let things = sw?.things ?? []
-        Form {
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("\(code) is off").fioHeading(.largeTitle)
-                    Text("Add each thing that went dark.").font(.fio(.callout)).foregroundStyle(.secondary)
-                }
-                .listRowBackground(Color.clear)
-            }
-
-            Section {
-                HStack {
-                    TextField("Name it the way you’d say it", text: $name)
-                        .focused($nameFocused)
-                        .submitLabel(.done)
-                        .onSubmit(add)
-                    Button("Add", action: add)
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!canAdd)
-                }
-                KindPicker(kind: $kind)
-                if !editor.site.roomNames.isEmpty {
-                    Button {
-                        choosingRoom = true
-                    } label: {
-                        LabeledContent("Room") {
-                            Text(editor.site.room(id: navigator.lastRoomID)?.name ?? "Optional")
-                        }
-                    }
-                    .tint(.primary)
-                }
-            } footer: {
-                if !trimmed.isEmpty, kind == nil, pendingMatch == nil {
-                    Text("Is it a socket, a light or an appliance?")
-                } else if trimmed.isEmpty, nameFocused, !things.isEmpty {
-                    Text("Added: \(Lookup.join(things.map(\.name))).")
-                }
-            }
-
-            if !things.isEmpty {
+        ScrollViewReader { proxy in
+            Form {
                 Section {
-                    ForEach(things) { thing in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(code) is off").fioHeading(.largeTitle)
+                        Text("Add each thing that went dark.").font(.fio(.callout)).foregroundStyle(.secondary)
+                    }
+                    .listRowBackground(Color.clear)
+                }
+
+                Section {
+                    HStack {
+                        TextField("Name it the way you’d say it", text: $name)
+                            .focused($nameFocused)
+                            .submitLabel(.done)
+                            .onSubmit(add)
+                        Button("Add", action: add)
+                            .buttonStyle(.borderedProminent)
+                            .disabled(!canAdd)
+                    }
+                    .id(Self.nameField)
+                    KindPicker(kind: $kind)
+                    if !editor.site.roomNames.isEmpty {
                         Button {
-                            roomFor = thing
+                            choosingRoom = true
                         } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioAccent).font(
-                                    .title3)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(thing.name)
-                                    Text(meta(thing)).font(.fio(.footnote)).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                            LabeledContent("Room") {
+                                Text(editor.site.room(id: navigator.lastRoomID)?.name ?? "Optional")
                             }
                         }
                         .tint(.primary)
                     }
-                    .onDelete { offsets in
-                        for id in offsets.map({ things[$0].id }) {
-                            editor.perform(editor.site.opsToRemove(thingID: id))
-                        }
-                    }
-                } header: {
-                    Text("On \(code)")
                 } footer: {
-                    Text("Tap a thing to set its room.")
+                    if !trimmed.isEmpty, kind == nil, pendingMatch == nil {
+                        Text("Is it a socket, a light or an appliance?")
+                    }
                 }
-            }
 
-            if things.isEmpty {
-                Button("Much more went off") { big = ref }
-                    .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
-            }
+                if !things.isEmpty {
+                    Section {
+                        ForEach(things) { thing in
+                            Button {
+                                roomFor = thing
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioAccent).font(
+                                        .title3)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(thing.name)
+                                        Text(meta(thing)).font(.fio(.footnote)).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                                }
+                            }
+                            .tint(.primary)
+                        }
+                        .onDelete { offsets in
+                            for id in offsets.map({ things[$0].id }) {
+                                editor.perform(editor.site.opsToRemove(thingID: id))
+                            }
+                        }
+                    } header: {
+                        Text("On \(code)")
+                    } footer: {
+                        Text("Tap a thing to set its room.")
+                    }
+                }
 
-            PendingSection(ref: ref)
+                if things.isEmpty {
+                    Button("Much more went off") { big = ref }
+                        .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
+                }
+
+                PendingSection(ref: ref)
+            }
+            .onChange(of: things.count) {
+                withAnimation(.fioSettle) { proxy.scrollTo(Self.nameField, anchor: .top) }
+            }
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color(.systemGroupedBackground), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .flowChrome()
         .onChange(of: name) {
             if let room = editor.site.roomNamed(in: name) { navigator.lastRoomID = room.id }
         }
         .flowBottomBar(hidden: !trimmed.isEmpty || (nameFocused && things.isEmpty)) {
-            PrimaryButton(things.isEmpty ? "Nothing went dark" : nextCode.map { "Next: \($0)" } ?? "Done") {
+            PrimaryButton(things.isEmpty ? "Nothing went dark" : goOn) {
                 editor.markChecked(ref)
                 navigator.pop()
             }

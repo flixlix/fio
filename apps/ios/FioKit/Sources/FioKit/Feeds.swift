@@ -44,8 +44,11 @@ extension Site {
     }
 
     public func mapsThings(_ sw: Switch) -> Bool {
-        if !sw.things.isEmpty { return true }
-        return sw.type == .breaker && !allSwitches.contains { $0.feederId == sw.id }
+        !sw.things.isEmpty || (sw.type != .main && !feedsSwitches(sw))
+    }
+
+    func feedsSwitches(_ sw: Switch) -> Bool {
+        allSwitches.contains { $0.feederId == sw.id }
     }
 
     public func opsToFeed(from feederId: String?, _ switchIds: [String]) -> [SiteOp] {
@@ -101,7 +104,7 @@ extension SiteIndex {
     }
 
     public func mapsThings(_ sw: Switch) -> Bool {
-        !sw.things.isEmpty || (sw.type == .breaker && switches(fedBy: sw).isEmpty)
+        !sw.things.isEmpty || (sw.type != .main && switches(fedBy: sw).isEmpty)
     }
 
     public func cutsPower(_ sw: Switch) -> Bool {

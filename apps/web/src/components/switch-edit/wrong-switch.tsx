@@ -1,4 +1,4 @@
-import { mapsThings, moveThingOps, movedInWords } from "@workspace/core"
+import { moveThingOps, movedInWords } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useMemo } from "react"
 
@@ -22,9 +22,7 @@ export function WrongSwitch({
   const choices = useMemo(
     () => [
       ...likely,
-      ...panel.switches.filter(
-        (m) => mapsThings(m) && m.id !== sw.id && !likely.includes(m)
-      ),
+      ...panel.switches.filter((m) => m.id !== sw.id && !likely.includes(m)),
     ],
     [likely, panel, sw.id]
   )

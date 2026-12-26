@@ -13,7 +13,7 @@ struct PanelView: View {
                     PanelPicker(site: site, selection: $panelID)
                 }
                 if let panel = site.panel(id: panelID) ?? site.panels.first {
-                    if !model.usesSingleStack { MapSection(site: site, panel: panel) }
+                    if !model.usesSingleStack { MapSection(site: site) }
                     RowSections(panel: panel, index: index)
                         .id(panel.id)
                 } else {
@@ -84,11 +84,10 @@ private struct RowSections: View {
 private struct MapSection: View {
     @Environment(AppModel.self) private var model
     let site: Site
-    let panel: Panel
 
     var body: some View {
         let progress = Mapping(site: site, state: model.mappingState(for: site.id))
-        if let next = progress.nextSwitch(preferring: panel.id), let code = site.sw(next)?.code {
+        if let next = progress.nextSwitch(after: progress.state.last), let code = site.sw(next)?.code {
             Section {
                 Button {
                     model.flow = .mapNext(site.id)

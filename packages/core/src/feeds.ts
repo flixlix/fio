@@ -65,7 +65,7 @@ export function mapsThings(
   sw: Pick<PanelSwitch, "type" | "feeds" | "things">
 ): boolean {
   if (sw.things.length > 0) return true
-  return sw.type === "breaker" && sw.feeds.length === 0
+  return sw.type !== "main" && sw.feeds.length === 0
 }
 
 export function thingSwitches(
