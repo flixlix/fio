@@ -9,24 +9,23 @@ import {
   SidebarMenu,
 } from "@workspace/ui/components/sidebar-menu"
 
-import type { Tab } from "@/components/editor/edit-page-tabs"
-import { ActionItem, EditItem, ViewItem } from "@/components/site-sidebar/links"
+import {
+  ActionItem,
+  PrintItem,
+  ViewItem,
+} from "@/components/site-sidebar/links"
 import { SettingsDialog } from "@/components/editor/settings-dialog"
 import { SiteHeading } from "@/components/site-sidebar/site-heading"
 import { SITE_TABS } from "@/components/site-tabs"
-
-const editTabs: Tab[] = ["missing", "data"]
 
 export function SiteSidebar({
   siteId,
   siteName,
   editable,
-  editTab,
 }: {
   siteId: string
   siteName: string
   editable: boolean
-  editTab: Tab | null
 }) {
   const params = React.useMemo(() => ({ siteId }), [siteId])
   const [settingsOpen, setSettingsOpen] = React.useState(false)
@@ -45,16 +44,8 @@ export function SiteSidebar({
           </SidebarGroup>
           {editable && (
             <SidebarGroup>
-              <SidebarGroupLabel>Edit</SidebarGroupLabel>
               <SidebarMenu>
-                {editTabs.map((tab) => (
-                  <EditItem
-                    key={tab}
-                    params={params}
-                    tab={tab}
-                    current={editTab}
-                  />
-                ))}
+                <PrintItem params={params} />
               </SidebarMenu>
             </SidebarGroup>
           )}

@@ -12,10 +12,9 @@ export function SignInToShareCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Share a link</CardTitle>
+        <CardTitle>Share</CardTitle>
         <CardDescription>
-          This home is only in this browser. Sign in to send a link that others
-          can open and look things up in.
+          Sign in to get a link that lets other people look things up.
         </CardDescription>
       </CardHeader>
       <CardContent>

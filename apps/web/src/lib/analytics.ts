@@ -15,7 +15,7 @@ type Events = {
   "Account deleted": Record<string, never>
   "Site created": { from: "setup" | "one thing" | "example" | "file" }
   "Site imported": Record<string, never>
-  "Site exported": { as: "file" | "copy" }
+  "Site exported": { as: "file" }
   "Site removed": { how: "delete" | "leave" }
   "Labels downloaded": { qr: "yes" | "no" }
   "Share link created": Record<string, never>
