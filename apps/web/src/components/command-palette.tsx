@@ -15,7 +15,7 @@ import { CodeBadge } from "@/components/code-badge"
 import type { CodeTone } from "@/components/code-tone"
 import { KindIcon } from "@/components/kind-icon"
 import { normalizeText } from "@workspace/core"
-import type { IndexEntryKind, SiteIndex } from "@workspace/core"
+import type { SiteIndex, ThingKind } from "@workspace/core"
 import { useSelection } from "@/lib/selection"
 import { useSite } from "@/lib/site-context"
 
@@ -25,7 +25,7 @@ type Option = {
   label: string
   code: string
   tone: CodeTone
-  kind: IndexEntryKind | null
+  kind: ThingKind | null
   keywords: string[]
 }
 
@@ -38,18 +38,15 @@ function matchAll(item: { label: string; keywords?: string[] }, query: string) {
 }
 
 function thingOptions(index: SiteIndex): Option[] {
-  return index.entries.map((e, i) => {
-    const code = e.sw ? e.sw.code : `P${e.port?.n ?? 0}`
-    return {
-      value: `thing:${i}`,
-      target: e.sw ? e.sw.key : (e.port?.key ?? ""),
-      label: `${e.room} · ${e.name}`,
-      code,
-      tone: e.sw ? "breaker" : "port",
-      kind: e.kind,
-      keywords: [e.room, e.name, code, e.haystack],
-    }
-  })
+  return index.entries.map((e, i) => ({
+    value: `thing:${i}`,
+    target: e.sw.key,
+    label: `${e.room} · ${e.name}`,
+    code: e.sw.code,
+    tone: "breaker",
+    kind: e.kind,
+    keywords: [e.room, e.name, e.sw.code, e.haystack],
+  }))
 }
 
 function switchOptions(index: SiteIndex): Option[] {
@@ -61,18 +58,6 @@ function switchOptions(index: SiteIndex): Option[] {
     tone: m.type,
     kind: null,
     keywords: [m.code, m.label, m.rating, m.type],
-  }))
-}
-
-function portOptions(index: SiteIndex): Option[] {
-  return index.ports.map((p) => ({
-    value: `item:${p.key}`,
-    target: p.key,
-    label: `${p.room} · ${p.device === "" ? p.jack : p.device}`,
-    code: `P${p.n}`,
-    tone: "port",
-    kind: null,
-    keywords: [`P${p.n}`, `port ${p.n}`, p.room, p.jack, p.device],
   }))
 }
 
@@ -129,7 +114,6 @@ export function CommandPalette({
     () => ({
       things: thingOptions(index),
       switches: switchOptions(index),
-      ports: portOptions(index),
       rooms: roomOptions(index),
     }),
     [index]
@@ -137,7 +121,7 @@ export function CommandPalette({
 
   const run = (value: string) => {
     onOpenChange(false)
-    const all = [...groups.things, ...groups.switches, ...groups.ports]
+    const all = [...groups.things, ...groups.switches]
     const picked = all.find((o) => o.value === value)
     if (picked) {
       openItem(picked.target)
@@ -156,19 +140,18 @@ export function CommandPalette({
       open={open}
       onOpenChange={onOpenChange}
       title="Search this home"
-      description="Find a switch, port, room, light or socket"
+      description="Find a switch, room, light or socket"
       className="sm:max-w-xl"
     >
       <Command onAction={run} filter={matchAll}>
-        <CommandInput placeholder="Bathroom light, F7, port 5…" />
+        <CommandInput placeholder="Bathroom light, F7…" />
         <CommandEmpty>Nothing matches.</CommandEmpty>
         <CommandList className="max-h-[min(60svh,28rem)]">
           <OptionGroup
-            heading="Lights, sockets and jacks"
+            heading="Lights, sockets and appliances"
             options={groups.things}
           />
           <OptionGroup heading="Panel" options={groups.switches} />
-          <OptionGroup heading="Patch ports" options={groups.ports} />
           <OptionGroup heading="Rooms" options={groups.rooms} />
         </CommandList>
       </Command>

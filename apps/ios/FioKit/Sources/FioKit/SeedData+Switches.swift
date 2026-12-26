@@ -140,9 +140,9 @@ extension SeedData {
                     ("utility", "Circulation pump", .appliance),
                 ]),
             sw(
-                "F17", 3, .breaker, "B16", "Network cabinet", nil,
+                "F17", 3, .breaker, "B16", "Utility room sockets", nil,
                 [
-                    ("utility", "Network cabinet sockets", .socket)
+                    ("utility", "Wall sockets", .socket)
                 ]),
             sw(
                 "F18", 3, .breaker, "B6", "Doorbell & smoke detectors", nil,

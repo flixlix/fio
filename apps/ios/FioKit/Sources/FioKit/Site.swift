@@ -10,7 +10,6 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
     public var updatedAt: String
     public var floors: [Floor]
     public var panels: [Panel]
-    public var cabinets: [Cabinet]
     public var electricianPhone: String?
 
     public init(
@@ -21,7 +20,6 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
         updatedAt: String,
         floors: [Floor],
         panels: [Panel],
-        cabinets: [Cabinet],
         electricianPhone: String? = nil
     ) {
         self.schemaVersion = schemaVersion
@@ -31,7 +29,6 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
         self.updatedAt = updatedAt
         self.floors = floors
         self.panels = panels
-        self.cabinets = cabinets
         self.electricianPhone = electricianPhone
     }
 
@@ -44,7 +41,6 @@ public struct Site: Codable, Hashable, Identifiable, Sendable {
         updatedAt = try c.decode(String.self, forKey: .updatedAt)
         floors = try c.decode([Floor].self, forKey: .floors)
         panels = try c.decode([Panel].self, forKey: .panels)
-        cabinets = try c.decode([Cabinet].self, forKey: .cabinets)
         electricianPhone = try c.decodeIfPresent(String.self, forKey: .electricianPhone)
     }
 }

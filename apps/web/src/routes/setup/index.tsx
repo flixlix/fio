@@ -67,7 +67,7 @@ function SetupStart() {
   const { draft } = setup
 
   const finish = () => {
-    const site = newSite(draft.name, { panel: false, cabinet: false })
+    const site = newSite(draft.name, { panel: false })
     void open({ ...site, panels: [draft.panel] }, "setup")
     track("Site created", { from: "setup" })
   }

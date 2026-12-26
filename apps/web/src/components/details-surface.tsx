@@ -31,7 +31,7 @@ export function DetailsDrawer() {
         className="pb-[env(safe-area-inset-bottom)]"
       >
         <DrawerDescription className="sr-only">
-          Details for the selected switch or port
+          Details for the selected switch
         </DrawerDescription>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-6">
           {shown.item && (

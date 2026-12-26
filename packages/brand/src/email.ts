@@ -131,7 +131,7 @@ const html = (content: EmailContent, origin: string) => {
       content.action ? button(content.action) : ""
     }${note === "" ? "" : block("note", note)}</td></tr>` +
     `<tr><td class="fio-muted" style="padding:20px 4px 0;font-family:${font};font-size:12px;line-height:18px;color:${tone.muted}">` +
-    `fio maps your electrical panel and network cabinet. <a class="fio-link" href="${escape(home.href)}" style="color:${colors.primary};text-decoration:none">${escape(home.label)}</a>` +
+    `fio maps your electrical panel. <a class="fio-link" href="${escape(home.href)}" style="color:${colors.primary};text-decoration:none">${escape(home.label)}</a>` +
     `</td></tr></table></td></tr></table></body></html>`
   )
 }

@@ -85,8 +85,4 @@ export function unlinkRoom(site: Site, roomId: string) {
       clearRoom(p, roomId)
     }
   }
-  for (const cabinet of site.cabinets) {
-    clearRoom(cabinet, roomId)
-    for (const p of cabinet.ports) clearRoom(p, roomId)
-  }
 }

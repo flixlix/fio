@@ -55,7 +55,7 @@ describe("applyOps fixtures", () => {
   })
 
   it("covers every op type and some errors", () => {
-    expect(opTypes.size).toBe(27)
+    expect(opTypes.size).toBe(22)
     expect(errorCases.length).toBeGreaterThan(4)
   })
 

@@ -1,4 +1,4 @@
-import type { Cabinet, Panel, Site, Switch, ThingKind } from "./schema"
+import type { Panel, Site, Switch, ThingKind } from "./schema"
 
 export type RoomView = {
   id: string
@@ -24,17 +24,6 @@ export type PanelSwitch = Omit<Switch, "things"> & {
   protects: PanelSwitch[]
 }
 
-export type PortView = {
-  key: string
-  n: number
-  roomId: string | null
-  room: string
-  jack: string
-  device: string
-  poe: boolean
-  cabinetId: string
-}
-
 export type PanelIndex = {
   panel: Panel
   rows: { row: number; switches: PanelSwitch[] }[]
@@ -42,23 +31,12 @@ export type PanelIndex = {
   switches: PanelSwitch[]
 }
 
-export type CabinetIndex = {
-  cabinet: Cabinet
-  ports: PortView[]
-  portByN: Map<number, PortView>
-  portCount: number
-  ordinal: number
-}
-
-export type IndexEntryKind = ThingKind | "data"
-
 export type IndexEntry = {
-  kind: IndexEntryKind
+  kind: ThingKind
   roomId: string | null
   room: string
   name: string
-  sw: PanelSwitch | null
-  port: PortView | null
+  sw: PanelSwitch
   haystack: string
   words: string[]
 }
@@ -69,11 +47,9 @@ export type SiteIndex = {
   site: Site
   name: string
   panels: PanelIndex[]
-  cabinets: CabinetIndex[]
   switches: PanelSwitch[]
   breakers: PanelSwitch[]
   rcds: PanelSwitch[]
-  ports: PortView[]
   entries: IndexEntry[]
   floors: FloorView[]
   rooms: RoomView[]

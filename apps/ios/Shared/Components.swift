@@ -2,8 +2,6 @@ import FioKit
 import SwiftUI
 import UIKit
 
-typealias Port = FioKit.Port
-
 extension Color {
     init(light: UInt32, dark: UInt32) {
         self.init(
@@ -72,126 +70,20 @@ extension SiteIndex {
         }
         return sw.label.isEmpty ? sw.type.title : sw.label
     }
-
-    func title(ofPort n: Int, cabinetID: String) -> String {
-        let port = port(cabinetID: cabinetID, n: n)
-        let parts = [roomName(port?.roomId), port?.jack].compactMap { $0 }.filter { !$0.isEmpty }
-        return parts.isEmpty ? "Port \(n)" : parts.joined(separator: " · ")
-    }
-
-    func portLabel(_ n: Int, cabinetID: String) -> String {
-        guard site.cabinets.count > 1, let cabinet = cabinet(id: cabinetID) else { return "Port \(n)" }
-        return "\(cabinet.name), port \(n)"
-    }
-}
-
-extension Port {
-    var deviceText: String { device.isEmpty ? "Not in use" : device }
 }
 
 struct CodeBadge: View {
-    enum Style {
-        case breaker, rcd, port, neutral
-    }
-
-    enum Size {
-        case small, regular, large
-    }
-
-    let text: String
-    let style: Style
-    var size: Size = .regular
-
-    init(_ text: String, style: Style, size: Size = .regular) {
-        self.text = text
-        self.style = style
-        self.size = size
-    }
-
-    init(sw: Switch, size: Size = .regular) {
-        let style: Style =
-            switch sw.type {
-            case .breaker: .breaker
-            case .rcd: .rcd
-            case .main, .other: .neutral
-            }
-        self.init(sw.code, style: style, size: size)
-    }
-
-    init(port n: Int, size: Size = .regular) {
-        self.init("P\(n)", style: .port, size: size)
-    }
+    let code: String
 
     var body: some View {
-        Text(text)
-            .font(font)
+        Text(code)
+            .font(.fio(.subheadline, .semibold, mono: true))
             .monospacedDigit()
             .lineLimit(1)
-            .padding(.horizontal, size == .small ? 7 : 10)
-            .frame(minWidth: minWidth, minHeight: height)
-            .foregroundStyle(foreground)
-            .background(background, in: RoundedRectangle(cornerRadius: size == .large ? 14 : 8, style: .continuous))
-            .accessibilityLabel(accessibilityText)
-    }
-
-    private var font: Font {
-        switch size {
-        case .small: .fio(.subheadline, .semibold, mono: true)
-        case .regular: .fio(.body, .semibold, mono: true)
-        case .large: .fio(.title2, .semibold, mono: true)
-        }
-    }
-
-    private var minWidth: CGFloat {
-        switch size {
-        case .small: 40
-        case .regular: 46
-        case .large: 64
-        }
-    }
-
-    private var height: CGFloat {
-        switch size {
-        case .small: 28
-        case .regular: 34
-        case .large: 58
-        }
-    }
-
-    private var foreground: Color { .primary }
-
-    private var background: Color { Color(.tertiarySystemFill) }
-
-    private var accessibilityText: String {
-        style == .port ? "Port \(text.dropFirst())" : text
-    }
-}
-
-struct Callout: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.fio(.callout))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-struct DetailHeader: View {
-    let badge: CodeBadge
-    let title: String
-    let subtitle: String
-
-    var body: some View {
-        HStack(spacing: 14) {
-            badge
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).fioHeading(.title2)
-                Text(subtitle).font(.fio(.subheadline)).foregroundStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 7)
+            .frame(minWidth: 40, minHeight: 28)
+            .foregroundStyle(.primary)
+            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 

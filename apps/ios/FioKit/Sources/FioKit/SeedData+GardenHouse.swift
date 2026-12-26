@@ -42,13 +42,6 @@ extension SeedData {
                                     id: "thing_gh004", roomId: "room_gh_storage", name: "Ceiling light", kind: .light),
                             ]),
                     ])
-            ],
-            cabinets: [
-                Cabinet(
-                    id: "cab_garden", name: "Switch", roomId: "room_gh_storage", portCount: 4,
-                    ports: [
-                        Port(n: 1, roomId: "room_gh_workshop", jack: "Wall", device: "Wi-Fi access point", poe: true)
-                    ])
             ]
         )
     }

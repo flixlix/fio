@@ -12,7 +12,6 @@ describe("seed", () => {
     expect(siteSchema.parse(site)).toStrictEqual(site)
     expect(stats.breakers).toBeGreaterThanOrEqual(18)
     expect(stats.rcds).toBe(2)
-    expect(stats.portsInUse).toBe(14)
   })
 
   it("has no errors and no overfull rows", () => {

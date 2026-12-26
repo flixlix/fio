@@ -85,7 +85,7 @@ const readSharedSite = createRoute({
   tags,
   summary: "Read a site through a share link, without an account",
   description:
-    "Cached at the edge for a minute, so a revoked link can keep working for up to a minute. Links with public visibility hide device names.",
+    "Cached at the edge for a minute, so a revoked link can keep working for up to a minute. Links with public visibility hide the electrician's number.",
   request: { params: tokenParams },
   responses: {
     200: json(sharedSiteSchema, "The site, redacted for the link"),

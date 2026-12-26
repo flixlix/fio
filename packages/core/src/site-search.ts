@@ -1,22 +1,12 @@
 import { isUnplaced } from "./site-entries"
-import { NO_ROOM, portKey } from "./site-index"
+import { NO_ROOM } from "./site-index"
 import { joinWords } from "./position"
 import type { PanelIndex } from "./site-types"
-import type { IndexEntry, PanelSwitch, PortView, SiteIndex } from "./site-index"
+import type { IndexEntry, PanelSwitch, SiteIndex } from "./site-index"
 import { normalizeText } from "./text"
 
-export type SiteItem =
-  | { type: "sw"; key: string; sw: PanelSwitch }
-  | {
-      type: "port"
-      key: string
-      n: number
-      port: PortView | null
-      cabinetId: string
-    }
-
 export type SearchResult = {
-  item: SiteItem
+  sw: PanelSwitch
   hits: IndexEntry[]
   direct: boolean
 }
@@ -28,38 +18,14 @@ const STOP_WORDS = new Set(
 )
 
 const CODE_TOKEN = /^[a-z]{1,4}\d+(?:~\d+)?$/u
-const PORT_KEY = /^P(?:ORT)?\s*(?<n>\d+)(?:~(?<cabinet>\d+))?$/u
 const MIN_PLURAL_LENGTH = 4
 
 export function indexPanelOf(index: SiteIndex, sw: PanelSwitch) {
   return index.panels.find((p) => p.panel.id === sw.panelId) ?? null
 }
 
-export function indexCabinetOf(index: SiteIndex, cabinetId: string) {
-  return index.cabinets.find((c) => c.cabinet.id === cabinetId) ?? null
-}
-
-function resolvePort(index: SiteIndex, code: string): SiteItem | null {
-  const groups = PORT_KEY.exec(code)?.groups
-  if (!groups) return null
-  const n = Number(groups["n"])
-  const cabinet = index.cabinets[Number(groups["cabinet"] ?? 1) - 1]
-  if (!cabinet || n < 1 || n > cabinet.portCount) return null
-  return {
-    type: "port",
-    key: portKey(n, cabinet.ordinal),
-    n,
-    port: cabinet.portByN.get(n) ?? null,
-    cabinetId: cabinet.cabinet.id,
-  }
-}
-
-export function resolveItem(index: SiteIndex, key: string): SiteItem | null {
-  const code = key.trim().toUpperCase()
-  if (code === "") return null
-  const sw = index.byKey.get(code)
-  if (sw) return { type: "sw", key: sw.key, sw }
-  return resolvePort(index, code)
+export function resolveSwitch(index: SiteIndex, key: string) {
+  return index.byKey.get(key.trim().toUpperCase()) ?? null
 }
 
 function tokenize(query: string) {
@@ -79,27 +45,13 @@ function matches(entry: IndexEntry, token: string) {
   )
 }
 
-function entryItem(entry: IndexEntry): SiteItem | null {
-  if (entry.sw) {
-    return { type: "sw", key: entry.sw.key, sw: entry.sw }
-  }
-  if (!entry.port) return null
-  return {
-    type: "port",
-    key: entry.port.key,
-    n: entry.port.n,
-    port: entry.port,
-    cabinetId: entry.port.cabinetId,
-  }
-}
-
 function directResults(index: SiteIndex, query: string, tokens: string[]) {
   const results = new Map<string, SearchResult>()
   const codes = tokens.filter((t) => CODE_TOKEN.test(t))
   for (const code of [query, ...codes]) {
-    const item = resolveItem(index, code)
-    if (item && !results.has(item.key)) {
-      results.set(item.key, { item, hits: [], direct: true })
+    const sw = resolveSwitch(index, code)
+    if (sw && !results.has(sw.key)) {
+      results.set(sw.key, { sw, hits: [], direct: true })
     }
   }
   return results
@@ -113,20 +65,10 @@ function scoredEntries(index: SiteIndex, tokens: string[]) {
 }
 
 function addHit(results: Map<string, SearchResult>, entry: IndexEntry) {
-  const item = entryItem(entry)
-  if (!item) return
-  const existing = results.get(item.key)
+  const { sw } = entry
+  const existing = results.get(sw.key)
   if (existing) existing.hits.push(entry)
-  else results.set(item.key, { item, hits: [entry], direct: false })
-}
-
-function panelOrder(index: SiteIndex) {
-  const order = new Map<string, number>()
-  for (const [i, m] of index.switches.entries()) order.set(m.key, i)
-  for (const [i, p] of index.ports.entries()) {
-    order.set(p.key, index.switches.length + i)
-  }
-  return order
+  else results.set(sw.key, { sw, hits: [entry], direct: false })
 }
 
 export function searchSite(
@@ -137,7 +79,7 @@ export function searchSite(
   const tokens = tokenize(query)
   const results = directResults(index, query, tokens)
   const textTokens = tokens.filter(
-    (t) => !CODE_TOKEN.test(t) || !resolveItem(index, t)
+    (t) => !CODE_TOKEN.test(t) || !resolveSwitch(index, t)
   )
   if (textTokens.length > 0) {
     const scored = scoredEntries(index, textTokens)
@@ -149,11 +91,11 @@ export function searchSite(
       }
     }
   }
-  const order = panelOrder(index)
+  const order = new Map(index.switches.map((m, i) => [m.key, i]))
   return [...results.values()].toSorted(
     (a, b) =>
       Number(b.direct) - Number(a.direct) ||
-      (order.get(a.item.key) ?? 0) - (order.get(b.item.key) ?? 0)
+      (order.get(a.sw.key) ?? 0) - (order.get(b.sw.key) ?? 0)
   )
 }
 
@@ -181,8 +123,4 @@ export function protectsRange(rcd: PanelSwitch, panel: PanelIndex) {
 
 export function locationOf(m: PanelSwitch) {
   return `Row ${m.row}, slot ${m.slot}`
-}
-
-export function itemCode(item: SiteItem) {
-  return item.type === "port" ? `P${item.n}` : item.sw.code
 }

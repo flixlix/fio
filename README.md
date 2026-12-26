@@ -1,6 +1,6 @@
 # fio
 
-A map of the home electrical panel and network cabinet: what each breaker feeds and where each patch port leads.
+A map of the home electrical panel: what each breaker feeds.
 
 ## Development
 
@@ -102,7 +102,7 @@ In `apps/web`, signed-out users keep the local `localStorage` repository. After 
 
 - **Printable labels** (ADR 0008): `packages/print` renders a PDF with `@react-pdf/renderer`:
   - landscape pages with a strip per row, each cell as wide as its switch: 17.5 mm per slot, or the panel's own `slotWidthMm` once someone measures a row. Labels shrink to fit their cell, and a 100 mm line shows whether the printer scaled the page;
-  - a table per panel and cabinet for the panel door, with a QR code for a share link.
+  - a table per panel for the panel door, with a QR code for a share link.
 
   The PDF asks viewers to print at actual size (`PrintScaling`).
 
