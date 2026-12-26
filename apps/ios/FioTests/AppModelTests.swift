@@ -83,7 +83,7 @@ import Testing
     @Test func shareLinks() async {
         let m = make()
         await m.start()
-        #expect(m.link(for: .sw("sw_fi2"))?.universalURL.absoluteString == "https://app.fio.how/s/site_seed/fi2")
+        #expect(m.link(for: .sw("sw_fi2"))?.universalURL.absoluteString == "https://app.fio.how/home/seed/b/fi2")
     }
 
     @Test func siteWithoutPanelsOpensSetup() async {

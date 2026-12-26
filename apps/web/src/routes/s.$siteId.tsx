@@ -1,4 +1,4 @@
-import { buildSiteIndex } from "@workspace/core"
+import { EXAMPLE_HOME_ID, buildSiteIndex, isShareToken } from "@workspace/core"
 import type { Site } from "@workspace/core"
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router"
 import { Fragment, useCallback, useMemo, useState } from "react"
@@ -11,28 +11,36 @@ import { DetailsDrawer, DetailsPane } from "@/components/details-surface"
 import { RoomySidebar } from "@/components/roomy-sidebar"
 import { BottomTabs, DesktopHeader, MobileHeader } from "@/components/site-nav"
 import { SiteSidebar } from "@/components/site-sidebar/site-sidebar"
-import { readSite } from "@/data/reader"
+import { readExample, readSite } from "@/data/reader"
 import { useEditor } from "@/lib/editor"
 import { EditorProvider } from "@/lib/editor-provider"
 import { useMediaQuery } from "@/lib/hooks"
 import { PanelFeedsProvider } from "@/components/panel-page/panel-feeds-provider"
 import { PanelPeekProvider } from "@/components/panel-page/panel-peek-provider"
-import { isShareToken, readSharedSite } from "@/lib/share-links"
+import { readSharedSite } from "@/lib/share-links"
 import { SiteContext } from "@/lib/site-context"
 import { usePaletteShortcuts } from "@/lib/site-hooks"
 
 type SiteSearch = { item?: string; for?: string }
 
-type Loaded = { site: Site | null; shared: boolean; failed: boolean }
+type Loaded = {
+  site: Site | null
+  readOnly: boolean
+  failed: boolean
+}
 
 async function loadSite(id: string): Promise<Loaded> {
+  if (id === EXAMPLE_HOME_ID) {
+    const { site, saved } = await readExample()
+    return { site, readOnly: !saved, failed: false }
+  }
   if (!isShareToken(id)) {
-    return { site: await readSite(id), shared: false, failed: false }
+    return { site: await readSite(id), readOnly: false, failed: false }
   }
   try {
-    return { site: await readSharedSite(id), shared: true, failed: false }
+    return { site: await readSharedSite(id), readOnly: true, failed: false }
   } catch {
-    return { site: null, shared: true, failed: true }
+    return { site: null, readOnly: true, failed: true }
   }
 }
 
@@ -61,7 +69,7 @@ export const Route = createFileRoute("/s/$siteId")({
   component: SiteLayout,
 })
 
-function notFoundText({ shared, failed }: Loaded) {
+function notFoundText({ readOnly, failed }: Loaded) {
   if (failed) {
     return {
       title: "Couldn't open this home",
@@ -69,7 +77,7 @@ function notFoundText({ shared, failed }: Loaded) {
       link: "Open fio",
     }
   }
-  if (shared) {
+  if (readOnly) {
     return {
       title: "This link no longer works",
       body: "The owner revoked it or it expired. Ask them for a new label or link.",
@@ -161,7 +169,7 @@ function SiteLayout() {
   const loaded = Route.useLoaderData()
   const { siteId } = Route.useParams()
   if (!loaded.site) return <SiteNotFound loaded={loaded} />
-  if (loaded.shared) {
+  if (loaded.readOnly) {
     return <SiteShell site={loaded.site} siteId={siteId} canEdit={false} />
   }
   return (

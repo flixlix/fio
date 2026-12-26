@@ -4,6 +4,7 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { RiCloseLine } from "@remixicon/react"
 
+import { FeedPicker } from "./feed-picker"
 import { useSwitches } from "./use-feeding"
 import type { Feeding, PickMode } from "./use-feeding"
 
@@ -17,7 +18,8 @@ type SectionProps = {
 function Slot({
   mode,
   title,
-  armed,
+  sw,
+  feeding,
   canDrop,
   buttonLabel,
   onPress,
@@ -25,12 +27,15 @@ function Slot({
 }: {
   mode: PickMode
   title: string
-  armed: boolean
+  sw: Switch
+  feeding: Feeding
   canDrop: boolean
   buttonLabel: string
   onPress: () => void
   children: React.ReactNode
 }) {
+  const button = React.useRef<HTMLButtonElement>(null)
+  const armed = feeding.mode === mode
   return (
     <section
       data-feed-slot={mode}
@@ -44,6 +49,7 @@ function Slot({
       <div className="flex min-h-8 items-center justify-between gap-2">
         <h3 className="text-sm font-medium">{title}</h3>
         <Button
+          ref={button}
           size="sm"
           variant={armed && mode === "feeds" ? "default" : "ghost"}
           onClick={onPress}
@@ -51,6 +57,7 @@ function Slot({
           {buttonLabel}
         </Button>
       </div>
+      {armed && <FeedPicker sw={sw} feeding={feeding} button={button} />}
       {children}
     </section>
   )
@@ -103,14 +110,14 @@ function FedBy({ sw, feeding, onSelect, canDrop }: SectionProps) {
     <Slot
       mode="by"
       title="Fed by"
-      armed={armed}
+      sw={sw}
+      feeding={feeding}
       canDrop={canDrop}
       buttonLabel={armed ? "Cancel" : chooseLabel}
       onPress={() => {
         feeding.setMode(armed ? null : "by")
       }}
     >
-      {armed && <p className="text-sm">Click it on the panel.</p>}
       {!armed && !feeder && <Nothing />}
       {!armed && feeder && (
         <ul>
@@ -135,16 +142,14 @@ function Feeds({ sw, feeding, onSelect, canDrop }: SectionProps) {
     <Slot
       mode="feeds"
       title="Feeds"
-      armed={armed}
+      sw={sw}
+      feeding={feeding}
       canDrop={canDrop}
       buttonLabel={armed ? "Done" : "+ Add"}
       onPress={() => {
         feeding.setMode(armed ? null : "feeds")
       }}
     >
-      {armed && (
-        <p className="text-sm">Click or sweep over them on the panel.</p>
-      )}
       {!armed && fed.length === 0 && <Nothing />}
       {fed.length > 0 && (
         <ul className="max-h-64 overflow-y-auto">
@@ -171,28 +176,5 @@ export function FeedSections(props: SectionProps) {
       <FedBy {...props} />
       <Feeds {...props} />
     </div>
-  )
-}
-
-export function PickBar({ sw, feeding }: { sw: Switch; feeding: Feeding }) {
-  const { mode, setMode } = feeding
-  if (mode === null) return null
-  return (
-    <output className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 rounded-2xl border bg-popover p-3 text-sm text-popover-foreground shadow-lg lg:hidden">
-      <span>
-        {mode === "by"
-          ? `Tap the switch that feeds ${sw.code}.`
-          : `Tap everything ${sw.code} feeds.`}
-      </span>
-      <Button
-        size="sm"
-        variant={mode === "by" ? "outline" : "default"}
-        onClick={() => {
-          setMode(null)
-        }}
-      >
-        {mode === "by" ? "Cancel" : "Done"}
-      </Button>
-    </output>
   )
 }

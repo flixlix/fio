@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
-import { firstUnmapped } from "@workspace/core"
+import { firstUnmapped, toHomePath } from "@workspace/core"
 import type { Site } from "@workspace/core"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -44,7 +44,7 @@ export function StartCard({ site }: { site: Site }) {
     [site.id, code]
   )
   if (code === "") return null
-  const url = `${globalThis.location.origin}/s/${site.id}`
+  const url = `${globalThis.location.origin}${toHomePath(`/s/${site.id}`)}`
   return (
     <Card title="Find out what each one does" accent>
       <p className="text-muted-foreground">

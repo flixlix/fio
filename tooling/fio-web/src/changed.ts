@@ -66,7 +66,7 @@ const rules: readonly Rule[] = [
   },
   {
     pattern: /^apps\/web\/src\/routes\/s\.\$siteId\.tsx$/u,
-    flows: [...viewerFlows, "share-link"],
+    flows: [...viewerFlows, "example-home", "synced", "share-link"],
   },
   {
     pattern:

@@ -17,5 +17,6 @@ Short records of the backend decisions for fio. Each one states the context, the
 | [0011](0011-glossary-names-in-code.md)         | Code and stored documents use the glossary names        | Accepted                  |
 | [0012](0012-any-switch-can-feed-any-other.md)  | Any switch can feed any other, its type is a label      | Accepted                  |
 | [0013](0013-versions-keep-the-document.md)     | Every version keeps the whole site document             | Accepted                  |
+| [0014](0014-home-in-addresses.md)              | Web addresses say home, stored ids keep `site_`         | Accepted                  |
 
-Records 0001 to 0010 were accepted on 2026-12-20, 0011 on 2026-12-21, and 0012 and 0013 on 2026-12-26.
+Records 0001 to 0010 were accepted on 2026-12-20, 0011 on 2026-12-21, and 0012 to 0014 on 2026-12-26.

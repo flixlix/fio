@@ -33,7 +33,7 @@ describe("share links", { timeout: pgliteTestTimeout }, () => {
   it("creates a link whose token opens the site without an account", async () => {
     const { call, link, status } = await withLink("full")
     expect(status).toBe(201)
-    expect(link.url).toBe(`https://fio.test/s/${link.token}`)
+    expect(link.url).toBe(`https://fio.test/home/${link.token}`)
     const shared = await call(null, {
       method: "GET",
       path: `/shared/${link.token}`,

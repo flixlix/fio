@@ -45,8 +45,8 @@ The font files in `Shared/Resources/Fonts` come unmodified from the `geist` npm 
 
 The phone never shows the whole panel: one row at a time, the position in words ("top row, 3rd from the right", counted from the left while the row has free slots), and the answer before anything else.
 
-- **Find** opens on search, "The power is out" (which switch to look at, what to do, and your electrician's number) and the list of rooms. Tap a room, then a thing.
-- **Answer**, the same page for every switch: its code, where it sits, its row, and what else it turns off. "… still has power" names other switches to try, nearest in the same room first, and moves the thing once you know which switch it was. "… has no power" goes from the switch to the one that feeds it, and on up, with the reset steps. "Fed by" and "Feeds" show which switches go off together, and change it one row at a time. A label is cleared when it only named the thing that leaves, or would hide the one that arrives. A switch that feeds others shows the reset steps too.
+- **Find** opens on search, "The power is out" (which switches to look at, and your electrician's number) and the list of rooms. Tap a room, then a thing.
+- **Answer**, the same page for every switch: its code, where it sits, its row, and what else it turns off. "… still has power" names other switches to try, nearest in the same room first, and moves the thing once you know which switch it was. "… has no power" goes from the switch to the one that feeds it, and on up. "Fed by" and "Feeds" show which switches go off together, and change it one row at a time. A label is cleared when it only named the thing that leaves, or would hide the one that arrives.
 - **The whole room** lists every switch to turn off for a job, and the switch feeding them all to check first when everything went dark.
 - **Panel**: one row at a time with a row stepper; tap a switch for its answer. With more than one panel, a picker at the top switches between them. "Map A4 next" with the count so far shows until every switch is mapped.
 - **Print labels** (Panel menu, `Fio/LabelsView.swift`): an A4 PDF with a strip per row, then the full table. Cells are 17.5 mm per slot, or the panel's own width once someone measures a row. AirPrint goes through `ActualSizePrinter`, which draws the pages unscaled on any paper. Signed in, the table carries a QR code for a share link, and printing again keeps the same link. Switches with nothing on them are flagged before printing, the preview steps through the rows, and after a print fio says how many changes the site has had since (kept on the device).
@@ -75,10 +75,11 @@ On sign-in, sites on the phone move into the account (`SiteAdoption`, the same r
 
 ## Links and QR codes
 
-The same URL works everywhere: as a universal link, as the App Clip invocation URL and on the web. Printed QR codes hold a share link instead (`/s/<token>`), so people without an account can open them; the in-app scanner sends links it doesn't know to the browser.
+The same URL works everywhere: as a universal link, as the App Clip invocation URL and on the web. Printed QR codes hold a share link instead (`/home/<token>`), so people without an account can open them; the in-app scanner sends links it doesn't know to the browser.
 
-- `https://app.fio.how/s/<site>` opens a site; `fio.how` and `www.fio.how` links open too.
-- `https://app.fio.how/s/<site>/<key>` or `https://app.fio.how/s/<site>#<key>` also opens a switch (`f7`, `fi1`).
+- `https://app.fio.how/home/<name>` opens a site, where the name is its id without `site_`; `fio.how` and `www.fio.how` links open too.
+- `https://app.fio.how/home/<name>/b/<key>` or `https://app.fio.how/home/<name>#<key>` also opens a switch (`f7`, `fi1`).
+- Older `https://app.fio.how/s/<site>` links, with the whole id, keep working.
 - `fio://site/<site>/<key>` is the custom scheme fallback.
 
 A link to a site opens Find; a link to a switch opens its answer, in the app and in the App Clip, which shows the site read only.

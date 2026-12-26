@@ -39,7 +39,7 @@ export const editorFlows: readonly Flow[] = [
       await page.getByRole("button", { name: /^A6(?:,|$)/u }).click()
       await capture("setup-fix")
       await page.getByRole("button", { name: "That's my panel" }).click()
-      await page.waitForURL(/\/setup\/site_/u)
+      await page.waitForURL(/\/setup\/site_|\/home\/\w+\/setup/u)
       await page.getByRole("heading", { level: 1 }).waitFor()
       await capture("setup-ready")
     },

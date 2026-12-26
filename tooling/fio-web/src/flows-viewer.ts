@@ -1,5 +1,6 @@
+import { fromHomePath } from "@workspace/core"
 import type { Flow, FlowContext } from "./types"
-import { viewer } from "./flow-paths"
+import { example, viewer } from "./flow-paths"
 import { inSequence } from "./util"
 
 const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
@@ -27,7 +28,9 @@ async function crawl(
   const [next, ...rest] = queue
   if (typeof next !== "string" || seen.size > crawlLimit) return
   await context.visit(next)
-  await context.capture(`crawl${next.replaceAll(/[^\w]+/gu, "-")}`)
+  await context.capture(
+    `crawl${fromHomePath(next).replaceAll(/[^\w]+/gu, "-")}`
+  )
   const found = await context.page.evaluate(localPaths)
   const fresh = [...new Set(found)].filter((p) => !seen.has(p))
   for (const p of fresh) seen.add(p)
@@ -73,6 +76,16 @@ export const viewerFlows: readonly Flow[] = [
         }
         await capture(screen)
       })
+    },
+  },
+  {
+    name: "example-home",
+    summary: "The example home that the landing page links to",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(example)
+      await capture("example-home")
+      await page.getByRole("searchbox").waitFor()
     },
   },
   {
