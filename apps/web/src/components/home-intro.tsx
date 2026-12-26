@@ -45,16 +45,12 @@ export function HomeIntro() {
   }, [])
 
   return (
-    <div className="flex flex-col gap-10 px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-10 lg:px-16 lg:py-14">
+    <div className="hidden flex-col gap-10 px-16 py-14 lg:flex">
       <BrandMark alt="fio" className="h-6 w-auto self-start" />
-      <h1 className="sr-only">fio</h1>
       <section
         aria-roledescription="carousel"
         aria-label="Tips"
-        className={cn(
-          RISE,
-          "group/tips flex max-w-md flex-col gap-6 lg:my-auto"
-        )}
+        className={cn(RISE, "group/tips my-auto flex max-w-md flex-col gap-6")}
       >
         <div className="grid">
           {TIPS.map((tip, i) => (
@@ -69,7 +65,7 @@ export function HomeIntro() {
                 play={i === index ? "run" : "still"}
                 className="w-full rounded-2xl"
               />
-              <p className="text-xl leading-snug font-semibold tracking-tight text-balance lg:text-2xl">
+              <p className="text-2xl leading-snug font-semibold tracking-tight text-balance">
                 {tip.lead}{" "}
                 <span className="text-muted-foreground">{tip.rest}</span>
               </p>

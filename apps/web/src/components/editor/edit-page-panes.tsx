@@ -1,6 +1,5 @@
 import { BreakerEditor } from "@/components/editor/breaker-editor"
 import { DataCard } from "@/components/editor/data-card"
-import { DescribeBox } from "@/components/editor/describe-card"
 import type { EditSearch, Tab } from "@/components/editor/edit-page-tabs"
 import {
   cabinetProps,
@@ -21,22 +20,6 @@ export type PaneProps = {
   search: EditSearch
   setSearch: (patch: SearchPatch<EditSearch>, replace?: boolean) => void
   onFix: (target: IssueTarget) => void
-}
-
-function DescribePane({ search, onFix }: PaneProps) {
-  return (
-    <>
-      <DescribeBox
-        id="describe-site"
-        {...panelProps(search)}
-        {...cabinetProps(search)}
-        label="Tell fio what changed"
-        placeholder="e.g. F7 is the kitchen sockets and the dishwasher, behind FI1. Port 15 is the garage camera, PoE."
-        description="Write one change per sentence. You'll see the changes before anything is saved."
-      />
-      <Review onFix={onFix} />
-    </>
-  )
 }
 
 function PanelPane({ tab, search, setSearch }: PaneProps) {
@@ -72,8 +55,8 @@ function PanelPane({ tab, search, setSearch }: PaneProps) {
 }
 
 export function TabPane(props: PaneProps) {
-  const { tab, search, setSearch } = props
-  if (tab === "describe") return <DescribePane {...props} />
+  const { tab, search, setSearch, onFix } = props
+  if (tab === "missing") return <Review onFix={onFix} />
   if (tab === "rooms") return <SiteEditor />
   if (tab === "data") return <DataCard />
   if (tab === "network") {

@@ -1,9 +1,8 @@
 import {
   createLocalStorageRepository,
   createMemoryRepository,
-  createMockAiEditor,
 } from "@workspace/core"
-import type { AiEditor, SiteRepository } from "@workspace/core"
+import type { SiteRepository } from "@workspace/core"
 import {
   adoptLocalSites,
   createApiClient,
@@ -18,7 +17,6 @@ export type RepositoryMode = "local" | "remote"
 
 let local: SiteRepository | null = null
 let remote: SyncedRepository | null = null
-let aiEditor: AiEditor | null = null
 let checked: Promise<RepositoryMode> | null = null
 let adopting: Promise<AdoptReport> | null = null
 
@@ -150,11 +148,6 @@ export async function ensureRepositoryMode(): Promise<RepositoryMode> {
 
 export function getRepository(): SiteRepository {
   return repositoryMode() === "remote" ? remoteRepository() : localRepository()
-}
-
-export function getAiEditor(): AiEditor {
-  aiEditor ??= createMockAiEditor()
-  return aiEditor
 }
 
 export function rememberSite(id: string): boolean {

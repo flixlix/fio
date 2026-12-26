@@ -1,4 +1,3 @@
-import { RiSparkling2Line } from "@remixicon/react"
 import {
   feedsInWords,
   firstUnmapped,
@@ -16,8 +15,6 @@ import type {
   SiteIndex,
 } from "@workspace/core"
 import { Link } from "@tanstack/react-router"
-import { buttonVariants } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
 import { useDeferredValue, useEffect, useMemo } from "react"
 
 import { ListSection } from "@/components/list-section"
@@ -31,10 +28,6 @@ import { sharedRoom } from "@/lib/things"
 
 const wholeRoom = { whole: true } as const
 const SEARCH_SETTLE_MS = 1500
-const ASK_LINK = cn(
-  buttonVariants({ variant: "outline", size: "lg" }),
-  "h-12 justify-start rounded-2xl border-dashed"
-)
 
 function placeOf(index: SiteIndex, sw: PanelSwitch) {
   const panel = indexPanelOf(index, sw)
@@ -134,12 +127,11 @@ function NoMatch({ query }: { query: string }) {
 }
 
 export function Results({ query }: { query: string }) {
-  const { index, params } = useSite()
+  const { index } = useSite()
   const deferred = useDeferredValue(query)
   const results = useMemo(() => searchSite(index, deferred), [index, deferred])
   const room = index.roomBySlug.get(slugify(deferred))
   useSearchOutcome(deferred, results.length)
-  const askSearch = useMemo(() => ({ q: query }), [query])
   return (
     <section
       aria-live="polite"
@@ -160,15 +152,6 @@ export function Results({ query }: { query: string }) {
       ) : (
         <NoMatch query={query} />
       )}
-      <Link
-        to="/s/$siteId/ask"
-        params={params}
-        search={askSearch}
-        className={ASK_LINK}
-      >
-        <RiSparkling2Line data-icon="inline-start" className="text-primary" />
-        <span className="truncate">Ask: “{query}”</span>
-      </Link>
     </section>
   )
 }

@@ -99,21 +99,6 @@ struct FindBreakerIntent: AppIntent {
     }
 }
 
-struct AskBreakerIntent: AppIntent {
-    static let title: LocalizedStringResource = "Ask which breaker"
-    static var description: IntentDescription? {
-        IntentDescription("Answers questions like \"which breaker is the kitchen light?\" from your panel.")
-    }
-
-    @Parameter(title: "Question", requestValueDialog: "What do you want to work on?")
-    var question: String
-
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        let index = try await CurrentSite.index()
-        return .result(dialog: "\(index.spokenAnswer(index.answer(question: question)))")
-    }
-}
-
 struct FioShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -125,15 +110,6 @@ struct FioShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Find a breaker",
             systemImageName: "bolt"
-        )
-        AppShortcut(
-            intent: AskBreakerIntent(),
-            phrases: [
-                "Ask \(.applicationName) which breaker to switch off",
-                "Which breaker in \(.applicationName)",
-            ],
-            shortTitle: "Ask about a breaker",
-            systemImageName: "questionmark.bubble"
         )
     }
 }

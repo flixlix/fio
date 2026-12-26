@@ -69,7 +69,7 @@ export const accountFlows: readonly Flow[] = [
       await capture("synced-site")
       await visit(`/edit/${site}`)
       await page
-        .getByRole("heading", { level: 1, name: "Describe changes" })
+        .getByRole("heading", { level: 1, name: "What's missing" })
         .waitFor()
       await capture("synced-edit")
     },

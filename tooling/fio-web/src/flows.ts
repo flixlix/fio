@@ -9,7 +9,6 @@ const order = [
   "manage-sites",
   "viewer",
   "find-breaker",
-  "ask",
   "add-on-switch",
   "power-out",
   "setup",
