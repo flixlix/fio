@@ -496,6 +496,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../db
+      '@workspace/translate':
+        specifier: workspace:*
+        version: link:../translate
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

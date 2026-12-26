@@ -7,7 +7,8 @@
     "test": "vp test run --fsModuleCache=false"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./languages": "./src/languages.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

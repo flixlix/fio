@@ -2,6 +2,7 @@ import { createApi } from "@workspace/api"
 import type { StorageLike } from "@workspace/core"
 import { users } from "@workspace/db"
 import { createTestDatabase } from "@workspace/db/testing"
+import type { TranslateLabels } from "@workspace/translate"
 import { createApiClient } from "./api"
 import { createLocalCache } from "./cache"
 import { createSyncedRepository } from "./synced"
@@ -24,7 +25,9 @@ const stranger = { id: "u2", email: "stranger@example.com", name: "Stranger" }
 
 type HarnessUser = typeof user
 
-export async function createClientHarness() {
+export async function createClientHarness(
+  translator: TranslateLabels | null = null
+) {
   const db = await createTestDatabase()
   await db.insert(users).values([user, stranger])
   const network = { online: true }
@@ -40,7 +43,7 @@ export async function createClientHarness() {
           await Promise.resolve()
         },
         readPhotos: null,
-        translateLabels: null,
+        translateLabels: translator,
       })
       const response = await api.request(
         input.replace("https://fio.test", ""),
