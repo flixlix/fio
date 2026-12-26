@@ -2,7 +2,6 @@ import { Button } from "@workspace/ui/components/button"
 import { RiArrowLeftLine, RiArrowRightLine } from "@remixicon/react"
 
 import { SetupInspector } from "@/components/setup/setup-inspector"
-import { SetupPresets } from "@/components/setup/setup-presets"
 import type { SetupDraft } from "@/components/setup/use-setup-draft"
 import { STEP_IN } from "@/lib/motion"
 
@@ -17,14 +16,13 @@ export function SetupFix({
     <div className={`${STEP_IN} flex flex-col gap-6`}>
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          Tap what&apos;s different
+          Which ones are wider?
         </h1>
         <p className="text-muted-foreground">
-          Anything you don&apos;t touch stays a breaker. Codes after a change
-          shift along by themselves.
+          Click a switch that takes more than one slot. Codes after it shift
+          along by themselves.
         </p>
       </div>
-      <SetupPresets setup={setup} />
       <SetupInspector setup={setup} />
       <div className="flex items-center justify-between gap-3">
         <Button

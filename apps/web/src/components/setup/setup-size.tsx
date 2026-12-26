@@ -7,6 +7,35 @@ import { RiArrowRightLine } from "@remixicon/react"
 import { StepperField } from "@/components/setup/stepper-field"
 import type { SetupDraft } from "@/components/setup/use-setup-draft"
 
+function NameField({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+}: {
+  id: string
+  label: string
+  placeholder: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        id={id}
+        className="h-11 bg-card"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value)
+        }}
+      />
+    </Field>
+  )
+}
+
 export function SetupSize({
   setup,
   children,
@@ -14,7 +43,7 @@ export function SetupSize({
   setup: SetupDraft
   children: React.ReactNode
 }) {
-  const { draft, resize, setName, setStep } = setup
+  const { draft, resize, setName, setPanelName, setStep } = setup
   return (
     <form
       className="flex flex-col gap-6"
@@ -28,24 +57,24 @@ export function SetupSize({
           Set up a new home
         </h1>
         <p className="text-muted-foreground">
-          Three answers and your panel is drawn. Most switches are breakers, so
-          you only fix the few that aren&apos;t.
+          A few answers and your panel is drawn. Then you only fix the switches
+          that are wider than the rest.
         </p>
       </div>
-      <Field>
-        <FieldLabel htmlFor="new-site-name">
-          What do you call this place?
-        </FieldLabel>
-        <Input
-          id="new-site-name"
-          className="h-11 bg-card"
-          placeholder="e.g. Lindenweg 12, or Home"
-          value={draft.name}
-          onChange={(e) => {
-            setName(e.target.value)
-          }}
-        />
-      </Field>
+      <NameField
+        id="new-site-name"
+        label="What do you call this place?"
+        placeholder="e.g. Lindenweg 12, or Home"
+        value={draft.name}
+        onChange={setName}
+      />
+      <NameField
+        id="new-panel-name"
+        label="Which panel is it?"
+        placeholder="Top floor, garage… (optional)"
+        value={draft.panelName}
+        onChange={setPanelName}
+      />
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
         <StepperField
           label="Rows"

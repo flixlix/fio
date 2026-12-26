@@ -10,7 +10,7 @@ const usualSlots = 12
 function panelUpTo({ rowCount, row, nth }: OneThingPlace): Panel {
   const letter = panelLetter(0)
   return {
-    ...newPanel("Main panel"),
+    ...newPanel(`Panel ${letter}`),
     rowCount,
     slotsPerRow: Math.min(limits.maxSlotsPerRow, Math.max(usualSlots, nth + 1)),
     switches: Array.from({ length: nth }, (_, i) =>
