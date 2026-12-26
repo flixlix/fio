@@ -9,7 +9,7 @@ struct PanelDrawing: View {
 
     @State private var width: CGFloat = 0
     @State private var taps = 0
-    @ScaledMetric(relativeTo: .footnote) private var minimumSlot: CGFloat = 24
+    @ScaledMetric(relativeTo: .footnote) private var minimumSlot: CGFloat = 26
     @ScaledMetric(relativeTo: .footnote) private var textScale: CGFloat = 1
 
     private let padding: CGFloat = 10
