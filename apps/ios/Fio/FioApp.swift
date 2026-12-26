@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct FioApp: App {
     @State private var account = Account.shared
-    @State private var model = AppModel(repository: Account.shared.repository)
+    @State private var model = AppModel(repository: PersonaHome.repository)
 
     init() {
         FioAppearance.apply()

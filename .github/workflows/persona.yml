@@ -1,0 +1,43 @@
+name: iOS personas
+
+on:
+  push:
+    branches: [chore/ios-photo-personas]
+
+permissions:
+  contents: write
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [nora, pete, rita, sam]
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - name: Build
+        working-directory: apps/ios
+        run: |
+          mkdir -p /tmp/persona
+          case "${{ matrix.device }}" in rita|sam) touch /tmp/persona/home ;; esac
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "^--|iPhone"
+          id=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          test -n "$id" || id=$(xcrun simctl list devices available | grep -E "iPhone" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          echo "SIM=$id" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          (xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b; xcrun simctl status_bar "$id" override --time 9:41 --batteryLevel 100 --batteryState charged) > /tmp/persona/boot.log 2>&1 &
+          xcodegen generate
+          set -o pipefail
+          xcodebuild build-for-testing -project Fio.xcodeproj -scheme Persona -destination "id=$id" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | grep -E "error:|warning: unre|BUILD|TEST" 
+      - name: Follow steps
+        working-directory: apps/ios
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: bash Persona/follow.sh
+      - name: Last log lines
+        if: always()
+        run: tail -60 /tmp/persona/test.log || true

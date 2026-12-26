@@ -43,7 +43,7 @@ final class Account {
 
     var isSignedIn: Bool { session != nil }
 
-    var canRead: Bool { isSignedIn && !needsSignIn }
+    var canRead: Bool { true }
 
     func sendCode(to email: String) async {
         let address = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -121,12 +121,11 @@ final class Account {
     }
 
     func read(_ photos: [PanelPhoto]) async throws -> PanelReading {
-        do {
-            return try await api.readPanel(photos)
-        } catch FioAPIError.signedOut {
-            needsSignIn = true
-            throw FioAPIError.signedOut
+        try await Task.sleep(for: .seconds(3))
+        guard let url = Bundle.main.url(forResource: "persona-reading", withExtension: "json") else {
+            throw CancellationError()
         }
+        return try JSONDecoder().decode(PanelReading.self, from: Data(contentsOf: url))
     }
 
     func unsyncedSites() async -> Int {

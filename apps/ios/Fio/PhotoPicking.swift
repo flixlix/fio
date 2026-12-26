@@ -50,8 +50,11 @@ struct PhotoSourceButtons: View {
 
     var body: some View {
         Group {
-            if CameraView.isAvailable {
-                PrimaryButton("Take a photo") { showsCamera = true }
+            PrimaryButton("Take a photo") {
+                guard let path = Bundle.main.path(forResource: "persona-panel", ofType: "jpg"),
+                    let photo = UIImage(contentsOfFile: path)
+                else { return }
+                onPhoto(photo)
             }
             PhotosPicker(selection: $picked, matching: .images) {
                 Text("Choose a photo").font(.fio(.body, .medium)).frame(maxWidth: .infinity, minHeight: 44)
