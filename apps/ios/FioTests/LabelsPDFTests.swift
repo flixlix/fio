@@ -25,6 +25,15 @@ import UIKit
         #expect(abs(before - after) < 0.5)
     }
 
+    @Test func keepsTheWordsOfALabelWhole() {
+        let cells = LabelSheet(site: SeedData.home).strips.flatMap(\.cells)
+        #expect(!cells.isEmpty)
+        for cell in cells {
+            let lines = LabelsPDF.fitted(cell).text.lines
+            #expect(lines.joined(separator: " ") == cell.text)
+        }
+    }
+
     private func span(of page: PDFPage) throws -> CGFloat {
         let text = try #require(page.string)
         let first = (text as NSString).range(of: "Q1")

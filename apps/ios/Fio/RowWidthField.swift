@@ -4,11 +4,12 @@ import SwiftUI
 struct RowWidthField: View {
     let panel: Panel
     let row: MeasuredRow
+    @Binding var isSaving: Bool
+    @FocusState.Binding var isFocused: Bool
 
     @Environment(AppModel.self) private var model
     @State private var draft = ""
     @State private var isRefused = false
-    @FocusState private var isFocused: Bool
 
     private var saved: String { panel.rowWidth(slots: row.slots).formatted(.number.grouping(.never)) }
 
@@ -45,9 +46,11 @@ struct RowWidthField: View {
         .onAppear { draft = saved }
         .onChange(of: saved) { draft = saved }
         .onChange(of: isFocused) { if !isFocused { commit() } }
+        .onDisappear { commit() }
     }
 
     private func commit() {
+        guard !isSaving else { return }
         guard draft != saved else {
             isRefused = false
             return
@@ -58,6 +61,14 @@ struct RowWidthField: View {
             return
         }
         isRefused = false
-        Task { await model.saveSlotWidth(width, of: panel.id) }
+        guard width != panel.slotWidth else {
+            draft = saved
+            return
+        }
+        isSaving = true
+        Task {
+            await model.saveSlotWidth(width, of: panel.id)
+            isSaving = false
+        }
     }
 }

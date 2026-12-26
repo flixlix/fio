@@ -7,8 +7,7 @@ struct StripPreview: View {
     @State private var width: CGFloat = 0
 
     private var scale: CGFloat {
-        guard width > 0 else { return 2 }
-        return max(2.6, min(3.6, width / CGFloat(strip.widthMillimetres)))
+        max(3.6, min(4.5, width / CGFloat(strip.widthMillimetres)))
     }
 
     private var scrolls: Bool { CGFloat(strip.widthMillimetres) * scale > width + 1 }
@@ -21,21 +20,7 @@ struct StripPreview: View {
             ScrollView(.horizontal, showsIndicators: scrolls) {
                 HStack(spacing: 0) {
                     ForEach(strip.cells, id: \.self) { cell in
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(cell.code).font(.fio(.caption, .semibold, mono: true))
-                            Text(cell.text)
-                                .font(.fio(.caption2))
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.75)
-                        }
-                        .padding(4)
-                        .frame(width: CGFloat(cell.widthMillimetres) * scale, height: 72, alignment: .topLeading)
-                        .background(Color.white)
-                        .overlay {
-                            Rectangle()
-                                .strokeBorder(Color.gray, lineWidth: 0.5)
-                        }
-                        .accessibilityElement(children: .combine)
+                        CellPreview(cell: cell, scale: scale)
                     }
                 }
                 .foregroundStyle(Color.black)
@@ -53,5 +38,40 @@ struct StripPreview: View {
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+private struct CellPreview: View {
+    let cell: LabelCell
+    let scale: CGFloat
+
+    private var enlargement: CGFloat { scale / LabelsPDF.mm(1) }
+
+    var body: some View {
+        let fitted = LabelsPDF.fitted(cell)
+        ZStack(alignment: .topLeading) {
+            lines(fitted.code, .semibold)
+            lines(fitted.text, .regular).padding(.top, LabelsPDF.codeHeight * enlargement)
+        }
+        .padding(LabelsPDF.cellPadding * enlargement)
+        .frame(
+            width: CGFloat(cell.widthMillimetres) * scale,
+            height: CGFloat(LabelSheet.stripHeightMillimetres) * scale, alignment: .topLeading
+        )
+        .background(Color.white)
+        .overlay { Rectangle().strokeBorder(Color.gray, lineWidth: 0.5) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(cell.code), \(cell.text)")
+    }
+
+    private func lines(_ fitted: FittedText, _ weight: FioWeight) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(fitted.lines.enumerated()), id: \.offset) { _, line in
+                Text(line)
+                    .font(Font(LabelsPDF.font(fitted.size * enlargement, weight)))
+                    .fixedSize()
+                    .frame(height: fitted.size * TextBox.lineHeight * enlargement, alignment: .top)
+            }
+        }
     }
 }

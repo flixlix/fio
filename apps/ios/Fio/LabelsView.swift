@@ -33,8 +33,13 @@ private struct LabelsContent: View {
     @State private var row = 1
     @State private var pdf: Data?
     @State private var file: URL?
+    @State private var rendered: RenderKey?
+    @State private var isSavingWidth = false
+    @FocusState private var isMeasuring: Bool
 
     private var sheet: LabelSheet { LabelSheet(site: site) }
+    private var renderKey: RenderKey { RenderKey(version: site.version, wantsCode: wantsCode) }
+    private var isReady: Bool { rendered == renderKey && !isSavingWidth }
     private var panel: Panel? { site.panels.first { $0.id == panelID } ?? site.panels.first }
 
     var body: some View {
@@ -92,7 +97,10 @@ private struct LabelsContent: View {
                     Text("Preview")
                 }
                 if let measured = panel.rowToMeasure {
-                    RowWidthField(panel: panel, row: measured).id(panel.id)
+                    RowWidthField(
+                        panel: panel, row: measured, isSaving: $isSavingWidth, isFocused: $isMeasuring
+                    )
+                    .id(panel.id)
                 }
             }
             Section {
@@ -104,9 +112,9 @@ private struct LabelsContent: View {
             }
         }
         .listStyle(.insetGrouped)
-        .flowBottomBar {
+        .flowBottomBar(hidden: isMeasuring) {
             PrimaryButton("Print") { startPrint() }
-                .disabled(pdf == nil)
+                .disabled(!isReady)
             if let file {
                 ShareLink(item: file) {
                     Text("Save or send the PDF")
@@ -114,13 +122,14 @@ private struct LabelsContent: View {
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .background(Color(.tertiarySystemFill), in: Capsule())
                 }
+                .disabled(!isReady)
             }
         }
         .onAppear {
             if panelID.isEmpty { panelID = site.panels.first?.id ?? "" }
         }
         .onChange(of: panelID) { row = 1 }
-        .task(id: RenderKey(version: site.version, wantsCode: wantsCode)) { await render() }
+        .task(id: renderKey) { await render() }
     }
 
     private var codeNote: String {
@@ -142,6 +151,7 @@ private struct LabelsContent: View {
     }
 
     private func render() async {
+        let key = renderKey
         let link = await codeLink()
         guard !Task.isCancelled else { return }
         let data = LabelsPDF.make(site: site, link: link)
@@ -154,6 +164,7 @@ private struct LabelsContent: View {
         } catch {
             file = nil
         }
+        rendered = key
     }
 
     private func startPrint() {

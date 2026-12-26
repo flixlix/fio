@@ -8,6 +8,9 @@ enum LabelsPDF {
     static let landscape = CGRect(x: 0, y: 0, width: 841.89, height: 595.28)
     static let portrait = CGRect(x: 0, y: 0, width: 595.28, height: 841.89)
 
+    static let cellPadding: CGFloat = 3
+    static let codeHeight: CGFloat = 12.5
+
     static func mm(_ value: Double) -> CGFloat { CGFloat(value) * 72 / 25.4 }
 
     static func font(_ size: CGFloat, _ weight: FioWeight = .regular, mono: Bool = false) -> UIFont {
@@ -85,7 +88,10 @@ enum LabelsPDF {
                 lines.move(to: CGPoint(x: x, y: origin.y))
                 lines.addLine(to: CGPoint(x: x, y: origin.y + height))
             }
-            drawCell(cell, in: CGRect(x: x, y: origin.y, width: width, height: height).insetBy(dx: 3, dy: 3))
+            drawCell(
+                cell,
+                in: CGRect(x: x, y: origin.y, width: width, height: height)
+                    .insetBy(dx: cellPadding, dy: cellPadding))
             x += width
         }
         lines.lineWidth = 0.5
@@ -93,16 +99,24 @@ enum LabelsPDF {
         lines.stroke()
     }
 
-    private static func drawCell(_ cell: LabelCell, in rect: CGRect) {
-        let codeHeight = 12.5
-        let code = TextBox(width: rect.width, height: codeHeight + 0.5, largest: 11, smallest: 5)
-        let label = TextBox(width: rect.width, height: rect.height - codeHeight, largest: 8, smallest: 5)
-        drawText(cell.code, fitting: code, weight: .semibold, at: rect.origin)
-        drawText(cell.text, fitting: label, weight: .regular, at: CGPoint(x: rect.minX, y: rect.minY + codeHeight))
+    static func fitted(_ cell: LabelCell) -> (code: FittedText, text: FittedText) {
+        let width = mm(cell.widthMillimetres) - cellPadding * 2
+        let height = mm(LabelSheet.stripHeightMillimetres) - cellPadding * 2
+        let code = TextBox(width: width, height: codeHeight + 0.5, largest: 11, smallest: 5)
+        let label = TextBox(width: width, height: height - codeHeight, largest: 8, smallest: 5)
+        return (
+            code.fit(cell.code) { Double(text($0, font($1, .semibold)).size().width) },
+            label.fit(cell.text) { Double(text($0, font($1)).size().width) }
+        )
     }
 
-    private static func drawText(_ string: String, fitting box: TextBox, weight: FioWeight, at origin: CGPoint) {
-        let fitted = box.fit(string) { Double(text($0, font($1, weight)).size().width) }
+    private static func drawCell(_ cell: LabelCell, in rect: CGRect) {
+        let parts = fitted(cell)
+        drawText(parts.code, weight: .semibold, at: rect.origin)
+        drawText(parts.text, weight: .regular, at: CGPoint(x: rect.minX, y: rect.minY + codeHeight))
+    }
+
+    private static func drawText(_ fitted: FittedText, weight: FioWeight, at origin: CGPoint) {
         for (index, line) in fitted.lines.enumerated() {
             let y = origin.y + CGFloat(Double(index) * fitted.size * TextBox.lineHeight)
             text(line, font(fitted.size, weight)).draw(at: CGPoint(x: origin.x, y: y))
