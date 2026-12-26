@@ -126,6 +126,7 @@ final class Account {
 
     private func leave(model: AppModel) async {
         try? await synced?.forget()
+        model.forgetLabelLinks()
         SessionKeychain.delete()
         synced = nil
         session = nil
