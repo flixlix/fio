@@ -1,4 +1,3 @@
-import type * as React from "react"
 import {
   addSwitchesOp,
   feedLinks,
@@ -17,7 +16,6 @@ import { linkOf } from "./use-feed-gestures"
 import type { useFeedGestures } from "./use-feed-gestures"
 import { useSwitches } from "./use-feeding"
 import type { Feeding } from "./use-feeding"
-import { switchUnder } from "./use-press"
 
 function KeyboardHints() {
   return (
@@ -76,19 +74,20 @@ function RowButtons({ panel }: { panel: Panel }) {
 type BoardProps = {
   panel: Panel
   editing: boolean
-  pinnedId: string | null
-  shown: Switch | null
+  selected: Switch | null
   feeding: Feeding
   gestures: ReturnType<typeof useFeedGestures>
   onSelect: (id: string | null) => void
-  onPeek: (id: string) => void
 }
 
-function DragTip({ gestures, shown }: Pick<BoardProps, "gestures" | "shown">) {
+function DragTip({
+  gestures,
+  selected,
+}: Pick<BoardProps, "gestures" | "selected">) {
   const switches = useSwitches()
   const { drag, tip } = gestures
   const code = (id: string) => switches.find((sw) => sw.id === id)?.code ?? ""
-  const link = drag && linkOf(drag, shown?.id ?? null)
+  const link = drag && linkOf(drag, selected?.id ?? null)
   return (
     <div
       ref={tip}
@@ -129,39 +128,29 @@ function useAddSwitch(panel: Panel, onSelect: BoardProps["onSelect"]) {
   }
 }
 
-function useRelated({ shown, feeding, gestures }: BoardProps) {
+function useRelated({ selected, feeding, gestures }: BoardProps) {
   const { site } = useEditor()
   const links = feedLinks(site)
   const { swept } = gestures
   const removing = feeding.feedsAlready(swept[0] ?? "")
   return (sw: Switch) => {
-    if (!shown || sw.id === shown.id) return false
+    if (!selected || sw.id === selected.id) return false
     if (swept.includes(sw.id)) return !removing
-    return getsPowerFrom(links, sw.id, shown.id)
+    return getsPowerFrom(links, sw.id, selected.id)
   }
-}
-
-function tileActions(props: BoardProps) {
-  const { pinnedId, feeding, gestures, onSelect, onPeek } = props
-  const activate = (sw: Switch) => {
-    if (feeding.mode === null) onSelect(pinnedId === sw.id ? null : sw.id)
-    else feeding.pick([sw.id])
-  }
-  const peekAt = (event: React.PointerEvent) => {
-    if (event.pointerType === "touch" || gestures.drag) return
-    const id = event.target instanceof Element ? switchUnder(event.target) : ""
-    if (id !== "") onPeek(id)
-  }
-  return { activate, peekAt }
 }
 
 export function Board(props: BoardProps) {
-  const { panel, editing, pinnedId, gestures, onSelect } = props
+  const { panel, editing, selected, feeding, gestures, onSelect } = props
   const addSwitch = useAddSwitch(panel, onSelect)
   const onKeyDown = useSwitchKeys(panel, onSelect, editing)
   const related = useRelated(props)
   const target = gestures.drag?.target
-  const { activate, peekAt } = tileActions(props)
+  const selectedId = selected?.id ?? null
+  const activate = (sw: Switch) => {
+    if (feeding.mode === null) onSelect(selectedId === sw.id ? null : sw.id)
+    else feeding.pick([sw.id])
+  }
   const addButton = (row: number, free: number) => (
     <Button
       variant="outline"
@@ -176,11 +165,11 @@ export function Board(props: BoardProps) {
   )
   return (
     <div className="flex flex-col gap-3">
-      <div {...gestures.handlers} onPointerOver={peekAt}>
+      <div {...gestures.handlers}>
         <PanelBoard
           dense
           panel={panel}
-          selectedId={pinnedId}
+          selectedId={selectedId}
           dropId={target && "switchId" in target ? target.switchId : null}
           related={related}
           onActivate={activate}
