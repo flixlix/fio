@@ -42,11 +42,10 @@ extension LabelsPDF {
         let switchColumns = [
             Column(title: "Switch", width: mm(18)),
             Column(title: "Rating", width: mm(22)),
-            Column(title: "Where", width: mm(48)),
-            Column(title: "Feeds", width: width - mm(88)),
+            Column(title: "Feeds", width: width - mm(40)),
         ]
         let switchRows = index.switches.map { sw in
-            [sw.code, sw.rating, index.location(of: sw), feeds(sw, index: index)]
+            [sw.code, sw.rating, feeds(sw, index: index)]
         }
         y = drawRows(switchRows, columns: switchColumns, from: y, margin: margin, in: context)
 
