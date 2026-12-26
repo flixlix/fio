@@ -28,7 +28,7 @@ tooling/cli/bin/fio ...               # without pnpm
 | `propose <site> <text>`              | Mock AI editor: sentence → ops (`--apply`)                                       |
 | `which <site> <query>`               | Which breaker feeds a room, light, socket or appliance                           |
 | `port <site> <n>`                    | Where a patch port leads                                                         |
-| `search <site> <query>`              | Strict search over breakers, RCDs and ports (`--loose`)                          |
+| `search <site> <query>`              | Strict search over switches and ports (`--loose`)                          |
 | `ask <site> <question>`              | The assistant's answer (deterministic mock)                                      |
 | `validate [<site>]`                  | `siteIssues`; `--file` checks a file, `--strict` fails on warnings               |
 | `schema <ops\|site\|scenario>`       | JSON Schema; `schema ops` lists each op type and its fields                      |
@@ -82,7 +82,7 @@ panels:
       - - FI1
         - code: F1
           label: Kitchen sockets
-          rcd: FI1
+          fedBy: FI1
           things:
             - { name: Counter sockets, kind: socket, room: Kitchen }
         - F2-F4
@@ -92,7 +92,7 @@ cabinets:
       - { n: 1, room: Kitchen, jack: Wall, device: Fridge screen, poe: true }
 ```
 
-Each panel row is a list of switches: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `slots`, `rcd` (code of an RCD in the same panel) and `things`. `fio schema scenario` prints the full schema. Unknown rooms or RCDs fail with exit 4 and a list of what is wrong.
+Each panel row is a list of switches: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `slots`, `fedBy` (code of the switch that feeds it, same panel first) and `things`. `fio schema scenario` prints the full schema. Unknown rooms or switches fail with exit 4 and a list of what is wrong.
 
 ## Verify my change
 

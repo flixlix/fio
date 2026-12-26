@@ -37,9 +37,7 @@ function makeEntry({ extra, ...source }: EntrySource): IndexEntry {
 }
 
 export function thingEntries(switches: PanelSwitch[], rooms: RoomLookup) {
-  return switches
-    .filter((m) => m.type === "breaker")
-    .flatMap((m) =>
+  return switches.flatMap((m) =>
       m.things.map((thing) =>
         makeEntry({
           kind: thing.kind,

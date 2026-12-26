@@ -2,8 +2,9 @@ import type { Site } from "./schema"
 
 import { buildSiteIndex } from "./site-index"
 import type { IndexEntry, PanelSwitch, SiteIndex } from "./site-index"
+import { codesInWords } from "./feeds"
 import { positionInWords } from "./position"
-import { indexPanelOf, protectsRange, searchSite } from "./site-search"
+import { indexPanelOf, searchSite } from "./site-search"
 import type { SearchResult, SiteItem } from "./site-search"
 import { lowerFirst, normalizeText } from "./text"
 
@@ -60,17 +61,12 @@ function answerPoe(index: SiteIndex) {
   ].join("\n")
 }
 
-function rangeOf(rcd: PanelSwitch, index: SiteIndex) {
-  const panel = indexPanelOf(index, rcd)
-  return panel ? protectsRange(rcd, panel) : ""
-}
-
 function answerRcds(index: SiteIndex) {
   if (index.rcds.length === 0) return "This panel has no RCD recorded."
   return [
     "Each RCD cuts all the breakers behind it at once:",
     ...index.rcds.map((r) => {
-      const range = rangeOf(r, index)
+      const range = codesInWords(r.feeds)
       return `- ${r.code} (${r.label === "" ? "RCD" : r.label}) protects ${range === "" ? "no breakers yet" : range}`
     }),
     "If one is down, unplug what you used last and push it all the way up.",
@@ -110,9 +106,9 @@ function describeBreaker(m: PanelSwitch, hits: IndexEntry[], index: SiteIndex) {
         : `- ${thingList(others)}`
     )
   }
-  if (m.upstream) {
+  if (m.feeder) {
     lines.push(
-      `If you can't find it, ${m.upstream.code} cuts ${rangeOf(m.upstream, index)} together.`
+      `If you can't find it, ${m.feeder.code} cuts ${codesInWords(m.feeder.feeds)} together.`
     )
   }
   return lines

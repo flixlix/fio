@@ -1,10 +1,11 @@
 import { RiArrowRightSLine } from "@remixicon/react"
 import {
+  codesInWords,
   joinWords,
-  nextTo,
   positionSentence,
-  protectsRange,
+  powerPath,
   switchesToTry,
+  wayTo,
 } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useMemo } from "react"
@@ -33,8 +34,8 @@ function Steps({ children }: { children: ReactNode }) {
   )
 }
 
-export function ResetSteps({ sw, panel }: HelpProps) {
-  const range = protectsRange(sw, panel)
+export function ResetSteps({ sw }: { sw: PanelSwitch }) {
+  const range = codesInWords(sw.feeds)
   return (
     <div className="flex flex-col gap-2">
       <h3 className="font-semibold">If {sw.code} is down</h3>
@@ -116,19 +117,31 @@ function StillOn(props: PickedProps) {
   )
 }
 
+function NextUp({ from, to }: { from: PanelSwitch; to: PanelSwitch }) {
+  const { index } = useSite()
+  return (
+    <p>
+      Is {from.code} up? Then look at {to.code},{" "}
+      {to.type === "rcd" && "the one with the test button, "}
+      {to.type === "main" && "the main switch, "}
+      {wayTo(index, from, to)}.
+    </p>
+  )
+}
+
 function NoPower(props: PickedProps) {
-  const { sw, panel } = props
-  const rcd = sw.upstream
-  const above = rcd ?? panel.switches.find((m) => m.type === "main")
-  if (!above) return null
+  const { sw } = props
+  const { index } = useSite()
+  const path = powerPath(index, sw)
+  const [first, ...further] = path
+  if (!first) return null
   return (
     <Help title={`${nameOf(props)} has no power`}>
-      <p>
-        Is {sw.code} up? Then look at {above.code},{" "}
-        {rcd && "the one with the test button, "}
-        {nextTo(panel, sw, above)}.
-      </p>
-      {rcd && <ResetSteps sw={rcd} panel={panel} />}
+      <NextUp from={sw} to={first} />
+      <ResetSteps sw={first} />
+      {further.map((to, i) => (
+        <NextUp key={to.id} from={path[i] ?? sw} to={to} />
+      ))}
     </Help>
   )
 }

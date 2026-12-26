@@ -21,7 +21,7 @@ import { hasText } from "@/lib/search-params"
 export type IssueTarget =
   | { step: "panel"; panelId?: string }
   | { step: "breakers"; panelId?: string; switchId?: string }
-  | { step: "rcd"; panelId?: string }
+  | { step: "feeds"; panelId?: string }
   | { step: "network"; cabinetId?: string }
 
 const VISIBLE_ISSUES = 30
@@ -38,7 +38,7 @@ function targetOf(issue: Issue): IssueTarget {
   if (hasText(issue.cabinetId)) {
     return { step: "network", cabinetId: issue.cabinetId ?? "" }
   }
-  if (issue.code === "bad-rcd") return { step: "rcd", ...panel }
+  if (issue.code === "bad-feed") return { step: "feeds", ...panel }
   if (breakerCodes.has(issue.code)) {
     return {
       step: "breakers",

@@ -21,15 +21,18 @@ import { CommitInput } from "./fields"
 type CardProps = { panel: Panel; sw: Switch }
 type Update = (patch: Partial<Switch>, merge: string) => void
 
-function BreakerHeader({ panel, sw, update }: CardProps & { update: Update }) {
-  const rcd = panel.switches.find((m) => m.id === sw.rcdId)
+function BreakerHeader({ sw, update }: { sw: Switch; update: Update }) {
+  const { site } = useEditor()
+  const feeder = site.panels
+    .flatMap((p) => p.switches)
+    .find((m) => m.id === sw.rcdId)
   const spare = sw.label === SPARE_LABEL
   return (
     <CardHeader>
       <CardTitle className="flex items-center gap-2 text-xl">
         <span className="tabular-nums">{sw.code}</span>
         {sw.rating !== "" && <Badge variant="secondary">{sw.rating}</Badge>}
-        {rcd && <Badge variant="outline">behind {rcd.code}</Badge>}
+        {feeder && <Badge variant="outline">Fed by {feeder.code}</Badge>}
       </CardTitle>
       <CardDescription className="sr-only">
         What {sw.code} feeds
@@ -119,7 +122,7 @@ export function BreakerCard({ panel, sw }: CardProps) {
   }
   return (
     <Card>
-      <BreakerHeader panel={panel} sw={sw} update={update} />
+      <BreakerHeader sw={sw} update={update} />
       <CardContent className="flex flex-col gap-6">
         <LabelAndRating sw={sw} update={update} />
         <DescribeBox

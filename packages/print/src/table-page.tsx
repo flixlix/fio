@@ -1,5 +1,5 @@
 import { Page, Text, View } from "@react-pdf/renderer"
-import { roomIndex } from "@workspace/core"
+import { codesInWords, roomIndex } from "@workspace/core"
 import type { Site, Switch } from "@workspace/core"
 import { mmToPt } from "./layout"
 import { QrCode } from "./qr-code"
@@ -7,13 +7,17 @@ import { styles } from "./styles"
 
 const qrSizeMm = 40
 
-function feeds(sw: Switch, rooms: ReturnType<typeof roomIndex>): string {
-  return sw.things
-    .map((thing) => {
-      const room = thing.roomId === null ? null : rooms.get(thing.roomId)
-      return room ? `${room.room.name}: ${thing.name}` : thing.name
-    })
-    .join(", ")
+function feeds(
+  sw: Switch,
+  rooms: ReturnType<typeof roomIndex>,
+  switches: readonly Switch[]
+): string {
+  const things = sw.things.map((thing) => {
+    const room = thing.roomId === null ? null : rooms.get(thing.roomId)
+    return room ? `${room.room.name}: ${thing.name}` : thing.name
+  })
+  const fed = codesInWords(switches.filter((other) => other.rcdId === sw.id))
+  return [...things, fed].filter(Boolean).join(", ")
 }
 
 function BreakerTable({ site }: { site: Site }) {
@@ -32,7 +36,7 @@ function BreakerTable({ site }: { site: Site }) {
           <Text style={styles.colCode}>{sw.code}</Text>
           <Text style={styles.colRating}>{sw.rating}</Text>
           <Text style={styles.colLabel}>{sw.label}</Text>
-          <Text style={styles.colFeeds}>{feeds(sw, rooms)}</Text>
+          <Text style={styles.colFeeds}>{feeds(sw, rooms, switches)}</Text>
         </View>
       ))}
     </View>

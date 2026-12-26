@@ -2,7 +2,7 @@ import type { DiffContext } from "./diff-context"
 import { changed, emit, idSet, isEmpty } from "./diff-context"
 import { diffThings } from "./diff-things"
 import { panelOf } from "./op-helpers"
-import type { Panel, Switch } from "./schema"
+import type { Panel, Site, Switch } from "./schema"
 
 const switchKeys = ["code", "type", "rating", "label", "slots"] as const
 
@@ -72,19 +72,6 @@ function patchSwitches(context: DiffContext, target: Panel) {
       })
     }
   }
-  for (const sw of target.switches) {
-    const current = panelOf(context.work, target.id).switches.find(
-      (m) => m.id === sw.id
-    )
-    if (current && current.rcdId !== sw.rcdId) {
-      emit(context, {
-        type: "switch.update",
-        panelId: target.id,
-        switchId: sw.id,
-        patch: { rcdId: sw.rcdId },
-      })
-    }
-  }
 }
 
 export function diffSwitches(context: DiffContext, target: Panel) {
@@ -93,4 +80,38 @@ export function diffSwitches(context: DiffContext, target: Panel) {
   removeSwitches(context, target)
   placeSwitches(context, target)
   patchSwitches(context, target)
+}
+
+function feedPatches(context: DiffContext, target: Site) {
+  return target.panels.flatMap((panel) =>
+    panel.switches.flatMap((sw) => {
+      const current = panelOf(context.work, panel.id).switches.find(
+        (m) => m.id === sw.id
+      )
+      return !current || current.rcdId === sw.rcdId
+        ? []
+        : [{ panelId: panel.id, current, sw }]
+    })
+  )
+}
+
+export function diffFeeds(context: DiffContext, target: Site) {
+  for (const { panelId, current, sw } of feedPatches(context, target)) {
+    if (current.rcdId !== null) {
+      emit(context, {
+        type: "switch.update",
+        panelId,
+        switchId: sw.id,
+        patch: { rcdId: null },
+      })
+    }
+  }
+  for (const { panelId, sw } of feedPatches(context, target)) {
+    emit(context, {
+      type: "switch.update",
+      panelId,
+      switchId: sw.id,
+      patch: { rcdId: sw.rcdId },
+    })
+  }
 }

@@ -1,3 +1,4 @@
+import { allFedBy } from "@workspace/core"
 import type { PanelIndex, PanelSwitch } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
@@ -17,7 +18,9 @@ function highlightSets(panel: PanelIndex, selectedKey: string) {
   const key = selectedKey.toUpperCase()
   const selected = panel.switches.find((m) => m.key === key)
   const related = new Set<string>()
-  for (const m of selected?.protects ?? []) related.add(m.key)
+  if (selected) {
+    for (const m of allFedBy(selected)) related.add(m.key)
+  }
   return { selected: selected?.key ?? "", related }
 }
 

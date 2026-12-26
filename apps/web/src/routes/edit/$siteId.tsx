@@ -22,7 +22,7 @@ const tabClasses: Record<Tab, string> = {
   describe: "flex flex-col gap-8",
   rooms: "",
   panel: "",
-  rcd: "",
+  feeds: "",
   breakers: "",
   network: "",
   data: "",

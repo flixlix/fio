@@ -20,7 +20,7 @@ const editTabs: Tab[] = [
   "describe",
   "panel",
   "breakers",
-  "rcd",
+  "feeds",
   "network",
   "rooms",
   "data",

@@ -1,4 +1,4 @@
-import { moveThingOps, removeThingOps } from "@workspace/core"
+import { moveThingOps, removeThingOps, thingSwitches } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -15,13 +15,12 @@ import {
 import { RiMore2Line } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
 import { useMediaQuery } from "@/lib/hooks"
-import { breakersOf } from "./breaker-editor-kinds"
 import type { ThingProps } from "./breaker-editor-thing"
 
 function MoveToBreaker({ panel, sw, thing }: Omit<ThingProps, "index">) {
-  const { run } = useEditor()
+  const { run, site } = useEditor()
   const isWide = useMediaQuery("(min-width: 640px)")
-  const others = breakersOf(panel).filter((m) => m.id !== sw.id)
+  const others = thingSwitches(site, [panel]).filter((m) => m.id !== sw.id)
   if (others.length === 0) return null
   return (
     <DropdownMenuSub>

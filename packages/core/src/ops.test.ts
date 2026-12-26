@@ -32,7 +32,7 @@ describe("ops", () => {
     expect(site.panels[0]?.switches).toHaveLength(0)
   })
 
-  it("assigns RCDs and clears them when the RCD is removed", () => {
+  it("says what feeds a switch and clears it when that one is removed", () => {
     const site = createSeedSite()
     const panel = must(site.panels[0])
     const f19 = must(findSwitchByCode(panel, "F19"))
@@ -56,15 +56,21 @@ describe("ops", () => {
     ).toStrictEqual([])
   })
 
-  it("refuses a breaker as RCD", () => {
+  it("refuses feeds that go in a circle", () => {
     const site = createSeedSite()
     const panel = must(site.panels[0])
-    const f19 = must(findSwitchByCode(panel, "F19"))
+    const f1 = must(findSwitchByCode(panel, "F1"))
+    const fi1 = must(findSwitchByCode(panel, "FI1"))
     expect(() =>
       applyOps(site, [
-        { type: "rcd.assign", panelId: panel.id, rcdId: f19.id, switchIds: [] },
+        {
+          type: "rcd.assign",
+          panelId: panel.id,
+          rcdId: f1.id,
+          switchIds: [fi1.id],
+        },
       ])
-    ).toThrow(OpError)
+    ).toThrow(new OpError("FI1 already feeds F1"))
   })
 
   it("moves switches between rows", () => {

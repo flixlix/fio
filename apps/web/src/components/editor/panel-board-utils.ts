@@ -1,22 +1,3 @@
-import type { Panel } from "@workspace/core"
-
-const rcdTones = [
-  "bg-primary text-primary-foreground",
-  "bg-foreground text-background",
-  "bg-chart-1 text-foreground",
-  "bg-destructive text-primary-foreground",
-  "bg-muted-foreground text-background",
-] as const
-
-export function rcdToneMap(panel: Panel) {
-  const map = new Map<string, string>()
-  const rcds = panel.switches.filter((m) => m.type === "rcd")
-  for (const [i, m] of rcds.entries()) {
-    map.set(m.id, rcdTones[i % rcdTones.length] ?? rcdTones[0])
-  }
-  return map
-}
-
 export function focusSwitchTile(id: string) {
   requestAnimationFrame(() => {
     document.querySelector<HTMLElement>(`[data-switch-id="${id}"]`)?.focus()

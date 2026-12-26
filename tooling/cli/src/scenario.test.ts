@@ -28,7 +28,7 @@ describe("scenarios", () => {
     )
   })
 
-  it("keeps rows, codes and RCD links", () => {
+  it("keeps rows, codes and feeds", () => {
     const [panel] = loadScenario(readFileSync(smallFlat, "utf8")).panels
     expect(panel?.rowCount).toBe(2)
     expect(panel?.switches.map((m) => m.code)).toStrictEqual([
@@ -61,7 +61,7 @@ describe("scenarios", () => {
     )
   })
 
-  it("reports unknown rooms, bad RCDs and format errors", () => {
+  it("reports unknown rooms, unknown feeders and format errors", () => {
     const broken = failure(
       JSON.stringify({
         name: "Broken",
@@ -72,7 +72,7 @@ describe("scenarios", () => {
               [
                 {
                   code: "F1",
-                  rcd: "FI9",
+                  fedBy: "FI9",
                   things: [{ name: "Oven", kind: "appliance", room: "Cellar" }],
                 },
               ],
@@ -83,7 +83,7 @@ describe("scenarios", () => {
     )
     expect(broken.code).toBe("invalid")
     expect(broken.details.join("\n")).toContain('unknown room "Cellar"')
-    expect(broken.details.join("\n")).toContain('"FI9" is not an RCD')
+    expect(broken.details.join("\n")).toContain('no switch "FI9"')
   })
 
   it("reports invalid YAML and unknown fields", () => {

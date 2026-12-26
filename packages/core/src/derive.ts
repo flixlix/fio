@@ -1,3 +1,4 @@
+import { thingSwitches } from "./feeds"
 import type { Floor, Panel, Port, Room, Site, Switch } from "./schema"
 
 export type PlacedSwitch = {
@@ -65,10 +66,6 @@ export function switchName(sw: Pick<Switch, "code" | "label">): string {
   return sw.label === "" ? sw.code : `${sw.code} · ${sw.label}`
 }
 
-export function canSitBehindRcd(sw: Pick<Switch, "type">): boolean {
-  return sw.type === "breaker" || sw.type === "other"
-}
-
 export function findSwitchByCode(panel: Panel, code: string): Switch | null {
   const key = code.trim().toUpperCase()
   return panel.switches.find((m) => m.code.toUpperCase() === key) ?? null
@@ -86,7 +83,6 @@ export type SiteStats = {
   rcds: number
   things: number
   breakersWithThings: number
-  breakersWithRcd: number
   cabinets: number
   ports: number
   portsInUse: number
@@ -94,7 +90,7 @@ export type SiteStats = {
 
 export function siteStats(site: Site): SiteStats {
   const switches = site.panels.flatMap((p) => p.switches)
-  const breakers = switches.filter((m) => m.type === "breaker")
+  const breakers = thingSwitches(site)
   return {
     floors: site.floors.length,
     rooms: site.floors.reduce((n, f) => n + f.rooms.length, 0),
@@ -103,7 +99,6 @@ export function siteStats(site: Site): SiteStats {
     rcds: switches.filter((m) => m.type === "rcd").length,
     things: switches.reduce((n, m) => n + m.things.length, 0),
     breakersWithThings: breakers.filter((m) => m.things.length > 0).length,
-    breakersWithRcd: breakers.filter((m) => m.rcdId !== null).length,
     cabinets: site.cabinets.length,
     ports: site.cabinets.reduce((n, c) => n + c.portCount, 0),
     portsInUse: site.cabinets.reduce(

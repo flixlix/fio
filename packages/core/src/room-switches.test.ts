@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { newFloor, newPanel, newSite, newSwitch, newThing } from "./actions"
-import { roomSwitches, sharedRcd } from "./room-switches"
+import { roomSwitches } from "./room-switches"
 import { buildSiteIndex } from "./site-index"
 
 const floor = newFloor("Ground floor", ["Kitchen", "Hall"])
@@ -34,11 +34,6 @@ function lines(roomId: string) {
   )
 }
 
-function rcdOf(...codes: string[]) {
-  const switches = index().switches.filter((sw) => codes.includes(sw.code))
-  return sharedRcd(switches)?.code ?? ""
-}
-
 describe(roomSwitches, () => {
   it("lists a room's switches with only that room's things", () => {
     expect(lines(kitchen)).toStrictEqual(["F1 Oven", "F2 Kitchen light"])
@@ -46,19 +41,5 @@ describe(roomSwitches, () => {
 
   it("finds things that have no room", () => {
     expect(lines("")).toStrictEqual(["F2 Doorbell"])
-  })
-})
-
-describe(sharedRcd, () => {
-  it("names the RCD when it protects every switch", () => {
-    expect(rcdOf("F1", "F2")).toBe("FI1")
-  })
-
-  it("finds nothing when one switch isn't behind it", () => {
-    expect(rcdOf("F1", "F3")).toBe("")
-  })
-
-  it("finds nothing for a single switch", () => {
-    expect(rcdOf("F1")).toBe("")
   })
 })

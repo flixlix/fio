@@ -2625,7 +2625,7 @@
       {
         "id": "sw_fi1_garage",
         "position": "Garage, row 1 of 5, 3rd from the left.",
-        "feeds": "",
+        "feeds": "Feeds F1 to F7",
         "fromFirst": "2 to the right"
       },
       {
@@ -2655,7 +2655,7 @@
       {
         "id": "sw_fi2_garage",
         "position": "Garage, row 2 of 5, far left.",
-        "feeds": "",
+        "feeds": "Feeds F8 to F15 and F19",
         "fromFirst": "row 2 of 5, far left"
       },
       {

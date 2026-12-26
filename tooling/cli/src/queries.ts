@@ -2,7 +2,6 @@ import {
   indexCabinetOf,
   indexPanelOf,
   locationOf,
-  protectsRange,
 } from "@workspace/core"
 import type {
   IndexEntry,
@@ -30,9 +29,8 @@ function switchItem(
     rating: m.rating,
     panel: panel?.panel.name ?? "",
     location: locationOf(m),
-    rcd: m.upstream?.code ?? null,
-    rcdProtects: m.upstream && panel ? protectsRange(m.upstream, panel) : null,
-    protects: m.type === "rcd" ? m.protects.map((x) => x.code) : [],
+    fedBy: m.feeder?.code ?? null,
+    feedsSwitches: m.feeds.map((x) => x.code),
     matched: hits.filter((h) => h.sw !== null).map((h) => thingOf(h)),
     feeds: m.things.map((p) => thingOf(p)),
   }
@@ -87,6 +85,6 @@ export function itemLine(item: ItemData) {
   const feeds = item.feeds
     .map((p) => `${p.room || "no room"} ${p.name}`)
     .join("; ")
-  const rcd = item.rcd === null ? "" : `, behind ${item.rcd}`
-  return `${item.code} ${item.label || item.type} [${item.location}${rcd}]${feeds === "" ? "" : `: ${feeds}`}`
+  const fedBy = item.fedBy === null ? "" : `, fed by ${item.fedBy}`
+  return `${item.code} ${item.label || item.type} [${item.location}${fedBy}]${feeds === "" ? "" : `: ${feeds}`}`
 }

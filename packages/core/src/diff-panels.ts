@@ -1,8 +1,8 @@
 import type { DiffContext } from "./diff-context"
 import { changed, emit, idSet, isEmpty } from "./diff-context"
-import { diffSwitches } from "./diff-switches"
+import { diffFeeds, diffSwitches } from "./diff-switches"
 import { panelOf } from "./op-helpers"
-import type { Cabinet, Panel, Port } from "./schema"
+import type { Cabinet, Panel, Port, Site } from "./schema"
 
 const panelKeys = ["name", "roomId", "slotsPerRow"] as const
 const cabinetKeys = ["name", "roomId"] as const
@@ -103,12 +103,13 @@ function diffCabinet(context: DiffContext, cabinet: Cabinet, index: number) {
 
 export function diffEquipment(
   context: DiffContext,
-  target: { panels: readonly Panel[]; cabinets: readonly Cabinet[] }
+  target: Site
 ) {
   removeMissing(context, target)
   for (const [index, panel] of target.panels.entries()) {
     diffPanel(context, panel, index)
   }
+  diffFeeds(context, target)
   for (const [index, cabinet] of target.cabinets.entries()) {
     diffCabinet(context, cabinet, index)
   }

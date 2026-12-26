@@ -1,10 +1,14 @@
 import * as React from "react"
-import { switchName, switchTypeLabels, switchTypes } from "@workspace/core"
+import {
+  possibleFeeders,
+  switchName,
+  switchTypeLabels,
+  switchTypes,
+} from "@workspace/core"
 import type { Panel, Switch, SwitchType } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   Field,
-  FieldDescription,
   FieldLabel,
   FieldLegend,
   FieldSet,
@@ -21,6 +25,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { useEditor } from "@/lib/editor"
 import { CommitInput } from "./fields"
 
 type SwitchUpdate = (patch: Partial<Switch>, merge?: string) => void
@@ -35,7 +40,9 @@ const ratingChoices: Record<SwitchType, string[]> = {
   other: ["Type 2", "Type 1+2"],
 }
 
-const NO_RCD = "none"
+const NOT_SET = "none"
+
+const typeChoices = switchTypes.filter((type) => type !== "breaker")
 
 export function CodeAndLabel({
   panel,
@@ -77,23 +84,24 @@ export function CodeAndLabel({
 }
 
 export function TypeField({ sw, update }: FieldProps) {
-  const value = React.useMemo(() => [sw.type], [sw.type])
+  const value = React.useMemo(() => (sw.type === "breaker" ? [] : [sw.type]),
+    [sw.type]
+  )
   return (
     <FieldSet>
-      <FieldLegend variant="label">Type</FieldLegend>
+      <FieldLegend variant="label">Type, if you want</FieldLegend>
       <ToggleGroup
         variant="outline"
         spacing={0}
-        deselectable={false}
         value={value}
         onValueChange={(v) => {
-          const type = switchTypes.find((t) => t === v[0]) ?? sw.type
+          const type = switchTypes.find((t) => t === v[0]) ?? "breaker"
           if (type !== sw.type) update({ type })
         }}
         aria-label="Type"
         className="w-full"
       >
-        {switchTypes.map((t) => (
+        {typeChoices.map((t) => (
           <ToggleGroupItem key={t} value={t} className="flex-1">
             {switchTypeLabels[t]}
           </ToggleGroupItem>
@@ -133,47 +141,51 @@ export function RatingField({ sw, update }: FieldProps) {
   )
 }
 
-export function RcdField({ panel, sw, update }: FieldProps & { panel: Panel }) {
-  const rcds = panel.switches.filter((m) => m.type === "rcd")
-  const items = React.useMemo(
-    () => [
-      { value: NO_RCD, label: "No RCD" },
-      ...panel.switches
-        .filter((m) => m.type === "rcd")
-        .map((r) => ({ value: r.id, label: switchName(r) })),
-    ],
-    [panel.switches]
-  )
+function useFeederItems(sw: Switch) {
+  const { site } = useEditor()
+  return React.useMemo(() => {
+    const panelNames = new Map(
+      site.panels.flatMap((p) => p.switches.map((m) => [m.id, p.name]))
+    )
+    return [
+      { value: NOT_SET, label: "Not set" },
+      ...possibleFeeders(site, sw).map((m) => ({
+        value: m.id,
+        label:
+          site.panels.length > 1
+            ? `${switchName(m)} (${panelNames.get(m.id) ?? ""})`
+            : switchName(m),
+      })),
+    ]
+  }, [site, sw])
+}
+
+export function FedByField({ sw, update }: FieldProps) {
+  const items = useFeederItems(sw)
   return (
     <Field>
-      <FieldLabel>Behind RCD</FieldLabel>
+      <FieldLabel>Fed by</FieldLabel>
       <Select
         items={items}
-        value={sw.rcdId ?? NO_RCD}
+        value={sw.rcdId ?? NOT_SET}
         onValueChange={(v) => {
-          const picked = typeof v === "string" && v !== NO_RCD && v !== ""
+          const picked = typeof v === "string" && v !== NOT_SET && v !== ""
           update({ rcdId: picked ? v : null })
         }}
       >
-        <SelectTrigger aria-label="Behind RCD" className="w-full">
+        <SelectTrigger aria-label="Fed by" className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectItem value={NO_RCD}>No RCD</SelectItem>
-            {rcds.map((r) => (
-              <SelectItem key={r.id} value={r.id}>
-                {switchName(r)}
+            {items.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
               </SelectItem>
             ))}
           </SelectGroup>
         </SelectContent>
       </Select>
-      {rcds.length === 0 && (
-        <FieldDescription>
-          Add an RCD like FI1 to the panel first.
-        </FieldDescription>
-      )}
     </Field>
   )
 }

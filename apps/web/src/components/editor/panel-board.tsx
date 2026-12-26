@@ -6,19 +6,14 @@ import { cssVars } from "@workspace/ui/lib/css-vars"
 import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { typeName } from "@/lib/switch-names"
 import { FreeSpace, RowRange } from "./panel-row-extras"
 import type { RowLayout } from "./panel-row-extras"
 
-const typeLabels: Record<Switch["type"], string> = {
-  breaker: "breaker",
-  rcd: "RCD",
-  main: "main switch",
-  other: "other",
-}
-
 function tileLabel(sw: Switch) {
-  const extras = [sw.rating, sw.label].filter((part) => part !== "")
-  return [sw.code, typeLabels[sw.type], ...extras].join(", ")
+  return [sw.code, typeName(sw), sw.rating, sw.label]
+    .filter((part) => part !== "")
+    .join(", ")
 }
 
 type TileKeyDown = (

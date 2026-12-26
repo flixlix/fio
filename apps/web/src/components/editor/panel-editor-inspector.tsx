@@ -1,4 +1,4 @@
-import { canSitBehindRcd, duplicateSwitchOp } from "@workspace/core"
+import { duplicateSwitchOp, thingSwitches } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -8,8 +8,8 @@ import { RiDeleteBinLine, RiFileCopyLine } from "@remixicon/react"
 import { useEditor } from "@/lib/editor"
 import {
   CodeAndLabel,
+  FedByField,
   RatingField,
-  RcdField,
   TypeField,
 } from "./panel-editor-inspector-fields"
 import { WidthAndPosition } from "./panel-editor-position"
@@ -93,7 +93,7 @@ function InspectorActions({
 
 export function SwitchInspector(props: InspectorProps) {
   const { panel, sw, onEditBreaker } = props
-  const { run } = useEditor()
+  const { run, site } = useEditor()
   const update = (patch: Partial<Switch>, merge = "") => {
     run(
       { type: "switch.update", panelId: panel.id, switchId: sw.id, patch },
@@ -109,16 +109,16 @@ export function SwitchInspector(props: InspectorProps) {
       index,
     })
   }
-  const assignable = canSitBehindRcd(sw)
+  const hasThings = thingSwitches(site, [panel]).includes(sw)
 
   return (
     <FieldGroup className="gap-5">
       <CodeAndLabel panel={panel} sw={sw} update={update} />
       <TypeField sw={sw} update={update} />
       <RatingField sw={sw} update={update} />
-      {assignable && <RcdField panel={panel} sw={sw} update={update} />}
+      <FedByField sw={sw} update={update} />
       <WidthAndPosition panel={panel} sw={sw} update={update} move={move} />
-      {sw.type === "breaker" && (
+      {hasThings && (
         <BreakerSummary sw={sw} onEditBreaker={onEditBreaker} />
       )}
       <InspectorActions {...props} />

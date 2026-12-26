@@ -408,7 +408,7 @@
       ]
     },
     {
-      "name": "changing an RCD's type releases its breakers",
+      "name": "changing a switch's type keeps what it feeds",
       "ops": [
         {
           "type": "switch.update",
@@ -421,12 +421,14 @@
       ]
     },
     {
-      "name": "remove RCD clears references",
+      "name": "removing a switch clears what it fed",
       "ops": [
         {
           "type": "switch.remove",
           "panelId": "panel_a",
-          "switchIds": ["sw_fi2"]
+          "switchIds": [
+            "sw_fi2"
+          ]
         }
       ]
     },
@@ -467,24 +469,166 @@
       ]
     },
     {
-      "name": "assign RCD",
+      "name": "feed switches from another switch",
       "ops": [
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_fi2",
-          "switchIds": ["sw_f1", "sw_f2"]
+          "switchIds": [
+            "sw_f1",
+            "sw_f2"
+          ]
         }
       ]
     },
     {
-      "name": "unassign RCD ignores main switch",
+      "name": "clear what feeds a switch",
       "ops": [
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": null,
-          "switchIds": ["sw_f3", "sw_q1"]
+          "switchIds": [
+            "sw_f3",
+            "sw_q1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a breaker feeds a switch on another panel",
+      "ops": [
+        {
+          "type": "panel.add",
+          "panel": {
+            "id": "panel_b",
+            "name": "Garage",
+            "roomId": null,
+            "rowCount": 1,
+            "slotsPerRow": 12,
+            "switches": [
+              {
+                "id": "sw_b1",
+                "code": "B1",
+                "type": "breaker",
+                "rating": "",
+                "label": "",
+                "row": 1,
+                "slots": 1,
+                "rcdId": null,
+                "things": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_b",
+          "rcdId": "sw_f1",
+          "switchIds": [
+            "sw_b1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "removing a panel clears what it fed elsewhere",
+      "ops": [
+        {
+          "type": "panel.add",
+          "panel": {
+            "id": "panel_b",
+            "name": "Garage",
+            "roomId": null,
+            "rowCount": 1,
+            "slotsPerRow": 12,
+            "switches": [
+              {
+                "id": "sw_b1",
+                "code": "B1",
+                "type": "breaker",
+                "rating": "",
+                "label": "",
+                "row": 1,
+                "slots": 1,
+                "rcdId": null,
+                "things": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_b1",
+          "switchIds": [
+            "sw_f3"
+          ]
+        },
+        {
+          "type": "panel.remove",
+          "panelId": "panel_b"
+        }
+      ]
+    },
+    {
+      "name": "feed the main switch",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_fi2",
+          "switchIds": [
+            "sw_q1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error: a switch can't feed itself",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_f1",
+          "switchIds": [
+            "sw_f1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error: feeds can't go in a circle",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_q1",
+          "switchIds": [
+            "sw_fi1"
+          ]
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_f1",
+          "switchIds": [
+            "sw_q1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error: update can't feed in a circle",
+      "ops": [
+        {
+          "type": "switch.update",
+          "panelId": "panel_a",
+          "switchId": "sw_fi1",
+          "patch": {
+            "rcdId": "sw_f1"
+          }
         }
       ]
     },
@@ -641,7 +785,10 @@
         {
           "type": "port.clear",
           "cabinetId": "cab_a",
-          "ns": [1, 2]
+          "ns": [
+            1,
+            2
+          ]
         }
       ]
     },
@@ -690,7 +837,9 @@
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_fi2",
-          "switchIds": ["sw_f4"]
+          "switchIds": [
+            "sw_f4"
+          ]
         }
       ]
     },
@@ -719,13 +868,15 @@
       ]
     },
     {
-      "name": "error: assigning a breaker as RCD",
+      "name": "one breaker can feed another",
       "ops": [
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": "sw_f1",
-          "switchIds": ["sw_f2"]
+          "switchIds": [
+            "sw_f2"
+          ]
         }
       ]
     },

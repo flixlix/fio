@@ -8,9 +8,9 @@ import {
   portProps,
   switchProps,
 } from "@/components/editor/editor-search"
+import { FeedsEditor } from "@/components/editor/feeds-editor"
 import { NetworkEditor } from "@/components/editor/network-editor"
 import { PanelEditor } from "@/components/editor/panel-editor"
-import { RcdEditor } from "@/components/editor/rcd-editor"
 import { Review } from "@/components/editor/review"
 import type { IssueTarget } from "@/components/editor/review"
 import { SiteEditor } from "@/components/editor/site-editor"
@@ -31,7 +31,7 @@ function DescribePane({ search, onFix }: PaneProps) {
         {...panelProps(search)}
         {...cabinetProps(search)}
         label="Tell fio what changed"
-        placeholder="e.g. F7 is the kitchen sockets and the dishwasher, behind FI1. Port 15 is the garage camera, PoE."
+        placeholder="e.g. F7 is the kitchen sockets and the dishwasher. Port 15 is the garage camera, PoE."
         description="Write one change per sentence. You'll see the changes before anything is saved."
       />
       <Review onFix={onFix} />
@@ -54,8 +54,8 @@ function PanelPane({ tab, search, setSearch }: PaneProps) {
       />
     )
   }
-  if (tab === "rcd") {
-    return <RcdEditor {...panelProps(search)} onPanelChange={onPanelChange} />
+  if (tab === "feeds") {
+    return <FeedsEditor {...panelProps(search)} onPanelChange={onPanelChange} />
   }
   return (
     <BreakerEditor

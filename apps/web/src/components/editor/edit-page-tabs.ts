@@ -6,7 +6,7 @@ const tabs = [
   "describe",
   "rooms",
   "panel",
-  "rcd",
+  "feeds",
   "breakers",
   "network",
   "data",
@@ -27,10 +27,10 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
     title: "Breakers",
     description: "Name each breaker and list what it feeds.",
   },
-  rcd: {
-    title: "RCDs",
+  feeds: {
+    title: "What feeds what",
     description:
-      "Pick an RCD, the one with the test button, then the breakers it protects.",
+      "Some switches turn off a whole group of others. Say which, if you know.",
   },
   rooms: {
     title: "Rooms and floors",
@@ -47,7 +47,9 @@ export const tabPages: Record<Tab, { title: string; description: string }> = {
 }
 
 export const editSearchSchema = z.object({
-  tab: z.enum(tabs).exactOptional(),
+  tab: z
+    .preprocess((tab) => (tab === "rcd" ? "feeds" : tab), z.enum(tabs))
+    .exactOptional(),
   ...panelSearchShape,
 })
 export type EditSearch = z.output<typeof editSearchSchema>
