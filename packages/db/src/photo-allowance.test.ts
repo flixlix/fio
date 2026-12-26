@@ -7,6 +7,8 @@ import {
 } from "./photo-allowance"
 import { createTestDatabase } from "./testing"
 
+const pgliteTestTimeout = 30_000
+
 const allowance = { perUser: 2, everyone: 3 }
 const january = monthOf(new Date("2027-01-31T23:59:00.000Z"))
 const february = monthOf(new Date("2027-02-01T00:00:00.000Z"))
@@ -28,7 +30,7 @@ async function setup() {
   }
 }
 
-describe("photo allowance", () => {
+describe("photo allowance", { timeout: pgliteTestTimeout }, () => {
   it("stops an account at its limit until the next month", async () => {
     const take = await setup()
     const first = await Promise.all([take("u_a"), take("u_a"), take("u_a")])

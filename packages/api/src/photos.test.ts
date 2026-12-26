@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { photoAllowance, photoMessages } from "./routes-photos"
 import { alice, bob, createHarness } from "./testing"
 
+const pgliteTestTimeout = 30_000
+
 const reading = {
   slotsPerRow: 12,
   rows: [
@@ -37,7 +39,7 @@ function answering(result: PhotoResult) {
   return vi.fn<ReadPhotos>().mockResolvedValue(result)
 }
 
-describe("reading a panel photo", () => {
+describe("reading a panel photo", { timeout: pgliteTestTimeout }, () => {
   it("returns the reading to a signed-in user only", async () => {
     const read = answering({ status: "read", reading })
     const { call } = await createHarness(read)
