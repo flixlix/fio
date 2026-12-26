@@ -10,7 +10,7 @@ Native SwiftUI app for looking up which breaker feeds a light or socket, and for
 | `FioKit/`     | Swift package with everything that doesn't need UIKit: the data model, the repository protocol and in-memory sample, seed data, search, the "which breaker" answers, deep link parsing and the label parser. Builds and tests on Linux.      |
 | `Shared/`     | SwiftUI views and the app model, used by both the app and the App Clip. Also the asset catalog, with the app icons copied from `packages/brand/ios` (default, dark and tinted) and the brand's sky (shadcn sky preset) as the accent colour. |
 | `Fio/`        | App-only code: tab bar, menus, VisionKit scanner, App Intents and Siri shortcuts.                                                                                                                                                            |
-| `FioClip/`    | App Clip entry point. Opens a site from the panel QR code and shows Rooms without installing the app.                                                                                                                                         |
+| `FioClip/`    | App Clip entry point. Opens a site from the panel QR code and shows Rooms without installing the app.                                                                                                                                        |
 | `FioTests/`   | Tests for the app model: start-up, deep link routing in the app and the clip, share links.                                                                                                                                                   |
 
 ## Getting started
