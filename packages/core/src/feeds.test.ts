@@ -5,9 +5,9 @@ import { siteStats } from "./derive"
 import {
   codesInWords,
   cutsPower,
+  feedMarks,
   feedersOf,
   powerPath,
-  sharedFeeder,
 } from "./feeds"
 import { siteIssues } from "./issues"
 import { feedsInWords } from "./position"
@@ -41,7 +41,7 @@ function site(): Site {
 }
 
 function looped(): Site {
-  const home = site()
+  const home = structuredClone(site())
   for (const sw of home.panels.flatMap((panel) => panel.switches)) {
     if (sw.id === wide.id) sw.rcdId = toGarage.id
   }
@@ -64,14 +64,6 @@ describe("what feeds what", () => {
     expect(feedsInWords(sw)).toBe("Feeds A3 and A4")
   })
 
-  it("finds the nearest switch that feeds them all", () => {
-    const index = buildSiteIndex(site())
-    const at = (code: string) => must(index.byKey.get(code))
-    expect(sharedFeeder([at("A3"), at("B1")])?.code).toBe("A2")
-    expect(sharedFeeder([at("A3"), at("B2")])).toBeNull()
-    expect(sharedFeeder([at("A3")])).toBeNull()
-  })
-
   it("doesn't ask what is on a switch that feeds others", () => {
     const [panel] = buildSiteIndex(site()).panels
     expect(unmappedSwitches(must(panel))).toStrictEqual([])
@@ -89,6 +81,22 @@ describe("what feeds what", () => {
       "A2 ends up feeding itself",
       "A4 ends up feeding itself",
     ])
+  })
+})
+
+function marksOf(key: string): string[] {
+  return [...feedMarks(must(buildSiteIndex(site()).byKey.get(key))).values()]
+}
+
+describe(feedMarks, () => {
+  it("says which way the power goes, up and down the chain", () => {
+    expect(marksOf("A4")).toStrictEqual(["Feeds A4", "Fed by A4"])
+    expect(marksOf("A2")).toStrictEqual(["Fed by A2", "Fed by A2", "Fed by A4"])
+    expect(marksOf("B1")).toStrictEqual(["Feeds B1", "Feeds A4"])
+  })
+
+  it("marks nothing for a switch without feeds", () => {
+    expect(marksOf("B2")).toStrictEqual([])
   })
 })
 

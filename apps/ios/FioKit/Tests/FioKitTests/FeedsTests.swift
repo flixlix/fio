@@ -56,23 +56,6 @@ struct FeedsTests {
         #expect(home.opsToSetFed(by: "sw_a2", ["sw_a3", "sw_a4"]).isEmpty)
     }
 
-    @Test func powerIsFollowedUpToTheMainSwitch() throws {
-        let index = SiteIndex(home)
-        #expect(codes(index.powerPath(of: at("a3", in: index))) == ["A2", "A1"])
-        #expect(index.powerPath(of: at("a1", in: index)).isEmpty)
-        let loose = SiteIndex(try home.applying(home.opsToFeed(from: nil, ["sw_a3"])))
-        #expect(codes(loose.powerPath(of: at("a3", in: loose))) == ["A1"])
-    }
-
-    @Test func theNearestSharedFeederIsFound() {
-        let index = SiteIndex(home)
-        let a3 = at("a3", in: index)
-        #expect(index.sharedFeeder(of: [a3, at("a4", in: index)])?.code == "A2")
-        #expect(index.sharedFeeder(of: [a3, at("a2", in: index)])?.code == "A1")
-        #expect(index.sharedFeeder(of: [a3, at("b1", in: index)]) == nil)
-        #expect(index.sharedFeeder(of: [a3]) == nil)
-    }
-
     @Test func aSwitchThatFeedsOthersIsNotAskedAbout() {
         let mapping = Mapping(site: home, state: MappingState())
         #expect(codes(mapping.switches.filter { !mapping.isMapped($0) }) == ["A3", "A4", "B1"])
@@ -84,7 +67,6 @@ struct FeedsTests {
         site.panels[0].switches[1].feederId = "sw_a3"
         let index = SiteIndex(site)
         #expect(index.feeder(of: at("a3", in: index)) == nil)
-        #expect(codes(index.powerPath(of: at("a3", in: index))) == ["A1"])
     }
 
     @Test func theWayToAnotherPanelNamesIt() {

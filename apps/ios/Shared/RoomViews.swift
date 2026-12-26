@@ -15,56 +15,29 @@ struct RoomView: View {
                         .listRowBackground(Color.clear)
                     } else {
                         Section {
-                            ForEach(contents.breakers) { breaker in
-                                ForEach(breaker.things) { ThingLink(sw: breaker.sw, thing: $0) }
-                            }
-                            if contents.breakers.count > 1 {
-                                NavigationLink("The whole room", value: Route.wholeRoom(roomID))
-                            }
+                            Text(
+                                "To turn off the whole room, switch off \(Lookup.codes(contents.breakers.map(\.sw)))."
+                            )
+                            .listRowBackground(Color.clear)
                         }
-                    }
-                }
-                .listStyle(.insetGrouped)
-                .navigationTitle(contents.room.name)
-                .toolbarTitleDisplayMode(.inline)
-            } else {
-                ContentUnavailableView("This room no longer exists", systemImage: "square.dashed")
-            }
-        }
-    }
-}
-
-struct WholeRoomView: View {
-    let roomID: String
-
-    var body: some View {
-        SiteContent { index in
-            if let contents = index.contents(ofRoom: roomID) {
-                let breakers = contents.breakers.map(\.sw)
-                List {
-                    Section {
                         ForEach(contents.breakers) { breaker in
-                            NavigationLink(
-                                value: Route.answer(switchID: breaker.id, thingIDs: breaker.things.map(\.id))
-                            ) {
-                                SwitchRow(
-                                    sw: breaker.sw, title: Lookup.join(breaker.things.map(\.name)),
-                                    detail: index.location(of: breaker.sw))
+                            Section {
+                                let names = index.thingsByRoom(breaker.things).flatMap(\.things)
+                                ForEach(breaker.things) { thing in
+                                    ThingLink(
+                                        sw: breaker.sw, thing: thing,
+                                        shortName: names.first { $0.id == thing.id }?.name ?? thing.name)
+                                }
+                            } header: {
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    CodeBadge(code: breaker.sw.code)
+                                    Text(index.location(of: breaker.sw))
+                                }
+                                .textCase(nil)
                             }
                         }
-                    } header: {
-                        Text("Switch off \(breakers.count == 2 ? "both" : "all \(breakers.count)")")
+                        Section { SafetyNote().listRowBackground(Color.clear) }
                     }
-                    if let feeder = index.sharedFeeder(of: breakers) {
-                        Section("Everything went dark?") {
-                            NavigationLink(value: Route.sw(feeder.id)) {
-                                SwitchRow(
-                                    sw: feeder, title: "Check \(feeder.code) first",
-                                    detail: index.location(of: feeder))
-                            }
-                        }
-                    }
-                    Section { SafetyNote() }
                 }
                 .listStyle(.insetGrouped)
                 .navigationTitle(contents.room.name)

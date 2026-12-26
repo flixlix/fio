@@ -49,18 +49,6 @@ export function powerPath(index: SiteIndex, sw: PanelSwitch): PanelSwitch[] {
   return path
 }
 
-export function sharedFeeder(
-  switches: readonly PanelSwitch[]
-): PanelSwitch | null {
-  const [first, ...rest] = switches
-  if (!first || rest.length === 0) return null
-  return (
-    feedersOf(first).find((feeder) =>
-      rest.every((sw) => feedersOf(sw).includes(feeder))
-    ) ?? null
-  )
-}
-
 export function mapsThings(
   sw: Pick<PanelSwitch, "type" | "label" | "feeds" | "things">
 ): boolean {
@@ -85,6 +73,20 @@ export function thingSwitches(
 
 export function allFedBy(sw: PanelSwitch): PanelSwitch[] {
   return sw.feeds.flatMap((fed) => [fed, ...allFedBy(fed)])
+}
+
+export function feedMarks(sw: PanelSwitch): ReadonlyMap<string, string> {
+  const up = feedersOf(sw)
+  return new Map([
+    ...up.map((feeder, i): [string, string] => [
+      feeder.id,
+      `Feeds ${(up[i - 1] ?? sw).code}`,
+    ]),
+    ...allFedBy(sw).map((fed): [string, string] => [
+      fed.id,
+      `Fed by ${(fed.feeder ?? sw).code}`,
+    ]),
+  ])
 }
 
 export function cutsPower(sw: PanelSwitch): boolean {

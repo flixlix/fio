@@ -10,22 +10,20 @@ struct AnswerView: View {
     var body: some View {
         SiteContent { index in
             if let sw = index.sw(id: switchID), let panel = index.panel(of: sw) {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 28) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(eyebrow(sw, index)).font(.fio(.body)).foregroundStyle(.secondary)
-                                Text(sw.code).fioHeading(.largeTitle)
-                                Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
-                                    .font(.fio(.title3))
-                            }
-                            RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id)
-                                .allowsHitTesting(false)
-                                .accessibilityHidden(true)
-                            details(sw, panel, index, proxy)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 28) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(eyebrow(sw, index)).font(.fio(.body)).foregroundStyle(.secondary)
+                            Text(sw.code).fioHeading(.largeTitle)
+                            Text(Position.sentence(sw, in: panel, panelCount: index.site.panels.count))
+                                .font(.fio(.title3))
                         }
-                        .padding(20)
+                        RowStrip(panel: panel, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                        details(sw, panel, index)
                     }
+                    .padding(20)
                 }
                 .id(sw.id)
                 .background(Color(.systemBackground))
@@ -41,7 +39,7 @@ struct AnswerView: View {
     }
 
     @ViewBuilder
-    private func details(_ sw: Switch, _ panel: Panel, _ index: SiteIndex, _ proxy: ScrollViewProxy) -> some View {
+    private func details(_ sw: Switch, _ panel: Panel, _ index: SiteIndex) -> some View {
         if sw.type == .main { Text("Cuts power to everything on this panel.").font(.fio(.body)) }
         if index.mapsThings(sw) {
             if let moved = sw.things.first(where: { $0.id == model.movedThingID }) {
@@ -55,12 +53,12 @@ struct AnswerView: View {
                     title: thingIDs.isEmpty ? "Turns off" : "Also turns off",
                     things: sw.things.filter { !thingIDs.contains($0.id) },
                     roomID: sw.things.first { thingIDs.contains($0.id) }?.roomId, index: index)
+                MoveThing(
+                    sw: sw, panel: panel,
+                    things: thingIDs.isEmpty ? sw.things : sw.things.filter { thingIDs.contains($0.id) },
+                    index: index)
             }
             SafetyNote()
-            AnswerHelp(sw: sw, panel: panel, thingIDs: thingIDs, index: index) { topic in
-                withAnimation { proxy.scrollTo(topic.anchor, anchor: .top) }
-            }
-            .id(sw.id)
         }
         FeedSections(sw: sw, panelID: panel.id, index: index)
         TypeSection(sw: sw, panelID: panel.id)
@@ -74,11 +72,10 @@ struct AnswerView: View {
             return [sw.label.isEmpty ? sw.type.name : sw.label, hint, sw.rating].filter { !$0.isEmpty }
                 .joined(separator: " · ")
         }
-        let names = Lookup.join(picked.map(\.name))
         guard let room = index.roomName(first.roomId), picked.allSatisfy({ $0.roomId == first.roomId }) else {
-            return names
+            return Lookup.join(picked.map(\.name))
         }
-        return "\(names) · \(room)"
+        return "\(Lookup.join(picked.map { ShortName.of($0.name, in: room) })) · \(room)"
     }
 }
 
@@ -104,15 +101,15 @@ private struct ThingList: View {
         if things.isEmpty {
             Text("Nothing else recorded.").foregroundStyle(.secondary)
         } else {
-            VStack(alignment: .leading, spacing: 12) {
+            let groups = index.thingsByRoom(things)
+            VStack(alignment: .leading, spacing: 16) {
                 Text(title).font(.fio(.headline, .semibold))
-                ForEach(things) { thing in
-                    HStack {
-                        Text(thing.name)
-                        Spacer()
-                        if thing.roomId != roomID, let room = index.roomName(thing.roomId) {
-                            Text(room).foregroundStyle(.secondary)
+                ForEach(groups) { group in
+                    VStack(alignment: .leading, spacing: 6) {
+                        if groups.count > 1 || group.id != roomID {
+                            Text(group.room ?? "No room").font(.fio(.subheadline)).foregroundStyle(.secondary)
                         }
+                        ForEach(group.things) { Text($0.name) }
                     }
                 }
             }

@@ -1,28 +1,25 @@
-import { allFedBy } from "@workspace/core"
+import { feedMarks } from "@workspace/core"
 import type { PanelIndex, PanelSwitch } from "@workspace/core"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
+import { FeedMark } from "@/components/feed-mark"
 import { ItemLink } from "@/components/item-link"
-import { switchName } from "@/lib/switch-names"
+import { FADED_TILE, RELATED_TILE } from "@/lib/feed-tile"
+import { useSite } from "@/lib/site-context"
+import { TileText } from "@/components/tile-text"
+import { switchName, tileWords } from "@/lib/switch-names"
 import { moveFocus } from "./panel-view-keys"
 
 const CELL = cn(
-  "flex min-w-0 flex-col rounded-lg border bg-card text-card-foreground transition-[background-color,border-color,transform] duration-150 ease-out outline-none",
-  "data-[related=true]:bg-muted",
+  "flex min-w-0 flex-col rounded-lg border bg-card text-card-foreground transition-[background-color,border-color,box-shadow,color,transform] duration-150 ease-out outline-none",
+  RELATED_TILE,
+  FADED_TILE,
   "data-[selected=true]:border-primary data-[selected=true]:bg-card data-[selected=true]:shadow-[inset_0_0_0_1px_var(--color-primary)] data-[selected=true]:hover:bg-card"
 )
 
-const SLOT_MIN = "3.75rem"
+const noMarks: ReadonlyMap<string, string> = new Map()
 
-function highlightSets(panel: PanelIndex, selectedKey: string) {
-  const key = selectedKey.toUpperCase()
-  const selected = panel.switches.find((m) => m.key === key)
-  const related = new Set<string>()
-  if (selected) {
-    for (const m of allFedBy(selected)) related.add(m.key)
-  }
-  return { selected: selected?.key ?? "", related }
-}
+const SLOT_MIN = "3.75rem"
 
 export function PanelView({
   panel,
@@ -33,7 +30,10 @@ export function PanelView({
   selectedKey?: string
   className?: string
 }) {
-  const { selected, related } = highlightSets(panel, selectedKey)
+  const { index } = useSite()
+  const key = selectedKey.toUpperCase()
+  const picked = index.byKey.get(key)
+  const marks = picked ? feedMarks(picked) : noMarks
   const gridStyle = useMemo(
     () => ({ gridTemplateColumns: `repeat(${panel.cols}, minmax(0, 1fr))` }),
     [panel.cols]
@@ -68,8 +68,9 @@ export function PanelView({
                 <SwitchCell
                   key={m.id}
                   sw={m}
-                  selected={selected === m.key}
-                  related={related.has(m.key)}
+                  selected={m.key === key}
+                  mark={marks.get(m.id) ?? ""}
+                  faded={marks.size > 0 && m.key !== key && !marks.has(m.id)}
                 />
               ))}
               <FreeSpace cols={panel.cols} switches={switches} />
@@ -108,8 +109,8 @@ function SwitchFace({ sw: m }: { sw: PanelSwitch }) {
       <span className="text-sm font-semibold tracking-tight tabular-nums">
         {m.code}
       </span>
-      <span className="line-clamp-3 hidden text-[11px] leading-snug wrap-anywhere hyphens-auto text-muted-foreground in-data-[related=true]:text-foreground/80 sm:block">
-        {switchName(m)}
+      <span className="hidden text-[11px] leading-snug wrap-anywhere hyphens-auto text-muted-foreground sm:line-clamp-5 sm:in-data-related:line-clamp-3">
+        <TileText words={tileWords(m)} />
       </span>
     </>
   )
@@ -118,17 +119,20 @@ function SwitchFace({ sw: m }: { sw: PanelSwitch }) {
 function SwitchCell({
   sw: m,
   selected,
-  related,
+  mark,
+  faded,
 }: {
   sw: PanelSwitch
   selected: boolean
-  related: boolean
+  mark: string
+  faded: boolean
 }) {
   const style = useMemo(() => ({ gridColumn: `span ${m.slots}` }), [m.slots])
   const name = switchName(m)
   const dataState = {
     "data-selected": selected,
-    "data-related": related,
+    "data-related": mark === "" ? null : true,
+    "data-faded": faded ? true : null,
   }
 
   return (
@@ -143,12 +147,13 @@ function SwitchCell({
       data-col={m.slot}
       className={cn(
         CELL,
-        "min-h-14 gap-1 px-1 py-2.5 hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] sm:min-h-24"
+        "min-h-14 gap-1 px-1 py-2.5 hover:bg-muted/70 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] sm:min-h-31"
       )}
       style={style}
       {...dataState}
     >
       <SwitchFace sw={m} />
+      {mark !== "" && <FeedMark text={mark} />}
     </ItemLink>
   )
 }

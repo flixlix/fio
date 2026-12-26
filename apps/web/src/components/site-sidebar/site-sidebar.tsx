@@ -1,6 +1,5 @@
 import * as React from "react"
-import { Link } from "@tanstack/react-router"
-import { RiBookOpenLine, RiSettings3Line } from "@remixicon/react"
+import { RiSettings3Line } from "@remixicon/react"
 import { Sidebar, SidebarRail } from "@workspace/ui/components/sidebar"
 import {
   SidebarContent,
@@ -12,24 +11,12 @@ import {
 
 import {
   ActionItem,
-  NavItem,
   PrintItem,
   ViewItem,
 } from "@/components/site-sidebar/links"
-import type { LinkProps } from "@/components/site-sidebar/links"
 import { SettingsDialog } from "@/components/editor/settings-dialog"
 import { SiteHeading } from "@/components/site-sidebar/site-heading"
 import { SITE_TABS } from "@/components/site-tabs"
-
-function SetupItem({ params }: { params: { siteId: string } }) {
-  const render = React.useCallback(
-    (props: LinkProps) => (
-      <Link {...props} to="/setup/$siteId" params={params} />
-    ),
-    [params]
-  )
-  return <NavItem label="Setup guide" icon={RiBookOpenLine} render={render} />
-}
 
 export function SiteSidebar({
   siteId,
@@ -66,7 +53,6 @@ export function SiteSidebar({
         {editable && (
           <SidebarFooter>
             <SidebarMenu>
-              <SetupItem params={params} />
               <ActionItem
                 label="Settings"
                 icon={RiSettings3Line}
