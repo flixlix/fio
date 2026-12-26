@@ -8,6 +8,7 @@ const order = [
   "home",
   "manage-sites",
   "viewer",
+  "example-home",
   "find-breaker",
   "add-on-switch",
   "power-out",
