@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import type { Page } from "playwright-core"
 
 import type { Flow } from "./types"
-import { site } from "./flow-paths"
+import { site, viewer } from "./flow-paths"
 
 const pdfMagic = "%PDF-"
 
@@ -112,6 +112,44 @@ export const editorFlows: readonly Flow[] = [
     },
   },
   {
+    name: "backup",
+    summary:
+      "Settings: download a backup, restore it, open the delete question",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(viewer)
+      await openSettings(page)
+      const settings = page.getByRole("dialog", { name: "Settings" })
+      const button = settings.getByRole("button", { name: "Download a backup" })
+      await button.scrollIntoViewIfNeeded()
+      await capture("backup")
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        button.click(),
+      ])
+      const path = await download.path()
+      await settings.getByLabel("Backup file").setInputFiles({
+        name: "wrong.json",
+        mimeType: "application/json",
+        buffer: Buffer.from("not a backup"),
+      })
+      await settings.getByRole("alert").waitFor()
+      await capture("backup-refused")
+      await settings.getByLabel("Backup file").setInputFiles({
+        name: download.suggestedFilename(),
+        mimeType: "application/json",
+        buffer: readFileSync(path),
+      })
+      await page.getByText("Restored Lindenweg 12").first().waitFor()
+      await settings.waitFor({ state: "detached" })
+      await capture("backup-restored")
+      await openSettings(page)
+      await settings.getByRole("button", { name: "Delete this home" }).click()
+      await page.getByRole("alertdialog").waitFor()
+      await capture("delete-home")
+    },
+  },
+  {
     name: "labels",
     summary:
       "Open the editor's Data tab, measure a row and download the labels PDF",
@@ -119,7 +157,7 @@ export const editorFlows: readonly Flow[] = [
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}?tab=data`)
       await capture("data")
-      const width = page.getByRole("textbox", { name: "Width of row 1" })
+      const width = page.getByRole("textbox", { name: /row 1/u })
       if ((await width.count()) > 0) {
         await width.fill("213")
         await width.press("Enter")
