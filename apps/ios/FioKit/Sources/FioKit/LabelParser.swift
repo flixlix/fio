@@ -2,7 +2,6 @@ import Foundation
 
 public struct ParsedLabel: Hashable, Sendable {
     public let code: String
-    public let type: SwitchType
     public let rating: String
     public let label: String
 }
@@ -36,24 +35,13 @@ public enum LabelParser {
         }
 
         return ParsedLabel(
-            code: code, type: switchType(forCode: code), rating: rating, label: text(raw.dropFirst(used)))
+            code: code, rating: rating, label: text(raw.dropFirst(used)))
     }
 
     static let punctuation = CharacterSet(charactersIn: ":,.-–")
 
     static func text(_ tokens: ArraySlice<String>) -> String {
         tokens.joined(separator: " ").trimmingCharacters(in: punctuation.union(.whitespaces))
-    }
-
-    public static func switchType(forCode code: String) -> SwitchType {
-        let upper = code.trimmingCharacters(in: .whitespaces).uppercased()
-        let letters = String(upper.prefix { $0.isLetter })
-        let rest = upper.dropFirst(letters.count)
-        if ["FI", "RCD", "RCCB", "FID", "RCBO"].contains(where: { upper.hasPrefix($0) }) { return .rcd }
-        guard rest.allSatisfy(\.isNumber) else { return .breaker }
-        if ["Q", "HS", "MAIN", "SLS", "HAS"].contains(letters) { return .main }
-        if ["SPD", "ÜSS", "USS", "SPS", "ZS", "TS", "K", "KL"].contains(letters) { return .other }
-        return .breaker
     }
 
     static func isRating(_ token: String) -> Bool {

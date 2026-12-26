@@ -97,22 +97,22 @@ struct LabelParserTests {
     @Test func parsesBreakerLabel() {
         #expect(
             LabelParser.parseLine("F17 B16 Garage sockets: workbench, freezer")
-                == ParsedLabel(code: "F17", type: .breaker, rating: "B16", label: "Garage sockets: workbench, freezer"))
+                == ParsedLabel(code: "F17", rating: "B16", label: "Garage sockets: workbench, freezer"))
     }
 
     @Test func parsesTableRow() {
         #expect(
             LabelParser.parseLine("F3 | B16 | Dishwasher")
-                == ParsedLabel(code: "F3", type: .breaker, rating: "B16", label: "Dishwasher"))
+                == ParsedLabel(code: "F3", rating: "B16", label: "Dishwasher"))
     }
 
     @Test func parsesRCDAndMain() {
         #expect(
             LabelParser.parseLine("FI1 40A 30mA ground floor")
-                == ParsedLabel(code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "ground floor"))
+                == ParsedLabel(code: "FI1", rating: "40 A 30 mA", label: "ground floor"))
         #expect(
             LabelParser.parseLine("Q1 3x63A Main switch")
-                == ParsedLabel(code: "Q1", type: .main, rating: "3×63 A", label: "Main switch"))
+                == ParsedLabel(code: "Q1", rating: "3×63 A", label: "Main switch"))
     }
 
     @Test func skipsNoise() {
