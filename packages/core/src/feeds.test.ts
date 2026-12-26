@@ -5,6 +5,7 @@ import { siteStats } from "./derive"
 import {
   codesInWords,
   cutsPower,
+  feedMarks,
   feedersOf,
   powerPath,
   sharedFeeder,
@@ -41,7 +42,7 @@ function site(): Site {
 }
 
 function looped(): Site {
-  const home = site()
+  const home = structuredClone(site())
   for (const sw of home.panels.flatMap((panel) => panel.switches)) {
     if (sw.id === wide.id) sw.rcdId = toGarage.id
   }
@@ -89,6 +90,22 @@ describe("what feeds what", () => {
       "A2 ends up feeding itself",
       "A4 ends up feeding itself",
     ])
+  })
+})
+
+function marksOf(key: string): string[] {
+  return [...feedMarks(must(buildSiteIndex(site()).byKey.get(key))).values()]
+}
+
+describe(feedMarks, () => {
+  it("says which way the power goes, up and down the chain", () => {
+    expect(marksOf("A4")).toStrictEqual(["Feeds A4", "Fed by A4"])
+    expect(marksOf("A2")).toStrictEqual(["Fed by A2", "Fed by A2", "Fed by A4"])
+    expect(marksOf("B1")).toStrictEqual(["Feeds B1", "Feeds A4"])
+  })
+
+  it("marks nothing for a switch without feeds", () => {
+    expect(marksOf("B2")).toStrictEqual([])
   })
 })
 

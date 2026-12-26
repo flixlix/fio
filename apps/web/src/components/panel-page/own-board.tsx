@@ -1,3 +1,4 @@
+import { feedMarks } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 
 import { Board } from "@/components/editor/panel-editor-board"
@@ -6,6 +7,8 @@ import { useOpenSwitch } from "@/components/panel-page/use-open-switch"
 import { usePanelFeeds } from "@/lib/panel-feeds"
 import { usePanelMode } from "@/lib/panel-page"
 import { useSite } from "@/lib/site-context"
+
+const noMarks: ReadonlyMap<string, string> = new Map()
 
 export function OwnBoard({
   panel,
@@ -18,12 +21,14 @@ export function OwnBoard({
   const { editing } = usePanelMode()
   const { feeding, gestures } = usePanelFeeds()
   const openSwitch = useOpenSwitch()
-  const selectedId = index.byKey.get(selectedKey)?.id ?? null
+  const picked = index.byKey.get(selectedKey)
+  const selectedId = picked?.id ?? null
   return (
     <Board
       panel={panel.panel}
       editing={editing}
       selected={useSwitches().find((sw) => sw.id === selectedId) ?? null}
+      marks={picked ? feedMarks(picked) : noMarks}
       feeding={feeding}
       gestures={gestures}
       onSelect={openSwitch}
