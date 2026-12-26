@@ -21,7 +21,7 @@ export async function loadSocialProviders(): Promise<SocialProvider[]> {
 export function socialErrorMessage(error: string | null): string | null {
   if (error === null || error === "access_denied") return null
   if (error === "account_not_linked") {
-    return "This email already has an account. Continue with it here and choose the email link once. After that, Google and Apple work too."
+    return "This email already has an account. Continue with it here and choose the email link once. After that, you can sign in this way too."
   }
   return "That didn't work. Try again, or use your email."
 }

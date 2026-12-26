@@ -84,7 +84,7 @@ final class Account {
                 await open(new, model: model)
             } catch FioAPIError.server(_, let code, _) where code == FioAPI.linkRefused {
                 problem =
-                    "This email already has an account. Sign in with a code once. After that, Google and Apple work too."
+                    "This email already has an account. Sign in with a code once. After that, you can sign in this way too."
             } catch FioAPIError.offline {
                 throw FioAPIError.offline
             } catch {
