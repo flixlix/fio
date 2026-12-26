@@ -22,7 +22,7 @@ struct PanelView: View {
             }
             .listStyle(.insetGrouped)
             .onChange(of: site.id, initial: true) {
-                panelID = site.panels.first?.id ?? ""
+                if site.panel(id: panelID) == nil { panelID = site.panels.first?.id ?? "" }
             }
         }
         .navigationTitle("Panel")
