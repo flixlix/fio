@@ -9,7 +9,7 @@ struct LabelRow: View {
     let onNext: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
             Text(sw.code)
                 .font(.fio(.body, .semibold, mono: true))
                 .frame(minWidth: 40, alignment: .leading)
@@ -32,11 +32,8 @@ struct LabelRow: View {
 
     private func keepOneLine(_ old: String, _ new: String) {
         guard new.contains(where: \.isNewline) else { return }
-        guard new.filter({ !$0.isNewline }) == old else {
-            text = new.split(whereSeparator: \.isNewline).joined(separator: " ")
-            return
-        }
-        text = old
-        onNext()
+        let typing = LabelTyping(new, over: old)
+        text = typing.label
+        if typing.goesOn { onNext() }
     }
 }

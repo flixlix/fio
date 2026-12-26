@@ -90,7 +90,8 @@ struct EditLabelsView: View {
             toolRow(undo: .iconOnly)
         }
         .lineLimit(1)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .minimumScaleFactor(0.75)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .font(.fio(.body, .medium))
         .buttonStyle(.bordered)
         .controlSize(.large)
