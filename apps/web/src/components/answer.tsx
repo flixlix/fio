@@ -1,6 +1,5 @@
 import {
   capitalize,
-  cutsPower,
   fedText,
   indexPanelOf,
   joinWords,
@@ -12,7 +11,7 @@ import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useMemo } from "react"
 import type { ElementType } from "react"
 
-import { AnswerHelp, ResetSteps } from "@/components/answer-help"
+import { AnswerHelp } from "@/components/answer-help"
 import { CopyListButton } from "@/components/copy-list-button"
 import { ListSection } from "@/components/list-section"
 import { PanelRelation } from "@/components/panel-page/panel-relation"
@@ -107,7 +106,6 @@ function AnswerBody({ sw, panel, picked }: BodyProps) {
       {sw.type === "main" && <p>Cuts power to everything on this panel.</p>}
       <Things sw={sw} panel={panel} picked={picked} />
       {connects && <PanelRelation sw={sw} />}
-      {cutsPower(sw) && <ResetSteps sw={sw} />}
       {!connects && <Feeder sw={sw} />}
       {!connects && <FedBy sw={sw} />}
       {sw.type === "main" && <SafetyNote />}

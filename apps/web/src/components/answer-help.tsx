@@ -1,6 +1,5 @@
 import { RiArrowRightSLine } from "@remixicon/react"
 import {
-  codesInWords,
   joinWords,
   positionSentence,
   powerPath,
@@ -20,50 +19,6 @@ type PickedProps = HelpProps & { picked: ThingView[] }
 function nameOf({ sw, picked }: PickedProps) {
   const [only, ...rest] = picked.length > 0 ? picked : sw.things
   return only && rest.length === 0 ? only.name : "Something"
-}
-
-export function BurningSmell() {
-  return <p>Burning smell or smoke? Leave it off and call an electrician.</p>
-}
-
-function Steps({ children }: { children: ReactNode }) {
-  return (
-    <ol className="flex list-decimal flex-col gap-1 pl-5 marker:text-muted-foreground">
-      {children}
-    </ol>
-  )
-}
-
-export function ResetSteps({ sw }: { sw: PanelSwitch }) {
-  const range = codesInWords(sw.feeds)
-  return (
-    <div className="flex flex-col gap-2">
-      <h3 className="font-semibold">If {sw.code} is down</h3>
-      <Steps>
-        <li>Unplug what you used last.</li>
-        <li>
-          Push {sw.code} all the way up. If it stays up, don&apos;t plug that
-          thing back in.
-        </li>
-      </Steps>
-      {range !== "" && (
-        <>
-          <h3 className="pt-2 font-semibold">If it drops again</h3>
-          <Steps>
-            <li>Switch off {range}.</li>
-            <li>Push {sw.code} up.</li>
-            <li>Switch them back on one by one.</li>
-            <li>
-              Leave off the one that makes {sw.code} drop. Not just one? Leave{" "}
-              {sw.code} off.
-            </li>
-            <li>Call an electrician.</li>
-          </Steps>
-        </>
-      )}
-      <BurningSmell />
-    </div>
-  )
 }
 
 function Help({ title, children }: { title: string; children: ReactNode }) {
@@ -138,7 +93,6 @@ function NoPower(props: PickedProps) {
   return (
     <Help title={`${nameOf(props)} has no power`}>
       <NextUp from={sw} to={first} />
-      <ResetSteps sw={first} />
       {further.map((to, i) => (
         <NextUp key={to.id} from={path[i] ?? sw} to={to} />
       ))}

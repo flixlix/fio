@@ -2,7 +2,6 @@ import { Link, createFileRoute } from "@tanstack/react-router"
 import { cutsPower, positionSentence } from "@workspace/core"
 import type { PanelIndex } from "@workspace/core"
 
-import { BurningSmell } from "@/components/answer-help"
 import { Electrician } from "@/components/electrician"
 import { BackLabel } from "@/components/back-link"
 import { BACK_LINK } from "@/components/list-row"
@@ -53,20 +52,11 @@ function PowerOut() {
         </h1>
       </div>
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">
-          Is one of these down? Tap it for the steps.
-        </h2>
+        <h2 className="text-lg font-semibold">Is one of these down?</h2>
         {hasRcd && <p>An RCD is the one with the test button.</p>}
         {index.panels.map((panel) => (
           <WideSwitches key={panel.panel.id} panel={panel} />
         ))}
-      </section>
-      <section className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Is a narrow one down?</h2>
-        <p>
-          Unplug what you used last and push it all the way up. If it drops
-          again, leave it off and call an electrician.
-        </p>
       </section>
       <section className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">Are they all up?</h2>
@@ -75,10 +65,7 @@ function PowerOut() {
           company.
         </p>
       </section>
-      <section className="flex flex-col gap-3">
-        <BurningSmell />
-        <Electrician />
-      </section>
+      <Electrician />
     </div>
   )
 }
