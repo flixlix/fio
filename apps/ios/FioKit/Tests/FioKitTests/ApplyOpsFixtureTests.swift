@@ -98,7 +98,8 @@ private struct FixtureOp: Decodable {
         guard !p.contains(FixtureKey("rcdId")) else { return nil }
         return SwitchPatch(
             code: try p.optional("code"), type: try p.optional("type"), rating: try p.optional("rating"),
-            label: try p.optional("label"), slots: try p.optional("slots"))
+            label: try p.optional("label"), slots: try p.optional("slots"),
+            gap: try p.optional("gap"))
     }
 
     private static func thingPatch(_ c: KeyedDecodingContainer<FixtureKey>) throws -> ThingPatch {

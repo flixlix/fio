@@ -21,10 +21,10 @@ extension Panel {
     public var rowToMeasure: MeasuredRow? {
         var widest: MeasuredRow?
         for row in PanelLayout(self).rows {
-            guard let first = row.switches.first?.sw, let last = row.switches.last?.sw,
-                row.usedSlots > widest?.slots ?? 0
-            else { continue }
-            widest = MeasuredRow(row: row.number, slots: row.usedSlots, first: first, last: last)
+            guard let first = row.switches.first, let last = row.switches.last else { continue }
+            let slots = row.usedSlots + 1 - first.slot
+            guard slots > widest?.slots ?? 0 else { continue }
+            widest = MeasuredRow(row: row.number, slots: slots, first: first.sw, last: last.sw)
         }
         return widest
     }

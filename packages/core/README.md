@@ -8,9 +8,9 @@ A `Site` is one document that holds everything about a home:
 
 - `floors[]` → `rooms[]`, each with a stable `id`
 - `panels[]`: an electrical panel with `rowCount`, `slotsPerRow` and `switches[]`
-  - `switch`: `code` (F1, FI1, Q1), `type` (`breaker` | `rcd` | `main` | `other`), `rating`, `label`, `row`, `slots`, `rcdId` (the switch that feeds this one, of any type and in any panel; see [ADR 0012](../../docs/adr/0012-any-switch-can-feed-any-other.md)) and `things[]`
+  - `switch`: `code` (F1, FI1, Q1), `type` (`breaker` | `rcd` | `main` | `other`), `rating`, `label`, `row`, `slots`, `gap` (empty slots before it, left out when there are none), `rcdId` (the switch that feeds this one, of any type and in any panel; see [ADR 0012](../../docs/adr/0012-any-switch-can-feed-any-other.md)) and `things[]`
   - `thing`: `name`, `kind` (`light` | `socket` | `appliance`), `roomId`
-  - Switch order within a row is array order; `layoutPanel()` derives DIN slots from `slots`
+  - Switch order within a row is array order; `layoutPanel()` derives DIN slots from `slots` and `gap`
 - `electricianPhone`: optional, left out of public share links
 
 Schemas are zod (`siteSchema` and friends); types are inferred from them.

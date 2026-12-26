@@ -32,6 +32,14 @@ describe("slot width", () => {
     expect(rowToMeasure(newPanel())).toBeNull()
   })
 
+  it("leaves out empty slots before the first switch, not between two", () => {
+    const switches = [
+      newSwitch("A1", 1, { slots: 2, gap: 3 }),
+      newSwitch("A2", 1, { slots: 1, gap: 1 }),
+    ]
+    expect(rowToMeasure({ ...newPanel(), switches })?.slots).toBe(4)
+  })
+
   it.each([
     [210, 17.5],
     [213, 17.75],

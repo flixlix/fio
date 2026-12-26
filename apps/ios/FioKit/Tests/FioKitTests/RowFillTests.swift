@@ -26,4 +26,13 @@ struct RowFillTests {
         #expect(fill.allowedSlots(for: p.switches[1]) == 1...3)
         #expect(fill.freeSlots(inRow: 1) == 1)
     }
+
+    @Test func emptySlotsBetweenSwitchesTakeSpaceInTheRow() {
+        var p = panel(rows: 1, width: 6, [sw("A1", row: 1), sw("A2", row: 1, slots: 2)])
+        p.switches[1].gap = 2
+        let fill = RowFill(panel: p, letter: "A")
+        #expect(fill.freeSlots(inRow: 1) == 1)
+        #expect(fill.allowedGap(for: p.switches[1]) == 0...3)
+        #expect(PanelLayout(p).rows[0].switches.map(\.slot) == [1, 4])
+    }
 }

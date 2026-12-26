@@ -18,6 +18,19 @@ function FreeSpace({ free }: { free: number }) {
   )
 }
 
+export function Gap({ slots }: { slots: number }) {
+  if (slots <= 0) return null
+  return (
+    <li
+      aria-hidden
+      className="col-span-(--gap) flex items-center justify-center text-xs text-muted-foreground"
+      style={cssVars({ "--gap": slots })}
+    >
+      {slots} free
+    </li>
+  )
+}
+
 export function RowRange({ row }: { row: RowLayout }) {
   const first = row.switches.at(0)?.sw.code
   const last = row.switches.at(-1)?.sw.code

@@ -85,7 +85,7 @@ panels:
         - F2-F4
 ```
 
-Each panel row is a list of switches: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `slots`, `fedBy` (code of the switch that feeds it, same panel first) and `things`. `fio schema scenario` prints the full schema. Unknown rooms or switches fail with exit 4 and a list of what is wrong.
+Each panel row is a list of switches: a code string (`"F2-F4"` expands like the editor's bulk entry) or an object with `code`, `type`, `rating`, `label`, `slots`, `gap` (empty slots before it), `fedBy` (code of the switch that feeds it, same panel first) and `things`. `fio schema scenario` prints the full schema. Unknown rooms or switches fail with exit 4 and a list of what is wrong.
 
 ## Verify my change
 

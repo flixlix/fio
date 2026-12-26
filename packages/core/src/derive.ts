@@ -14,6 +14,10 @@ export type PanelRow = {
   overflow: boolean
 }
 
+export function slotsUsed(switches: readonly Pick<Switch, "slots" | "gap">[]) {
+  return switches.reduce((sum, sw) => sum + (sw.gap ?? 0) + sw.slots, 0)
+}
+
 export function layoutPanel(panel: Panel): PanelRow[] {
   const rows: PanelRow[] = []
   for (let row = 1; row <= panel.rowCount; row++) {
@@ -21,6 +25,7 @@ export function layoutPanel(panel: Panel): PanelRow[] {
     const placed: PlacedSwitch[] = []
     for (const m of panel.switches) {
       if (m.row !== row) continue
+      slot += m.gap ?? 0
       placed.push({ sw: m, slot, span: m.slots })
       slot += m.slots
     }

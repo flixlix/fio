@@ -2,6 +2,7 @@ import { z } from "zod"
 import {
   floorSchema,
   idSchema,
+  limits,
   panelSchema,
   phoneSchema,
   roomSchema,
@@ -84,6 +85,7 @@ const panels = [
       rating: sw.rating.exactOptional(),
       label: sw.label.exactOptional(),
       slots: sw.slots.exactOptional(),
+      gap: z.number().int().min(0).max(limits.maxSlotsPerRow).exactOptional(),
       rcdId: sw.rcdId.exactOptional(),
     }),
   }),

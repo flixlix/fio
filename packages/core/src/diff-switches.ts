@@ -4,7 +4,11 @@ import { diffThings } from "./diff-things"
 import { panelOf } from "./op-helpers"
 import type { Panel, Site, Switch } from "./schema"
 
-const switchKeys = ["code", "type", "rating", "label", "slots"] as const
+const switchKeys = ["code", "type", "rating", "label", "slots", "gap"] as const
+
+function withGap(sw: Switch) {
+  return { ...sw, gap: sw.gap ?? 0 }
+}
 
 function addSwitches(context: DiffContext, target: Panel) {
   const have = idSet(panelOf(context.work, target.id).switches)
@@ -62,7 +66,9 @@ function patchSwitches(context: DiffContext, target: Panel) {
     const current = panelOf(context.work, target.id).switches.find(
       (m) => m.id === sw.id
     )
-    const patch = current ? changed(current, sw, switchKeys) : {}
+    const patch = current
+      ? changed(withGap(current), withGap(sw), switchKeys)
+      : {}
     if (!isEmpty(patch)) {
       emit(context, {
         type: "switch.update",

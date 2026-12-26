@@ -41,6 +41,20 @@ describe("label strips", () => {
     expect(cells.at(-1)).toStrictEqual({ code: "", label: "", widthMm: 70 })
   })
 
+  it("keeps the empty slots before a switch blank", () => {
+    const switches = [
+      newSwitch("F1", 1, { gap: 2 }),
+      newSwitch("F2", 1, { gap: 1 }),
+    ]
+    const [strip] = stripsOf({ slotsPerRow: 5, switches })
+    expect(strip?.cells.map((c) => [c.code, c.widthMm])).toStrictEqual([
+      ["", 35],
+      ["F1", 17.5],
+      ["", 17.5],
+      ["F2", 17.5],
+    ])
+  })
+
   it("splits a row wider than the page into parts", () => {
     const strips = stripsOf({ slotsPerRow: 24, switches: breakers(24) })
     expect(strips.map((s) => [s.part, s.parts, s.cells.length])).toStrictEqual([

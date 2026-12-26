@@ -2425,5 +2425,264 @@
         "fromFirst": "row 3 of 5, 8th from the left"
       }
     ]
+  },
+  {
+    "site": {
+      "schemaVersion": 1,
+      "id": "site_gaps",
+      "name": "Lindenweg 12",
+      "version": 0,
+      "updatedAt": "2026-12-01T09:00:00.000Z",
+      "floors": [
+        {
+          "id": "floor_basement",
+          "name": "Basement",
+          "rooms": [
+            {
+              "id": "room_utility",
+              "name": "Utility room"
+            },
+            {
+              "id": "room_laundry",
+              "name": "Laundry"
+            },
+            {
+              "id": "room_workshop",
+              "name": "Workshop"
+            }
+          ]
+        },
+        {
+          "id": "floor_ground",
+          "name": "Ground floor",
+          "rooms": [
+            {
+              "id": "room_hall",
+              "name": "Hall"
+            },
+            {
+              "id": "room_kitchen",
+              "name": "Kitchen"
+            },
+            {
+              "id": "room_living",
+              "name": "Living room"
+            },
+            {
+              "id": "room_dining",
+              "name": "Dining room"
+            },
+            {
+              "id": "room_wc",
+              "name": "Guest WC"
+            },
+            {
+              "id": "room_terrace",
+              "name": "Terrace"
+            }
+          ]
+        },
+        {
+          "id": "floor_first",
+          "name": "First floor",
+          "rooms": [
+            {
+              "id": "room_landing",
+              "name": "Landing"
+            },
+            {
+              "id": "room_bedroom",
+              "name": "Bedroom"
+            },
+            {
+              "id": "room_kids",
+              "name": "Kids' room"
+            },
+            {
+              "id": "room_bath",
+              "name": "Bathroom"
+            },
+            {
+              "id": "room_office",
+              "name": "Office"
+            }
+          ]
+        }
+      ],
+      "panels": [
+        {
+          "id": "panel_main",
+          "name": "Main panel",
+          "roomId": "room_utility",
+          "rowCount": 1,
+          "slotsPerRow": 15,
+          "switches": [
+            {
+              "id": "sw_q1",
+              "code": "Q1",
+              "type": "main",
+              "rating": "63 A",
+              "label": "Main switch",
+              "row": 1,
+              "slots": 3,
+              "rcdId": null,
+              "things": [],
+              "gap": 2
+            },
+            {
+              "id": "sw_spd",
+              "code": "SPD",
+              "type": "other",
+              "rating": "Type 2",
+              "label": "Surge protection",
+              "row": 1,
+              "slots": 1,
+              "rcdId": null,
+              "things": []
+            },
+            {
+              "id": "sw_fi1",
+              "code": "FI1",
+              "type": "rcd",
+              "rating": "40 A 30 mA",
+              "label": "RCD ground floor",
+              "row": 1,
+              "slots": 2,
+              "rcdId": null,
+              "things": [],
+              "gap": 1
+            },
+            {
+              "id": "sw_f1",
+              "code": "F1",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Kitchen sockets",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed001",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets left",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed002",
+                  "roomId": "room_kitchen",
+                  "name": "Counter sockets right",
+                  "kind": "socket"
+                },
+                {
+                  "id": "thing_seed003",
+                  "roomId": "room_kitchen",
+                  "name": "Coffee machine",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f2",
+              "code": "F2",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Dishwasher",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed004",
+                  "roomId": "room_kitchen",
+                  "name": "Dishwasher",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f3",
+              "code": "F3",
+              "type": "breaker",
+              "rating": "3×B16",
+              "label": "Cooktop",
+              "row": 1,
+              "slots": 3,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed005",
+                  "roomId": "room_kitchen",
+                  "name": "Induction cooktop",
+                  "kind": "appliance"
+                }
+              ]
+            },
+            {
+              "id": "sw_f4",
+              "code": "F4",
+              "type": "breaker",
+              "rating": "B16",
+              "label": "Oven",
+              "row": 1,
+              "slots": 1,
+              "rcdId": "sw_fi1",
+              "things": [
+                {
+                  "id": "thing_seed006",
+                  "roomId": "room_kitchen",
+                  "name": "Oven",
+                  "kind": "appliance"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "switches": [
+      {
+        "id": "sw_q1",
+        "position": "1st from the left.",
+        "feeds": "Main switch",
+        "fromFirst": ""
+      },
+      {
+        "id": "sw_spd",
+        "position": "2nd from the left.",
+        "feeds": "Surge protection",
+        "fromFirst": "right next to it on the right"
+      },
+      {
+        "id": "sw_fi1",
+        "position": "3rd from the left.",
+        "feeds": "RCD ground floor",
+        "fromFirst": "2 to the right"
+      },
+      {
+        "id": "sw_f1",
+        "position": "4th from the left.",
+        "feeds": "Kitchen sockets",
+        "fromFirst": "3 to the right"
+      },
+      {
+        "id": "sw_f2",
+        "position": "3rd from the right.",
+        "feeds": "Dishwasher",
+        "fromFirst": "4 to the right"
+      },
+      {
+        "id": "sw_f3",
+        "position": "2nd from the right.",
+        "feeds": "Cooktop",
+        "fromFirst": "5 to the right"
+      },
+      {
+        "id": "sw_f4",
+        "position": "Far right.",
+        "feeds": "Oven",
+        "fromFirst": "6 to the right"
+      }
+    ]
   }
 ]

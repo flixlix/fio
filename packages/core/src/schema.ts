@@ -50,6 +50,7 @@ export const switchSchema = z.object({
   label: z.string().trim().max(limits.text),
   row: z.number().int().min(1).max(limits.rows),
   slots: z.number().int().min(1).max(limits.slots),
+  gap: z.number().int().min(1).max(limits.maxSlotsPerRow).exactOptional(),
   rcdId: idSchema.nullable(),
   things: z.array(thingSchema),
 })

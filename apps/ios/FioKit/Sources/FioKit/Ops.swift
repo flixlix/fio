@@ -25,15 +25,18 @@ public struct SwitchPatch: Hashable, Sendable {
     public var rating: String?
     public var label: String?
     public var slots: Int?
+    public var gap: Int?
 
     public init(
-        code: String? = nil, type: SwitchType? = nil, rating: String? = nil, label: String? = nil, slots: Int? = nil
+        code: String? = nil, type: SwitchType? = nil, rating: String? = nil, label: String? = nil, slots: Int? = nil,
+        gap: Int? = nil
     ) {
         self.code = code
         self.type = type
         self.rating = rating
         self.label = label
         self.slots = slots
+        self.gap = gap
     }
 }
 

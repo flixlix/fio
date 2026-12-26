@@ -131,8 +131,9 @@ export function duplicateSwitchOp(panel: Panel, switchId: string): Op | null {
     while (taken.has(`${prefix}${next}`.toUpperCase())) next += 1
     code = `${prefix}${next}`
   }
+  const { gap: _gap, ...rest } = structuredClone(source)
   const copy: Switch = {
-    ...structuredClone(source),
+    ...rest,
     id: createId("sw"),
     code,
     things: source.things.map((p) => ({ ...p, id: createId("thing") })),

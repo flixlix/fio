@@ -1,4 +1,5 @@
 import { newSwitch } from "./actions"
+import { slotsUsed } from "./derive"
 import type { Panel, Switch } from "./schema"
 
 export type SwitchChange = { id: string; slots: number }
@@ -19,8 +20,9 @@ function made(row: number): Switch {
   return newSwitch("", row, { type: "breaker", slots: 1 })
 }
 
-function used(switches: Switch[]): number {
-  return switches.reduce((sum, sw) => sum + sw.slots, 0)
+function setGap(sw: Switch, gap: number) {
+  if (gap > 0) sw.gap = gap
+  else delete sw.gap
 }
 
 function recoded(panel: Panel, switches: Switch[], letter: string): Panel {
@@ -36,11 +38,18 @@ export function fillPanel(panel: Panel, letter: string): Panel {
 }
 
 function fitRow(row: Switch[], keep: Switch, slotsPerRow: number) {
-  for (let i = row.length - 1; i >= 0 && used(row) > slotsPerRow; i--) {
+  for (const sw of row.slice(row.indexOf(keep) + 1)) {
+    const over = Math.max(0, slotsUsed(row) - slotsPerRow)
+    setGap(sw, Math.max(0, (sw.gap ?? 0) - over))
+  }
+  for (let i = row.length - 1; i >= 0 && slotsUsed(row) > slotsPerRow; i--) {
     const sw = row[i]
     if (sw && sw !== keep && sw.slots === 1) row.splice(i, 1)
   }
-  keep.slots = Math.max(1, keep.slots - Math.max(0, used(row) - slotsPerRow))
+  keep.slots = Math.max(
+    1,
+    keep.slots - Math.max(0, slotsUsed(row) - slotsPerRow)
+  )
   return row
 }
 
@@ -77,9 +86,11 @@ export function dropSwitch(
   letter: string
 ): Panel {
   const switches = structuredClone(panel.switches)
-  return recoded(
-    panel,
-    switches.filter((sw) => sw.id !== switchId),
-    letter
-  )
+  const at = switches.findIndex((sw) => sw.id === switchId)
+  const [dropped] = at === -1 ? [] : switches.splice(at, 1)
+  const next = switches[at]
+  if (dropped && next?.row === dropped.row) {
+    setGap(next, slotsUsed([dropped]) + (next.gap ?? 0))
+  }
+  return recoded(panel, switches, letter)
 }

@@ -146,6 +146,7 @@ extension Site {
         if let rating = patch.rating { panels[p].switches[m].rating = rating }
         if let label = patch.label { panels[p].switches[m].label = label }
         if let slots = patch.slots { panels[p].switches[m].slots = slots }
+        if let gap = patch.gap { panels[p].switches[m].gap = gap > 0 ? gap : nil }
         if let type = patch.type { panels[p].switches[m].type = type }
     }
 

@@ -45,6 +45,7 @@ public struct PanelLayout: Hashable, Sendable, Identifiable {
             var slot = 1
             var placed: [PlacedSwitch] = []
             for sw in panel.switches where sw.row == number {
+                slot += sw.emptyBefore
                 placed.append(PlacedSwitch(sw: sw, slot: slot))
                 slot += max(1, sw.slots)
             }
