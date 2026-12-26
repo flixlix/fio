@@ -18,3 +18,7 @@ export function lowerFirst(text: string) {
   if (/[A-Z]/u.test(first.slice(1))) return text
   return text.charAt(0).toLowerCase() + text.slice(1)
 }
+
+export function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}

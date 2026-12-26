@@ -31,7 +31,3 @@ export type CodeTone = NonNullable<
 export type CodeSize = NonNullable<
   VariantProps<typeof codeBadgeVariants>["size"]
 >
-
-export function itemTone(item: SiteItem): CodeTone {
-  return item.type === "port" ? "port" : item.sw.type
-}

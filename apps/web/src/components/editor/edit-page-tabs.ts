@@ -3,7 +3,7 @@ import { z } from "zod"
 import { panelSearchShape } from "@/components/editor/editor-search"
 
 const tabs = [
-  "describe",
+  "missing",
   "rooms",
   "panel",
   "rcd",
@@ -14,10 +14,9 @@ const tabs = [
 export type Tab = (typeof tabs)[number]
 
 export const tabPages: Record<Tab, { title: string; description: string }> = {
-  describe: {
-    title: "Describe changes",
-    description:
-      "Say what changed in plain words. Check the edits before they're saved.",
+  missing: {
+    title: "What's missing",
+    description: "Breakers and ports that aren't fully written down yet.",
   },
   panel: {
     title: "Panel layout",

@@ -25,11 +25,9 @@ tooling/cli/bin/fio ...               # without pnpm
 | `import <file\|->` / `export <site>` | `{ "format": "fio.site", "site": … }` files and bare sites                       |
 | `remove <site>`                      | Delete a site (asks for `--yes` only in a terminal)                              |
 | `apply <site> [ops\|-]`              | Apply ops validated with `opsSchema` (`--file`, `--dry-run`, `--mutation-id`)    |
-| `propose <site> <text>`              | Mock AI editor: sentence → ops (`--apply`)                                       |
 | `which <site> <query>`               | Which breaker feeds a room, light, socket or appliance                           |
 | `port <site> <n>`                    | Where a patch port leads                                                         |
 | `search <site> <query>`              | Strict search over breakers, RCDs and ports (`--loose`)                          |
-| `ask <site> <question>`              | The assistant's answer (deterministic mock)                                      |
 | `validate [<site>]`                  | `siteIssues`; `--file` checks a file, `--strict` fails on warnings               |
 | `schema <ops\|site\|scenario>`       | JSON Schema; `schema ops` lists each op type and its fields                      |
 | `storage <site...\|all>`             | localStorage entries that load sites into the web app                            |
