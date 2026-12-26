@@ -60,23 +60,7 @@ private struct LabelsContent: View {
                     "Strips to cut out and stick under each row, plus a page with the QR code and the full table for the panel door."
                 )
             }
-            if let record = model.printRecord(for: site.id), site.version > record.version {
-                Section {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(plural(site.version - record.version, "change")) since you printed").font(
-                                .fio(.body, .semibold))
-                            Text(
-                                "Printed \(record.date.formatted(date: .abbreviated, time: .omitted)). Print again so the labels match the panel."
-                            )
-                            .font(.fio(.subheadline))
-                            .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "clock.arrow.circlepath").foregroundStyle(Color.fioOff)
-                    }
-                }
-            }
+            PrintedBefore(site: site)
             let unnamed = sheet.unnamedCodes
             if !unnamed.isEmpty {
                 Section {
