@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { createMockAssistant } from "./ask"
 import type { Site } from "./schema"
 import { createSeedSite } from "./seed"
 import { buildSiteIndex } from "./site-index"
@@ -12,21 +11,6 @@ function keys(site: Site, query: string, loose = false) {
   return searchSite(buildSiteIndex(site), query, { loose }).map(
     (r) => r.item.key
   )
-}
-
-async function collect(chunks: AsyncIterable<string>) {
-  const parts: string[] = []
-  for await (const chunk of chunks) {
-    parts.push(chunk)
-  }
-  return parts.join("")
-}
-
-async function answer(site: Site, question: string) {
-  const text = await collect(
-    createMockAssistant().ask({ question, history: [], site })
-  )
-  return text
 }
 
 function siteWithSecondBathroom() {
@@ -144,63 +128,5 @@ describe("lists of what a switch feeds", () => {
     const fi2 = must(index.byKey.get("FI2"))
     const range = codesInWords(fi2.feeds)
     expect(range).toBe("F8 to F15 and F19")
-  })
-})
-
-describe("mock assistant", () => {
-  it("names the breaker and the RCD fallback", async () => {
-    const text = await answer(
-      createSeedSite(),
-      "Which breaker do I switch off for the bathroom mirror light?"
-    )
-    expect(text).toContain("F10")
-    expect(text).toContain("FI2")
-    expect(text).toContain("voltage tester")
-  })
-
-  it("names the breaker for the kitchen sockets", async () => {
-    const text = await answer(
-      createSeedSite(),
-      "Which breaker for the kitchen sockets?"
-    )
-    expect(text).toContain("Switch off **F1**")
-  })
-
-  it("lists PoE ports", async () => {
-    const text = await answer(createSeedSite(), "Which ports use PoE?")
-    expect(text).toContain("P12")
-  })
-
-  it("rejects when aborted before it starts", async () => {
-    const controller = new AbortController()
-    controller.abort()
-    const run = collect(
-      createMockAssistant().ask({
-        question: "F10",
-        history: [],
-        site: createSeedSite(),
-        signal: controller.signal,
-      })
-    )
-    await expect(run).rejects.toThrow("cancelled")
-  })
-
-  it("stops streaming when aborted mid-answer", async () => {
-    const controller = new AbortController()
-    const chunks: string[] = []
-    const stream = createMockAssistant().ask({
-      question: "Which breaker for the kitchen sockets?",
-      history: [],
-      site: createSeedSite(),
-      signal: controller.signal,
-    })
-    async function consume() {
-      for await (const chunk of stream) {
-        chunks.push(chunk)
-        controller.abort()
-      }
-    }
-    await expect(consume()).rejects.toThrow("cancelled")
-    expect(chunks).toHaveLength(1)
   })
 })

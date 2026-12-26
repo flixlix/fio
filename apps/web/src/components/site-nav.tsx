@@ -9,19 +9,13 @@ import { PHONE_TABS } from "@/components/site-tabs"
 import { useSite } from "@/lib/site-context"
 
 const PANEL_PATH = /^\/s\/[^/]+\/(?:panel|ports)/u
-const ASK_PATH = /^\/s\/[^/]+\/ask/u
 const EXACT = { exact: true }
 const FIND_PATH = /^\/s\/[^/]+\/?$/u
-
-function currentTab(pathname: string) {
-  if (ASK_PATH.test(pathname)) return null
-  return PANEL_PATH.test(pathname) ? "/s/$siteId/panel" : "/s/$siteId"
-}
 
 export function BottomTabs() {
   const { params } = useSite()
   const pathname = useLocation({ select: (l) => l.pathname })
-  const current = currentTab(pathname)
+  const current = PANEL_PATH.test(pathname) ? "/s/$siteId/panel" : "/s/$siteId"
   return (
     <nav
       aria-label="Sections"

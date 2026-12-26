@@ -1,8 +1,6 @@
 import { cva } from "class-variance-authority"
 import type { VariantProps } from "class-variance-authority"
 
-import type { SiteItem } from "@workspace/core"
-
 export const codeBadgeVariants = cva(
   "inline-grid shrink-0 place-items-center rounded-xl font-semibold tracking-tight whitespace-nowrap tabular-nums",
   {
@@ -31,7 +29,3 @@ export type CodeTone = NonNullable<
 export type CodeSize = NonNullable<
   VariantProps<typeof codeBadgeVariants>["size"]
 >
-
-export function itemTone(item: SiteItem): CodeTone {
-  return item.type === "port" ? "port" : item.sw.type
-}

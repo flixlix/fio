@@ -93,20 +93,6 @@ export const viewerFlows: readonly Flow[] = [
     },
   },
   {
-    name: "ask",
-    summary: "Ask the assistant which breaker feeds the dishwasher",
-    variants: "all",
-    run: async ({ page, visit, capture }) => {
-      await visit(`${viewer}/ask`)
-      await capture("ask")
-      const box = page.getByRole("textbox").first()
-      await box.fill("Which breaker for the dishwasher?")
-      await box.press("Enter")
-      await page.getByText("Check with a voltage tester").waitFor()
-      await capture("ask-answer")
-    },
-  },
-  {
     name: "add-on-switch",
     summary: "Write down one more light on a switch from its answer",
     variants: "all",

@@ -9,7 +9,7 @@ extension LabelsPDF {
         var width: CGFloat
     }
 
-    static func drawTable(_ index: SiteIndex, link: URL, in context: UIGraphicsPDFRendererContext) {
+    static func drawTable(_ index: SiteIndex, link: URL?, in context: UIGraphicsPDFRendererContext) {
         let margin = mm(14)
         let width = portrait.width - margin * 2
         context.beginPage(withBounds: portrait, pageInfo: [:])
@@ -17,32 +17,35 @@ extension LabelsPDF {
 
         let qrSize = mm(36)
         let qrRect = CGRect(x: portrait.width - margin - qrSize, y: y, width: qrSize, height: qrSize)
-        if let image = QRCode.image(for: link.absoluteString) {
+        let image = link.flatMap { QRCode.image(for: $0.absoluteString) }
+        if let image {
             context.cgContext.interpolationQuality = .none
             UIImage(cgImage: image).draw(in: qrRect)
         }
-        let headWidth = width - qrSize - mm(6)
+        let headWidth = image == nil ? width : width - qrSize - mm(6)
         text(index.site.name, font(20, .semibold)).draw(in: CGRect(x: margin, y: y, width: headWidth, height: 28))
         y += 30
-        let scan = text(
-            "Something went off? Scan the code to see which switch it is and what it feeds. No app needed.", font(10))
-        let scanHeight = height(of: scan, width: headWidth)
-        scan.draw(in: CGRect(x: margin, y: y, width: headWidth, height: scanHeight))
-        y += scanHeight + 6
+        if image != nil {
+            let scan = text(
+                "Something went off? Scan the code to see which switch it is and what it feeds. No app needed.",
+                font(10))
+            let scanHeight = height(of: scan, width: headWidth)
+            scan.draw(in: CGRect(x: margin, y: y, width: headWidth, height: scanHeight))
+            y += scanHeight + 6
+        }
         let safety = text(
             "Check with a voltage tester before you touch any wires.", font(9), color: .darkGray)
         let safetyHeight = height(of: safety, width: headWidth)
         safety.draw(in: CGRect(x: margin, y: y, width: headWidth, height: safetyHeight))
-        y = max(y + safetyHeight, qrRect.maxY) + mm(8)
+        y = max(y + safetyHeight, image == nil ? 0 : qrRect.maxY) + mm(8)
 
         let switchColumns = [
             Column(title: "Switch", width: mm(18)),
             Column(title: "Rating", width: mm(22)),
-            Column(title: "Where", width: mm(48)),
-            Column(title: "Feeds", width: width - mm(88)),
+            Column(title: "Feeds", width: width - mm(40)),
         ]
         let switchRows = index.switches.map { sw in
-            [sw.code, sw.rating, index.location(of: sw), feeds(sw, index: index)]
+            [sw.code, sw.rating, feeds(sw, index: index)]
         }
         y = drawRows(switchRows, columns: switchColumns, from: y, margin: margin, in: context)
 

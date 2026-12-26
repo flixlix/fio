@@ -102,6 +102,16 @@ public struct FioAPI: Sendable {
         _ = try await call("DELETE", "/api/v1/sites/\(escape(id))")
     }
 
+    func listShareLinks(of site: SiteID) async throws -> [ShareLinkSummary] {
+        let (data, _) = try await call("GET", "/api/v1/sites/\(escape(site))/share-links")
+        return try JSONDecoder().decode([ShareLinkSummary].self, from: data)
+    }
+
+    func createShareLink(to site: SiteID, named name: String) async throws -> LabelLink {
+        let (data, _) = try await call("POST", "/api/v1/sites/\(escape(site))/share-links", body: ["name": name])
+        return try JSONDecoder().decode(LabelLink.self, from: data)
+    }
+
     private func escape(_ id: SiteID) -> String {
         id.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_"))) ?? id
     }

@@ -34,15 +34,15 @@ const rules: readonly Rule[] = [
   { pattern: /^apps\/web\/src\/routes\/account\.tsx$/u, flows: ["legal"] },
   {
     pattern:
-      /^apps\/web\/src\/(?:lib\/share-links|components\/editor\/(?:share-links-card|labels-card|data-card))/u,
-    flows: ["labels", "share-link"],
+      /^apps\/web\/src\/(?:lib\/(?:share-links|label-link)|components\/editor\/(?:share-links-card|labels-card|row-width-field|data-card))/u,
+    flows: ["labels", "share-link", "label-link"],
   },
   {
     pattern: /^apps\/web\/src\/components\/editor\/data-card\.tsx$/u,
     flows: ["manage-sites"],
   },
   { pattern: /^packages\/illustrations\//u, flows: ["home"] },
-  { pattern: /^packages\/print\//u, flows: ["labels"] },
+  { pattern: /^packages\/print\//u, flows: ["labels", "setup"] },
   { pattern: /^apps\/web\/src\/lib\/labels\.ts$/u, flows: ["labels"] },
   {
     pattern:
@@ -58,11 +58,6 @@ const rules: readonly Rule[] = [
     pattern:
       /^apps\/web\/src\/(?:routes\/edit\/|components\/editor\/|lib\/editor)/u,
     flows: ["edit-panel", "edit-rooms", "labels"],
-  },
-  {
-    pattern:
-      /^apps\/web\/src\/(?:routes\/s\.\$siteId\.ask|components\/ask-|lib\/use-ask)/u,
-    flows: ["ask"],
   },
   {
     pattern:

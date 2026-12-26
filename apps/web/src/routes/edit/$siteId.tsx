@@ -21,13 +21,6 @@ export const Route = createFileRoute("/edit/$siteId")({
   component: EditRoute,
 })
 
-const tabClasses: Record<Tab, string> = {
-  describe: "flex flex-col gap-8",
-  rooms: "",
-  network: "",
-  data: "",
-}
-
 function OnPanelPage({ siteId, panelId }: { siteId: string; panelId: string }) {
   const navigate = useNavigate()
   React.useEffect(() => {
@@ -43,7 +36,7 @@ function OnPanelPage({ siteId, panelId }: { siteId: string; panelId: string }) {
 
 function EditRoute() {
   const { siteId } = Route.useParams()
-  const { tab = "describe", panel = "" } = Route.useSearch()
+  const { tab = "missing", panel = "" } = Route.useSearch()
   if (tab === "panel") return <OnPanelPage siteId={siteId} panelId={panel} />
   return (
     <SiteLoader siteId={siteId}>
@@ -94,9 +87,7 @@ function Editor({ siteId, tab }: { siteId: string; tab: Tab }) {
 
   return (
     <EditorSidebarShell siteId={siteId} tab={tab}>
-      <div className={tabClasses[tab]}>
-        <TabPane tab={tab} search={search} setSearch={setSearch} onFix={fix} />
-      </div>
+      <TabPane tab={tab} search={search} setSearch={setSearch} onFix={fix} />
     </EditorSidebarShell>
   )
 }

@@ -1,93 +1,124 @@
 import { Page, Text, View } from "@react-pdf/renderer"
-import { codesInWords, roomIndex } from "@workspace/core"
-import type { Site, Switch } from "@workspace/core"
+import type { SiteIndex } from "@workspace/core"
 import { mmToPt } from "./layout"
+import { PageFooter } from "./page-footer"
 import { QrCode } from "./qr-code"
 import { styles } from "./styles"
+import { portRows, switchRows } from "./table-rows"
+import type { TableRow } from "./table-rows"
 
 const qrSizeMm = 40
+const headingRoom = 60
 
-function feeds(
-  sw: Switch,
-  rooms: ReturnType<typeof roomIndex>,
-  switches: readonly Switch[]
-): string {
-  const things = sw.things.map((thing) => {
-    const room = thing.roomId === null ? null : rooms.get(thing.roomId)
-    return room ? `${room.room.name}: ${thing.name}` : thing.name
-  })
-  const fed = codesInWords(switches.filter((other) => other.rcdId === sw.id))
-  return [...things, fed].filter(Boolean).join(", ")
+type Columns = { code: string; detail: string; place?: string; feeds: string }
+
+const switchColumns: Columns = {
+  code: "Switch",
+  detail: "Rating",
+  feeds: "Feeds",
+}
+const portColumns: Columns = {
+  code: "Port",
+  detail: "Power",
+  place: "Room and jack",
+  feeds: "Device",
 }
 
-function BreakerTable({ site }: { site: Site }) {
-  const rooms = roomIndex(site)
-  const switches = site.panels.flatMap((panel) => panel.switches)
+function RowView({ row }: { row: TableRow }) {
+  return (
+    <View style={styles.tableRow} wrap={false}>
+      <Text style={styles.codeCell}>{row.code}</Text>
+      <Text style={styles.colDetail}>{row.detail}</Text>
+      {"place" in row && <Text style={styles.colPlace}>{row.place}</Text>}
+      <View style={styles.colFeeds}>
+        {row.title !== "" && <Text style={styles.strong}>{row.title}</Text>}
+        {row.lines.map((line) => (
+          <Text key={line}>{line}</Text>
+        ))}
+      </View>
+    </View>
+  )
+}
+
+function Table({
+  heading,
+  columns,
+  rows,
+}: {
+  heading: string
+  columns: Columns
+  rows: TableRow[]
+}) {
+  if (rows.length === 0) return null
   return (
     <View style={styles.table}>
-      <View style={styles.tableHead}>
-        <Text style={styles.colCode}>Breaker</Text>
-        <Text style={styles.colRating}>Rating</Text>
-        <Text style={styles.colLabel}>Label</Text>
-        <Text style={styles.colFeeds}>Feeds</Text>
+      <Text style={styles.heading} minPresenceAhead={headingRoom}>
+        {heading}
+      </Text>
+      <View fixed style={styles.tableHead}>
+        <Text style={styles.colCode}>{columns.code}</Text>
+        <Text style={styles.colDetail}>{columns.detail}</Text>
+        {"place" in columns && (
+          <Text style={styles.colPlace}>{columns.place}</Text>
+        )}
+        <Text style={styles.colFeeds}>{columns.feeds}</Text>
       </View>
-      {switches.map((sw) => (
-        <View key={sw.id} style={styles.tableRow} wrap={false}>
-          <Text style={styles.colCode}>{sw.code}</Text>
-          <Text style={styles.colRating}>{sw.rating}</Text>
-          <Text style={styles.colLabel}>{sw.label}</Text>
-          <Text style={styles.colFeeds}>{feeds(sw, rooms, switches)}</Text>
-        </View>
+      {rows.map((row) => (
+        <RowView key={row.key} row={row} />
       ))}
     </View>
   )
 }
 
-function PortTable({ site }: { site: Site }) {
-  const rooms = roomIndex(site)
-  const ports = site.cabinets.flatMap((cabinet) => cabinet.ports)
-  if (ports.length === 0) return null
+function Header({ name, url }: { name: string; url: string | null }) {
   return (
-    <View style={styles.table}>
-      <View style={styles.tableHead}>
-        <Text style={styles.colCode}>Port</Text>
-        <Text style={styles.colRating}>PoE</Text>
-        <Text style={styles.colLabel}>Room and jack</Text>
-        <Text style={styles.colFeeds}>Device</Text>
-      </View>
-      {ports.map((port) => (
-        <View key={port.n} style={styles.tableRow} wrap={false}>
-          <Text style={styles.colCode}>{String(port.n)}</Text>
-          <Text style={styles.colRating}>{port.poe ? "PoE" : ""}</Text>
-          <Text style={styles.colLabel}>
-            {[
-              port.roomId === null ? "" : rooms.get(port.roomId)?.room.name,
-              port.jack,
-            ]
-              .filter(Boolean)
-              .join(", ")}
+    <View style={styles.header}>
+      <View style={styles.headerText}>
+        <Text style={styles.title}>{name}</Text>
+        {url !== null && (
+          <Text style={styles.lead}>
+            Something went off? Scan the code to see which switch it is and what
+            it feeds. No app needed.
           </Text>
-          <Text style={styles.colFeeds}>{port.device}</Text>
-        </View>
-      ))}
+        )}
+        <Text style={styles.muted}>
+          Check with a voltage tester before you touch any wires.
+        </Text>
+      </View>
+      {url !== null && <QrCode text={url} sizePt={mmToPt(qrSizeMm)} />}
     </View>
   )
 }
 
-export function TablePage({ site, url }: { site: Site; url: string | null }) {
+export function TablePage({
+  index,
+  url,
+  printedOn,
+}: {
+  index: SiteIndex
+  url: string | null
+  printedOn: string
+}) {
   return (
     <Page size="A4" style={styles.page}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>{site.name}</Text>
-          <Text style={styles.muted}>
-            Always check the wires are dead with a voltage tester.
-          </Text>
-        </View>
-        {url !== null && <QrCode text={url} sizePt={mmToPt(qrSizeMm)} />}
-      </View>
-      <BreakerTable site={site} />
-      <PortTable site={site} />
+      <Header name={index.name} url={url} />
+      {index.panels.map((panel) => (
+        <Table
+          key={panel.panel.id}
+          heading={panel.panel.name}
+          columns={switchColumns}
+          rows={switchRows(panel)}
+        />
+      ))}
+      {index.cabinets.map((cabinet) => (
+        <Table
+          key={cabinet.cabinet.id}
+          heading={cabinet.cabinet.name}
+          columns={portColumns}
+          rows={portRows(cabinet)}
+        />
+      ))}
+      <PageFooter printedOn={printedOn} />
     </Page>
   )
 }

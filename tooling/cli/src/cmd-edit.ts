@@ -1,15 +1,9 @@
 import { randomUUID } from "node:crypto"
 
-import {
-  OpError,
-  applyOps,
-  createMockAiEditor,
-  opsSchema,
-  siteStats,
-} from "@workspace/core"
+import { OpError, applyOps, opsSchema, siteStats } from "@workspace/core"
 import type { Op, Site } from "@workspace/core"
 
-import { flag, resolveSite, restText, stringOption } from "./command"
+import { flag, resolveSite, stringOption } from "./command"
 import type { Command, CommandContext, CommandResult } from "./command"
 import { exitCodes, invalid, usageError } from "./errors"
 import { readInput } from "./io"
@@ -152,50 +146,5 @@ export const apply: Command = {
     const ops = parseOps(await opsText(context))
     if (flag(context.options, "dry-run")) return dryRun(site, ops)
     return write({ target, site, ops, options: context.options })
-  },
-}
-
-export const propose: Command = {
-  name: "propose",
-  summary:
-    "Turn a sentence into ops with the mock AI editor (and optionally apply them)",
-  usage: "fio propose <site> <text...> [--apply]",
-  description: [
-    "Runs core createMockAiEditor().propose and prints { ops, changes, notes }.",
-    'It understands sentences like "F7 is the kitchen sockets and the dishwasher, behind FI1" or "Port 3 living room ceiling, PoE access point".',
-  ],
-  options: {
-    apply: { type: "boolean", description: "Apply the proposed ops" },
-  },
-  examples: [
-    `fio propose site_seed "Port 20 office desk, PoE phone"`,
-    `fio propose last "F7 is the dishwasher" --apply --json`,
-  ],
-  args: { min: 2, max: Number.POSITIVE_INFINITY },
-  run: async (context) => {
-    const target = context.target()
-    const site = await resolveSite(target, context.args[0] ?? "")
-    const proposal = await createMockAiEditor().propose({
-      site,
-      text: restText(context.args, 1),
-    })
-    const text =
-      [...proposal.changes, ...proposal.notes.map((n) => `note: ${n}`)].join(
-        "\n"
-      ) || "No changes proposed."
-    if (!flag(context.options, "apply") || proposal.ops.length === 0) {
-      return { data: proposal, text }
-    }
-    const written = await write({
-      target,
-      site,
-      ops: proposal.ops,
-      options: context.options,
-    })
-    return {
-      ...written,
-      data: { proposal, result: written.data },
-      text: `${text}\n${written.text}`,
-    }
   },
 }

@@ -22,7 +22,6 @@ type Events = {
   "Share link revoked": Record<string, never>
   "Item link copied": { item: "breaker" | "port" }
   Searched: { results: Count }
-  Asked: Record<string, never>
 }
 
 type EventName = keyof Events

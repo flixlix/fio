@@ -5,6 +5,7 @@ import VisionKit
 struct ScannerSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var labels: [ParsedLabel] = []
     @State private var message: String?
     @State private var didOpen = false
@@ -75,6 +76,10 @@ struct ScannerSheet: View {
         }
         didOpen = true
         dismiss()
+        if let url = URL(string: code), url.scheme == "https", !model.sites.contains(where: { $0.id == link.site }) {
+            openURL(url)
+            return
+        }
         Task { await model.open(link) }
     }
 }

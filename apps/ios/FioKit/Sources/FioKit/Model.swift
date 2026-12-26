@@ -117,14 +117,19 @@ public struct Panel: Codable, Hashable, Identifiable, Sendable {
     public var roomId: String?
     public var rowCount: Int
     public var slotsPerRow: Int
+    public var slotWidthMm: Double?
     public var switches: [Switch]
 
-    public init(id: String, name: String, roomId: String?, rowCount: Int, slotsPerRow: Int, switches: [Switch]) {
+    public init(
+        id: String, name: String, roomId: String?, rowCount: Int, slotsPerRow: Int, slotWidthMm: Double? = nil,
+        switches: [Switch]
+    ) {
         self.id = id
         self.name = name
         self.roomId = roomId
         self.rowCount = rowCount
         self.slotsPerRow = slotsPerRow
+        self.slotWidthMm = slotWidthMm
         self.switches = switches
     }
 
@@ -135,6 +140,7 @@ public struct Panel: Codable, Hashable, Identifiable, Sendable {
         try c.encode(roomId, forKey: .roomId)
         try c.encode(rowCount, forKey: .rowCount)
         try c.encode(slotsPerRow, forKey: .slotsPerRow)
+        try c.encodeIfPresent(slotWidthMm, forKey: .slotWidthMm)
         try c.encode(switches, forKey: .switches)
     }
 }

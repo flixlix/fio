@@ -76,13 +76,13 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | manage-sites | `/` → right-click a site → rename it from its menu → delete |
 | viewer       | site, panel, ports, `/b/F7`, `/p/3`, `/r/kitchen`           |
 | find-breaker | search "dishwasher" → open F2                               |
-| ask          | ask the assistant about the dishwasher                      |
 | setup        | name, size, presets, pick a switch → ready page             |
 | sign-in      | `/sign-in` → email + password → "Synced as" (`--db`)        |
 | synced       | signed in: viewer and editor from `/api/v1` (`--db`)        |
 | panel-list   | `/panel?view=list`                                          |
 | edit-panel   | panel → Edit panel → rename F11 → pick what FI1 feeds       |
-| labels       | editor → Data → Download labels (checks the PDF)            |
+| labels       | editor → Data → measure a row → Download labels             |
+| label-link   | signed in: download twice, still one share link (`--db`)    |
 | crawl        | every same-origin link from `/` (phone, light)              |
 
 Flows live in `src/flows.ts` and use roles and labels only. `src/changed.ts` maps paths to flows; `packages/ui`, `packages/core`, styles and the lockfile run everything.

@@ -1,13 +1,10 @@
 import Foundation
 
 public struct LabelCell: Hashable, Sendable {
-    public var switchId: String
+    public var switchId: String?
     public var code: String
     public var text: String
-    public var slots: Int
-    public var isLong: Bool
-
-    public var widthMillimetres: Double { Double(slots) * LabelSheet.slotMillimetres }
+    public var widthMillimetres: Double
 }
 
 public struct LabelStrip: Hashable, Sendable, Identifiable {
@@ -15,6 +12,7 @@ public struct LabelStrip: Hashable, Sendable, Identifiable {
     public var panelName: String
     public var row: Int
     public var part: Int
+    public var parts: Int
     public var cells: [LabelCell]
 
     public var id: String { "\(panelId)-\(row)-\(part)" }
@@ -22,10 +20,9 @@ public struct LabelStrip: Hashable, Sendable, Identifiable {
 }
 
 public struct LabelSheet: Sendable {
-    public static let slotMillimetres = 17.5
     public static let stripHeightMillimetres = 14.0
-    public static let printableWidthMillimetres = 270.0
-    public static let charactersPerSlot = 12
+    static let printableWidthMillimetres = 270.0
+    private static let rounding = 0.01
 
     public let site: Site
     public let strips: [LabelStrip]
@@ -45,27 +42,34 @@ public struct LabelSheet: Sendable {
     }
 
     static func strips(for panel: Panel) -> [LabelStrip] {
-        let rows = (1...max(1, panel.rowCount)).map { row in panel.switches.filter { $0.row == row } }
-        return rows.enumerated().flatMap { offset, switches -> [LabelStrip] in
-            let cells = switches.map { sw in
-                let text = text(for: sw)
-                let slots = max(1, sw.slots)
-                return LabelCell(
-                    switchId: sw.id, code: sw.code, text: text, slots: slots,
-                    isLong: text.count > charactersPerSlot * slots)
-            }
-            return split(cells).enumerated().map { part, cells in
-                LabelStrip(panelId: panel.id, panelName: panel.name, row: offset + 1, part: part + 1, cells: cells)
+        PanelLayout(panel).rows.filter { !$0.switches.isEmpty }.flatMap { row -> [LabelStrip] in
+            let parts = split(cells(of: row, in: panel))
+            return parts.enumerated().map { part, cells in
+                LabelStrip(
+                    panelId: panel.id, panelName: panel.name, row: row.number, part: part + 1, parts: parts.count,
+                    cells: cells)
             }
         }
     }
 
-    static func split(_ cells: [LabelCell]) -> [[LabelCell]] {
+    private static func cells(of row: PanelRow, in panel: Panel) -> [LabelCell] {
+        let cells = row.switches.map { placed in
+            LabelCell(
+                switchId: placed.sw.id, code: placed.sw.code, text: text(for: placed.sw),
+                widthMillimetres: Double(max(1, placed.sw.slots)) * panel.slotWidth)
+        }
+        let free = panel.slotsPerRow - row.usedSlots
+        let rowWidth = Double(panel.slotsPerRow) * panel.slotWidth
+        guard free > 0, rowWidth <= printableWidthMillimetres + rounding else { return cells }
+        return cells + [LabelCell(code: "", text: "", widthMillimetres: Double(free) * panel.slotWidth)]
+    }
+
+    private static func split(_ cells: [LabelCell]) -> [[LabelCell]] {
         var parts: [[LabelCell]] = []
         var current: [LabelCell] = []
         var used = 0.0
         for cell in cells {
-            if used + cell.widthMillimetres > printableWidthMillimetres, !current.isEmpty {
+            if used + cell.widthMillimetres > printableWidthMillimetres + rounding, !current.isEmpty {
                 parts.append(current)
                 current = []
                 used = 0
@@ -76,10 +80,6 @@ public struct LabelSheet: Sendable {
         if !current.isEmpty { parts.append(current) }
         return parts
     }
-
-    public var cells: [LabelCell] { strips.flatMap(\.cells) }
-
-    public var longCodes: [String] { cells.filter(\.isLong).map(\.code) }
 
     public var unnamedCodes: [String] {
         site.panels.flatMap(\.switches)
