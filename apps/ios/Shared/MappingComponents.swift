@@ -18,14 +18,13 @@ struct SwitchTile: View {
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .padding(.horizontal, state == .off ? 6 : 2)
+            .padding(.horizontal, 2)
             .foregroundStyle(ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 if state == .off {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(Color.fioAccent, lineWidth: 2)
-                        .padding(2)
                 }
             }
             .background(state == .dimmed ? Color(.tertiarySystemFill) : .clear)
