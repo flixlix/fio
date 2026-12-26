@@ -1,6 +1,7 @@
 import { users } from "@workspace/db"
 import type { Database } from "@workspace/db"
 import type { ReadPhotos } from "@workspace/photo"
+import type { TranslateLabels } from "@workspace/translate"
 import { createTestDatabase } from "@workspace/db/testing"
 import { createApi } from "./app"
 import type { ApiEmail, ApiUser } from "./context"
@@ -31,7 +32,8 @@ export type Harness = {
 }
 
 export async function createHarness(
-  readPhotos: ReadPhotos | null = null
+  readPhotos: ReadPhotos | null = null,
+  translateLabels: TranslateLabels | null = null
 ): Promise<Harness> {
   const db = await createTestDatabase()
   await db.insert(users).values([alice, bob])
@@ -47,6 +49,7 @@ export async function createHarness(
         outbox.push(email)
       },
       readPhotos,
+      translateLabels,
     })
     const init: RequestInit = {
       method: request.method,

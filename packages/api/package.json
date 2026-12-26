@@ -15,6 +15,7 @@
     "@workspace/core": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/photo": "workspace:*",
+    "@workspace/translate": "workspace:*",
     "hono": "^4.13.27"
   },
   "devDependencies": {

@@ -27,6 +27,7 @@
     "@workspace/illustrations": "workspace:*",
     "@workspace/photo": "workspace:*",
     "@workspace/print": "workspace:*",
+    "@workspace/translate": "workspace:*",
     "@workspace/ui": "workspace:*",
     "better-auth": "^1.7.31",
     "class-variance-authority": "^0.7.1",
