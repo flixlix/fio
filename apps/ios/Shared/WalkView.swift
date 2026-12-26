@@ -90,16 +90,7 @@ struct WalkView: View {
                             Button {
                                 roomFor = thing
                             } label: {
-                                HStack(spacing: 12) {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.fioAccent).font(
-                                        .title3)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(thing.name)
-                                        Text(meta(thing)).font(.fio(.footnote)).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
-                                }
+                                AddedThingRow(thing: thing, room: editor.site.room(id: thing.roomId)?.name)
                             }
                             .tint(.primary)
                         }
@@ -171,10 +162,6 @@ struct WalkView: View {
                 onAdd: { setRoom(editor.addRoom(named: $0), of: thing) }
             )
         }
-    }
-
-    private func meta(_ thing: Thing) -> String {
-        [thing.kind.title, editor.site.room(id: thing.roomId)?.name].compactMap { $0 }.joined(separator: " · ")
     }
 
     private func setRoom(_ roomID: String?, of thing: Thing) {
