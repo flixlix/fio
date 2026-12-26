@@ -34,6 +34,7 @@ extension AppModel {
         siteProblem = nil
         defaults.removeObject(forKey: StorageKeys.mapping(id))
         defaults.removeObject(forKey: StorageKeys.printed(id))
+        defaults.removeObject(forKey: StorageKeys.labelLink(id))
         guard siteID == id else { return }
         siteID = nil
         index = nil
