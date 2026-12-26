@@ -1,5 +1,9 @@
 import Foundation
 
+extension Switch {
+    var explainsItself: Bool { type == .main || (type == .other && !label.isEmpty) }
+}
+
 extension Site {
     private var allSwitches: [Switch] { panels.flatMap(\.switches) }
 
@@ -44,7 +48,7 @@ extension Site {
     }
 
     public func mapsThings(_ sw: Switch) -> Bool {
-        !sw.things.isEmpty || (sw.type != .main && !feedsSwitches(sw))
+        !sw.things.isEmpty || (!sw.explainsItself && !feedsSwitches(sw))
     }
 
     func feedsSwitches(_ sw: Switch) -> Bool {
@@ -104,7 +108,7 @@ extension SiteIndex {
     }
 
     public func mapsThings(_ sw: Switch) -> Bool {
-        !sw.things.isEmpty || (sw.type != .main && switches(fedBy: sw).isEmpty)
+        !sw.things.isEmpty || (!sw.explainsItself && switches(fedBy: sw).isEmpty)
     }
 
     public func cutsPower(_ sw: Switch) -> Bool {

@@ -119,7 +119,7 @@ public struct Mapping: Sendable {
     }
 
     private func saysWhatItFeeds(_ sw: Switch) -> Bool {
-        !site.mapsThings(sw) || (sw.type == .other && !sw.label.isEmpty) || state.feedsOthers.contains(sw.id)
+        !site.mapsThings(sw) || state.feedsOthers.contains(sw.id)
     }
 
     public func mappedCount(in panel: Panel? = nil) -> Int {

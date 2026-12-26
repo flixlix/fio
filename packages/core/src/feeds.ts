@@ -61,11 +61,15 @@ export function sharedFeeder(
   )
 }
 
+function explainsItself(sw: Pick<PanelSwitch, "type" | "label">): boolean {
+  return sw.type === "main" || (sw.type === "other" && sw.label !== "")
+}
+
 export function mapsThings(
-  sw: Pick<PanelSwitch, "type" | "feeds" | "things">
+  sw: Pick<PanelSwitch, "type" | "label" | "feeds" | "things">
 ): boolean {
   if (sw.things.length > 0) return true
-  return sw.type !== "main" && sw.feeds.length === 0
+  return !explainsItself(sw) && sw.feeds.length === 0
 }
 
 export function thingSwitches(
