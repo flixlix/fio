@@ -27,28 +27,28 @@ enum PersonaHome {
                 slots: 4, gap: nil, feederId: nil, things: []),
             Switch(
                 id: "sw_a3", code: "A3", type: .breaker, rating: "B16", label: "Kitchen sockets", row: 1,
-                slots: 1, gap: nil, feederId: nil, things: [Thing(id: "thing_A3_0", roomId: "room_kitchen", name: "Kettle", kind: .socket), Thing(id: "thing_A3_1", roomId: "room_kitchen", name: "Fridge", kind: .appliance)]),
+                slots: 1, gap: nil, feederId: "sw_a2", things: [Thing(id: "thing_A3_0", roomId: "room_kitchen", name: "Kettle", kind: .socket), Thing(id: "thing_A3_1", roomId: "room_kitchen", name: "Fridge", kind: .appliance)]),
             Switch(
                 id: "sw_a4", code: "A4", type: .breaker, rating: "B16", label: "Dishwasher", row: 1,
-                slots: 1, gap: nil, feederId: nil, things: []),
+                slots: 1, gap: nil, feederId: "sw_a2", things: []),
             Switch(
                 id: "sw_a5", code: "A5", type: .breaker, rating: "B10", label: "Lights ground floor", row: 1,
-                slots: 1, gap: nil, feederId: nil, things: [Thing(id: "thing_A5_0", roomId: "room_kitchen", name: "Kitchen light", kind: .light), Thing(id: "thing_A5_1", roomId: "room_hall", name: "Hall light", kind: .light)]),
+                slots: 1, gap: nil, feederId: "sw_a2", things: [Thing(id: "thing_A5_0", roomId: "room_kitchen", name: "Kitchen light", kind: .light), Thing(id: "thing_A5_1", roomId: "room_hall", name: "Hall light", kind: .light)]),
             Switch(
                 id: "sw_a6", code: "A6", type: .rcd, rating: "40A 30mA", label: "", row: 2,
                 slots: 4, gap: nil, feederId: nil, things: []),
             Switch(
                 id: "sw_a7", code: "A7", type: .breaker, rating: "B16", label: "Living room", row: 2,
-                slots: 1, gap: nil, feederId: nil, things: [Thing(id: "thing_A7_0", roomId: "room_living", name: "TV socket", kind: .socket), Thing(id: "thing_A7_1", roomId: "room_living", name: "Floor lamp", kind: .light)]),
+                slots: 1, gap: nil, feederId: "sw_a6", things: [Thing(id: "thing_A7_0", roomId: "room_living", name: "TV socket", kind: .socket), Thing(id: "thing_A7_1", roomId: "room_living", name: "Floor lamp", kind: .light)]),
             Switch(
                 id: "sw_a8", code: "A8", type: .breaker, rating: "B16", label: "Bathroom", row: 2,
-                slots: 1, gap: nil, feederId: nil, things: []),
+                slots: 1, gap: nil, feederId: "sw_a6", things: []),
             Switch(
                 id: "sw_a9", code: "A9", type: .breaker, rating: "B16", label: "", row: 2,
-                slots: 1, gap: nil, feederId: nil, things: []),
+                slots: 1, gap: nil, feederId: "sw_a6", things: []),
             Switch(
                 id: "sw_a10", code: "A10", type: .breaker, rating: "B10", label: "Bell", row: 2,
-                slots: 1, gap: 2, feederId: nil, things: [Thing(id: "thing_A10_0", roomId: "room_hall", name: "Doorbell", kind: .appliance)]),
+                slots: 1, gap: 2, feederId: "sw_a6", things: [Thing(id: "thing_A10_0", roomId: "room_hall", name: "Doorbell", kind: .appliance)]),
             Switch(
                 id: "sw_a11", code: "A11", type: .breaker, rating: "C16", label: "Oven", row: 3,
                 slots: 3, gap: nil, feederId: nil, things: []),

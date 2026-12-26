@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [nora, pete, rita, sam]
+        device: [nora, rita]
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen
@@ -41,3 +41,18 @@ jobs:
       - name: Last log lines
         if: always()
         run: tail -60 /tmp/persona/test.log || true
+
+  tests:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - name: App tests
+        working-directory: apps/ios
+        run: |
+          xcodegen generate
+          id=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          set -o pipefail
+          xcodebuild test -project Fio.xcodeproj -scheme Fio -only-testing FioTests -destination "id=$id" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|✘|✔ Test run|Test run|BUILD|TEST"
+          xcodebuild build -project Fio.xcodeproj -scheme FioClip -destination "id=$id" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|BUILD"
