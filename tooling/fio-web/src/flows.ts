@@ -1,5 +1,6 @@
 import { accountFlows } from "./flows-account"
 import { editorFlows } from "./flows-editor"
+import { panelFlows } from "./flows-panel"
 import { siteFlows } from "./flows-sites"
 import { viewerFlows } from "./flows-viewer"
 import type { Flow } from "./types"
@@ -16,6 +17,7 @@ const order = [
   "one-thing",
   "panel-list",
   "edit-panel",
+  "edit-labels",
   "edit-rooms",
   "backup",
   "sign-in",
@@ -32,6 +34,7 @@ const rank = (flow: Flow) => order.indexOf(flow.name)
 export const flows: readonly Flow[] = [
   ...viewerFlows,
   ...editorFlows,
+  ...panelFlows,
   ...accountFlows,
   ...siteFlows,
 ].toSorted((a, b) => rank(a) - rank(b))

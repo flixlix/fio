@@ -9,6 +9,7 @@ import { useMemo } from "react"
 import { CopyListButton } from "@/components/copy-list-button"
 import { HistoryButtons, SaveIndicator } from "@/components/editor/editor-shell"
 import { useUndoKeys } from "@/components/editor/use-undo-keys"
+import { EditLabels } from "@/components/panel-page/edit-labels"
 import { PrintLabels } from "@/components/panel-page/print-labels"
 import { useEditor } from "@/lib/editor"
 import { usePanelMode } from "@/lib/panel-page"
@@ -62,15 +63,18 @@ function LookTools() {
     <>
       {list ? <CopyListButton text={siteText(index)} /> : <PrintLabels />}
       {canEdit && (
-        <Button
-          variant="outline"
-          size="lg"
-          onClick={() => {
-            setEditing(true)
-          }}
-        >
-          Edit panel
-        </Button>
+        <>
+          <EditLabels />
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => {
+              setEditing(true)
+            }}
+          >
+            Edit panel
+          </Button>
+        </>
       )}
     </>
   )

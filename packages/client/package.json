@@ -17,6 +17,7 @@
     "@types/node": "^26",
     "@workspace/api": "workspace:*",
     "@workspace/db": "workspace:*",
+    "@workspace/translate": "workspace:*",
     "typescript": "^6.0.3",
     "vite-plus": "catalog:"
   }

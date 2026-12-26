@@ -50,13 +50,13 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function NameField({ sw }: { sw: PanelSwitch }) {
+function LabelField({ sw }: { sw: PanelSwitch }) {
   const update = useSwitchUpdate(sw)
   const id = `name-${sw.id}`
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="font-semibold">
-        Name
+        Label
       </label>
       <CommitInput
         id={id}
@@ -184,7 +184,7 @@ export function SwitchForm({
         </Title>
         <p>{positionSentence(panel, sw, index.panels.length)}</p>
       </div>
-      <NameField sw={sw} />
+      <LabelField sw={sw} />
       <TurnsOff panel={panel} sw={sw} />
       <PanelRelation sw={sw} />
       <RatingField sw={sw} update={update} />

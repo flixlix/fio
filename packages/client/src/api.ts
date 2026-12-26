@@ -39,6 +39,8 @@ const conflictSchema = z.object({
   }),
 })
 
+const translatedSchema = z.object({ labels: z.array(z.string()) })
+
 const status = { notFound: 404, conflict: 409, serverError: 500 } as const
 
 export type RemoteSummary = z.infer<typeof summarySchema>[number]
@@ -108,6 +110,18 @@ export function createApiClient(options: {
     removeMember: async (siteId: string, userId: string) => {
       const path = `/sites/${encodeURIComponent(siteId)}/members/${encodeURIComponent(userId)}`
       await expectOk(await call(path, { method: "DELETE" }))
+    },
+    translateLabels: async (language: string, labels: readonly string[]) => {
+      const body = JSON.stringify({ language, labels })
+      const response = await call("/label-translations", {
+        method: "POST",
+        body,
+      })
+      if (!response.ok) throw await failure(response)
+      const translated = translatedSchema.parse(await response.json())
+      return new Map(
+        labels.map((label, i) => [label, translated.labels[i] ?? label])
+      )
     },
     postOps: async (
       siteId: string,

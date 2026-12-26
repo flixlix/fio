@@ -46,7 +46,7 @@ function localRepository(): SiteRepository {
   return local
 }
 
-function apiClient() {
+export function apiClient() {
   return createApiClient({
     baseUrl: globalThis.location.origin,
     fetch: async (input, init) => {
