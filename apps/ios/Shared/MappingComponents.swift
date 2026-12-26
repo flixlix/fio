@@ -100,7 +100,7 @@ struct RowStrip: View {
     private var columns: Int { max(1, used + (showsFree ? free : 0)) }
 
     private var contentWidth: CGFloat {
-        max(width, CGFloat(columns) * minimumSlot)
+        max(width, CGFloat(columns) * (onTap == nil ? minimumSlot : max(.fioTapTarget, minimumSlot)))
     }
 
     var body: some View {

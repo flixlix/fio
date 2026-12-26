@@ -4,9 +4,17 @@ struct SwitchSlots: LayoutValueKey {
     static let defaultValue = 1
 }
 
+extension CGFloat {
+    static let fioTapTarget: CGFloat = 44
+}
+
 struct DINRailLayout: Layout {
     var columns: Int
     var spacing: CGFloat = 3
+
+    static func width(columns: Int, slot: CGFloat, spacing: CGFloat = 3) -> CGFloat {
+        CGFloat(columns) * slot + CGFloat(max(0, columns - 1)) * spacing
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? CGFloat(columns) * 32

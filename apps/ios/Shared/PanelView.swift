@@ -19,6 +19,7 @@ struct PanelView: View {
                             PanelDrawing(panel: panel, index: index, selected: selected) { sw in
                                 selectedID = sw.id == selectedID ? nil : sw.id
                             }
+                            .id(panel.id)
                             if selected == nil {
                                 Text(
                                     panel.switches.isEmpty
