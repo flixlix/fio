@@ -5,13 +5,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@workspace/ui/components/sidebar-menu"
+import { RiPrinterLine } from "@remixicon/react"
 import type { RemixiconComponentType } from "@remixicon/react"
 
-import { editSearchSchema, tabPages } from "@/components/editor/edit-page-tabs"
-import type { Tab } from "@/components/editor/edit-page-tabs"
-import { editIcons } from "@/components/site-sidebar/items"
+import { printPage, printSearch } from "@/components/editor/print-page"
 import type { SiteTab } from "@/components/site-tabs"
-import { patchSearch } from "@/lib/search-params"
 
 type RenderFn = Extract<
   NonNullable<React.ComponentProps<typeof SidebarMenuButton>["render"]>,
@@ -19,8 +17,7 @@ type RenderFn = Extract<
 >
 export type LinkProps = Parameters<RenderFn>[0]
 
-const currentTabActive = { exact: true, includeSearch: false } as const
-const otherTabActive = { exact: true, includeSearch: true } as const
+const anySearch = { exact: true, includeSearch: false } as const
 
 function useCloseOnPhone() {
   const { setOpenMobile } = useSidebar()
@@ -92,32 +89,20 @@ export function ViewItem({
   return <NavItem label={tab.label} icon={tab.icon} render={render} />
 }
 
-export function EditItem({
-  params,
-  tab,
-  current,
-}: {
-  params: { siteId: string }
-  tab: Tab
-  current: Tab | null
-}) {
+export function PrintItem({ params }: { params: { siteId: string } }) {
   const render = React.useCallback(
     (props: LinkProps) => (
       <Link
         {...props}
         to="/edit/$siteId"
         params={params}
-        activeOptions={tab === current ? currentTabActive : otherTabActive}
-        search={(prev) => patchSearch(editSearchSchema, prev, { tab })}
+        search={printSearch}
+        activeOptions={anySearch}
       />
     ),
-    [params, tab, current]
+    [params]
   )
   return (
-    <NavItem
-      label={tabPages[tab].title}
-      icon={editIcons[tab]}
-      render={render}
-    />
+    <NavItem label={printPage.title} icon={RiPrinterLine} render={render} />
   )
 }

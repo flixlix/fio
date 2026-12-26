@@ -2,9 +2,8 @@ import { RiPrinterLine } from "@remixicon/react"
 import { Link } from "@tanstack/react-router"
 import { buttonVariants } from "@workspace/ui/components/button"
 
+import { printSearch } from "@/components/editor/print-page"
 import { useSite } from "@/lib/site-context"
-
-const dataTab = { tab: "data" } as const
 
 export function PrintLabels() {
   const { params, canEdit } = useSite()
@@ -13,7 +12,7 @@ export function PrintLabels() {
     <Link
       to="/edit/$siteId"
       params={params}
-      search={dataTab}
+      search={printSearch}
       className={buttonVariants({ variant: "outline", size: "lg" })}
     >
       <RiPrinterLine data-icon="inline-start" />
