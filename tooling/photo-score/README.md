@@ -3,8 +3,17 @@
 Reads real panel photos with the same prompt as the app and counts what came out right, one line per kind of mistake.
 
 ```bash
-ANTHROPIC_API_KEY=… pnpm photo-score ~/panel-photos
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+pnpm photo-score ~/panel-photos
 ```
+
+To compare models, read every panel a few times with each. The report adds the cost and time per reading:
+
+```bash
+pnpm photo-score ~/panel-photos --runs 5 --models claude-opus-5-6,claude-sonnet-5-6,claude-haiku-5-5
+```
+
+A model that declines a photo counts as not read here. The app lets another model take over.
 
 The folder holds, for each panel:
 
@@ -23,6 +32,8 @@ The folder holds, for each panel:
   ]
 }
 ```
+
+Capitals, accents and punctuation don't count. When more than one reading is right, give a list: `"label": ["Kitchen", "3 Kitchen"]`.
 
 "Wrong labels" and "wrong and not marked" should be 0: those are the mistakes a person can miss. Run it before and after changing `packages/photo/src/prompt.ts` or the model.
 

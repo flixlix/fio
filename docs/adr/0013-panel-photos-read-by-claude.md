@@ -11,7 +11,7 @@ Typing in a panel is the longest part of setup. A photo already shows the rows, 
 - `POST /api/v1/panel-readings` takes one photo of the panel and up to two of its label list. The Worker sends them to the Claude API once (`packages/photo`). They are not stored, logged or sent to Sentry.
 - The answer is a proposal, not an edit. Nothing is saved until the person taps Save on one page with the photo and every label. Changed 2026-12-26: it used to ask about each row and each doubt, and people confirmed without looking.
 - Doubts are part of the answer: each switch can be unsure about its width or its label, and a label Claude can't read stays empty. The server also compares each width with the switch's place in the photo and marks the ones that don't fit.
-- The model is Claude Opus 5.6, not the Haiku 0010 suggested for text: this is a rare request where small print decides whether it helps. `pnpm photo-score` measures any model against real photos.
+- The model is Claude Opus 5.6, not the Haiku 0010 suggested for text: this is a rare request where small print decides whether it helps. `pnpm photo-score` measures any model against real photos. On nine photos of four real panels, read three times each on 2026-12-26, Opus got no label wrong and left 6 of 297 empty, at 5.1 cents a reading. Sonnet 5.6 got 8 wrong or incomplete, all marked unsure, at 3.3 cents. Haiku 5.5 got 58 wrong or incomplete, 8 of them not marked, at 0.3 cents.
 - Signed-in people only: 20 photos per person and 500 in total a month, counted in `photo_readings`. Failed readings are given back.
 - What feeds what is not guessed. That stays with mapping.
 

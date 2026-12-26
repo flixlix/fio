@@ -35,7 +35,10 @@ struct PanelView: View {
                     }
                     .safeAreaInset(edge: .bottom) {
                         if !typeSize.isAccessibilitySize {
-                            card(selected, index).padding(.horizontal, 16).padding(.bottom, 12)
+                            card(selected, index)
+                                .shadow(color: .black.opacity(0.12), radius: 12, y: 2)
+                                .padding(.horizontal, 16)
+                                .padding(.bottom, 12)
                         }
                     }
                     .onChange(of: selectedID) {

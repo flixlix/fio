@@ -76,40 +76,6 @@ export const editorFlows: readonly Flow[] = [
     },
   },
   {
-    name: "edit-panel",
-    summary: "Edit the panel: rename F11, pick what FI1 feeds",
-    variants: "all",
-    run: async ({ page, visit, capture }) => {
-      await visit(`/s/${site}/panel`)
-      await page.getByRole("button", { name: "Edit panel" }).click()
-      await page.getByRole("button", { name: "Add another panel" }).waitFor()
-      await capture("edit-panel")
-      const settings = page.getByRole("button", { name: "Panel settings" })
-      await settings.click()
-      await capture("edit-panel-settings")
-      await settings.click()
-      await page.getByRole("button", { name: /^F11,/u }).click()
-      const name = page.getByRole("textbox", { name: "Name", exact: true })
-      await name.fill("Garden office")
-      await name.blur()
-      await capture("edit-panel-renamed")
-      await page.goto(`${new URL(page.url()).origin}/s/${site}/panel?edit=true`)
-      await page.getByRole("button", { name: /^FI1,/u }).click()
-      await page.getByRole("button", { name: "+ Add", exact: true }).click()
-      await capture("edit-panel-feeds")
-    },
-  },
-  {
-    name: "panel-list",
-    summary: "Read the panel as a list of what goes off with what",
-    variants: "all",
-    run: async ({ page, visit, capture }) => {
-      await visit(`/s/${site}/panel?view=list`)
-      await page.getByText("Cooktop").first().waitFor()
-      await capture("panel-list")
-    },
-  },
-  {
     name: "edit-rooms",
     summary:
       "Settings: add a room named like one on another floor, and one already on this floor",

@@ -62,4 +62,20 @@ describe("scoring a reading", () => {
       "wrong and not marked": { right: 2, of: 3 },
     })
   })
+
+  it("takes any accepted spelling and ignores accents and punctuation", () => {
+    const answer = expectedSchema.parse({
+      slotsPerRow: 12,
+      rows: [
+        [
+          { slots: 2, type: "rcd", label: ["1 Hall", "Kítchen."] },
+          { slots: 1, gap: 1, label: "Hal", rating: ["16 A", "B16"] },
+        ],
+      ],
+    })
+    const score = scoreReading(answer, reading)
+    expect(score.get("labels")).toStrictEqual({ right: 2, of: 2 })
+    expect(score.get("ratings")).toStrictEqual({ right: 1, of: 1 })
+    expect(score.get("wrong labels")).toStrictEqual({ right: 0, of: 2 })
+  })
 })

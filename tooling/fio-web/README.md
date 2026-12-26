@@ -82,6 +82,7 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | synced       | signed in: viewer and editor from `/api/v1` (`--db`)        |
 | panel-list   | `/panel?view=list`                                          |
 | edit-panel   | panel → Edit panel → rename F11 → pick what FI1 feeds       |
+| edit-labels  | panel → Edit labels → rename F11 → Capitalize → save        |
 | labels       | editor → Data → measure a row → Download labels             |
 | backup       | Settings: download a backup → restore it → delete question  |
 | label-link   | signed in: download twice, one share link → stop (`--db`)   |

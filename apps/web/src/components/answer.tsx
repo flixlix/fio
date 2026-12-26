@@ -17,6 +17,7 @@ import { ListSection } from "@/components/list-section"
 import { PanelRelation } from "@/components/panel-page/panel-relation"
 import { RowStrip } from "@/components/row-strip"
 import { SafetyNote } from "@/components/safety-note"
+import { LabelSection } from "@/components/switch-edit/label-section"
 import { SwitchFeeds } from "@/components/switch-feeds"
 import { ItemRow } from "@/components/switch-rows"
 import { useMediaQuery } from "@/lib/hooks"
@@ -27,9 +28,9 @@ import { sharedRoom } from "@/lib/things"
 
 type BodyProps = { sw: PanelSwitch; panel: PanelIndex; picked: ThingView[] }
 
-function eyebrow(sw: PanelSwitch, picked: ThingView[]) {
+function eyebrow(sw: PanelSwitch, picked: ThingView[], canEdit: boolean) {
   if (picked.length === 0) {
-    const name = sw.label === "" ? typeName(sw) : sw.label
+    const name = sw.label === "" || canEdit ? typeName(sw) : sw.label
     const hint = sw.type === "rcd" ? "the one with the test button" : ""
     return [name, hint, sw.rating].filter((part) => part !== "").join(" · ")
   }
@@ -120,17 +121,18 @@ export function Answer({
   title: ElementType
   drawing: boolean
 }) {
-  const { index } = useSite()
+  const { index, canEdit } = useSite()
   const panel = indexPanelOf(index, sw)
   const picked = useMemo(
     () => sw.things.filter((thing) => things.includes(thing.id)),
     [sw.things, things]
   )
   if (!panel) return null
+  const above = eyebrow(sw, picked, canEdit)
   return (
     <>
       <div className="flex flex-col gap-1 pr-10">
-        <p className="text-muted-foreground">{eyebrow(sw, picked)}</p>
+        {above !== "" && <p className="text-muted-foreground">{above}</p>}
         <Title className="text-4xl leading-tight font-semibold tracking-tight tabular-nums">
           {sw.code}
         </Title>
@@ -141,6 +143,7 @@ export function Answer({
       <div aria-hidden className={drawing ? "" : "lg:hidden"}>
         <RowStrip panel={panel} row={sw.row} activeKey={sw.key} />
       </div>
+      {canEdit && <LabelSection key={sw.id} sw={sw} />}
       <AnswerBody sw={sw} panel={panel} picked={picked} />
     </>
   )
