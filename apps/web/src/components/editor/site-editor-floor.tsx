@@ -1,27 +1,26 @@
+import * as React from "react"
 import { newRoom } from "@workspace/core"
 import type { Floor, Op } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
-import {
-  RiArrowDownLine,
-  RiArrowUpLine,
-  RiDeleteBinLine,
-} from "@remixicon/react"
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
+import { RiDeleteBinLine, RiMoreLine } from "@remixicon/react"
 
 import { useEditor } from "@/lib/editor"
 
-import { CommitInput, QuickAdd } from "./fields"
 import { splitList } from "./fields-text"
+import { QuietAdd } from "./quiet-add"
+import { RenameDialog } from "./rename-dialog"
 import { RoomChip } from "./site-editor-room"
 
 type Run = ReturnType<typeof useEditor>["run"]
+type FloorProps = { floor: Floor; index: number; count: number }
 
 function alreadyOn(names: string[], floorName: string) {
   const last = names.at(-1) ?? ""
@@ -61,108 +60,111 @@ function addRoomsTo(floor: Floor, run: Run, text: string) {
   }
 }
 
-function FloorActions({
-  floor,
-  index,
-  count,
-}: {
-  floor: Floor
-  index: number
-  count: number
-}) {
+function FloorMenu({ floor, index, count }: FloorProps) {
   const { run } = useEditor()
+  const [renaming, setRenaming] = React.useState(false)
+  const moveTo = (to: number) => {
+    run({ type: "floor.move", floorId: floor.id, index: to })
+  }
   return (
-    <CardAction className="flex gap-1">
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Move ${floor.name} up`}
-        disabled={index === 0}
-        onClick={() => {
-          run({ type: "floor.move", floorId: floor.id, index: index - 1 })
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={(props) => (
+            <Button
+              {...props}
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground max-sm:size-9"
+              aria-label={`Options for ${floor.name}`}
+            >
+              <RiMoreLine />
+            </Button>
+          )}
+        />
+        <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              onSelect={() => {
+                setRenaming(true)
+              }}
+            >
+              Rename
+            </DropdownMenuItem>
+            {index > 0 && (
+              <DropdownMenuItem
+                onSelect={() => {
+                  moveTo(index - 1)
+                }}
+              >
+                Move up
+              </DropdownMenuItem>
+            )}
+            {index < count - 1 && (
+              <DropdownMenuItem
+                onSelect={() => {
+                  moveTo(index + 1)
+                }}
+              >
+                Move down
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => {
+                run(
+                  { type: "floor.remove", floorId: floor.id },
+                  { undoLabel: `Deleted ${floor.name}` }
+                )
+              }}
+            >
+              <RiDeleteBinLine />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <RenameDialog
+        open={renaming}
+        onOpenChange={setRenaming}
+        title="Rename floor"
+        label="Name"
+        value={floor.name}
+        onSubmit={(name) => {
+          run({ type: "floor.rename", floorId: floor.id, name })
         }}
-      >
-        <RiArrowUpLine />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Move ${floor.name} down`}
-        disabled={index === count - 1}
-        onClick={() => {
-          run({ type: "floor.move", floorId: floor.id, index: index + 1 })
-        }}
-      >
-        <RiArrowDownLine />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Delete ${floor.name}`}
-        onClick={() => {
-          run(
-            { type: "floor.remove", floorId: floor.id },
-            { undoLabel: `Deleted ${floor.name}` }
-          )
-        }}
-      >
-        <RiDeleteBinLine />
-      </Button>
-    </CardAction>
+      />
+    </>
   )
 }
 
-export function FloorCard({
-  floor,
-  index,
-  count,
-}: {
-  floor: Floor
-  index: number
-  count: number
-}) {
+export function FloorRow({ floor, index, count }: FloorProps) {
   const { run } = useEditor()
-  const addRooms = (text: string) => addRoomsTo(floor, run, text)
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle className="min-w-0">
-          <CommitInput
-            aria-label="Floor name"
-            className="h-9 font-medium"
-            value={floor.name}
-            onCommit={(name) => {
-              run(
-                { type: "floor.rename", floorId: floor.id, name },
-                { merge: `floor:${floor.id}` }
-              )
-            }}
-          />
-        </CardTitle>
-        <FloorActions floor={floor} index={index} count={count} />
-        <CardDescription className="sr-only">
-          Rooms on {floor.name}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+      <h2 className="py-1.5 text-sm leading-6 font-medium wrap-break-word sm:py-1">
+        {floor.name}
+      </h2>
+      <div className="flex min-w-0 flex-wrap items-start gap-1.5 max-sm:order-last max-sm:col-span-full">
         {floor.rooms.length > 0 && (
-          <ul
-            className="flex flex-wrap gap-2"
-            aria-label={`Rooms on ${floor.name}`}
-          >
+          <ul className="contents" aria-label={`Rooms on ${floor.name}`}>
             {floor.rooms.map((room) => (
-              <li key={room.id}>
+              <li key={room.id} className="max-w-full">
                 <RoomChip room={room} floor={floor} />
               </li>
             ))}
           </ul>
         )}
-        <QuickAdd
+        <QuietAdd
           label={`Add rooms to ${floor.name}`}
-          placeholder="e.g. Kitchen, Living room, Hall"
-          onSubmit={addRooms}
+          placeholder="Add rooms"
+          onSubmit={(text) => addRoomsTo(floor, run, text)}
         />
-      </CardContent>
-    </Card>
+      </div>
+      <FloorMenu floor={floor} index={index} count={count} />
+    </li>
   )
 }
