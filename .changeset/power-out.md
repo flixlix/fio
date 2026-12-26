@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-Find out what to do when the power is out, straight from the first page.
+See which switches to look at when the power is out, straight from the first page.

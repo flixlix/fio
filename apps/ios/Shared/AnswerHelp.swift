@@ -2,7 +2,7 @@ import FioKit
 import SwiftUI
 
 struct AnswerHelp: View {
-    enum Topic: CaseIterable {
+    enum Topic {
         case stillOn
         case dead
 
@@ -21,13 +21,14 @@ struct AnswerHelp: View {
     @State private var moving = false
 
     private var main: Switch? { panel.switches.first { $0.type == .main } }
+    private var topics: [Topic] { index.powerPath(of: sw).isEmpty ? [.stillOn] : [.stillOn, .dead] }
     private var things: [Thing] {
         thingIDs.isEmpty ? sw.things : sw.things.filter { thingIDs.contains($0.id) }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Topic.allCases, id: \.self) { topic in
+            ForEach(topics, id: \.self) { topic in
                 Divider()
                 VStack(alignment: .leading, spacing: 0) {
                     header(topic)
@@ -111,17 +112,13 @@ struct AnswerHelp: View {
 
     private var dead: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Is \(sw.code) down? Unplug what you used last, then push it all the way up.")
             let path = index.powerPath(of: sw)
             if let first = path.first {
-                if first.type != .main { Text("If \(first.code) drops too, leave \(sw.code) off.") }
                 nextUp(from: sw, to: first)
-                ResetSteps(sw: first, fed: index.switches(fedBy: first))
                 ForEach(Array(zip(path, path.dropFirst())), id: \.1.id) { from, to in
                     nextUp(from: from, to: to)
                 }
             }
-            SmellNote()
         }
     }
 
@@ -133,55 +130,5 @@ struct AnswerHelp: View {
             case .breaker, .other: ""
             }
         return Text("Is \(from.code) up? Then look at \(to.code), \(hint)\(index.way(from: from, to: to)).")
-    }
-}
-
-struct ResetSteps: View {
-    let sw: Switch
-    var fed: [Switch] = []
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            StepList(title: "If \(sw.code) is down", steps: first)
-            if fed.count > 1 {
-                StepList(title: "If it drops again", steps: oneByOne)
-            } else {
-                Text("If it drops again, leave it down and call an electrician.")
-            }
-        }
-    }
-
-    private var first: [String] {
-        [
-            "Unplug what you used last.",
-            "Push \(sw.code) all the way up. If it stays up, don’t plug that thing back in.",
-        ]
-    }
-
-    private var oneByOne: [String] {
-        [
-            "Switch off \(Lookup.codes(fed)).",
-            "Push \(sw.code) up.",
-            "Switch them back on one by one.",
-            "Leave off the one that makes \(sw.code) drop and call an electrician.",
-            "If \(sw.code) still drops, leave it off and call an electrician.",
-        ]
-    }
-}
-
-private struct StepList: View {
-    let title: String
-    let steps: [String]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.fio(.body, .semibold))
-            ForEach(Array(steps.enumerated()), id: \.offset) { offset, step in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("\(offset + 1).").monospacedDigit().foregroundStyle(.secondary)
-                    Text(step)
-                }
-            }
-        }
     }
 }
