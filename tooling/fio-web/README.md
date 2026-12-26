@@ -83,7 +83,8 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | panel-list   | `/panel?view=list`                                          |
 | edit-panel   | panel → Edit panel → rename F11 → pick what FI1 feeds       |
 | labels       | editor → Data → measure a row → Download labels             |
-| label-link   | signed in: download twice, still one share link (`--db`)    |
+| backup       | Settings: download a backup → restore it → delete question  |
+| label-link   | signed in: download twice, one share link → stop (`--db`)   |
 | crawl        | every same-origin link from `/` (phone, light)              |
 
 Flows live in `src/flows.ts` and use roles and labels only. `src/changed.ts` maps paths to flows; `packages/ui`, `packages/core`, styles and the lockfile run everything.

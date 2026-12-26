@@ -1,15 +1,10 @@
-import {
-  addSwitchesOp,
-  feedLinks,
-  getsPowerFrom,
-  letterFor,
-  nextCode,
-} from "@workspace/core"
+import { addSwitchesOp, letterFor, nextCode } from "@workspace/core"
 import type { Panel, Switch } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import { Kbd } from "@workspace/ui/components/kbd"
 import { cssVars } from "@workspace/ui/lib/css-vars"
 import { RiAddLine } from "@remixicon/react"
+import { FeedMark } from "@/components/feed-mark"
 import { useEditor } from "@/lib/editor"
 import { PanelBoard } from "./panel-board"
 import { useSwitchKeys } from "./panel-editor-hooks"
@@ -76,6 +71,7 @@ type BoardProps = {
   panel: Panel
   editing: boolean
   selected: Switch | null
+  marks: ReadonlyMap<string, string>
   feeding: Feeding
   gestures: ReturnType<typeof useFeedGestures>
   onSelect: (id: string | null) => void
@@ -132,15 +128,23 @@ function useAddSwitch(panel: Panel, onSelect: BoardProps["onSelect"]) {
   }
 }
 
-function useRelated({ selected, feeding, gestures }: BoardProps) {
-  const { site } = useEditor()
-  const links = feedLinks(site)
+function tileLooks({ selected, marks, feeding, gestures }: BoardProps) {
   const { swept } = gestures
   const removing = feeding.feedsAlready(swept[0] ?? "")
-  return (sw: Switch) => {
-    if (!selected || sw.id === selected.id) return false
+  const fading = marks.size > 0 && feeding.mode === null
+  const isSelected = (sw: Switch) => sw.id === selected?.id
+  const related = (sw: Switch) => {
+    if (!selected || isSelected(sw)) return false
     if (swept.includes(sw.id)) return !removing
-    return getsPowerFrom(links, sw.id, selected.id)
+    return marks.has(sw.id)
+  }
+  return {
+    related,
+    faded: (sw: Switch) => fading && !isSelected(sw) && !related(sw),
+    renderTileBadge: (sw: Switch) => {
+      const text = marks.get(sw.id) ?? ""
+      return text === "" ? null : <FeedMark text={text} />
+    },
   }
 }
 
@@ -148,7 +152,6 @@ export function Board(props: BoardProps) {
   const { panel, editing, selected, feeding, gestures, onSelect } = props
   const addSwitch = useAddSwitch(panel, onSelect)
   const onKeyDown = useSwitchKeys(panel, onSelect, editing)
-  const related = useRelated(props)
   const target = gestures.drag?.target
   const selectedId = selected?.id ?? null
   const activate = (sw: Switch) => {
@@ -175,7 +178,7 @@ export function Board(props: BoardProps) {
           panel={panel}
           selectedId={selectedId}
           dropId={target && "switchId" in target ? target.switchId : null}
-          related={related}
+          {...tileLooks(props)}
           onActivate={activate}
           onTileKeyDown={onKeyDown}
           {...(editing && { renderFree: addButton })}

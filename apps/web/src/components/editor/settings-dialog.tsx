@@ -5,6 +5,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 
+import { BackupSettings } from "./backup-settings"
+import { RemoveHome } from "./remove-home"
 import { SiteSettings } from "./site-settings"
 
 export function SettingsDialog({
@@ -23,8 +25,14 @@ export function SettingsDialog({
         <DialogHeader>
           <DialogTitle>Settings</DialogTitle>
         </DialogHeader>
-        <div className="-mx-6 min-h-0 overflow-y-auto px-6 pt-6 pb-6">
+        <div className="-mx-6 flex min-h-0 flex-col gap-8 overflow-y-auto px-6 pt-6 pb-6">
           <SiteSettings />
+          <BackupSettings
+            onRestored={() => {
+              onOpenChange(false)
+            }}
+          />
+          <RemoveHome />
         </div>
       </DialogContent>
     </Dialog>

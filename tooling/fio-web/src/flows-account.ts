@@ -68,9 +68,7 @@ export const accountFlows: readonly Flow[] = [
       await page.getByRole("searchbox").waitFor()
       await capture("synced-site")
       await visit(`/edit/${site}`)
-      await page
-        .getByRole("heading", { level: 1, name: "What's missing" })
-        .waitFor()
+      await page.getByRole("button", { name: "Add another panel" }).waitFor()
       await capture("synced-edit")
       await visit(example)
       await capture("synced-example")
@@ -80,7 +78,7 @@ export const accountFlows: readonly Flow[] = [
   {
     name: "share-link",
     summary:
-      "Open a share link without an account, then list and revoke links in the editor (needs --db)",
+      "Open a share link without an account, then stop sharing in the editor (needs --db)",
     variants: "all",
     needsDb: true,
     signedIn: true,
@@ -89,20 +87,15 @@ export const accountFlows: readonly Flow[] = [
       const token = await createShareLink(page, "Label on panel")
       await createShareLink(page, "Electrician")
       await visit(`/edit/${site}?tab=data`)
-      const links = page.getByRole("list", { name: "Share links" })
-      await links.waitFor()
-      await capture("share-links")
       await page
-        .getByRole("button", { name: "Revoke Electrician" })
+        .getByRole("button", { name: /^(?:Stop sharing|Revoke Electrician)$/u })
         .first()
-        .click()
-      await page
-        .getByRole("alertdialog")
-        .getByRole("button", { name: "Revoke" })
-        .click()
-      await page.getByText("Revoked Electrician").first().waitFor()
-      await links.getByText("Revoked").first().waitFor()
-      await capture("share-link-revoked")
+        .waitFor()
+      await capture("share-links")
+      await page.getByRole("button", { name: "Stop sharing" }).click()
+      await page.getByRole("alertdialog").waitFor()
+      await capture("stop-sharing")
+      await page.getByRole("button", { name: "Cancel" }).click()
       await page.context().clearCookies()
       await visit(`/s/${token}`)
       await page.getByRole("searchbox").waitFor()
@@ -114,24 +107,37 @@ export const accountFlows: readonly Flow[] = [
   {
     name: "label-link",
     summary:
-      "Download the labels twice and keep one share link for their QR code (needs --db)",
+      "Download the labels twice, keep one share link for their QR code, then stop sharing (needs --db)",
     variants: "all",
     needsDb: true,
     signedIn: true,
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}?tab=data`)
       const button = page.getByRole("button", { name: "Download labels" })
-      const printed = page
-        .getByRole("list", { name: "Share links" })
-        .getByRole("button", { name: /^Revoke Printed labels/u })
+      const stop = page.getByRole("button", { name: "Stop sharing" })
+      const sent: string[] = []
+      page.on("request", (request) => {
+        if (request.url().includes("/share-links")) sent.push(request.method())
+      })
       await Promise.all([page.waitForEvent("download"), button.click()])
-      await printed.first().waitFor()
-      const before = await printed.count()
+      await stop.waitFor()
       await visit(`/edit/${site}?tab=data`)
       await Promise.all([page.waitForEvent("download"), button.click()])
-      await printed.first().waitFor()
-      if ((await printed.count()) !== before) {
+      await stop.waitFor()
+      if (sent.filter((method) => method === "POST").length !== 1) {
         throw new Error("Printing again added a share link")
+      }
+      await page.route("**/share-links/*", async (route) => {
+        await route.fulfill({ status: 204 })
+      })
+      await stop.click()
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Stop sharing" })
+        .click()
+      await page.getByText("Sharing stopped").first().waitFor()
+      if (!sent.includes("DELETE")) {
+        throw new Error("Stop sharing left the links on")
       }
       await capture("label-link")
     },
