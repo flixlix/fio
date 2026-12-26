@@ -1,6 +1,6 @@
 import { fromHomePath } from "@workspace/core"
 import type { Flow, FlowContext } from "./types"
-import { viewer } from "./flow-paths"
+import { example, viewer } from "./flow-paths"
 import { inSequence } from "./util"
 
 const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
@@ -76,6 +76,16 @@ export const viewerFlows: readonly Flow[] = [
         }
         await capture(screen)
       })
+    },
+  },
+  {
+    name: "example-home",
+    summary: "The example home that the landing page links to",
+    variants: "all",
+    run: async ({ page, visit, capture }) => {
+      await visit(example)
+      await capture("example-home")
+      await page.getByRole("searchbox").waitFor()
     },
   },
   {

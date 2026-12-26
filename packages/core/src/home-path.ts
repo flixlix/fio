@@ -1,5 +1,6 @@
+import { EXAMPLE_HOME_ID } from "./example-home"
+
 const idPrefix = "site_"
-const demoId = "demo"
 const sharePattern = /^[0-9A-Za-z]{22}$/u
 const pagePattern = /^\/(?<page>s|edit|setup)\/(?<id>\w+)(?<rest>\/.*)?$/u
 const homePattern = /^\/home\/(?<name>\w+)(?<rest>\/.*)?$/u
@@ -11,7 +12,7 @@ export function isShareToken(value: string): boolean {
 
 function idOf(name: string): string {
   const whole =
-    name === demoId || isShareToken(name) || name.startsWith(idPrefix)
+    name === EXAMPLE_HOME_ID || isShareToken(name) || name.startsWith(idPrefix)
   return whole ? name : `${idPrefix}${name}`
 }
 
