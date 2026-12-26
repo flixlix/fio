@@ -107,6 +107,11 @@ final class SiteEditor {
         if !label.isEmpty { perform(label) }
     }
 
+    func write(panelWords words: String, on ref: SwitchRef) {
+        let ops = site.opsToWrite(panelWords: words, on: ref)
+        if !ops.isEmpty { perform(ops) }
+    }
+
     func state(of sw: Switch) -> SwitchState {
         progress.isMapped(sw) ? .mapped : .todo
     }
@@ -141,12 +146,6 @@ final class FlowNavigator {
     var path: [FlowStep] = []
     var lastRoomID: String?
     var introDone = false
-    private(set) var skipped: [String] = []
-
-    func skip(_ ref: SwitchRef) {
-        skipped = skipped.filter { $0 != ref.switchId } + [ref.switchId]
-        pop()
-    }
 
     func push(_ step: FlowStep) {
         path.append(step)

@@ -34,20 +34,20 @@ enum StorageKeys {
 enum Flow: Hashable, Identifiable {
     case setup(SiteID?)
     case mapping(SiteID)
-    case mapNext(SiteID)
+    case mapNext(SiteID, SwitchRef? = nil)
 
     var id: String {
         switch self {
         case .setup(let site): "setup-\(site ?? "new")"
         case .mapping(let site): "mapping-\(site)"
-        case .mapNext(let site): "map-next-\(site)"
+        case .mapNext(let site, let ref): "map-next-\(site)-\(ref?.switchId ?? "")"
         }
     }
 
     var siteID: SiteID? {
         switch self {
         case .setup(let site): site
-        case .mapping(let site), .mapNext(let site): site
+        case .mapping(let site), .mapNext(let site, _): site
         }
     }
 }

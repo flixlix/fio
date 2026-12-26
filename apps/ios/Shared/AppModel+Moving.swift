@@ -40,13 +40,4 @@ extension AppModel {
         }
         return await store(changed) != nil
     }
-
-    func checkLater(_ ref: SwitchRef) async {
-        guard let site = index?.site, let changed = try? site.applying(site.opsToCheckAgain(ref)),
-            await store(changed) != nil
-        else { return }
-        var state = mappingState(for: site.id)
-        state.checked.remove(ref.switchId)
-        setMappingState(state, for: site.id)
-    }
 }

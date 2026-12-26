@@ -14,12 +14,12 @@ function labelOp(sw: PanelSwitch, label: string) {
   } as const
 }
 
-export function NothingGoesDark({
+export function NotKnown({
   sw,
-  onSpare,
+  onDone,
 }: {
   sw: PanelSwitch
-  onSpare: () => void
+  onDone: () => void
 }) {
   const { run } = useEditor()
   return (
@@ -28,27 +28,12 @@ export function NothingGoesDark({
       className={FIELD}
       onClick={() => {
         const marked = run(labelOp(sw, TRIED_LABEL), {
-          undoLabel: `Nothing found on ${sw.code}`,
+          undoLabel: `${sw.code} is not known yet`,
         })
-        if (marked) onSpare()
+        if (marked) onDone()
       }}
     >
-      Nothing goes dark
-    </Button>
-  )
-}
-
-export function TryAgain({ sw }: { sw: PanelSwitch }) {
-  const { run } = useEditor()
-  return (
-    <Button
-      variant="outline"
-      className={FIELD}
-      onClick={() => {
-        run(labelOp(sw, ""))
-      }}
-    >
-      Check it again later
+      I don&apos;t know what it turns off
     </Button>
   )
 }

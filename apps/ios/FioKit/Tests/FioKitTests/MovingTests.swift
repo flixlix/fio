@@ -67,9 +67,19 @@ struct MovingTests {
         let after = try before.applying(before.opsToMarkNothingFound(g1))
         #expect(after.sw(g1)?.isNothingFound == true)
         #expect(after.opsToMarkNothingFound(g1).isEmpty)
-        let back = try after.applying(after.opsToCheckAgain(g1))
-        #expect(back.sw(g1)?.label.isEmpty == true)
-        #expect(back.opsToCheckAgain(f2).isEmpty)
+    }
+
+    @Test func keepsTheWordsOnThePanelOfASwitchNobodyKnows() throws {
+        let unknown = try home().applying(home().opsToMarkNothingFound(g1))
+        #expect(unknown.sw(g1)?.panelWords.isEmpty == true)
+        #expect(unknown.opsToWrite(panelWords: " ", on: g1).isEmpty)
+        let named = try unknown.applying(unknown.opsToWrite(panelWords: " Reserva ", on: g1))
+        #expect(named.sw(g1)?.label == "Reserva")
+        #expect(named.sw(g1)?.things.isEmpty == true)
+        #expect(named.opsToMarkNothingFound(g1).isEmpty)
+        let mapping = Mapping(site: named, state: MappingState())
+        #expect(named.sw(g1).map(mapping.isMapped) == true)
+        #expect(mapping.open.contains(.nothingAttached(g1, code: named.sw(g1)?.code ?? "")))
     }
 
     @Test func findsTheRoomInAName() {

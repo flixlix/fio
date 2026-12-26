@@ -35,7 +35,7 @@ struct NextSwitchView: View {
     private var target: SwitchRef? {
         if let picked { return picked }
         if let requested, !usedRequest { return requested }
-        return editor.progress.nextSwitch(after: editor.mapping.last, skipping: navigator.skipped)
+        return editor.progress.nextSwitch(after: editor.mapping.last)
     }
 
     private func leftOutEarlier(_ ref: SwitchRef) -> Bool {

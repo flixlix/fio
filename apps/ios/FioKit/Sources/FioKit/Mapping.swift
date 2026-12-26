@@ -115,7 +115,7 @@ public struct Mapping: Sendable {
     public var switches: [Switch] { site.panels.flatMap(switches(in:)) }
 
     public func isMapped(_ sw: Switch) -> Bool {
-        !sw.things.isEmpty || sw.saysEmpty || state.checked.contains(sw.id) || saysWhatItFeeds(sw)
+        !sw.things.isEmpty || !sw.label.isEmpty || state.checked.contains(sw.id) || saysWhatItFeeds(sw)
     }
 
     private func saysWhatItFeeds(_ sw: Switch) -> Bool {
@@ -131,7 +131,7 @@ public struct Mapping: Sendable {
     }
 
     public func nextSwitch(
-        after last: SwitchRef?, skipping skipped: [String] = [], besides current: String? = nil
+        after last: SwitchRef?, besides current: String? = nil
     ) -> SwitchRef? {
         let ordered =
             site.panels.filter { $0.id == last?.panelId } + site.panels.filter { $0.id != last?.panelId }
@@ -142,8 +142,7 @@ public struct Mapping: Sendable {
                 .filter { !isMapped($0) && $0.id != current }
                 .map { SwitchRef(panelId: panel.id, switchId: $0.id) }
         }
-        return left.first { !skipped.contains($0.switchId) }
-            ?? skipped.lazy.compactMap { id in left.first { $0.switchId == id } }.first
+        return left.first
     }
 
     public func goesBack(to next: SwitchRef, from last: SwitchRef?) -> Bool {

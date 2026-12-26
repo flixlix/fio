@@ -9,6 +9,7 @@ struct WalkView: View {
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
     @State private var name = ""
+    @State private var words = ""
     @State private var kind: ThingKind?
     @State private var moveAsk: MoveAsk?
     @State private var roomFor: Thing?
@@ -26,11 +27,10 @@ struct WalkView: View {
     private var code: String { sw?.code ?? "" }
     private var next: SwitchRef? {
         if case .flip = navigator.path.dropLast().last { return nil }
-        return editor.progress.nextSwitch(after: ref, skipping: navigator.skipped, besides: ref.switchId)
+        return editor.progress.nextSwitch(after: ref, besides: ref.switchId)
     }
-    private var nextCode: String? { next.flatMap { editor.site.sw($0)?.code } }
     private var goOn: String {
-        guard let next, let nextCode else { return "Done" }
+        guard let next, let nextCode = editor.site.sw(next)?.code else { return "Done" }
         return editor.progress.goesBack(to: next, from: ref) ? "Go back to \(nextCode)" : "Next: \(nextCode)"
     }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -107,6 +107,7 @@ struct WalkView: View {
                 }
 
                 if things.isEmpty {
+                    PanelWordsSection(ref: ref, words: $words)
                     Button("Much more went off") { big = ref }
                         .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
                 }
@@ -114,7 +115,10 @@ struct WalkView: View {
                 PendingSection(ref: ref)
             }
             .onChange(of: things.count) {
-                withAnimation(.fioSettle) { proxy.scrollTo(Self.nameField, anchor: .top) }
+                showName(proxy)
+            }
+            .onChange(of: trimmed.isEmpty) {
+                if !trimmed.isEmpty { showName(proxy) }
             }
         }
         .navigationTitle("")
@@ -125,13 +129,11 @@ struct WalkView: View {
         .onChange(of: name) {
             if let room = editor.site.roomNamed(in: name) { navigator.lastRoomID = room.id }
         }
-        .flowBottomBar(hidden: !trimmed.isEmpty || (nameFocused && things.isEmpty)) {
-            PrimaryButton(things.isEmpty ? "Nothing went dark" : goOn) {
+        .flowBottomBar(hidden: !trimmed.isEmpty) {
+            PrimaryButton(things.isEmpty ? "I don’t know what it turns off" : goOn) {
+                if things.isEmpty { editor.write(panelWords: words, on: ref) }
                 editor.markChecked(ref)
                 navigator.pop()
-            }
-            if things.isEmpty, let nextCode {
-                SecondaryButton("Not sure? Skip to \(nextCode)") { navigator.skip(ref) }
             }
         }
         .confirmationDialog(
@@ -162,6 +164,10 @@ struct WalkView: View {
                 onAdd: { setRoom(editor.addRoom(named: $0), of: thing) }
             )
         }
+    }
+
+    private func showName(_ proxy: ScrollViewProxy) {
+        withAnimation(.fioSettle) { proxy.scrollTo(Self.nameField, anchor: .top) }
     }
 
     private func setRoom(_ roomID: String?, of thing: Thing) {

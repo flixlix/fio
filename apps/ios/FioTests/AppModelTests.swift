@@ -59,20 +59,6 @@ import Testing
         #expect(m.index?.sw(id: "sw_f2")?.label.isEmpty == true)
     }
 
-    @Test func aSpareCanBeCheckedLater() async throws {
-        let m = make()
-        await m.start()
-        var site = try #require(m.index?.site)
-        let ref = SwitchRef(panelId: site.panels[0].id, switchId: "sw_f2")
-        try site.apply(.thingRemove(panelId: ref.panelId, switchId: ref.switchId, thingId: site.sw(ref)!.things[0].id))
-        try site.apply(.switchUpdate(panelId: ref.panelId, switchId: ref.switchId, patch: SwitchPatch(label: "Spare")))
-        await m.store(site)
-        m.setMappingState(MappingState(checked: [ref.switchId]), for: site.id)
-        await m.checkLater(ref)
-        #expect(m.index?.sw(id: ref.switchId)?.label.isEmpty == true)
-        #expect(m.mappingState(for: site.id).checked.isEmpty)
-    }
-
     @Test func unknownSiteShowsNotice() async {
         let m = make()
         await m.open(DeepLink(site: "elsewhere"))

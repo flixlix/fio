@@ -1,14 +1,11 @@
-import { nextUnmapped, saysEmpty } from "@workspace/core"
+import { nextUnmapped } from "@workspace/core"
 import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 import { useState } from "react"
 
 import { ItemLink } from "@/components/item-link"
 import { AddThingForm } from "@/components/switch-edit/add-thing-form"
 import { LabelField } from "@/components/switch-edit/label-field"
-import {
-  NothingGoesDark,
-  TryAgain,
-} from "@/components/switch-edit/tried-buttons"
+import { NotKnown } from "@/components/switch-edit/not-known"
 import { ThingForm } from "@/components/switch-edit/thing-form"
 import { Chevron } from "@/components/switch-rows"
 
@@ -43,17 +40,14 @@ function EditableThing({
 
 export function NextSwitch({ panel, sw }: EditorProps) {
   const next = nextUnmapped(panel, sw)
-  if (!next) return null
+  if (!next || (sw.things.length === 0 && sw.label === "")) return null
   return (
     <ItemLink
       itemKey={next.key}
       className="flex min-h-14 items-center gap-3 rounded-2xl border px-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <span className="flex-1">
-        {sw.things.length === 0 && sw.label === ""
-          ? "Not sure? Skip to "
-          : "Next: "}
-        <span className="font-semibold">{next.code}</span>
+        Next: <span className="font-semibold">{next.code}</span>
       </span>
       <Chevron />
     </ItemLink>
@@ -78,16 +72,15 @@ export function ThingsEditor({ panel, sw }: EditorProps) {
 export function SwitchEditor({
   panel,
   sw,
-  onSpare,
-}: EditorProps & { onSpare: () => void }) {
+  onDone,
+}: EditorProps & { onDone: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       <ThingsEditor panel={panel} sw={sw} />
+      {(sw.things.length === 0 || sw.label !== "") && <LabelField sw={sw} />}
       {sw.things.length === 0 && sw.label === "" && (
-        <NothingGoesDark sw={sw} onSpare={onSpare} />
+        <NotKnown sw={sw} onDone={onDone} />
       )}
-      {saysEmpty(sw.label) && <TryAgain sw={sw} />}
-      {sw.label !== "" && !saysEmpty(sw.label) && <LabelField sw={sw} />}
     </div>
   )
 }

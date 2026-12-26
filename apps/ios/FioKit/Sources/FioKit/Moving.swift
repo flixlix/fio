@@ -10,6 +10,8 @@ extension Switch {
 
     var saysEmpty: Bool { isLabelled(Switch.nothingFoundLabel) || isLabelled(Switch.spareLabel) }
 
+    public var panelWords: String { saysEmpty ? "" : label }
+
     private func isLabelled(_ text: String) -> Bool { FioText.normalize(label) == FioText.normalize(text) }
 
     func labelNames(_ thing: Thing) -> Bool {
@@ -61,8 +63,10 @@ extension Site {
         return [setLabel(Switch.nothingFoundLabel, of: ref)]
     }
 
-    public func opsToCheckAgain(_ ref: SwitchRef) -> [SiteOp] {
-        sw(ref)?.saysEmpty == true ? [setLabel("", of: ref)] : []
+    public func opsToWrite(panelWords words: String, on ref: SwitchRef) -> [SiteOp] {
+        let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let sw = sw(ref), sw.panelWords != words else { return [] }
+        return [setLabel(words, of: ref)]
     }
 
     private func opsToClearLabel(leaving source: SwitchRef, _ thing: Thing) -> [SiteOp] {

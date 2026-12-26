@@ -38,12 +38,10 @@ struct MappingOrderTests {
         )
     }
 
-    @Test func skippedSwitchesComeBackLast() {
+    @Test func leavesOutTheSwitchYouAreOn() {
         let many = panel(rows: 1, [sw("A1", row: 1), sw("A2", row: 1), sw("A3", row: 1)])
         let m = Mapping(site: site([many]), state: MappingState())
         #expect(m.nextSwitch(after: nil, besides: "sw_a1")?.switchId == "sw_a2")
-        #expect(m.nextSwitch(after: nil, skipping: ["sw_a1"])?.switchId == "sw_a2")
-        #expect(m.nextSwitch(after: nil, skipping: ["sw_a2", "sw_a3", "sw_a1"])?.switchId == "sw_a2")
         let last = Mapping(site: site([many]), state: MappingState(checked: ["sw_a1", "sw_a2"]))
         #expect(last.nextSwitch(after: nil, besides: "sw_a3") == nil)
     }
