@@ -90,7 +90,6 @@ Switch keys are the code (`f7`) when it is unique across the site's panels, othe
 ## Siri and Shortcuts
 
 - **Find the breaker**: "Which breaker is the Kitchen Ceiling light in fio". The light or socket is an app entity, so Siri can offer every thing on the current site.
-- **Ask which breaker**: free text, e.g. "which breaker is the kitchen light?", answered from the current site with the same matching as Find.
 
 ## Scanning
 

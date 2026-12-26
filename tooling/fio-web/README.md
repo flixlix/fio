@@ -76,7 +76,6 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | manage-sites | `/` → right-click a site → rename it from its menu → delete |
 | viewer       | site, panel, ports, `/b/F7`, `/p/3`, `/r/kitchen`           |
 | find-breaker | search "dishwasher" → open F2                               |
-| ask          | ask the assistant about the dishwasher                      |
 | setup        | name, size, presets, pick a switch → ready page             |
 | sign-in      | `/sign-in` → email + password → "Synced as" (`--db`)        |
 | synced       | signed in: viewer and editor from `/api/v1` (`--db`)        |
