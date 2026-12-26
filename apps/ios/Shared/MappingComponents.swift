@@ -23,8 +23,9 @@ struct SwitchTile: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 if state == .off {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
                         .strokeBorder(Color.fioAccent, lineWidth: 2)
+                        .padding(1)
                 }
             }
             .background(state == .dimmed ? Color(.tertiarySystemFill) : .clear)
