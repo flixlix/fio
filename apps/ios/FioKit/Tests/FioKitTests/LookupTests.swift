@@ -55,18 +55,4 @@ struct LookupTests {
         m.label = "Office"
         #expect(Lookup.feeds(m) == "Office")
     }
-
-    @Test func likelyCauseFindsTheSharedRCD() {
-        var a = sw("A2", row: 1, things: [thing("Lamp")])
-        var b = sw("A3", row: 1, things: [thing("Fridge", .appliance)])
-        let c = sw("A4", row: 1, things: [thing("Oven", .appliance)])
-        let rcd = sw("A1", .rcd, row: 1)
-        a.rcdId = rcd.id
-        b.rcdId = rcd.id
-        let index = SiteIndex(site([panel(rows: 1, [rcd, a, b, c])]))
-        #expect(index.likelyCause(of: [a]) == .one(a))
-        #expect(index.likelyCause(of: [a, b, a]) == .shared(rcd: rcd, breakers: [a, b]))
-        #expect(index.likelyCause(of: [a, c]) == .several([a, c]))
-        #expect(index.likelyCause(of: []) == nil)
-    }
 }

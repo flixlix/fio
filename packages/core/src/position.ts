@@ -1,5 +1,9 @@
-import type { PanelIndex, PanelSwitch } from "./site-types"
+import { codesInWords } from "./feeds"
+import { joinWords } from "./join-words"
+import type { PanelIndex, PanelSwitch, SiteIndex } from "./site-types"
 import { capitalize } from "./text"
+
+export { joinWords } from "./join-words"
 
 const SMALL_ROWS: Record<number, readonly string[]> = {
   1: [""],
@@ -88,9 +92,15 @@ export function nextTo(
   return `${steps} to the ${side}`
 }
 
-export function joinWords(parts: readonly string[], last = "and"): string {
-  if (parts.length <= 2) return parts.join(` ${last} `)
-  return `${parts.slice(0, -1).join(", ")} ${last} ${parts.at(-1) ?? ""}`
+export function wayTo(
+  index: SiteIndex,
+  from: PanelSwitch,
+  to: PanelSwitch
+): string {
+  const panel = index.panels.find((p) => p.panel.id === to.panelId)
+  if (!panel) return ""
+  if (from.panelId === to.panelId) return nextTo(panel, from, to)
+  return `${panel.panel.name}, ${positionInWords(panel, to)}`
 }
 
 const MAX_NAMED = 3
@@ -98,7 +108,9 @@ const MAX_NAMED = 3
 export function feedsInWords(sw: PanelSwitch): string {
   if (sw.label !== "") return sw.label
   const names = sw.things.map((p) => p.name)
-  if (names.length === 0) return ""
+  if (names.length === 0) {
+    return sw.feeds.length === 0 ? "" : `Feeds ${codesInWords(sw.feeds)}`
+  }
   if (names.length <= MAX_NAMED) return joinWords(names)
   const rest = names.length - (MAX_NAMED - 1)
   return joinWords([...names.slice(0, MAX_NAMED - 1), `${rest} more`])

@@ -16,7 +16,7 @@ struct BigSwitchDialog: ViewModifier {
 
         var title: String {
             if let otherMain { return "\(otherMain) is the main switch" }
-            return type == .main ? "Is \(code) the main switch?" : "Is \(code) an RCD?"
+            return type == .main ? "Is \(code) the main switch?" : "Does \(code) have a test button?"
         }
 
         var message: String {
@@ -25,7 +25,7 @@ struct BigSwitchDialog: ViewModifier {
             }
             return type == .main
                 ? "fio will note that \(code) cuts power to everything, and won’t ask what’s on it."
-                : "An RCD has a test button. fio will note that \(code) cuts power to several switches, and won’t ask what’s on it."
+                : "fio will note that \(code) feeds other switches, and won’t ask what’s on it."
         }
     }
 
@@ -47,8 +47,13 @@ struct BigSwitchDialog: ViewModifier {
                 presenting: ask
             ) { ask in
                 if ask.otherMain == nil {
-                    Button("Yes") { mark(ask) }
-                    Button("No", role: .cancel) {}
+                    Button("Yes") { mark(ask, as: ask.type) }
+                    if ask.type == .main {
+                        Button("No", role: .cancel) {}
+                    } else {
+                        Button("No") { mark(ask, as: .other) }
+                        Button("Cancel", role: .cancel) {}
+                    }
                 } else {
                     Button("Try \(ask.code) again", role: .cancel) {}
                 }
@@ -63,8 +68,8 @@ struct BigSwitchDialog: ViewModifier {
         ask = Ask(ref: ref, type: type, code: sw.code, otherMain: main?.code)
     }
 
-    private func mark(_ ask: Ask) {
-        let patch = SwitchPatch(type: ask.type)
+    private func mark(_ ask: Ask, as type: SwitchType) {
+        let patch = SwitchPatch(type: type)
         let ref = ask.ref
         if editor.perform(.switchUpdate(panelId: ref.panelId, switchId: ref.switchId, patch: patch)) { onMark(ref) }
     }

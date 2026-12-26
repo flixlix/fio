@@ -1,15 +1,15 @@
-import { canSitBehindRcd } from "./derive"
 import {
   checkRoomRef,
   insert,
   panelOf,
-  requireRcd,
+  releaseFed,
+  setFeeder,
   sortSwitches,
   switchOf,
 } from "./op-helpers"
 import { OpError } from "./op-types"
 import type { OpHandlers, OpOf } from "./op-types"
-import type { Panel } from "./schema"
+import type { Panel, Site } from "./schema"
 
 type PanelOpType =
   | "panel.add"
@@ -41,16 +41,11 @@ function addSwitches(panel: Panel, op: OpOf<"switch.add">) {
   sortSwitches(panel)
 }
 
-function updateSwitch(panel: Panel, op: OpOf<"switch.update">) {
-  const m = switchOf(panel, op.switchId)
-  requireRcd(panel, op.patch.rcdId)
-  Object.assign(m, op.patch)
-  if (op.patch.type && op.patch.type !== "rcd") {
-    for (const other of panel.switches) {
-      if (other.rcdId === m.id) other.rcdId = null
-    }
-  }
-  if (m.type === "rcd" || m.type === "main") m.rcdId = null
+function updateSwitch(site: Site, op: OpOf<"switch.update">) {
+  const m = switchOf(panelOf(site, op.panelId), op.switchId)
+  const { rcdId, ...patch } = op.patch
+  if (rcdId === null || typeof rcdId === "string") setFeeder(site, m, rcdId)
+  Object.assign(m, patch)
 }
 
 function slotIndex(panel: Panel, row: number, index: number): number {
@@ -88,32 +83,29 @@ export const panelHandlers: OpHandlers<PanelOpType> = {
     sortSwitches(panel)
   },
   "panel.remove": (site, op) => {
-    panelOf(site, op.panelId)
+    const panel = panelOf(site, op.panelId)
     site.panels = site.panels.filter((p) => p.id !== op.panelId)
+    releaseFed(site, new Set(panel.switches.map((m) => m.id)))
   },
   "switch.add": (site, op) => {
     addSwitches(panelOf(site, op.panelId), op)
   },
   "switch.update": (site, op) => {
-    updateSwitch(panelOf(site, op.panelId), op)
+    updateSwitch(site, op)
   },
   "switch.remove": (site, op) => {
     const panel = panelOf(site, op.panelId)
     const ids = new Set(op.switchIds)
     panel.switches = panel.switches.filter((m) => !ids.has(m.id))
-    for (const m of panel.switches) {
-      if (m.rcdId !== null && ids.has(m.rcdId)) m.rcdId = null
-    }
+    releaseFed(site, ids)
   },
   "switch.move": (site, op) => {
     moveSwitch(panelOf(site, op.panelId), op)
   },
   "rcd.assign": (site, op) => {
     const panel = panelOf(site, op.panelId)
-    requireRcd(panel, op.rcdId)
     for (const id of op.switchIds) {
-      const m = switchOf(panel, id)
-      if (canSitBehindRcd(m)) m.rcdId = op.rcdId
+      setFeeder(site, switchOf(panel, id), op.rcdId)
     }
   },
 }

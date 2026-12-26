@@ -32,7 +32,7 @@ describe("ops", () => {
     expect(site.panels[0]?.switches).toHaveLength(0)
   })
 
-  it("assigns RCDs and clears them when the RCD is removed", () => {
+  it("says what feeds a switch and clears it when that one is removed", () => {
     const site = createSeedSite()
     const panel = must(site.panels[0])
     const f19 = must(findSwitchByCode(panel, "F19"))
@@ -56,15 +56,21 @@ describe("ops", () => {
     ).toStrictEqual([])
   })
 
-  it("refuses a breaker as RCD", () => {
+  it("refuses feeds that go in a circle", () => {
     const site = createSeedSite()
     const panel = must(site.panels[0])
-    const f19 = must(findSwitchByCode(panel, "F19"))
+    const f1 = must(findSwitchByCode(panel, "F1"))
+    const fi1 = must(findSwitchByCode(panel, "FI1"))
     expect(() =>
       applyOps(site, [
-        { type: "rcd.assign", panelId: panel.id, rcdId: f19.id, switchIds: [] },
+        {
+          type: "rcd.assign",
+          panelId: panel.id,
+          rcdId: f1.id,
+          switchIds: [fi1.id],
+        },
       ])
-    ).toThrow(OpError)
+    ).toThrow(new OpError("FI1 already feeds F1"))
   })
 
   it("moves switches between rows", () => {
@@ -103,18 +109,5 @@ describe("ops", () => {
     const missing = siteIssues(next).filter((i) => i.code === "missing-room")
     expect(things.filter((p) => p.roomId === "room_kitchen")).toStrictEqual([])
     expect(missing).toStrictEqual([])
-  })
-
-  it("upserts ports and grows the cabinet", () => {
-    const next = applyOps(createSeedSite(), [
-      {
-        type: "port.set",
-        cabinetId: "cab_main",
-        n: 30,
-        patch: { device: "Camera", poe: true },
-      },
-    ])
-    expect(next.cabinets[0]?.portCount).toBe(30)
-    expect(next.cabinets[0]?.ports.at(-1)).toMatchObject({ n: 30, poe: true })
   })
 })

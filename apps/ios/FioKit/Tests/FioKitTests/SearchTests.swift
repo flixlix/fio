@@ -12,43 +12,32 @@ struct SearchTests {
 
     @Test func findsBreakerForALight() {
         let results = index.search("bathroom mirror light")
-        #expect(results.map(\.feed) == [.sw("sw_f10")])
+        #expect(results.map(\.switchID) == ["sw_f10"])
         #expect(results.first?.matches.map(\.name) == ["Mirror light"])
     }
 
     @Test func groupsMatchesByBreaker() {
         let results = index.search("kitchen socket")
-        #expect(results.map(\.feed) == [.sw("sw_f1")])
+        #expect(results.map(\.switchID) == ["sw_f1"])
         #expect(
             results.first?.matches.map(\.name) == ["Counter sockets left", "Counter sockets right", "Coffee machine"])
     }
 
     @Test func ignoresCaseAndDiacritics() {
-        #expect(index.search("KÏTCHEN Oven").first?.feed == .sw("sw_f4"))
+        #expect(index.search("KÏTCHEN Oven").first?.switchID == "sw_f4")
     }
 
     @Test func codeTokensMatchWholeWords() {
         let results = index.search("F1")
-        #expect(results.first?.feed == .sw("sw_f1"))
+        #expect(results.first?.switchID == "sw_f1")
         #expect(results.first?.isDirect == true)
-        #expect(!results.contains { $0.feed == .sw("sw_f15") })
+        #expect(!results.contains { $0.switchID == "sw_f15" })
     }
 
     @Test func directHitOnRCD() {
         let results = index.search("FI2")
-        #expect(results.first?.feed == .sw("sw_fi2"))
+        #expect(results.first?.switchID == "sw_fi2")
         #expect(results.first?.isDirect == true)
-    }
-
-    @Test func findsPortsByDevice() {
-        let feeds = index.search("doorbell").map(\.feed)
-        #expect(feeds.contains(.port(cabinetID: "cab_main", n: 12)))
-        #expect(feeds.contains(.sw("sw_f18")))
-    }
-
-    @Test func findsPoEPorts() {
-        let feeds = index.search("poe").map(\.feed)
-        #expect(feeds == [3, 9, 11, 12].map { .port(cabinetID: "cab_main", n: $0) })
     }
 
     @Test func noMatch() {
@@ -62,7 +51,7 @@ struct AnswerTests {
     @Test func whichBreakerIsTheKitchenLight() {
         let answers = index.answer(question: "Which breaker is the kitchen light?")
         #expect(answers.map(\.breaker.code) == ["F5"])
-        #expect(answers.first?.rcd?.code == "FI1")
+        #expect(answers.first?.feeder?.code == "FI1")
         #expect(answers.first?.matches.map(\.name) == ["Ceiling spots"])
     }
 
@@ -84,7 +73,7 @@ struct DeepLinkTests {
 
     @Test func parsesUniversalLinks() {
         #expect(DeepLink.parse("https://app.fio.how/s/site_seed") == DeepLink(site: "site_seed"))
-        #expect(DeepLink.parse("https://fio.how/s/site_seed/p8") == DeepLink(site: "site_seed", key: "p8"))
+        #expect(DeepLink.parse("https://fio.how/s/site_seed/f8") == DeepLink(site: "site_seed", key: "f8"))
         #expect(DeepLink.parse("https://app.fio.how/s/site_seed#fi1") == DeepLink(site: "site_seed", key: "fi1"))
     }
 
@@ -108,33 +97,26 @@ struct LabelParserTests {
     @Test func parsesBreakerLabel() {
         #expect(
             LabelParser.parseLine("F17 B16 Garage sockets: workbench, freezer")
-                == .sw(code: "F17", type: .breaker, rating: "B16", label: "Garage sockets: workbench, freezer"))
+                == ParsedLabel(code: "F17", rating: "B16", label: "Garage sockets: workbench, freezer"))
     }
 
     @Test func parsesTableRow() {
         #expect(
             LabelParser.parseLine("F3 | B16 | Dishwasher")
-                == .sw(code: "F3", type: .breaker, rating: "B16", label: "Dishwasher"))
+                == ParsedLabel(code: "F3", rating: "B16", label: "Dishwasher"))
     }
 
     @Test func parsesRCDAndMain() {
         #expect(
             LabelParser.parseLine("FI1 40A 30mA ground floor")
-                == .sw(code: "FI1", type: .rcd, rating: "40 A 30 mA", label: "ground floor"))
+                == ParsedLabel(code: "FI1", rating: "40 A 30 mA", label: "ground floor"))
         #expect(
             LabelParser.parseLine("Q1 3x63A Main switch")
-                == .sw(code: "Q1", type: .main, rating: "3×63 A", label: "Main switch"))
-    }
-
-    @Test func parsesPorts() {
-        #expect(
-            LabelParser.parseLine("Port 15 garage workbench, PoE camera")
-                == .port(n: 15, text: "garage workbench, PoE camera", poe: true))
-        #expect(LabelParser.parseLine("P4 Office desk") == .port(n: 4, text: "Office desk", poe: false))
+                == ParsedLabel(code: "Q1", rating: "3×63 A", label: "Main switch"))
     }
 
     @Test func skipsNoise() {
-        let parsed = LabelParser.parse("Code | Rating | Label\nF1 B16 Kitchen\n\nhello world\nP2 Hallway")
+        let parsed = LabelParser.parse("Code | Rating | Label\nF1 B16 Kitchen\n\nhello world\nF2 Hallway")
         #expect(parsed.count == 2)
     }
 }

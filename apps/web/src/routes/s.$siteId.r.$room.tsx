@@ -6,7 +6,6 @@ import { useMemo } from "react"
 import { BackLabel } from "@/components/back-link"
 import { BACK_LINK, LIST_ROW } from "@/components/list-row"
 import { ListSection } from "@/components/list-section"
-import { PortRow } from "@/components/port-row"
 import { Chevron, ThingRow } from "@/components/switch-rows"
 import { WholeRoom } from "@/components/whole-room"
 import { useSite } from "@/lib/site-context"
@@ -28,46 +27,31 @@ function RoomLists({
   room: RoomView
   switches: RoomSwitch[]
 }) {
-  const { index } = useSite()
   const params = Route.useParams()
-  const ports = index.ports.filter((port) => port.roomId === room.id)
-  if (switches.length === 0 && ports.length === 0) {
+  if (switches.length === 0) {
     return (
       <p className="text-muted-foreground">Nothing recorded in {room.name}.</p>
     )
   }
   return (
-    <>
-      {switches.length > 0 && (
-        <ListSection title="Lights, sockets and appliances">
-          {switches.flatMap(({ sw, things }) =>
-            things.map((thing) => (
-              <ThingRow key={thing.id} sw={sw} thing={thing} />
-            ))
-          )}
-          {switches.length > 1 && (
-            <li>
-              <Link
-                to="/s/$siteId/r/$room"
-                params={params}
-                search={wholeSearch}
-                className={LIST_ROW}
-              >
-                <span className="flex-1 font-medium">The whole room</span>
-                <Chevron />
-              </Link>
-            </li>
-          )}
-        </ListSection>
+    <ListSection title="Lights, sockets and appliances">
+      {switches.flatMap(({ sw, things }) =>
+        things.map((thing) => <ThingRow key={thing.id} sw={sw} thing={thing} />)
       )}
-      {ports.length > 0 && (
-        <ListSection title="Network">
-          {ports.map((port) => (
-            <PortRow key={port.key} port={port} />
-          ))}
-        </ListSection>
+      {switches.length > 1 && (
+        <li>
+          <Link
+            to="/s/$siteId/r/$room"
+            params={params}
+            search={wholeSearch}
+            className={LIST_ROW}
+          >
+            <span className="flex-1 font-medium">The whole room</span>
+            <Chevron />
+          </Link>
+        </li>
       )}
-    </>
+    </ListSection>
   )
 }
 

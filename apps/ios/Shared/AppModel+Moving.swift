@@ -16,6 +16,12 @@ extension AppModel {
         return true
     }
 
+    func perform(_ ops: [SiteOp]) async -> Bool {
+        guard !ops.isEmpty else { return true }
+        guard let site = index?.site, let changed = try? site.applying(ops) else { return false }
+        return await store(changed) != nil
+    }
+
     func start(_ draft: Site, with panel: Panel, showing thing: Thing) async -> Bool {
         let name = draft.name.isEmpty ? "My home" : draft.name
         guard let sw = panel.switches.last,

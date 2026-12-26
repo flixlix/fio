@@ -1,3 +1,4 @@
+import { feedLinks, getsPowerFrom } from "./feeds"
 import { OpError } from "./op-types"
 import type { Floor, Panel, Room, Site, Switch } from "./schema"
 
@@ -57,10 +58,26 @@ export function switchOf(panel: Panel, switchId: string): Switch {
   )
 }
 
-export function requireRcd(panel: Panel, rcdId: string | null | undefined) {
-  if (typeof rcdId !== "string" || rcdId === "") return
-  const rcd = switchOf(panel, rcdId)
-  if (rcd.type !== "rcd") throw new OpError(`${rcd.code} is not an RCD`)
+export function setFeeder(site: Site, sw: Switch, feederId: string | null) {
+  if (feederId === null) {
+    sw.rcdId = null
+    return
+  }
+  const feeder = must(
+    site.panels.flatMap((p) => p.switches).find((m) => m.id === feederId),
+    `Switch ${feederId}`
+  )
+  if (feeder.id === sw.id) throw new OpError(`${sw.code} can't feed itself`)
+  if (getsPowerFrom(feedLinks(site), feeder.id, sw.id)) {
+    throw new OpError(`${sw.code} already feeds ${feeder.code}`)
+  }
+  sw.rcdId = feeder.id
+}
+
+export function releaseFed(site: Site, feederIds: ReadonlySet<string>) {
+  for (const m of site.panels.flatMap((p) => p.switches)) {
+    if (m.rcdId !== null && feederIds.has(m.rcdId)) m.rcdId = null
+  }
 }
 
 export function checkRoomRef(site: Site, roomId: string | null | undefined) {
@@ -84,9 +101,5 @@ export function unlinkRoom(site: Site, roomId: string) {
     for (const p of panel.switches.flatMap((m) => m.things)) {
       clearRoom(p, roomId)
     }
-  }
-  for (const cabinet of site.cabinets) {
-    clearRoom(cabinet, roomId)
-    for (const p of cabinet.ports) clearRoom(p, roomId)
   }
 }

@@ -15,13 +15,13 @@ panels:
           label: RCD sockets and bathroom
         - code: F1
           label: Kitchen sockets
-          rcd: FI1
+          fedBy: FI1
           things:
             - { name: Counter sockets, kind: socket, room: Kitchen }
             - { name: Fridge, kind: appliance, room: Kitchen }
         - code: F2
           label: Dishwasher
-          rcd: FI1
+          fedBy: FI1
           things:
             - { name: Dishwasher, kind: appliance, room: Kitchen }
       - - code: F3
@@ -32,28 +32,14 @@ panels:
             - { name: Ceiling light, kind: light, room: Bedroom }
         - code: F4
           label: Living and bedroom sockets
-          rcd: FI1
+          fedBy: FI1
           things:
             - { name: TV wall sockets, kind: socket, room: Living room }
             - { name: Bedside sockets, kind: socket, room: Bedroom }
         - code: F5
           label: Bathroom
-          rcd: FI1
+          fedBy: FI1
           things:
             - { name: Mirror light, kind: light, room: Bathroom }
             - { name: Washing machine, kind: appliance, room: Bathroom }
         - F6
-cabinets:
-  - name: Media box
-    room: Hall
-    portCount: 8
-    ports:
-      - { n: 1, room: Living room, jack: TV wall, device: TV }
-      - { n: 2, room: Bedroom, jack: Desk }
-      - {
-          n: 3,
-          room: Hall,
-          jack: Ceiling,
-          device: Wi-Fi access point,
-          poe: true,
-        }

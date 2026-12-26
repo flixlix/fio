@@ -21,7 +21,7 @@ type Events = {
   "Labels downloaded": { qr: "yes" | "no" }
   "Share link created": Record<string, never>
   "Share link revoked": Record<string, never>
-  "Item link copied": { item: "breaker" | "port" }
+  "Item link copied": { item: "breaker" }
   Searched: { results: Count }
 }
 

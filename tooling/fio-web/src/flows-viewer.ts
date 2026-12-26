@@ -5,9 +5,7 @@ import { inSequence } from "./util"
 const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
   ["site", viewer, null],
   ["panel", `${viewer}/panel`, null],
-  ["ports", `${viewer}/ports`, null],
   ["breaker-f7", `${viewer}/b/F7`, /voltage tester/u],
-  ["port-3", `${viewer}/p/3`, /Powered over the cable/u],
   ["room-kitchen", `${viewer}/r/kitchen`, null],
 ]
 
@@ -61,7 +59,7 @@ export const viewerFlows: readonly Flow[] = [
   },
   {
     name: "viewer",
-    summary: "Viewer pages: site, panel, ports, a breaker, a port, a room",
+    summary: "Viewer pages: site, panel, a breaker, a room",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await inSequence(viewerScreens, async ([screen, path, ready]) => {
@@ -98,7 +96,7 @@ export const viewerFlows: readonly Flow[] = [
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await visit(`${viewer}/panel?item=F7`)
-      await page.getByRole("button", { name: "Edit" }).click()
+      await page.getByRole("button", { name: "Edit", exact: true }).click()
       await capture("switch-edit")
       await page.getByRole("textbox", { name: "What goes dark" }).fill("Lamp")
       await page.getByRole("button", { name: "Light", exact: true }).click()

@@ -50,10 +50,6 @@ public enum Position {
     }
 }
 
-extension SwitchType {
-    public var isMappable: Bool { self == .breaker }
-}
-
 public struct PendingThing: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     public var name: String
@@ -99,7 +95,7 @@ public struct Mapping: Sendable {
     }
 
     public func switches(in panel: Panel) -> [Switch] {
-        panel.switches.filter { $0.type.isMappable }
+        panel.switches.filter(site.mapsThings)
     }
 
     public var switches: [Switch] { site.panels.flatMap(switches(in:)) }
@@ -132,11 +128,11 @@ public struct Mapping: Sendable {
     public func flipOrder(hunch: SwitchRef? = nil) -> [SwitchRef] {
         let all = site.panels.flatMap { panel in panel.switches.map { (panel, $0) } }
         let rest = all.filter { $0.1.id != hunch?.switchId }
-        let mappable = rest.filter { $0.1.type.isMappable }
+        let mappable = rest.filter { site.mapsThings($0.1) }
         let unmapped = mappable.filter { !isMapped($0.1) }
         let mapped = mappable.filter { !$0.1.things.isEmpty }
         let empty = mappable.filter { $0.1.things.isEmpty && isMapped($0.1) }
-        let last = rest.filter { $0.1.type == .main || $0.1.type == .rcd }
+        let last = rest.filter { !site.mapsThings($0.1) && $0.1.type != .other }
         var order = (unmapped + mapped + empty + last).map { SwitchRef(panelId: $0.0.id, switchId: $0.1.id) }
         if let hunch, all.contains(where: { $0.1.id == hunch.switchId }) { order.insert(hunch, at: 0) }
         return order

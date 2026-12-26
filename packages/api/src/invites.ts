@@ -36,7 +36,7 @@ export async function sendInvite(
         subject: `${input.from.name} invited you to edit ${siteName} on fio`,
         heading: `${input.from.name} invited you to ${siteName}`,
         paragraphs: [
-          `Accept to see and edit ${siteName} on fio: its electrical panel, network cabinet and labels.`,
+          `Accept to see and edit ${siteName} on fio: its electrical panel and labels.`,
         ],
         action: { label: "Accept invite", url },
         note: `The invite expires in ${String(inviteDays)} days. If you don't know ${input.from.name}, you can ignore this email.`,

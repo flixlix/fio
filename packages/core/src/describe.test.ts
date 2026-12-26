@@ -86,6 +86,31 @@ describe("describing changes", () => {
     expect(lines[2]).toMatch(/^F3 is no longer fed by FI\d$/u)
   })
 
+  it("names a feeder in another panel", () => {
+    const before = createSeedSite()
+    const [panel] = before.panels
+    const garage = {
+      ...structuredClone(must(panel)),
+      id: "panel_garage",
+      name: "Garage",
+      switches: [
+        {
+          ...must(must(panel).switches[0]),
+          id: "sw_g1",
+          code: "G1",
+          things: [],
+        },
+      ],
+    }
+    before.panels.push(garage)
+    const after = structuredClone(before)
+    const sw = after.panels[0]?.switches.find(({ code }) => code === "F3")
+    must(sw).rcdId = "sw_g1"
+    expect(describeChanges(before, after)).toStrictEqual([
+      "F3 is now fed by G1",
+    ])
+  })
+
   it("follows a thing that moves to another switch and gets a new name", () => {
     const lines = edited(moveThing)
     expect(lines).toHaveLength(2)

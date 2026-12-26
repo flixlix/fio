@@ -67,8 +67,13 @@ public struct Switch: Codable, Hashable, Identifiable, Sendable {
     public var label: String
     public var row: Int
     public var slots: Int
-    public var rcdId: String?
+    public var feederId: String?
     public var things: [Thing]
+
+    enum CodingKeys: String, CodingKey {
+        case id, code, type, rating, label, row, slots, things
+        case feederId = "rcdId"
+    }
 
     public init(
         id: String,
@@ -78,7 +83,7 @@ public struct Switch: Codable, Hashable, Identifiable, Sendable {
         label: String,
         row: Int,
         slots: Int,
-        rcdId: String?,
+        feederId: String?,
         things: [Thing]
     ) {
         self.id = id
@@ -88,7 +93,7 @@ public struct Switch: Codable, Hashable, Identifiable, Sendable {
         self.label = label
         self.row = row
         self.slots = slots
-        self.rcdId = rcdId
+        self.feederId = feederId
         self.things = things
     }
 
@@ -101,7 +106,7 @@ public struct Switch: Codable, Hashable, Identifiable, Sendable {
         try c.encode(label, forKey: .label)
         try c.encode(row, forKey: .row)
         try c.encode(slots, forKey: .slots)
-        try c.encode(rcdId, forKey: .rcdId)
+        try c.encode(feederId, forKey: .feederId)
         try c.encode(things, forKey: .things)
     }
 }
@@ -137,55 +142,5 @@ public struct Panel: Codable, Hashable, Identifiable, Sendable {
         try c.encode(slotsPerRow, forKey: .slotsPerRow)
         try c.encodeIfPresent(slotWidthMm, forKey: .slotWidthMm)
         try c.encode(switches, forKey: .switches)
-    }
-}
-
-public struct Port: Codable, Hashable, Sendable {
-    public var n: Int
-    public var roomId: String?
-    public var jack: String
-    public var device: String
-    public var poe: Bool
-
-    public init(n: Int, roomId: String?, jack: String, device: String, poe: Bool) {
-        self.n = n
-        self.roomId = roomId
-        self.jack = jack
-        self.device = device
-        self.poe = poe
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(n, forKey: .n)
-        try c.encode(roomId, forKey: .roomId)
-        try c.encode(jack, forKey: .jack)
-        try c.encode(device, forKey: .device)
-        try c.encode(poe, forKey: .poe)
-    }
-}
-
-public struct Cabinet: Codable, Hashable, Identifiable, Sendable {
-    public var id: String
-    public var name: String
-    public var roomId: String?
-    public var portCount: Int
-    public var ports: [Port]
-
-    public init(id: String, name: String, roomId: String?, portCount: Int, ports: [Port]) {
-        self.id = id
-        self.name = name
-        self.roomId = roomId
-        self.portCount = portCount
-        self.ports = ports
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(id, forKey: .id)
-        try c.encode(name, forKey: .name)
-        try c.encode(roomId, forKey: .roomId)
-        try c.encode(portCount, forKey: .portCount)
-        try c.encode(ports, forKey: .ports)
     }
 }

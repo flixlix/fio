@@ -1,3 +1,4 @@
+import { mapsThings } from "./feeds"
 import type { PanelIndex, PanelSwitch, ThingView } from "./site-types"
 
 const MAX_TRIES = 3
@@ -13,7 +14,7 @@ export function switchesToTry(
   const at = panel.switches.indexOf(sw)
   const away = (m: PanelSwitch) => Math.abs(panel.switches.indexOf(m) - at)
   const others = panel.switches
-    .filter((m) => m.id !== sw.id && m.type === "breaker")
+    .filter((m) => m.id !== sw.id && mapsThings(m))
     .toSorted((a, b) => away(a) - away(b))
   const near = others.filter((m) =>
     m.things.some((t) => t.roomId !== null && rooms.has(t.roomId))

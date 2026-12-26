@@ -2,7 +2,7 @@ import {
   indexPanelOf,
   joinWords,
   positionSentence,
-  sharedRcd,
+  sharedFeeder,
 } from "@workspace/core"
 import type { PanelSwitch, RoomSwitch } from "@workspace/core"
 import { useMemo } from "react"
@@ -33,22 +33,22 @@ function RoomSwitchRow({ entry: { sw, things } }: { entry: RoomSwitch }) {
   )
 }
 
-function CheckFirst({ rcd }: { rcd: PanelSwitch }) {
+function CheckFirst({ feeder }: { feeder: PanelSwitch }) {
   return (
     <ListSection title="Everything went dark?">
       <ItemRow
-        itemKey={rcd.key}
-        code={rcd.code}
-        tone={rcd.type}
-        title={`Check ${rcd.code} first`}
-        detail={useDetail(rcd)}
+        itemKey={feeder.key}
+        code={feeder.code}
+        tone={feeder.type}
+        title={`Check ${feeder.code} first`}
+        detail={useDetail(feeder)}
       />
     </ListSection>
   )
 }
 
 export function WholeRoom({ switches }: { switches: RoomSwitch[] }) {
-  const rcd = sharedRcd(switches.map((entry) => entry.sw))
+  const feeder = sharedFeeder(switches.map((entry) => entry.sw))
   const count = switches.length === 2 ? "both" : `all ${switches.length}`
   return (
     <>
@@ -57,7 +57,7 @@ export function WholeRoom({ switches }: { switches: RoomSwitch[] }) {
           <RoomSwitchRow key={entry.sw.id} entry={entry} />
         ))}
       </ListSection>
-      {rcd && <CheckFirst rcd={rcd} />}
+      {feeder && <CheckFirst feeder={feeder} />}
       <SafetyNote />
     </>
   )

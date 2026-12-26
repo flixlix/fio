@@ -53,8 +53,8 @@ export function SetupPresets({ setup }: { setup: SetupDraft }) {
       />
       <Preset
         id="preset-rcd"
-        title="An RCD starts each row"
-        detail="The one with the test button, 2 slots wide. Which breakers it protects can wait."
+        title="A switch with a test button starts each row"
+        detail="An RCD, 2 slots wide. What it feeds can wait."
         checked={draft.presets.rcdEachRow}
         onChange={(on) => {
           togglePreset("rcdEachRow", on)

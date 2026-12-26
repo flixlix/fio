@@ -1,4 +1,4 @@
-import { canSitBehindRcd } from "./derive"
+import { feedLinks, getsPowerFrom } from "./feeds"
 import { unlinkRoom } from "./op-helpers"
 import { limits } from "./schema"
 import type { Panel, Site, Switch } from "./schema"
@@ -67,12 +67,13 @@ function sortByRow(panel: Panel) {
   panel.rowCount = Math.max(panel.rowCount, ...panel.switches.map((m) => m.row))
 }
 
-function relinkRcds(panel: Panel, random: Random) {
-  const rcds = panel.switches.filter((m) => m.type === "rcd").map((m) => m.id)
-  for (const m of panel.switches) {
-    if (!canSitBehindRcd(m)) m.rcdId = null
-    else if (chance(random, third)) m.rcdId = pick(random, rcds)
-    else if (m.rcdId !== null && !rcds.includes(m.rcdId)) m.rcdId = null
+function relinkFeeds(site: Site, random: Random) {
+  const switches = site.panels.flatMap((panel) => panel.switches)
+  const ids = switches.map((m) => m.id)
+  for (const m of switches) {
+    if (m.rcdId !== null && !ids.includes(m.rcdId)) m.rcdId = null
+    if (chance(random, third)) m.rcdId = pick(random, ids)
+    if (getsPowerFrom(feedLinks(site), m.id, m.id)) m.rcdId = null
   }
 }
 
@@ -119,24 +120,6 @@ function mutateSwitches(panel: Panel, random: Random, tag: string) {
   }
   moveThings(panel, random)
   sortByRow(panel)
-  relinkRcds(panel, random)
-}
-
-function mutateCabinets(site: Site, random: Random, tag: string) {
-  site.cabinets = shuffle(random, site.cabinets)
-  for (const cabinet of site.cabinets) {
-    cabinet.ports = cabinet.ports.filter(() => chance(random, half + third))
-    const n = 1 + Math.floor(random() * cabinet.portCount)
-    const ports = cabinet.ports.filter((p) => p.n !== n)
-    ports.push({
-      n,
-      roomId: null,
-      jack: `J${tag}`,
-      device: "AP",
-      poe: chance(random, half),
-    })
-    cabinet.ports = ports.toSorted((a, b) => a.n - b.n)
-  }
 }
 
 export function mutateSite(site: Site, random: Random, tag: string): Site {
@@ -145,6 +128,6 @@ export function mutateSite(site: Site, random: Random, tag: string): Site {
   mutateRooms(next, random, tag)
   next.panels = shuffle(random, next.panels)
   for (const panel of next.panels) mutateSwitches(panel, random, tag)
-  mutateCabinets(next, random, tag)
+  relinkFeeds(next, random)
   return next
 }

@@ -1,9 +1,9 @@
 import { layoutPanel } from "./derive"
+import { linkFeeds } from "./feeds"
 import type { PlacedSwitch } from "./derive"
-import type { Cabinet, Panel, Site, Thing } from "./schema"
+import type { Panel, Site, Thing } from "./schema"
 
 import type {
-  CabinetIndex,
   FloorView,
   IndexEntry,
   PanelIndex,
@@ -12,24 +12,16 @@ import type {
   SiteIndex,
   ThingView,
 } from "./site-types"
-import {
-  isUnplaced,
-  portEntries,
-  roomField,
-  thingEntries,
-} from "./site-entries"
+import { isUnplaced, roomField, thingEntries } from "./site-entries"
 import type { RoomLookup } from "./site-entries"
 import { slugify } from "./text"
 
 export type {
-  CabinetIndex,
   FloorView,
   IndexEntry,
-  IndexEntryKind,
   PanelIndex,
   PanelSwitch,
   ThingView,
-  PortView,
   RoomView,
   SiteIndex,
 } from "./site-types"
@@ -39,10 +31,6 @@ export const NO_ROOM: RoomView = {
   name: "No room",
   slug: "no-room",
   floor: "",
-}
-
-export function portKey(n: number, ordinal = 1) {
-  return ordinal > 1 ? `P${n}~${ordinal}` : `P${n}`
 }
 
 function freeKey(taken: ReadonlyMap<string, unknown>, base: string) {
@@ -105,22 +93,11 @@ function toSwitchView(
     slot,
     panelId,
     things: sw.things.map((thing) => toThingView(thing, context.rooms)),
-    upstream: null,
-    protects: [],
+    feeder: null,
+    feeds: [],
   }
   context.byKey.set(key, view)
   return view
-}
-
-function linkRcds(switches: PanelSwitch[]) {
-  const byId = new Map(switches.map((m) => [m.id, m]))
-  for (const m of switches) {
-    if (m.rcdId === null) continue
-    const up = byId.get(m.rcdId)
-    if (up?.type !== "rcd") continue
-    m.upstream = up
-    up.protects.push(m)
-  }
 }
 
 function buildPanel(panel: Panel, context: PanelContext): PanelIndex {
@@ -134,35 +111,8 @@ function buildPanel(panel: Panel, context: PanelContext): PanelIndex {
       ),
     }))
   const switches = rows.flatMap((r) => r.switches)
-  linkRcds(switches)
   const used = Math.max(0, ...layout.map((r) => r.usedSlots))
   return { panel, rows, switches, cols: Math.max(panel.slotsPerRow, used) }
-}
-
-function buildCabinet(
-  cabinet: Cabinet,
-  ordinal: number,
-  rooms: RoomLookup
-): CabinetIndex {
-  const ports = cabinet.ports
-    .toSorted((a, b) => a.n - b.n)
-    .map((port) => ({
-      key: portKey(port.n, ordinal),
-      n: port.n,
-      roomId: port.roomId,
-      room: roomField(rooms, port.roomId, "name"),
-      jack: port.jack,
-      device: port.device,
-      poe: port.poe,
-      cabinetId: cabinet.id,
-    }))
-  return {
-    cabinet,
-    ports,
-    portByN: new Map(ports.map((p) => [p.n, p])),
-    portCount: Math.max(cabinet.portCount, ports.at(-1)?.n ?? 0),
-    ordinal,
-  }
 }
 
 function withUnplaced(
@@ -181,24 +131,15 @@ export function buildSiteIndex(site: Site): SiteIndex {
   const panels = site.panels.map((panel) =>
     buildPanel(panel, { rooms: roomById, byKey })
   )
-  const cabinets = site.cabinets.map((cabinet, c) =>
-    buildCabinet(cabinet, c + 1, roomById)
-  )
+  linkFeeds(site, panels)
   const switches = panels.flatMap((p) => p.switches)
-  const ports = cabinets.flatMap((c) => c.ports)
-  const entries = [
-    ...thingEntries(switches, roomById),
-    ...portEntries(ports, roomById),
-  ]
+  const entries = thingEntries(switches, roomById)
   return {
     site,
     name: site.name,
     panels,
-    cabinets,
     switches,
-    breakers: switches.filter((m) => m.type === "breaker"),
     rcds: switches.filter((m) => m.type === "rcd"),
-    ports,
     entries,
     floors: withUnplaced(floors, entries, roomById),
     rooms: floors

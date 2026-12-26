@@ -1,21 +1,21 @@
 import Foundation
 
 public struct SearchResult: Hashable, Sendable, Identifiable {
-    public var feed: Feed
+    public var switchID: String
     public var matches: [Entry]
     public var isDirect: Bool
 
-    public var id: Feed { feed }
+    public var id: String { switchID }
 }
 
 public struct BreakerAnswer: Hashable, Sendable {
     public var breaker: Switch
-    public var rcd: Switch?
+    public var feeder: Switch?
     public var matches: [Thing]
 
-    public init(breaker: Switch, rcd: Switch?, matches: [Thing]) {
+    public init(breaker: Switch, feeder: Switch?, matches: [Thing]) {
         self.breaker = breaker
-        self.rcd = rcd
+        self.feeder = feeder
         self.matches = matches
     }
 }
@@ -32,27 +32,16 @@ extension SiteIndex {
         let tokens = FioText.words(query)
         guard !tokens.isEmpty else { return [] }
 
-        var order: [Feed] = []
-        var grouped: [Feed: [Entry]] = [:]
-        var direct: Feed?
-
-        if let target = target(forKey: FioText.slug(query)) {
-            switch target {
-            case .sw(let sw): direct = .sw(sw.id)
-            case .port(let cabinetID, let n, _): direct = .port(cabinetID: cabinetID, n: n)
-            }
-            if let direct {
-                order.append(direct)
-                grouped[direct] = []
-            }
-        }
+        let direct = sw(key: FioText.slug(query))?.id
+        var order = [direct].compactMap(\.self)
+        var grouped: [String: [Entry]] = [:]
 
         for entry in entries where SiteIndex.matches(entry, all: tokens) {
-            if grouped[entry.feed] == nil { order.append(entry.feed) }
-            grouped[entry.feed, default: []].append(entry)
+            if entry.switchID != direct, grouped[entry.switchID] == nil { order.append(entry.switchID) }
+            grouped[entry.switchID, default: []].append(entry)
         }
 
-        return order.map { SearchResult(feed: $0, matches: grouped[$0] ?? [], isDirect: $0 == direct) }
+        return order.map { SearchResult(switchID: $0, matches: grouped[$0] ?? [], isDirect: $0 == direct) }
     }
 
     public func answer(question: String) -> [BreakerAnswer] {
@@ -61,7 +50,6 @@ extension SiteIndex {
 
         var scored: [(entry: Entry, score: Int)] = []
         for entry in entries {
-            guard case .sw = entry.feed else { continue }
             let score = tokens.reduce(0) { $0 + (SiteIndex.matches(entry, token: $1) ? 1 : 0) }
             if score > 0 { scored.append((entry, score)) }
         }
@@ -70,7 +58,7 @@ extension SiteIndex {
         var order: [String] = []
         var things: [String: [Thing]] = [:]
         for (entry, score) in scored where score == best {
-            guard case .sw(let id) = entry.feed else { continue }
+            let id = entry.switchID
             guard let thing = sw(id: id)?.things.first(where: { $0.id == entry.thingID }) else { continue }
             if things[id] == nil { order.append(id) }
             things[id, default: []].append(thing)
@@ -78,7 +66,7 @@ extension SiteIndex {
 
         return order.compactMap { id in
             guard let breaker = sw(id: id) else { return nil }
-            return BreakerAnswer(breaker: breaker, rcd: rcd(protecting: breaker), matches: things[id] ?? [])
+            return BreakerAnswer(breaker: breaker, feeder: feeder(of: breaker), matches: things[id] ?? [])
         }
     }
 
@@ -100,7 +88,7 @@ extension SiteIndex {
             var sentence = "Switch off \(first.breaker.code)"
             if !first.breaker.label.isEmpty { sentence += " (\(first.breaker.label))" }
             sentence += ", \(location(of: first.breaker).lowercased())."
-            if let rcd = first.rcd { sentence += " If you can't find it, \(rcd.code) cuts it too." }
+            if let feeder = first.feeder { sentence += " If you can't find it, \(feeder.code) cuts it too." }
             return sentence
         }
         let options = answers.prefix(3).map { answer in

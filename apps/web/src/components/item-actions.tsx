@@ -1,14 +1,9 @@
-import {
-  RiCheckLine,
-  RiLayoutGridLine,
-  RiLinkM,
-  RiRouterLine,
-} from "@remixicon/react"
+import { RiCheckLine, RiLayoutGridLine, RiLinkM } from "@remixicon/react"
 import { Link } from "@tanstack/react-router"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { useMemo, useState } from "react"
 
-import type { SiteItem } from "@workspace/core"
+import type { PanelSwitch } from "@workspace/core"
 import { useOnDrawingPage } from "@/lib/drawing-page"
 import { track } from "@/lib/analytics"
 import { useMediaQuery } from "@/lib/hooks"
@@ -21,24 +16,15 @@ const ACTION = buttonVariants({
   className: "h-11",
 })
 
-function shortPath(siteId: string, item: SiteItem) {
-  const key = encodeURIComponent(
-    item.type === "port" ? item.key.slice(1) : item.key
-  )
-  return `/s/${siteId}/${item.type === "port" ? "p" : "b"}/${key}`
-}
-
-function CopyLink({ item }: { item: SiteItem }) {
+function CopyLink({ itemKey }: { itemKey: string }) {
   const { siteId } = useSite()
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
-    const url = `${globalThis.location.origin}${shortPath(siteId, item)}`
+    const url = `${globalThis.location.origin}/s/${siteId}/b/${encodeURIComponent(itemKey)}`
     try {
       await globalThis.navigator.clipboard.writeText(url)
-      track("Item link copied", {
-        item: item.type === "port" ? "port" : "breaker",
-      })
+      track("Item link copied", { item: "breaker" })
       setCopied(true)
       globalThis.setTimeout(() => {
         setCopied(false)
@@ -67,34 +53,29 @@ function CopyLink({ item }: { item: SiteItem }) {
   )
 }
 
-export function ItemActions({ item }: { item: SiteItem }) {
+export function ItemActions({ item }: { item: PanelSwitch }) {
   const { params } = useSite()
-  const isPort = item.type === "port"
-  const onPage = useOnDrawingPage(item)
+  const onPage = useOnDrawingPage()
   const isDesktop = useMediaQuery("(min-width: 1024px)")
   const showSearch = useMemo(
-    () => (isDesktop || isPort ? { item: item.key } : { at: item.key }),
-    [isDesktop, isPort, item.key]
+    () => (isDesktop ? { item: item.key } : { at: item.key }),
+    [isDesktop, item.key]
   )
 
   return (
     <div className="flex flex-wrap gap-2 border-t pt-4">
       {!onPage && (
         <Link
-          to={isPort ? "/s/$siteId/ports" : "/s/$siteId/panel"}
+          to="/s/$siteId/panel"
           params={params}
           search={showSearch}
           className={ACTION}
         >
-          {isPort ? (
-            <RiRouterLine data-icon="inline-start" />
-          ) : (
-            <RiLayoutGridLine data-icon="inline-start" />
-          )}
-          {isPort ? "Show all ports" : "Show on panel"}
+          <RiLayoutGridLine data-icon="inline-start" />
+          Show on panel
         </Link>
       )}
-      <CopyLink item={item} />
+      <CopyLink itemKey={item.key} />
     </div>
   )
 }

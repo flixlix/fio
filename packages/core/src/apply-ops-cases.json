@@ -134,30 +134,6 @@
           }
         ]
       }
-    ],
-    "cabinets": [
-      {
-        "id": "cab_a",
-        "name": "Network cabinet",
-        "roomId": "room_hall",
-        "portCount": 8,
-        "ports": [
-          {
-            "n": 1,
-            "roomId": "room_kitchen",
-            "jack": "Counter",
-            "device": "Speaker",
-            "poe": false
-          },
-          {
-            "n": 2,
-            "roomId": "room_bath",
-            "jack": "",
-            "device": "",
-            "poe": false
-          }
-        ]
-      }
     ]
   },
   "cases": [
@@ -270,7 +246,7 @@
       ]
     },
     {
-      "name": "remove room unlinks things, ports and panel",
+      "name": "remove room unlinks things and panel",
       "ops": [
         {
           "type": "room.remove",
@@ -439,7 +415,7 @@
       ]
     },
     {
-      "name": "changing an RCD's type releases its breakers",
+      "name": "changing a switch's type keeps what it feeds",
       "ops": [
         {
           "type": "switch.update",
@@ -452,7 +428,7 @@
       ]
     },
     {
-      "name": "remove RCD clears references",
+      "name": "removing a switch clears what it fed",
       "ops": [
         {
           "type": "switch.remove",
@@ -498,7 +474,7 @@
       ]
     },
     {
-      "name": "assign RCD",
+      "name": "feed switches from another switch",
       "ops": [
         {
           "type": "rcd.assign",
@@ -509,13 +485,137 @@
       ]
     },
     {
-      "name": "unassign RCD ignores main switch",
+      "name": "clear what feeds a switch",
       "ops": [
         {
           "type": "rcd.assign",
           "panelId": "panel_a",
           "rcdId": null,
           "switchIds": ["sw_f3", "sw_q1"]
+        }
+      ]
+    },
+    {
+      "name": "a breaker feeds a switch on another panel",
+      "ops": [
+        {
+          "type": "panel.add",
+          "panel": {
+            "id": "panel_b",
+            "name": "Garage",
+            "roomId": null,
+            "rowCount": 1,
+            "slotsPerRow": 12,
+            "switches": [
+              {
+                "id": "sw_b1",
+                "code": "B1",
+                "type": "breaker",
+                "rating": "",
+                "label": "",
+                "row": 1,
+                "slots": 1,
+                "rcdId": null,
+                "things": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_b",
+          "rcdId": "sw_f1",
+          "switchIds": ["sw_b1"]
+        }
+      ]
+    },
+    {
+      "name": "removing a panel clears what it fed elsewhere",
+      "ops": [
+        {
+          "type": "panel.add",
+          "panel": {
+            "id": "panel_b",
+            "name": "Garage",
+            "roomId": null,
+            "rowCount": 1,
+            "slotsPerRow": 12,
+            "switches": [
+              {
+                "id": "sw_b1",
+                "code": "B1",
+                "type": "breaker",
+                "rating": "",
+                "label": "",
+                "row": 1,
+                "slots": 1,
+                "rcdId": null,
+                "things": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_b1",
+          "switchIds": ["sw_f3"]
+        },
+        {
+          "type": "panel.remove",
+          "panelId": "panel_b"
+        }
+      ]
+    },
+    {
+      "name": "feed the main switch",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_fi2",
+          "switchIds": ["sw_q1"]
+        }
+      ]
+    },
+    {
+      "name": "error: a switch can't feed itself",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_f1",
+          "switchIds": ["sw_f1"]
+        }
+      ]
+    },
+    {
+      "name": "error: feeds can't go in a circle",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_q1",
+          "switchIds": ["sw_fi1"]
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_f1",
+          "switchIds": ["sw_q1"]
+        }
+      ]
+    },
+    {
+      "name": "error: update can't feed in a circle",
+      "ops": [
+        {
+          "type": "switch.update",
+          "panelId": "panel_a",
+          "switchId": "sw_fi1",
+          "patch": {
+            "rcdId": "sw_f1"
+          }
         }
       ]
     },
@@ -584,95 +684,6 @@
           "thingId": "thing_2",
           "toSwitchId": "sw_f1",
           "index": 0
-        }
-      ]
-    },
-    {
-      "name": "add cabinet",
-      "ops": [
-        {
-          "type": "cabinet.add",
-          "cabinet": {
-            "id": "cab_b",
-            "name": "Attic switch",
-            "roomId": null,
-            "portCount": 8,
-            "ports": []
-          }
-        }
-      ]
-    },
-    {
-      "name": "update cabinet",
-      "ops": [
-        {
-          "type": "cabinet.update",
-          "cabinetId": "cab_a",
-          "patch": {
-            "portCount": 12,
-            "name": "Rack"
-          }
-        }
-      ]
-    },
-    {
-      "name": "remove cabinet",
-      "ops": [
-        {
-          "type": "cabinet.remove",
-          "cabinetId": "cab_a"
-        }
-      ]
-    },
-    {
-      "name": "set existing port",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 2,
-          "patch": {
-            "device": "Mirror TV",
-            "poe": true
-          }
-        }
-      ]
-    },
-    {
-      "name": "set new port keeps order",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 5,
-          "patch": {
-            "roomId": "room_hall",
-            "jack": "Door"
-          }
-        }
-      ]
-    },
-    {
-      "name": "set port beyond count grows cabinet",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 24,
-          "patch": {
-            "device": "Camera",
-            "poe": true
-          }
-        }
-      ]
-    },
-    {
-      "name": "clear ports",
-      "ops": [
-        {
-          "type": "port.clear",
-          "cabinetId": "cab_a",
-          "ns": [1, 2]
         }
       ]
     },
@@ -750,7 +761,7 @@
       ]
     },
     {
-      "name": "error: assigning a breaker as RCD",
+      "name": "one breaker can feed another",
       "ops": [
         {
           "type": "rcd.assign",
@@ -779,17 +790,6 @@
               "things": []
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "error: port zero",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 0,
-          "patch": {}
         }
       ]
     },

@@ -4,9 +4,9 @@ Status: Accepted, 2026-12-20
 
 ## Context
 
-`packages/core` models a whole home as one zod-validated `Site` document (floors and rooms, panels with switches and things, cabinets with ports) and expresses every change as a serializable `Op` applied by the pure function `applyOps(site, ops)`. A site is small, typically under 100 KB, and no query needs to look inside many sites at once. We want full change history, undo of any change (including future AI edits), and offline edits that can be replayed on the server.
+`packages/core` models a whole home as one zod-validated `Site` document (floors and rooms, panels with switches and things) and expresses every change as a serializable `Op` applied by the pure function `applyOps(site, ops)`. A site is small, typically under 100 KB, and no query needs to look inside many sites at once. We want full change history, undo of any change (including future AI edits), and offline edits that can be replayed on the server.
 
-A normalized relational schema for switches, things and ports was considered and rejected: it would duplicate what `derive.ts` already computes in memory and complicate sync.
+A normalized relational schema for switches and things was considered and rejected: it would duplicate what `derive.ts` already computes in memory and complicate sync.
 
 ## Decision
 

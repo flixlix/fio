@@ -38,9 +38,9 @@ extension Site {
             let p = try panelIndex(panelId)
             let ids = Set(switchIds)
             panels[p].switches.removeAll { ids.contains($0.id) }
-            for m in panels[p].switches.indices where panels[p].switches[m].rcdId.map(ids.contains) == true {
-                panels[p].switches[m].rcdId = nil
-            }
+            releaseFed(by: ids)
+        case .rcdAssign(let panelId, let feederId, let switchIds):
+            try assignFeeder(feederId, panelId: panelId, switchIds: switchIds)
         case .thingAdd(let panelId, let switchId, let things):
             let (p, m) = try switchIndex(panelId, switchId)
             for thing in things { try checkRoomRef(thing.roomId) }
@@ -89,7 +89,7 @@ extension Site {
         return i
     }
 
-    private func switchIndex(_ panelId: String, _ switchId: String) throws -> (Int, Int) {
+    func switchIndex(_ panelId: String, _ switchId: String) throws -> (Int, Int) {
         let p = try panelIndex(panelId)
         guard let m = panels[p].switches.firstIndex(where: { $0.id == switchId }) else {
             throw OpError("Switch \(switchId) not found")
@@ -104,12 +104,6 @@ extension Site {
                 for i in panels[p].switches[m].things.indices where panels[p].switches[m].things[i].roomId == roomId {
                     panels[p].switches[m].things[i].roomId = nil
                 }
-            }
-        }
-        for c in cabinets.indices {
-            if cabinets[c].roomId == roomId { cabinets[c].roomId = nil }
-            for i in cabinets[c].ports.indices where cabinets[c].ports[i].roomId == roomId {
-                cabinets[c].ports[i].roomId = nil
             }
         }
     }
@@ -152,17 +146,7 @@ extension Site {
         if let rating = patch.rating { panels[p].switches[m].rating = rating }
         if let label = patch.label { panels[p].switches[m].label = label }
         if let slots = patch.slots { panels[p].switches[m].slots = slots }
-        if let type = patch.type {
-            panels[p].switches[m].type = type
-            if type != .rcd {
-                for o in panels[p].switches.indices where panels[p].switches[o].rcdId == switchId {
-                    panels[p].switches[o].rcdId = nil
-                }
-            }
-        }
-        if panels[p].switches[m].type == .rcd || panels[p].switches[m].type == .main {
-            panels[p].switches[m].rcdId = nil
-        }
+        if let type = patch.type { panels[p].switches[m].type = type }
     }
 
     private mutating func moveThing(_ panelId: String, _ thingId: String, _ toSwitchId: String, _ index: Int) throws {

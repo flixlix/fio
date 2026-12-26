@@ -10,6 +10,8 @@ public struct SiteIndex: Sendable {
     private let panelIDBySwitchID: [String: String]
     private let switchIDByKey: [String: String]
     private let keyBySwitchID: [String: String]
+    let feederIDs: [String: String]
+    let fedByID: [String: [Switch]]
     private let roomByID: [String: RoomRef]
 
     public init(_ site: Site) {
@@ -22,13 +24,16 @@ public struct SiteIndex: Sendable {
             site.panels.flatMap { panel in panel.switches.map { ($0.id, panel.id) } },
             uniquingKeysWith: { first, _ in first })
 
+        feederIDs = site.feederIDs
+        fedByID = Dictionary(grouping: switches.filter { $0.feederId != nil }, by: { $0.feederId ?? "" })
+
         var codeCounts: [String: Int] = [:]
         for sw in switches { codeCounts[FioText.slug(sw.code), default: 0] += 1 }
         var idByKey: [String: String] = [:]
         var keyByID: [String: String] = [:]
         for sw in switches {
             var key = FioText.slug(sw.code)
-            if key.isEmpty || codeCounts[key, default: 0] > 1 || SiteIndex.parsePortKey(key) != nil {
+            if key.isEmpty || codeCounts[key, default: 0] > 1 {
                 key = "s-" + FioText.slug(sw.id)
             }
             idByKey[key] = sw.id
@@ -42,61 +47,17 @@ public struct SiteIndex: Sendable {
             uniquingKeysWith: { first, _ in first })
         let rooms = roomByID
 
-        var entries: [Entry] = []
-        for sw in switches where sw.type == .breaker {
-            for thing in sw.things {
+        entries = switches.flatMap { sw in
+            sw.things.map { thing in
                 let ref = thing.roomId.flatMap { rooms[$0] }
-                let kind = EntryKind(thing.kind)
-                let text = [
-                    ref?.room.name ?? "", thing.name, ref?.floor.name ?? "", kind.searchWords, sw.code,
-                    sw.label, sw.rating,
-                ]
-                entries.append(
-                    SiteIndex.entry(
-                        room: ref?.room.name ?? "", name: thing.name, feed: .sw(sw.id),
-                        thingID: thing.id, text: text))
+                let room = ref?.room.name ?? ""
+                let words = FioText.words(
+                    [room, thing.name, ref?.floor.name ?? "", thing.kind.searchWords, sw.code, sw.label, sw.rating]
+                        .joined(separator: " "))
+                return Entry(
+                    room: room, name: thing.name, switchID: sw.id, thingID: thing.id,
+                    haystack: words.joined(separator: " "), words: Set(words))
             }
-        }
-        for cabinet in site.cabinets {
-            for port in cabinet.ports.sorted(by: { $0.n < $1.n })
-            where port.roomId != nil || !port.jack.isEmpty || !port.device.isEmpty {
-                let ref = port.roomId.flatMap { rooms[$0] }
-                let text = [
-                    ref?.room.name ?? "", port.jack, ref?.floor.name ?? "", EntryKind.data.searchWords, "p\(port.n)",
-                    port.device, port.poe ? "poe" : "",
-                ]
-                entries.append(
-                    SiteIndex.entry(
-                        room: ref?.room.name ?? "", name: port.jack.isEmpty ? "Jack" : port.jack,
-                        feed: .port(cabinetID: cabinet.id, n: port.n), thingID: nil, text: text))
-            }
-        }
-        self.entries = entries
-    }
-
-    private static func entry(room: String, name: String, feed: Feed, thingID: String?, text: [String]) -> Entry {
-        let words = FioText.words(text.joined(separator: " "))
-        return Entry(
-            room: room, name: name, feed: feed, thingID: thingID,
-            haystack: words.joined(separator: " "), words: Set(words))
-    }
-
-    static func parsePortKey(_ key: String) -> (cabinetSlug: String?, n: Int)? {
-        let parts = key.split(separator: "-", omittingEmptySubsequences: false)
-        guard let last = parts.last, last.count > 1, last.first == "p", let n = Int(last.dropFirst()), n > 0 else {
-            return nil
-        }
-        let prefix = parts.dropLast().joined(separator: "-")
-        return (prefix.isEmpty ? nil : prefix, n)
-    }
-
-    public var breakers: [Switch] { switches.filter { $0.type == .breaker } }
-
-    public var rcds: [Switch] { switches.filter { $0.type == .rcd } }
-
-    public var allPorts: [CabinetPort] {
-        site.cabinets.flatMap { cabinet in
-            cabinet.ports.sorted { $0.n < $1.n }.map { CabinetPort(cabinetID: cabinet.id, port: $0) }
         }
     }
 
@@ -119,60 +80,16 @@ public struct SiteIndex: Sendable {
         return "\(panel.name), \(words)"
     }
 
-    public func rcd(protecting sw: Switch) -> Switch? {
-        guard let id = sw.rcdId, let rcd = switchByID[id], rcd.type == .rcd,
-            panelIDBySwitchID[id] == panelIDBySwitchID[sw.id]
-        else { return nil }
-        return rcd
-    }
-
-    public func breakers(protectedBy rcd: Switch) -> [Switch] {
-        guard let panel = panel(of: rcd) else { return [] }
-        return panel.switches.filter { $0.rcdId == rcd.id }
-    }
-
-    public func cabinet(id: String) -> Cabinet? { site.cabinets.first { $0.id == id } }
-
-    public func port(cabinetID: String, n: Int) -> Port? {
-        cabinet(id: cabinetID)?.ports.first { $0.n == n }
-    }
-
-    public func portSlots(of cabinet: Cabinet) -> Int {
-        max(cabinet.portCount, cabinet.ports.map(\.n).max() ?? 0)
-    }
-
-    public func key(forPort n: Int, cabinetID: String) -> String {
-        if site.cabinets.first?.id == cabinetID { return "p\(n)" }
-        return FioText.slug(cabinetID) + "-p\(n)"
-    }
-
     public func room(id: String?) -> RoomRef? { id.flatMap { roomByID[$0] } }
 
     public func roomName(_ id: String?) -> String? { room(id: id)?.room.name }
 
     public func contents(ofRoom id: String) -> RoomContents? {
         guard let ref = roomByID[id] else { return nil }
-        let breakers = breakers.compactMap { sw -> RoomContents.Breaker? in
+        let breakers = switches.compactMap { sw -> RoomContents.Breaker? in
             let things = sw.things.filter { $0.roomId == id }
             return things.isEmpty ? nil : RoomContents.Breaker(sw: sw, things: things)
         }
-        return RoomContents(
-            room: ref.room, floor: ref.floor, breakers: breakers, ports: allPorts.filter { $0.port.roomId == id })
-    }
-
-    public enum Target: Hashable, Sendable {
-        case sw(Switch)
-        case port(cabinetID: String, n: Int, Port?)
-    }
-
-    public func target(forKey key: String) -> Target? {
-        let key = key.lowercased()
-        if let sw = sw(key: key) { return .sw(sw) }
-        guard let parsed = SiteIndex.parsePortKey(key) else { return nil }
-        let cabinet =
-            parsed.cabinetSlug.map { slug in site.cabinets.first { FioText.slug($0.id) == slug } }
-            ?? site.cabinets.first
-        guard let cabinet, parsed.n <= portSlots(of: cabinet) else { return nil }
-        return .port(cabinetID: cabinet.id, n: parsed.n, port(cabinetID: cabinet.id, n: parsed.n))
+        return RoomContents(room: ref.room, floor: ref.floor, breakers: breakers)
     }
 }

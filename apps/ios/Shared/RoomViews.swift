@@ -8,28 +8,18 @@ struct RoomView: View {
         SiteContent { index in
             if let contents = index.contents(ofRoom: roomID) {
                 List {
-                    if contents.isEmpty {
+                    if contents.breakers.isEmpty {
                         ContentUnavailableView(
                             "Nothing recorded in \(contents.room.name)", systemImage: "square.dashed"
                         )
                         .listRowBackground(Color.clear)
-                    }
-                    if !contents.breakers.isEmpty {
+                    } else {
                         Section {
                             ForEach(contents.breakers) { breaker in
                                 ForEach(breaker.things) { ThingLink(sw: breaker.sw, thing: $0) }
                             }
                             if contents.breakers.count > 1 {
                                 NavigationLink("The whole room", value: Route.wholeRoom(roomID))
-                            }
-                        }
-                    }
-                    if !contents.ports.isEmpty {
-                        Section("Network") {
-                            ForEach(contents.ports) { item in
-                                NavigationLink(value: Route.port(cabinetID: item.cabinetID, n: item.port.n)) {
-                                    PortRow(item: item, index: index)
-                                }
                             }
                         }
                     }
@@ -65,10 +55,12 @@ struct WholeRoomView: View {
                     } header: {
                         Text("Switch off \(breakers.count == 2 ? "both" : "all \(breakers.count)")")
                     }
-                    if case .shared(let rcd, _) = index.likelyCause(of: breakers) {
+                    if let feeder = index.sharedFeeder(of: breakers) {
                         Section("Everything went dark?") {
-                            NavigationLink(value: Route.sw(rcd.id)) {
-                                SwitchRow(sw: rcd, title: "Check \(rcd.code) first", detail: index.location(of: rcd))
+                            NavigationLink(value: Route.sw(feeder.id)) {
+                                SwitchRow(
+                                    sw: feeder, title: "Check \(feeder.code) first",
+                                    detail: index.location(of: feeder))
                             }
                         }
                     }
@@ -92,7 +84,7 @@ struct SwitchRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CodeBadge(sw: sw, size: .small)
+            CodeBadge(code: sw.code)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 if let detail {

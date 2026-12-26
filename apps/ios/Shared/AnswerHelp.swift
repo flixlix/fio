@@ -20,7 +20,6 @@ struct AnswerHelp: View {
     @State private var open: Topic?
     @State private var moving = false
 
-    private var rcd: Switch? { index.rcd(protecting: sw) }
     private var main: Switch? { panel.switches.first { $0.type == .main } }
     private var things: [Thing] {
         thingIDs.isEmpty ? sw.things : sw.things.filter { thingIDs.contains($0.id) }
@@ -113,32 +112,38 @@ struct AnswerHelp: View {
     private var dead: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Is \(sw.code) down? Unplug what you used last, then push it all the way up.")
-            if let rcd {
-                Text("If \(rcd.code) drops too, leave \(sw.code) off.")
-                Text("Is \(sw.code) up? Then look at \(rcd.code), the one with the test button, \(place(rcd)).")
-                ResetSteps(sw: rcd, protected: index.breakers(protectedBy: rcd))
-            } else if let main {
-                Text(
-                    "Is \(sw.code) up? Then look at \(main.code), the main switch, \(Position.words(main, in: panel)).")
-                ResetSteps(sw: main)
+            let path = index.powerPath(of: sw)
+            if let first = path.first {
+                if first.type != .main { Text("If \(first.code) drops too, leave \(sw.code) off.") }
+                nextUp(from: sw, to: first)
+                ResetSteps(sw: first, fed: index.switches(fedBy: first))
+                ForEach(Array(zip(path, path.dropFirst())), id: \.1.id) { from, to in
+                    nextUp(from: from, to: to)
+                }
             }
             SmellNote()
         }
     }
 
-    private func place(_ target: Switch) -> String {
-        Position.nextTo(target, from: sw, in: panel)
+    private func nextUp(from: Switch, to: Switch) -> some View {
+        let hint =
+            switch to.type {
+            case .rcd: "the one with the test button, "
+            case .main: "the main switch, "
+            case .breaker, .other: ""
+            }
+        return Text("Is \(from.code) up? Then look at \(to.code), \(hint)\(index.way(from: from, to: to)).")
     }
 }
 
 struct ResetSteps: View {
     let sw: Switch
-    var protected: [Switch] = []
+    var fed: [Switch] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             StepList(title: "If \(sw.code) is down", steps: first)
-            if protected.count > 1 {
+            if fed.count > 1 {
                 StepList(title: "If it drops again", steps: oneByOne)
             } else {
                 Text("If it drops again, leave it down and call an electrician.")
@@ -155,7 +160,7 @@ struct ResetSteps: View {
 
     private var oneByOne: [String] {
         [
-            "Switch off \(Lookup.codes(protected)).",
+            "Switch off \(Lookup.codes(fed)).",
             "Push \(sw.code) up.",
             "Switch them back on one by one.",
             "Leave off the one that makes \(sw.code) drop and call an electrician.",

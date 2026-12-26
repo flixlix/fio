@@ -134,30 +134,6 @@
           }
         ]
       }
-    ],
-    "cabinets": [
-      {
-        "id": "cab_a",
-        "name": "Network cabinet",
-        "roomId": "room_hall",
-        "portCount": 8,
-        "ports": [
-          {
-            "n": 1,
-            "roomId": "room_kitchen",
-            "jack": "Counter",
-            "device": "Speaker",
-            "poe": false
-          },
-          {
-            "n": 2,
-            "roomId": "room_bath",
-            "jack": "",
-            "device": "",
-            "poe": false
-          }
-        ]
-      }
     ]
   },
   "cases": [
@@ -302,30 +278,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -474,30 +426,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -651,30 +579,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -836,30 +740,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -1006,30 +886,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -1182,30 +1038,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -1341,30 +1173,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": null,
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -1524,30 +1332,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -1694,30 +1478,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -1871,36 +1631,12 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
     },
     {
-      "name": "remove room unlinks things, ports and panel",
+      "name": "remove room unlinks things and panel",
       "ops": [
         {
           "type": "room.remove",
@@ -2036,30 +1772,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": null,
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -2226,30 +1938,6 @@
               "slotsPerRow": 12,
               "switches": []
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -2398,30 +2086,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -2576,30 +2240,6 @@
                 }
               ],
               "slotWidthMm": 17.75
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
             }
           ]
         }
@@ -2759,30 +2399,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -2828,31 +2444,7 @@
               ]
             }
           ],
-          "panels": [],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
-          ]
+          "panels": []
         }
       }
     },
@@ -3046,30 +2638,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -3240,30 +2808,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -3439,30 +2983,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -3616,36 +3136,12 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
     },
     {
-      "name": "changing an RCD's type releases its breakers",
+      "name": "changing a switch's type keeps what it feeds",
       "ops": [
         {
           "type": "switch.update",
@@ -3727,7 +3223,7 @@
                   "label": "Kitchen sockets",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": null,
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
                       "id": "thing_1",
@@ -3751,7 +3247,7 @@
                   "label": "Lights",
                   "row": 1,
                   "slots": 1,
-                  "rcdId": null,
+                  "rcdId": "sw_fi1",
                   "things": [
                     {
                       "id": "thing_3",
@@ -3792,36 +3288,12 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
     },
     {
-      "name": "remove RCD clears references",
+      "name": "removing a switch clears what it fed",
       "ops": [
         {
           "type": "switch.remove",
@@ -3953,30 +3425,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -4131,30 +3579,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -4303,30 +3727,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -4481,36 +3881,12 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
     },
     {
-      "name": "assign RCD",
+      "name": "feed switches from another switch",
       "ops": [
         {
           "type": "rcd.assign",
@@ -4658,36 +4034,12 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
     },
     {
-      "name": "unassign RCD ignores main switch",
+      "name": "clear what feeds a switch",
       "ops": [
         {
           "type": "rcd.assign",
@@ -4835,32 +4187,590 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
+          ]
+        }
+      }
+    },
+    {
+      "name": "a breaker feeds a switch on another panel",
+      "ops": [
+        {
+          "type": "panel.add",
+          "panel": {
+            "id": "panel_b",
+            "name": "Garage",
+            "roomId": null,
+            "rowCount": 1,
+            "slotsPerRow": 12,
+            "switches": [
+              {
+                "id": "sw_b1",
+                "code": "B1",
+                "type": "breaker",
+                "rating": "",
+                "label": "",
+                "row": 1,
+                "slots": 1,
+                "rcdId": null,
+                "things": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_b",
+          "rcdId": "sw_f1",
+          "switchIds": [
+            "sw_b1"
+          ]
+        }
+      ],
+      "expected": {
+        "site": {
+          "schemaVersion": 1,
+          "id": "site_fx",
+          "name": "Fixture home",
+          "version": 3,
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "floors": [
             {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
+              "id": "floor_g",
+              "name": "Ground floor",
+              "rooms": [
                 {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
+                  "id": "room_kitchen",
+                  "name": "Kitchen"
                 },
                 {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
+                  "id": "room_hall",
+                  "name": "Hall"
+                }
+              ]
+            },
+            {
+              "id": "floor_1",
+              "name": "First floor",
+              "rooms": [
+                {
+                  "id": "room_bath",
+                  "name": "Bathroom"
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "panel_a",
+              "name": "Main panel",
+              "roomId": "room_hall",
+              "rowCount": 2,
+              "slotsPerRow": 12,
+              "switches": [
+                {
+                  "id": "sw_q1",
+                  "code": "Q1",
+                  "type": "main",
+                  "rating": "63 A",
+                  "label": "Main switch",
+                  "row": 1,
+                  "slots": 3,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_fi1",
+                  "code": "FI1",
+                  "type": "rcd",
+                  "rating": "40 A 30 mA",
+                  "label": "",
+                  "row": 1,
+                  "slots": 2,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_f1",
+                  "code": "F1",
+                  "type": "breaker",
+                  "rating": "B16",
+                  "label": "Kitchen sockets",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_fi1",
+                  "things": [
+                    {
+                      "id": "thing_1",
+                      "roomId": "room_kitchen",
+                      "name": "Counter sockets",
+                      "kind": "socket"
+                    },
+                    {
+                      "id": "thing_2",
+                      "roomId": "room_kitchen",
+                      "name": "Dishwasher",
+                      "kind": "appliance"
+                    }
+                  ]
+                },
+                {
+                  "id": "sw_f2",
+                  "code": "F2",
+                  "type": "breaker",
+                  "rating": "B10",
+                  "label": "Lights",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_fi1",
+                  "things": [
+                    {
+                      "id": "thing_3",
+                      "roomId": "room_hall",
+                      "name": "Ceiling light",
+                      "kind": "light"
+                    }
+                  ]
+                },
+                {
+                  "id": "sw_fi2",
+                  "code": "FI2",
+                  "type": "rcd",
+                  "rating": "40 A 30 mA",
+                  "label": "",
+                  "row": 2,
+                  "slots": 2,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_f3",
+                  "code": "F3",
+                  "type": "breaker",
+                  "rating": "B16",
+                  "label": "Bathroom",
+                  "row": 2,
+                  "slots": 1,
+                  "rcdId": "sw_fi2",
+                  "things": [
+                    {
+                      "id": "thing_4",
+                      "roomId": "room_bath",
+                      "name": "Mirror light",
+                      "kind": "light"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "panel_b",
+              "name": "Garage",
+              "roomId": null,
+              "rowCount": 1,
+              "slotsPerRow": 12,
+              "switches": [
+                {
+                  "id": "sw_b1",
+                  "code": "B1",
+                  "type": "breaker",
+                  "rating": "",
+                  "label": "",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_f1",
+                  "things": []
                 }
               ]
             }
           ]
         }
+      }
+    },
+    {
+      "name": "removing a panel clears what it fed elsewhere",
+      "ops": [
+        {
+          "type": "panel.add",
+          "panel": {
+            "id": "panel_b",
+            "name": "Garage",
+            "roomId": null,
+            "rowCount": 1,
+            "slotsPerRow": 12,
+            "switches": [
+              {
+                "id": "sw_b1",
+                "code": "B1",
+                "type": "breaker",
+                "rating": "",
+                "label": "",
+                "row": 1,
+                "slots": 1,
+                "rcdId": null,
+                "things": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_b1",
+          "switchIds": [
+            "sw_f3"
+          ]
+        },
+        {
+          "type": "panel.remove",
+          "panelId": "panel_b"
+        }
+      ],
+      "expected": {
+        "site": {
+          "schemaVersion": 1,
+          "id": "site_fx",
+          "name": "Fixture home",
+          "version": 3,
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "floors": [
+            {
+              "id": "floor_g",
+              "name": "Ground floor",
+              "rooms": [
+                {
+                  "id": "room_kitchen",
+                  "name": "Kitchen"
+                },
+                {
+                  "id": "room_hall",
+                  "name": "Hall"
+                }
+              ]
+            },
+            {
+              "id": "floor_1",
+              "name": "First floor",
+              "rooms": [
+                {
+                  "id": "room_bath",
+                  "name": "Bathroom"
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "panel_a",
+              "name": "Main panel",
+              "roomId": "room_hall",
+              "rowCount": 2,
+              "slotsPerRow": 12,
+              "switches": [
+                {
+                  "id": "sw_q1",
+                  "code": "Q1",
+                  "type": "main",
+                  "rating": "63 A",
+                  "label": "Main switch",
+                  "row": 1,
+                  "slots": 3,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_fi1",
+                  "code": "FI1",
+                  "type": "rcd",
+                  "rating": "40 A 30 mA",
+                  "label": "",
+                  "row": 1,
+                  "slots": 2,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_f1",
+                  "code": "F1",
+                  "type": "breaker",
+                  "rating": "B16",
+                  "label": "Kitchen sockets",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_fi1",
+                  "things": [
+                    {
+                      "id": "thing_1",
+                      "roomId": "room_kitchen",
+                      "name": "Counter sockets",
+                      "kind": "socket"
+                    },
+                    {
+                      "id": "thing_2",
+                      "roomId": "room_kitchen",
+                      "name": "Dishwasher",
+                      "kind": "appliance"
+                    }
+                  ]
+                },
+                {
+                  "id": "sw_f2",
+                  "code": "F2",
+                  "type": "breaker",
+                  "rating": "B10",
+                  "label": "Lights",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_fi1",
+                  "things": [
+                    {
+                      "id": "thing_3",
+                      "roomId": "room_hall",
+                      "name": "Ceiling light",
+                      "kind": "light"
+                    }
+                  ]
+                },
+                {
+                  "id": "sw_fi2",
+                  "code": "FI2",
+                  "type": "rcd",
+                  "rating": "40 A 30 mA",
+                  "label": "",
+                  "row": 2,
+                  "slots": 2,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_f3",
+                  "code": "F3",
+                  "type": "breaker",
+                  "rating": "B16",
+                  "label": "Bathroom",
+                  "row": 2,
+                  "slots": 1,
+                  "rcdId": null,
+                  "things": [
+                    {
+                      "id": "thing_4",
+                      "roomId": "room_bath",
+                      "name": "Mirror light",
+                      "kind": "light"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "feed the main switch",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_fi2",
+          "switchIds": [
+            "sw_q1"
+          ]
+        }
+      ],
+      "expected": {
+        "site": {
+          "schemaVersion": 1,
+          "id": "site_fx",
+          "name": "Fixture home",
+          "version": 3,
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "floors": [
+            {
+              "id": "floor_g",
+              "name": "Ground floor",
+              "rooms": [
+                {
+                  "id": "room_kitchen",
+                  "name": "Kitchen"
+                },
+                {
+                  "id": "room_hall",
+                  "name": "Hall"
+                }
+              ]
+            },
+            {
+              "id": "floor_1",
+              "name": "First floor",
+              "rooms": [
+                {
+                  "id": "room_bath",
+                  "name": "Bathroom"
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "panel_a",
+              "name": "Main panel",
+              "roomId": "room_hall",
+              "rowCount": 2,
+              "slotsPerRow": 12,
+              "switches": [
+                {
+                  "id": "sw_q1",
+                  "code": "Q1",
+                  "type": "main",
+                  "rating": "63 A",
+                  "label": "Main switch",
+                  "row": 1,
+                  "slots": 3,
+                  "rcdId": "sw_fi2",
+                  "things": []
+                },
+                {
+                  "id": "sw_fi1",
+                  "code": "FI1",
+                  "type": "rcd",
+                  "rating": "40 A 30 mA",
+                  "label": "",
+                  "row": 1,
+                  "slots": 2,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_f1",
+                  "code": "F1",
+                  "type": "breaker",
+                  "rating": "B16",
+                  "label": "Kitchen sockets",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_fi1",
+                  "things": [
+                    {
+                      "id": "thing_1",
+                      "roomId": "room_kitchen",
+                      "name": "Counter sockets",
+                      "kind": "socket"
+                    },
+                    {
+                      "id": "thing_2",
+                      "roomId": "room_kitchen",
+                      "name": "Dishwasher",
+                      "kind": "appliance"
+                    }
+                  ]
+                },
+                {
+                  "id": "sw_f2",
+                  "code": "F2",
+                  "type": "breaker",
+                  "rating": "B10",
+                  "label": "Lights",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_fi1",
+                  "things": [
+                    {
+                      "id": "thing_3",
+                      "roomId": "room_hall",
+                      "name": "Ceiling light",
+                      "kind": "light"
+                    }
+                  ]
+                },
+                {
+                  "id": "sw_fi2",
+                  "code": "FI2",
+                  "type": "rcd",
+                  "rating": "40 A 30 mA",
+                  "label": "",
+                  "row": 2,
+                  "slots": 2,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_f3",
+                  "code": "F3",
+                  "type": "breaker",
+                  "rating": "B16",
+                  "label": "Bathroom",
+                  "row": 2,
+                  "slots": 1,
+                  "rcdId": "sw_fi2",
+                  "things": [
+                    {
+                      "id": "thing_4",
+                      "roomId": "room_bath",
+                      "name": "Mirror light",
+                      "kind": "light"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "error: a switch can't feed itself",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_f1",
+          "switchIds": [
+            "sw_f1"
+          ]
+        }
+      ],
+      "expected": {
+        "error": "F1 can't feed itself"
+      }
+    },
+    {
+      "name": "error: feeds can't go in a circle",
+      "ops": [
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_q1",
+          "switchIds": [
+            "sw_fi1"
+          ]
+        },
+        {
+          "type": "rcd.assign",
+          "panelId": "panel_a",
+          "rcdId": "sw_f1",
+          "switchIds": [
+            "sw_q1"
+          ]
+        }
+      ],
+      "expected": {
+        "error": "Q1 already feeds F1"
+      }
+    },
+    {
+      "name": "error: update can't feed in a circle",
+      "ops": [
+        {
+          "type": "switch.update",
+          "panelId": "panel_a",
+          "switchId": "sw_fi1",
+          "patch": {
+            "rcdId": "sw_f1"
+          }
+        }
+      ],
+      "expected": {
+        "error": "FI1 already feeds F1"
       }
     },
     {
@@ -5022,30 +4932,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -5200,30 +5086,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -5365,30 +5227,6 @@
                       "kind": "light"
                     }
                   ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
                 }
               ]
             }
@@ -5543,30 +5381,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -5718,1246 +5532,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "add cabinet",
-      "ops": [
-        {
-          "type": "cabinet.add",
-          "cabinet": {
-            "id": "cab_b",
-            "name": "Attic switch",
-            "roomId": null,
-            "portCount": 8,
-            "ports": []
-          }
-        }
-      ],
-      "expected": {
-        "site": {
-          "schemaVersion": 1,
-          "id": "site_fx",
-          "name": "Fixture home",
-          "version": 3,
-          "updatedAt": "2026-12-01T09:00:00.000Z",
-          "floors": [
-            {
-              "id": "floor_g",
-              "name": "Ground floor",
-              "rooms": [
-                {
-                  "id": "room_kitchen",
-                  "name": "Kitchen"
-                },
-                {
-                  "id": "room_hall",
-                  "name": "Hall"
-                }
-              ]
-            },
-            {
-              "id": "floor_1",
-              "name": "First floor",
-              "rooms": [
-                {
-                  "id": "room_bath",
-                  "name": "Bathroom"
-                }
-              ]
-            }
-          ],
-          "panels": [
-            {
-              "id": "panel_a",
-              "name": "Main panel",
-              "roomId": "room_hall",
-              "rowCount": 2,
-              "slotsPerRow": 12,
-              "switches": [
-                {
-                  "id": "sw_q1",
-                  "code": "Q1",
-                  "type": "main",
-                  "rating": "63 A",
-                  "label": "Main switch",
-                  "row": 1,
-                  "slots": 3,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_fi1",
-                  "code": "FI1",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 1,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f1",
-                  "code": "F1",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Kitchen sockets",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_1",
-                      "roomId": "room_kitchen",
-                      "name": "Counter sockets",
-                      "kind": "socket"
-                    },
-                    {
-                      "id": "thing_2",
-                      "roomId": "room_kitchen",
-                      "name": "Dishwasher",
-                      "kind": "appliance"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_f2",
-                  "code": "F2",
-                  "type": "breaker",
-                  "rating": "B10",
-                  "label": "Lights",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_3",
-                      "roomId": "room_hall",
-                      "name": "Ceiling light",
-                      "kind": "light"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_fi2",
-                  "code": "FI2",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 2,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f3",
-                  "code": "F3",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Bathroom",
-                  "row": 2,
-                  "slots": 1,
-                  "rcdId": "sw_fi2",
-                  "things": [
-                    {
-                      "id": "thing_4",
-                      "roomId": "room_bath",
-                      "name": "Mirror light",
-                      "kind": "light"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            },
-            {
-              "id": "cab_b",
-              "name": "Attic switch",
-              "roomId": null,
-              "portCount": 8,
-              "ports": []
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "update cabinet",
-      "ops": [
-        {
-          "type": "cabinet.update",
-          "cabinetId": "cab_a",
-          "patch": {
-            "name": "Rack",
-            "portCount": 12
-          }
-        }
-      ],
-      "expected": {
-        "site": {
-          "schemaVersion": 1,
-          "id": "site_fx",
-          "name": "Fixture home",
-          "version": 3,
-          "updatedAt": "2026-12-01T09:00:00.000Z",
-          "floors": [
-            {
-              "id": "floor_g",
-              "name": "Ground floor",
-              "rooms": [
-                {
-                  "id": "room_kitchen",
-                  "name": "Kitchen"
-                },
-                {
-                  "id": "room_hall",
-                  "name": "Hall"
-                }
-              ]
-            },
-            {
-              "id": "floor_1",
-              "name": "First floor",
-              "rooms": [
-                {
-                  "id": "room_bath",
-                  "name": "Bathroom"
-                }
-              ]
-            }
-          ],
-          "panels": [
-            {
-              "id": "panel_a",
-              "name": "Main panel",
-              "roomId": "room_hall",
-              "rowCount": 2,
-              "slotsPerRow": 12,
-              "switches": [
-                {
-                  "id": "sw_q1",
-                  "code": "Q1",
-                  "type": "main",
-                  "rating": "63 A",
-                  "label": "Main switch",
-                  "row": 1,
-                  "slots": 3,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_fi1",
-                  "code": "FI1",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 1,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f1",
-                  "code": "F1",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Kitchen sockets",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_1",
-                      "roomId": "room_kitchen",
-                      "name": "Counter sockets",
-                      "kind": "socket"
-                    },
-                    {
-                      "id": "thing_2",
-                      "roomId": "room_kitchen",
-                      "name": "Dishwasher",
-                      "kind": "appliance"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_f2",
-                  "code": "F2",
-                  "type": "breaker",
-                  "rating": "B10",
-                  "label": "Lights",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_3",
-                      "roomId": "room_hall",
-                      "name": "Ceiling light",
-                      "kind": "light"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_fi2",
-                  "code": "FI2",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 2,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f3",
-                  "code": "F3",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Bathroom",
-                  "row": 2,
-                  "slots": 1,
-                  "rcdId": "sw_fi2",
-                  "things": [
-                    {
-                      "id": "thing_4",
-                      "roomId": "room_bath",
-                      "name": "Mirror light",
-                      "kind": "light"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Rack",
-              "roomId": "room_hall",
-              "portCount": 12,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "remove cabinet",
-      "ops": [
-        {
-          "type": "cabinet.remove",
-          "cabinetId": "cab_a"
-        }
-      ],
-      "expected": {
-        "site": {
-          "schemaVersion": 1,
-          "id": "site_fx",
-          "name": "Fixture home",
-          "version": 3,
-          "updatedAt": "2026-12-01T09:00:00.000Z",
-          "floors": [
-            {
-              "id": "floor_g",
-              "name": "Ground floor",
-              "rooms": [
-                {
-                  "id": "room_kitchen",
-                  "name": "Kitchen"
-                },
-                {
-                  "id": "room_hall",
-                  "name": "Hall"
-                }
-              ]
-            },
-            {
-              "id": "floor_1",
-              "name": "First floor",
-              "rooms": [
-                {
-                  "id": "room_bath",
-                  "name": "Bathroom"
-                }
-              ]
-            }
-          ],
-          "panels": [
-            {
-              "id": "panel_a",
-              "name": "Main panel",
-              "roomId": "room_hall",
-              "rowCount": 2,
-              "slotsPerRow": 12,
-              "switches": [
-                {
-                  "id": "sw_q1",
-                  "code": "Q1",
-                  "type": "main",
-                  "rating": "63 A",
-                  "label": "Main switch",
-                  "row": 1,
-                  "slots": 3,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_fi1",
-                  "code": "FI1",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 1,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f1",
-                  "code": "F1",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Kitchen sockets",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_1",
-                      "roomId": "room_kitchen",
-                      "name": "Counter sockets",
-                      "kind": "socket"
-                    },
-                    {
-                      "id": "thing_2",
-                      "roomId": "room_kitchen",
-                      "name": "Dishwasher",
-                      "kind": "appliance"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_f2",
-                  "code": "F2",
-                  "type": "breaker",
-                  "rating": "B10",
-                  "label": "Lights",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_3",
-                      "roomId": "room_hall",
-                      "name": "Ceiling light",
-                      "kind": "light"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_fi2",
-                  "code": "FI2",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 2,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f3",
-                  "code": "F3",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Bathroom",
-                  "row": 2,
-                  "slots": 1,
-                  "rcdId": "sw_fi2",
-                  "things": [
-                    {
-                      "id": "thing_4",
-                      "roomId": "room_bath",
-                      "name": "Mirror light",
-                      "kind": "light"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "cabinets": []
-        }
-      }
-    },
-    {
-      "name": "set existing port",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 2,
-          "patch": {
-            "device": "Mirror TV",
-            "poe": true
-          }
-        }
-      ],
-      "expected": {
-        "site": {
-          "schemaVersion": 1,
-          "id": "site_fx",
-          "name": "Fixture home",
-          "version": 3,
-          "updatedAt": "2026-12-01T09:00:00.000Z",
-          "floors": [
-            {
-              "id": "floor_g",
-              "name": "Ground floor",
-              "rooms": [
-                {
-                  "id": "room_kitchen",
-                  "name": "Kitchen"
-                },
-                {
-                  "id": "room_hall",
-                  "name": "Hall"
-                }
-              ]
-            },
-            {
-              "id": "floor_1",
-              "name": "First floor",
-              "rooms": [
-                {
-                  "id": "room_bath",
-                  "name": "Bathroom"
-                }
-              ]
-            }
-          ],
-          "panels": [
-            {
-              "id": "panel_a",
-              "name": "Main panel",
-              "roomId": "room_hall",
-              "rowCount": 2,
-              "slotsPerRow": 12,
-              "switches": [
-                {
-                  "id": "sw_q1",
-                  "code": "Q1",
-                  "type": "main",
-                  "rating": "63 A",
-                  "label": "Main switch",
-                  "row": 1,
-                  "slots": 3,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_fi1",
-                  "code": "FI1",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 1,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f1",
-                  "code": "F1",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Kitchen sockets",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_1",
-                      "roomId": "room_kitchen",
-                      "name": "Counter sockets",
-                      "kind": "socket"
-                    },
-                    {
-                      "id": "thing_2",
-                      "roomId": "room_kitchen",
-                      "name": "Dishwasher",
-                      "kind": "appliance"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_f2",
-                  "code": "F2",
-                  "type": "breaker",
-                  "rating": "B10",
-                  "label": "Lights",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_3",
-                      "roomId": "room_hall",
-                      "name": "Ceiling light",
-                      "kind": "light"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_fi2",
-                  "code": "FI2",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 2,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f3",
-                  "code": "F3",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Bathroom",
-                  "row": 2,
-                  "slots": 1,
-                  "rcdId": "sw_fi2",
-                  "things": [
-                    {
-                      "id": "thing_4",
-                      "roomId": "room_bath",
-                      "name": "Mirror light",
-                      "kind": "light"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "Mirror TV",
-                  "poe": true
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "set new port keeps order",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 5,
-          "patch": {
-            "roomId": "room_hall",
-            "jack": "Door"
-          }
-        }
-      ],
-      "expected": {
-        "site": {
-          "schemaVersion": 1,
-          "id": "site_fx",
-          "name": "Fixture home",
-          "version": 3,
-          "updatedAt": "2026-12-01T09:00:00.000Z",
-          "floors": [
-            {
-              "id": "floor_g",
-              "name": "Ground floor",
-              "rooms": [
-                {
-                  "id": "room_kitchen",
-                  "name": "Kitchen"
-                },
-                {
-                  "id": "room_hall",
-                  "name": "Hall"
-                }
-              ]
-            },
-            {
-              "id": "floor_1",
-              "name": "First floor",
-              "rooms": [
-                {
-                  "id": "room_bath",
-                  "name": "Bathroom"
-                }
-              ]
-            }
-          ],
-          "panels": [
-            {
-              "id": "panel_a",
-              "name": "Main panel",
-              "roomId": "room_hall",
-              "rowCount": 2,
-              "slotsPerRow": 12,
-              "switches": [
-                {
-                  "id": "sw_q1",
-                  "code": "Q1",
-                  "type": "main",
-                  "rating": "63 A",
-                  "label": "Main switch",
-                  "row": 1,
-                  "slots": 3,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_fi1",
-                  "code": "FI1",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 1,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f1",
-                  "code": "F1",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Kitchen sockets",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_1",
-                      "roomId": "room_kitchen",
-                      "name": "Counter sockets",
-                      "kind": "socket"
-                    },
-                    {
-                      "id": "thing_2",
-                      "roomId": "room_kitchen",
-                      "name": "Dishwasher",
-                      "kind": "appliance"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_f2",
-                  "code": "F2",
-                  "type": "breaker",
-                  "rating": "B10",
-                  "label": "Lights",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_3",
-                      "roomId": "room_hall",
-                      "name": "Ceiling light",
-                      "kind": "light"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_fi2",
-                  "code": "FI2",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 2,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f3",
-                  "code": "F3",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Bathroom",
-                  "row": 2,
-                  "slots": 1,
-                  "rcdId": "sw_fi2",
-                  "things": [
-                    {
-                      "id": "thing_4",
-                      "roomId": "room_bath",
-                      "name": "Mirror light",
-                      "kind": "light"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                },
-                {
-                  "n": 5,
-                  "roomId": "room_hall",
-                  "jack": "Door",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "set port beyond count grows cabinet",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 24,
-          "patch": {
-            "device": "Camera",
-            "poe": true
-          }
-        }
-      ],
-      "expected": {
-        "site": {
-          "schemaVersion": 1,
-          "id": "site_fx",
-          "name": "Fixture home",
-          "version": 3,
-          "updatedAt": "2026-12-01T09:00:00.000Z",
-          "floors": [
-            {
-              "id": "floor_g",
-              "name": "Ground floor",
-              "rooms": [
-                {
-                  "id": "room_kitchen",
-                  "name": "Kitchen"
-                },
-                {
-                  "id": "room_hall",
-                  "name": "Hall"
-                }
-              ]
-            },
-            {
-              "id": "floor_1",
-              "name": "First floor",
-              "rooms": [
-                {
-                  "id": "room_bath",
-                  "name": "Bathroom"
-                }
-              ]
-            }
-          ],
-          "panels": [
-            {
-              "id": "panel_a",
-              "name": "Main panel",
-              "roomId": "room_hall",
-              "rowCount": 2,
-              "slotsPerRow": 12,
-              "switches": [
-                {
-                  "id": "sw_q1",
-                  "code": "Q1",
-                  "type": "main",
-                  "rating": "63 A",
-                  "label": "Main switch",
-                  "row": 1,
-                  "slots": 3,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_fi1",
-                  "code": "FI1",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 1,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f1",
-                  "code": "F1",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Kitchen sockets",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_1",
-                      "roomId": "room_kitchen",
-                      "name": "Counter sockets",
-                      "kind": "socket"
-                    },
-                    {
-                      "id": "thing_2",
-                      "roomId": "room_kitchen",
-                      "name": "Dishwasher",
-                      "kind": "appliance"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_f2",
-                  "code": "F2",
-                  "type": "breaker",
-                  "rating": "B10",
-                  "label": "Lights",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_3",
-                      "roomId": "room_hall",
-                      "name": "Ceiling light",
-                      "kind": "light"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_fi2",
-                  "code": "FI2",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 2,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f3",
-                  "code": "F3",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Bathroom",
-                  "row": 2,
-                  "slots": 1,
-                  "rcdId": "sw_fi2",
-                  "things": [
-                    {
-                      "id": "thing_4",
-                      "roomId": "room_bath",
-                      "name": "Mirror light",
-                      "kind": "light"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 24,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                },
-                {
-                  "n": 24,
-                  "roomId": null,
-                  "jack": "",
-                  "device": "Camera",
-                  "poe": true
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "clear ports",
-      "ops": [
-        {
-          "type": "port.clear",
-          "cabinetId": "cab_a",
-          "ns": [
-            1,
-            2
-          ]
-        }
-      ],
-      "expected": {
-        "site": {
-          "schemaVersion": 1,
-          "id": "site_fx",
-          "name": "Fixture home",
-          "version": 3,
-          "updatedAt": "2026-12-01T09:00:00.000Z",
-          "floors": [
-            {
-              "id": "floor_g",
-              "name": "Ground floor",
-              "rooms": [
-                {
-                  "id": "room_kitchen",
-                  "name": "Kitchen"
-                },
-                {
-                  "id": "room_hall",
-                  "name": "Hall"
-                }
-              ]
-            },
-            {
-              "id": "floor_1",
-              "name": "First floor",
-              "rooms": [
-                {
-                  "id": "room_bath",
-                  "name": "Bathroom"
-                }
-              ]
-            }
-          ],
-          "panels": [
-            {
-              "id": "panel_a",
-              "name": "Main panel",
-              "roomId": "room_hall",
-              "rowCount": 2,
-              "slotsPerRow": 12,
-              "switches": [
-                {
-                  "id": "sw_q1",
-                  "code": "Q1",
-                  "type": "main",
-                  "rating": "63 A",
-                  "label": "Main switch",
-                  "row": 1,
-                  "slots": 3,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_fi1",
-                  "code": "FI1",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 1,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f1",
-                  "code": "F1",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Kitchen sockets",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_1",
-                      "roomId": "room_kitchen",
-                      "name": "Counter sockets",
-                      "kind": "socket"
-                    },
-                    {
-                      "id": "thing_2",
-                      "roomId": "room_kitchen",
-                      "name": "Dishwasher",
-                      "kind": "appliance"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_f2",
-                  "code": "F2",
-                  "type": "breaker",
-                  "rating": "B10",
-                  "label": "Lights",
-                  "row": 1,
-                  "slots": 1,
-                  "rcdId": "sw_fi1",
-                  "things": [
-                    {
-                      "id": "thing_3",
-                      "roomId": "room_hall",
-                      "name": "Ceiling light",
-                      "kind": "light"
-                    }
-                  ]
-                },
-                {
-                  "id": "sw_fi2",
-                  "code": "FI2",
-                  "type": "rcd",
-                  "rating": "40 A 30 mA",
-                  "label": "",
-                  "row": 2,
-                  "slots": 2,
-                  "rcdId": null,
-                  "things": []
-                },
-                {
-                  "id": "sw_f3",
-                  "code": "F3",
-                  "type": "breaker",
-                  "rating": "B16",
-                  "label": "Bathroom",
-                  "row": 2,
-                  "slots": 1,
-                  "rcdId": "sw_fi2",
-                  "things": [
-                    {
-                      "id": "thing_4",
-                      "roomId": "room_bath",
-                      "name": "Mirror light",
-                      "kind": "light"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": []
-            }
           ]
         }
       }
@@ -6985,15 +5559,8 @@
               "label": "",
               "row": 2,
               "slots": 1,
-              "rcdId": "sw_fi2",
-              "things": [
-                {
-                  "id": "thing_6",
-                  "roomId": "room_garage",
-                  "name": "Garage door",
-                  "kind": "appliance"
-                }
-              ]
+              "rcdId": null,
+              "things": []
             }
           ]
         },
@@ -7177,30 +5744,6 @@
                 }
               ]
             }
-          ],
-          "cabinets": [
-            {
-              "id": "cab_a",
-              "name": "Network cabinet",
-              "roomId": "room_hall",
-              "portCount": 8,
-              "ports": [
-                {
-                  "n": 1,
-                  "roomId": "room_kitchen",
-                  "jack": "Counter",
-                  "device": "Speaker",
-                  "poe": false
-                },
-                {
-                  "n": 2,
-                  "roomId": "room_bath",
-                  "jack": "",
-                  "device": "",
-                  "poe": false
-                }
-              ]
-            }
           ]
         }
       }
@@ -7236,7 +5779,7 @@
       }
     },
     {
-      "name": "error: assigning a breaker as RCD",
+      "name": "one breaker can feed another",
       "ops": [
         {
           "type": "rcd.assign",
@@ -7248,7 +5791,143 @@
         }
       ],
       "expected": {
-        "error": "F1 is not an RCD"
+        "site": {
+          "schemaVersion": 1,
+          "id": "site_fx",
+          "name": "Fixture home",
+          "version": 3,
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "floors": [
+            {
+              "id": "floor_g",
+              "name": "Ground floor",
+              "rooms": [
+                {
+                  "id": "room_kitchen",
+                  "name": "Kitchen"
+                },
+                {
+                  "id": "room_hall",
+                  "name": "Hall"
+                }
+              ]
+            },
+            {
+              "id": "floor_1",
+              "name": "First floor",
+              "rooms": [
+                {
+                  "id": "room_bath",
+                  "name": "Bathroom"
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "panel_a",
+              "name": "Main panel",
+              "roomId": "room_hall",
+              "rowCount": 2,
+              "slotsPerRow": 12,
+              "switches": [
+                {
+                  "id": "sw_q1",
+                  "code": "Q1",
+                  "type": "main",
+                  "rating": "63 A",
+                  "label": "Main switch",
+                  "row": 1,
+                  "slots": 3,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_fi1",
+                  "code": "FI1",
+                  "type": "rcd",
+                  "rating": "40 A 30 mA",
+                  "label": "",
+                  "row": 1,
+                  "slots": 2,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_f1",
+                  "code": "F1",
+                  "type": "breaker",
+                  "rating": "B16",
+                  "label": "Kitchen sockets",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_fi1",
+                  "things": [
+                    {
+                      "id": "thing_1",
+                      "roomId": "room_kitchen",
+                      "name": "Counter sockets",
+                      "kind": "socket"
+                    },
+                    {
+                      "id": "thing_2",
+                      "roomId": "room_kitchen",
+                      "name": "Dishwasher",
+                      "kind": "appliance"
+                    }
+                  ]
+                },
+                {
+                  "id": "sw_f2",
+                  "code": "F2",
+                  "type": "breaker",
+                  "rating": "B10",
+                  "label": "Lights",
+                  "row": 1,
+                  "slots": 1,
+                  "rcdId": "sw_f1",
+                  "things": [
+                    {
+                      "id": "thing_3",
+                      "roomId": "room_hall",
+                      "name": "Ceiling light",
+                      "kind": "light"
+                    }
+                  ]
+                },
+                {
+                  "id": "sw_fi2",
+                  "code": "FI2",
+                  "type": "rcd",
+                  "rating": "40 A 30 mA",
+                  "label": "",
+                  "row": 2,
+                  "slots": 2,
+                  "rcdId": null,
+                  "things": []
+                },
+                {
+                  "id": "sw_f3",
+                  "code": "F3",
+                  "type": "breaker",
+                  "rating": "B16",
+                  "label": "Bathroom",
+                  "row": 2,
+                  "slots": 1,
+                  "rcdId": "sw_fi2",
+                  "things": [
+                    {
+                      "id": "thing_4",
+                      "roomId": "room_bath",
+                      "name": "Mirror light",
+                      "kind": "light"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -7274,20 +5953,6 @@
       ],
       "expected": {
         "error": "Switch sw_f1 already exists"
-      }
-    },
-    {
-      "name": "error: port zero",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 0,
-          "patch": {}
-        }
-      ],
-      "expected": {
-        "error": "Port 0 is not valid"
       }
     },
     {

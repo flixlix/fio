@@ -43,7 +43,7 @@ struct ThingEntity: AppEntity {
     }
 
     static func all(in index: SiteIndex) -> [ThingEntity] {
-        index.breakers.flatMap { sw in
+        index.switches.flatMap { sw in
             sw.things.map { thing in
                 ThingEntity(
                     id: thing.id,
@@ -94,7 +94,7 @@ struct FindBreakerIntent: AppIntent {
         guard let breaker = index.sw(id: thing.switchID),
             let match = breaker.things.first(where: { $0.id == thing.id })
         else { throw FioIntentError.notFound }
-        let answer = BreakerAnswer(breaker: breaker, rcd: index.rcd(protecting: breaker), matches: [match])
+        let answer = BreakerAnswer(breaker: breaker, feeder: index.feeder(of: breaker), matches: [match])
         return .result(dialog: "\(index.spokenAnswer([answer]))")
     }
 }

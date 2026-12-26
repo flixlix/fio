@@ -1,6 +1,13 @@
 import { layoutPanel, roomIndex } from "./derive"
-import type { Cabinet, Panel, Site, Switch } from "./schema"
+import { feedLinks, getsPowerFrom } from "./feeds"
+import type { Panel, Site, Switch } from "./schema"
 import { saysEmpty } from "./unmapped"
+
+type FeedLinks = {
+  links: ReturnType<typeof feedLinks>
+  known: ReadonlySet<string>
+  feeders: ReadonlySet<string | null>
+}
 
 export type IssueLevel = "error" | "warning"
 
@@ -8,20 +15,15 @@ export type Issue = {
   level: IssueLevel
   code:
     | "duplicate-code"
-    | "bad-rcd"
+    | "bad-feed"
     | "missing-room"
     | "row-overflow"
     | "empty-breaker"
     | "unlabelled-breaker"
-    | "port-out-of-range"
-    | "duplicate-port"
-    | "port-no-room"
     | "duplicate-id"
   message: string
   panelId?: string
   switchId?: string
-  cabinetId?: string
-  port?: number
 }
 
 type Labelled = { id: string; label: string }
@@ -39,7 +41,6 @@ function siteIds(site: Site): Labelled[] {
         ...m.things.map((p) => ({ id: p.id, label: `${m.code} ${p.name}` })),
       ]),
     ]),
-    ...site.cabinets.map((c) => ({ id: c.id, label: `Cabinet ${c.name}` })),
   ]
 }
 
@@ -59,15 +60,17 @@ function duplicateIdIssues(site: Site): Issue[] {
   return issues
 }
 
-function rcdIssue(panel: Panel, m: Switch): Issue[] {
+function feedIssue(panel: Panel, m: Switch, links: FeedLinks): Issue[] {
   if (m.rcdId === null) return []
-  const rcd = panel.switches.find((x) => x.id === m.rcdId)
-  if (rcd?.type === "rcd") return []
+  const missing = !links.known.has(m.rcdId)
+  if (!missing && !getsPowerFrom(links.links, m.id, m.id)) return []
   return [
     {
       level: "error",
-      code: "bad-rcd",
-      message: `${m.code} is linked to an RCD that does not exist`,
+      code: "bad-feed",
+      message: missing
+        ? `${m.code} is fed by a switch that no longer exists`
+        : `${m.code} ends up feeding itself`,
       panelId: panel.id,
       switchId: m.id,
     },
@@ -86,8 +89,13 @@ function thingRoomIssues(panel: Panel, m: Switch, rooms: Set<string>): Issue[] {
     }))
 }
 
-function emptyBreakerIssue(panel: Panel, m: Switch): Issue[] {
+function emptyBreakerIssue(
+  panel: Panel,
+  m: Switch,
+  { feeders }: FeedLinks
+): Issue[] {
   if (m.type !== "breaker" || m.things.length > 0) return []
+  if (feeders.has(m.id)) return []
   if (saysEmpty(m.label)) return []
   const labelled = m.label !== ""
   return [
@@ -130,76 +138,32 @@ function overflowIssues(panel: Panel): Issue[] {
     }))
 }
 
-function panelIssues(panel: Panel, rooms: Set<string>): Issue[] {
+function panelIssues(
+  panel: Panel,
+  rooms: Set<string>,
+  links: FeedLinks
+): Issue[] {
   return [
     ...panel.switches.flatMap((m) => [
-      ...rcdIssue(panel, m),
+      ...feedIssue(panel, m, links),
       ...thingRoomIssues(panel, m, rooms),
-      ...emptyBreakerIssue(panel, m),
+      ...emptyBreakerIssue(panel, m, links),
     ]),
     ...duplicateCodeIssues(panel),
     ...overflowIssues(panel),
   ]
 }
 
-type PortCheck = {
-  when: (port: Cabinet["ports"][number]) => boolean
-  level: IssueLevel
-  code: Issue["code"]
-  message: (port: Cabinet["ports"][number]) => string
-}
-
-function cabinetIssues(cabinet: Cabinet, rooms: Set<string>): Issue[] {
-  const counts = new Map<number, number>()
-  for (const port of cabinet.ports) {
-    counts.set(port.n, (counts.get(port.n) ?? 0) + 1)
-  }
-  const checks: PortCheck[] = [
-    {
-      when: (port) => (counts.get(port.n) ?? 0) > 1,
-      level: "error",
-      code: "duplicate-port",
-      message: (port) => `Port ${port.n} appears twice in ${cabinet.name}`,
-    },
-    {
-      when: (port) => port.n > cabinet.portCount,
-      level: "error",
-      code: "port-out-of-range",
-      message: (port) =>
-        `Port ${port.n} is beyond the ${cabinet.portCount} ports of ${cabinet.name}`,
-    },
-    {
-      when: (port) => port.roomId !== null && !rooms.has(port.roomId),
-      level: "error",
-      code: "missing-room",
-      message: (port) => `Port ${port.n} is in a room that no longer exists`,
-    },
-    {
-      when: (port) =>
-        port.roomId === null && (port.device !== "" || port.jack !== ""),
-      level: "warning",
-      code: "port-no-room",
-      message: (port) => `Port ${port.n} has no room`,
-    },
-  ]
-  return cabinet.ports.flatMap((port) =>
-    checks
-      .filter((check) => check.when(port))
-      .map((check) => ({
-        level: check.level,
-        code: check.code,
-        message: check.message(port),
-        cabinetId: cabinet.id,
-        port: port.n,
-      }))
-  )
-}
-
 export function siteIssues(site: Site): Issue[] {
   const rooms = new Set(roomIndex(site).keys())
+  const switches = site.panels.flatMap((p) => p.switches)
+  const links: FeedLinks = {
+    links: feedLinks(site),
+    known: new Set(switches.map((m) => m.id)),
+    feeders: new Set(switches.map((m) => m.rcdId)),
+  }
   return [
     ...duplicateIdIssues(site),
-    ...site.panels.flatMap((panel) => panelIssues(panel, rooms)),
-    ...site.cabinets.flatMap((cabinet) => cabinetIssues(cabinet, rooms)),
+    ...site.panels.flatMap((panel) => panelIssues(panel, rooms, links)),
   ]
 }

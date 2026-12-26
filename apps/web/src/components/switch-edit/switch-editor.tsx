@@ -60,13 +60,9 @@ export function NextSwitch({ panel, sw }: EditorProps) {
   )
 }
 
-export function SwitchEditor({
-  panel,
-  sw,
-  onSpare,
-}: EditorProps & { onSpare: () => void }) {
+export function ThingsEditor({ panel, sw }: EditorProps) {
   return (
-    <div className="flex flex-col gap-4">
+    <>
       {sw.things.length > 0 && (
         <ul className="flex flex-col divide-y">
           {sw.things.map((thing) => (
@@ -75,6 +71,18 @@ export function SwitchEditor({
         </ul>
       )}
       <AddThingForm panel={panel} sw={sw} />
+    </>
+  )
+}
+
+export function SwitchEditor({
+  panel,
+  sw,
+  onSpare,
+}: EditorProps & { onSpare: () => void }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <ThingsEditor panel={panel} sw={sw} />
       {sw.things.length === 0 && sw.label === "" && (
         <NothingGoesDark sw={sw} onSpare={onSpare} />
       )}

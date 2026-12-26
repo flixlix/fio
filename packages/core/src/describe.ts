@@ -23,13 +23,13 @@ function describeHome(before: Site, after: Site): string[] {
   return lines
 }
 
-function describePanel({ from, to }: Pair<Panel>, after: Site): string[] {
+function describePanel({ from, to }: Pair<Panel>, sites: Pair<Site>): string[] {
   const lines: string[] = []
   if (from.name !== to.name) {
     lines.push(`Renamed the panel ${quoted(from.name)} to ${quoted(to.name)}`)
   }
   if (from.roomId !== to.roomId) {
-    const room = roomIndex(after).get(to.roomId ?? "")
+    const room = roomIndex(sites.to).get(to.roomId ?? "")
     lines.push(
       room
         ? `Put ${quoted(to.name)} in ${quoted(room.room.name)}`
@@ -41,7 +41,7 @@ function describePanel({ from, to }: Pair<Panel>, after: Site): string[] {
       `Resized ${quoted(to.name)} to ${counted(to.rowCount, "row")} of ${counted(to.slotsPerRow, "slot")}`
     )
   }
-  return [...lines, ...describeSwitches({ from, to })]
+  return [...lines, ...describeSwitches({ from, to }, sites)]
 }
 
 function switchIds(panels: readonly Panel[]): Set<string> {
@@ -55,7 +55,9 @@ function describePanels(before: Site, after: Site): string[] {
   return [
     ...added.map((panel) => `Added the panel ${quoted(panel.name)}`),
     ...removed.map((panel) => `Removed the panel ${quoted(panel.name)}`),
-    ...kept.flatMap((panel) => describePanel(panel, after)),
+    ...kept.flatMap((panel) =>
+      describePanel(panel, { from: before, to: after })
+    ),
     ...describeThings(before, after, { old, current }),
   ]
 }

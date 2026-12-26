@@ -1,19 +1,19 @@
-import { buildSiteIndex, resolveItem, searchSite } from "@workspace/core"
+import { buildSiteIndex, searchSite } from "@workspace/core"
 
-import { flag, resolveSite, restText, stringOption } from "./command"
+import { flag, resolveSite, restText } from "./command"
 import type { Command } from "./command"
-import { exitCodes, usageError } from "./errors"
-import { itemData, itemLine, resultsData } from "./queries"
+import { exitCodes } from "./errors"
+import { resultLine, resultsData } from "./queries"
 
 const noMatch = exitCodes.notFound
 
 export const which: Command = {
   name: "which",
-  summary: "Which breaker (or port) feeds a room, light, socket or appliance",
+  summary: "Which breaker feeds a room, light, socket or appliance",
   usage: "fio which <site> <query...>",
   description: [
     'Answers "which breaker do I switch off for X" the way the viewer does (core searchSite, loose).',
-    "data.results lists each breaker or port with what matched, everything it feeds, its location and upstream RCD.",
+    "data.results lists each switch with what matched, everything it feeds, its location and the switch that feeds it.",
     "Exits 3 when nothing matches.",
   ],
   examples: [
@@ -35,7 +35,7 @@ export const which: Command = {
       text:
         results.length === 0
           ? `Nothing matches "${query}".`
-          : results.map((r) => itemLine(r)).join("\n"),
+          : results.map((r) => resultLine(r)).join("\n"),
       exitCode: results.length === 0 ? noMatch : 0,
     }
   },
@@ -43,11 +43,10 @@ export const which: Command = {
 
 export const search: Command = {
   name: "search",
-  summary:
-    "Search breakers, RCDs and ports by code, room, thing name or device",
+  summary: "Search switches by code, room or thing name",
   usage: "fio search <site> <query...> [--loose]",
   description: [
-    "Strict search: every word must match (codes like F7 or P3 resolve directly). --loose falls back to the best partial matches.",
+    "Strict search: every word must match (codes like F7 resolve directly). --loose falls back to the best partial matches.",
     "Exits 3 when nothing matches.",
   ],
   options: {
@@ -59,7 +58,7 @@ export const search: Command = {
   },
   examples: [
     'fio search site_seed "living room"',
-    "fio search last poe --json",
+    "fio search last oven --json",
   ],
   args: { min: 2, max: Number.POSITIVE_INFINITY },
   run: async ({ args, options, target }) => {
@@ -75,49 +74,8 @@ export const search: Command = {
       text:
         results.length === 0
           ? `Nothing matches "${query}".`
-          : results.map((r) => itemLine(r)).join("\n"),
+          : results.map((r) => resultLine(r)).join("\n"),
       exitCode: results.length === 0 ? noMatch : 0,
     }
-  },
-}
-
-export const port: Command = {
-  name: "port",
-  summary: "Where a patch port leads: room, jack, device and PoE",
-  usage: "fio port <site> <n> [--cabinet <ordinal>]",
-  description: [
-    "<n> is the port number (P3 and 3 both work). --cabinet picks the cabinet by position (1-based) when a site has more than one.",
-    "A port inside the cabinet's range with nothing recorded is reported as spare. Exits 3 when the port does not exist.",
-  ],
-  options: {
-    cabinet: {
-      type: "string",
-      value: "ordinal",
-      description: "Cabinet position, default 1",
-    },
-  },
-  examples: ["fio port site_seed 3", "fio port last P12 --json"],
-  args: { min: 2, max: 2 },
-  run: async ({ args, options, target }) => {
-    const site = await resolveSite(target(), args[0] ?? "")
-    const n = (args[1] ?? "").replace(/^p(?:ort)?/iu, "")
-    if (!/^\d+$/u.test(n)) {
-      throw usageError(`"${args[1] ?? ""}" is not a port number`)
-    }
-    const cabinet = stringOption(options, "cabinet") ?? "1"
-    const index = buildSiteIndex(site)
-    const item = resolveItem(
-      index,
-      cabinet === "1" ? `P${n}` : `P${n}~${cabinet}`
-    )
-    if (item?.type !== "port") {
-      return {
-        data: null,
-        text: `Port ${n} does not exist in cabinet ${cabinet}.`,
-        exitCode: noMatch,
-      }
-    }
-    const data = itemData(index, item)
-    return { data, text: itemLine(data) }
   },
 }

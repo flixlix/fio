@@ -55,13 +55,13 @@ describe("applyOps fixtures", () => {
   })
 
   it("covers every op type and some errors", () => {
-    expect(opTypes.size).toBe(27)
+    expect(opTypes.size).toBe(22)
     expect(errorCases.length).toBeGreaterThan(4)
   })
 
   it("does not mutate the input", () => {
-    const before = structuredClone(input.base)
-    for (const c of generated.cases) expectedFor(c.ops)
-    expect(input.base).toStrictEqual(before)
+    const before = structuredClone(input)
+    for (const c of input.cases) expectedFor(c.ops)
+    expect(input).toStrictEqual(before)
   })
 })

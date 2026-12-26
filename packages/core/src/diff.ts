@@ -1,6 +1,7 @@
 import type { DiffContext } from "./diff-context"
 import { emit } from "./diff-context"
-import { diffEquipment } from "./diff-panels"
+import { diffPanels } from "./diff-panels"
+import { diffFeeds } from "./diff-switches"
 import { diffFloors } from "./diff-rooms"
 import type { Op } from "./op-types"
 import type { Site } from "./schema"
@@ -23,10 +24,8 @@ function canonical(value: unknown): unknown {
 }
 
 function content(site: Site): string {
-  const { name, floors, panels, cabinets, electricianPhone = "" } = site
-  return JSON.stringify(
-    canonical({ name, floors, panels, cabinets, electricianPhone })
-  )
+  const { name, floors, panels, electricianPhone = "" } = site
+  return JSON.stringify(canonical({ name, floors, panels, electricianPhone }))
 }
 
 export function sameContent(a: Site, b: Site): boolean {
@@ -44,7 +43,8 @@ export function diffSites(before: Site, after: Site): Op[] {
     emit(context, { type: "electrician.set", phone })
   }
   diffFloors(context, after.floors)
-  diffEquipment(context, after)
+  diffPanels(context, after.panels)
+  diffFeeds(context, after)
   if (!sameContent(context.work, after)) {
     throw new DiffError("Ops do not reproduce the target site")
   }

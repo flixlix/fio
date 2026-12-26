@@ -2,7 +2,7 @@ import { switchName } from "./derive"
 import { compareById, counted, eachOrCount, quoted } from "./describe-words"
 import type { Pair } from "./describe-words"
 import { switchTypeLabels } from "./schema"
-import type { Panel, Switch } from "./schema"
+import type { Panel, Site, Switch } from "./schema"
 
 function withThings(sw: Switch): string {
   const { length } = sw.things
@@ -25,20 +25,21 @@ function ratingLine({ from, to }: Pair<Switch>): string[] {
   return [`Changed ${to.code} from ${from.rating} to ${to.rating}`]
 }
 
-function codeIn(panel: Panel, id: string | null): string {
-  return panel.switches.find((sw) => sw.id === id)?.code ?? "another switch"
+function codeIn(site: Site, id: string | null): string {
+  const switches = site.panels.flatMap((panel) => panel.switches)
+  return switches.find((sw) => sw.id === id)?.code ?? "another switch"
 }
 
-function feederLine({ from, to }: Pair<Switch>, pair: Pair<Panel>): string[] {
+function feederLine({ from, to }: Pair<Switch>, sites: Pair<Site>): string[] {
   if (from.rcdId === to.rcdId) return []
   return to.rcdId === null
-    ? [`${to.code} is no longer fed by ${codeIn(pair.from, from.rcdId)}`]
-    : [`${to.code} is now fed by ${codeIn(pair.to, to.rcdId)}`]
+    ? [`${to.code} is no longer fed by ${codeIn(sites.from, from.rcdId)}`]
+    : [`${to.code} is now fed by ${codeIn(sites.to, to.rcdId)}`]
 }
 
-function describeKept(sw: Pair<Switch>, panel: Pair<Panel>): string[] {
+function describeKept(sw: Pair<Switch>, sites: Pair<Site>): string[] {
   const { from, to } = sw
-  const lines = [...labelLine(sw), ...ratingLine(sw), ...feederLine(sw, panel)]
+  const lines = [...labelLine(sw), ...ratingLine(sw), ...feederLine(sw, sites)]
   if (from.code !== to.code) {
     lines.unshift(`Renamed ${from.code} to ${to.code}`)
   }
@@ -67,7 +68,10 @@ function reordered(kept: readonly Pair<Switch>[], panel: Panel): string[] {
   return [...mixed].map((row) => `Reordered the switches in row ${String(row)}`)
 }
 
-export function describeSwitches(panel: Pair<Panel>): string[] {
+export function describeSwitches(
+  panel: Pair<Panel>,
+  sites: Pair<Site>
+): string[] {
   const { added, removed, kept } = compareById(
     panel.from.switches,
     panel.to.switches
@@ -83,7 +87,7 @@ export function describeSwitches(panel: Pair<Panel>): string[] {
       (sw) => `Removed ${switchName(sw)}${withThings(sw)}`,
       (n) => `Removed ${counted(n, "switch", "switches")}`
     ),
-    ...kept.flatMap((sw) => describeKept(sw, panel)),
+    ...kept.flatMap((sw) => describeKept(sw, sites)),
     ...reordered(kept, panel.from),
   ]
 }

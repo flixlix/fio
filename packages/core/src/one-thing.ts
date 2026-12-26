@@ -20,7 +20,7 @@ function panelUpTo({ rowCount, row, nth }: OneThingPlace): Panel {
 }
 
 export function siteWithOneThing(place: OneThingPlace, thing: Thing): Site {
-  const site = newSite("", { panel: false, cabinet: false })
+  const site = newSite("", { panel: false })
   const panel = panelUpTo(place)
   panel.switches.at(-1)?.things.push(thing)
   return { ...site, panels: [panel] }

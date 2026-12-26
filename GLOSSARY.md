@@ -1,11 +1,11 @@
 # fio
 
-fio maps a home's electrical panel and network cabinet, so anyone can find which switch feeds a light, socket or appliance, and where each network port leads.
+fio maps a home's electrical panel, so anyone can find which switch feeds a light, socket or appliance.
 
 ## Places
 
 **Site**:
-One place someone maps, with its own floors, panels and cabinets, such as a flat or a holiday house. In the apps and in emails people read "home"; code, links and the API say site.
+One place someone maps, with its own floors and panels, such as a flat or a holiday house. In the apps and in emails people read "home"; code, links and the API say site.
 _Avoid_: House, map, project
 
 **Floor**:
@@ -31,15 +31,19 @@ The width of the narrowest **Switch**. A **Row** holds a fixed number of **Slots
 _Avoid_: Unit, module width, TE, space
 
 **Switch**:
-Anything that sits in a **Row** and can be switched off: a **Breaker**, an **RCD**, a **Main switch** or another device.
+Anything that sits in a **Row** and can be switched off. The person can label it an **RCD**, a **Main switch** or other.
 _Avoid_: Module, device, fuse
 
 **Breaker**:
-A **Switch** that cuts power to the **Things** behind it.
+The everyday word for a **Switch** that turns off **Things**.
 _Avoid_: Circuit, circuit breaker, MCB, fuse
 
+**Feeds**:
+What goes off with a **Switch**: its **Things** and any other **Switches**. Seen from the other side, a **Switch** is "fed by" one other **Switch**, in any **Panel**.
+_Avoid_: Protects, behind, upstream, downstream
+
 **RCD**:
-A **Switch** that protects a group of **Breakers** and cuts them all together.
+A **Switch** with a test button.
 _Avoid_: GFCI, FI, residual current device, RCBO
 
 **Main switch**:
@@ -62,28 +66,6 @@ _Avoid_: Point, circuit, outlet, load, consumer, device
 What a **Thing** is: Light, Socket or Appliance. The person picks it.
 _Avoid_: Type, category
 
-## Network cabinet
-
-**Cabinet**:
-The box where network cables meet, with numbered **Ports**.
-_Avoid_: Rack, network panel, patch panel
-
-**Port**:
-One numbered socket in a **Cabinet**, leading to a **Jack** and on to a **Device**.
-_Avoid_: Patch port, socket, outlet
-
-**Jack**:
-The network socket in the wall at the far end of a **Port**, such as "Office, left".
-_Avoid_: Wall port, outlet, RJ45
-
-**Device**:
-What is plugged into a **Jack**, such as a Wi-Fi access point or a camera. Some draw power over the cable (PoE).
-_Avoid_: Client, endpoint, thing
-
-**Spare**:
-A **Port** with nothing recorded behind it.
-_Avoid_: Free, unused, empty
-
 ## Mapping and finding
 
 **Mapping**:
@@ -103,7 +85,7 @@ A **Breaker** with no **Things** yet, or a **Thing** whose **Breaker** hasn't be
 _Avoid_: Unknown, missing, empty
 
 **Lookup**:
-Answering "which **Switch** do I switch off for this?" for a **Thing**, **Room** or **Port**.
+Answering "which **Switch** do I switch off for this?" for a **Thing** or **Room**.
 _Avoid_: Search, query, ask
 
 **Position**:
@@ -133,7 +115,7 @@ A named, read-only link to a **Site** for people without an account, such as "La
 _Avoid_: Public link, viewer link, QR link
 
 **Visibility**:
-How much a **Share link** shows: Full, or Public, which hides **Device** names.
+How much a **Share link** shows: Full, or Public, which hides the electrician's number.
 _Avoid_: Privacy, access level
 
 **Label sheet**:

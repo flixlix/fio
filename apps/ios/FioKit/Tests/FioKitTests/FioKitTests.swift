@@ -9,17 +9,15 @@ struct SeedDataTests {
     @Test func matchesTheSharedSeed() {
         #expect(SeedData.home.name == "Lindenweg 12")
         #expect(SeedData.home.floors.flatMap(\.rooms).count == 14)
-        #expect(index.rcds.count == 2)
-        #expect(index.breakers.count == 19)
+        #expect(index.switches.filter { $0.type == .rcd }.count == 2)
+        #expect(index.switches.filter(index.mapsThings).count == 19)
         #expect(index.switches.count == 23)
-        #expect(SeedData.home.cabinets.first?.ports.count == 14)
-        #expect(SeedData.home.cabinets.first?.portCount == 24)
     }
 
-    @Test func everyRCDReferenceResolves() {
+    @Test func everyFeederResolves() {
         for sw in index.switches {
-            if sw.rcdId != nil {
-                #expect(index.rcd(protecting: sw) != nil, "\(sw.code) has a bad rcdId")
+            if sw.feederId != nil {
+                #expect(index.feeder(of: sw) != nil, "\(sw.code) has a bad feeder")
             }
         }
     }
@@ -29,9 +27,6 @@ struct SeedDataTests {
             for thing in sw.things {
                 #expect(index.room(id: thing.roomId) != nil, "\(thing.name) has a bad roomId")
             }
-        }
-        for item in index.allPorts {
-            #expect(index.room(id: item.port.roomId) != nil, "Port \(item.port.n) has a bad roomId")
         }
     }
 
@@ -43,7 +38,6 @@ struct SeedDataTests {
             site.panels.map(\.id),
             index.switches.map(\.id),
             index.switches.flatMap { $0.things.map(\.id) },
-            site.cabinets.map(\.id),
         ]
         let ids = groups.flatMap { $0 }
         #expect(Set(ids).count == ids.count)
@@ -66,18 +60,16 @@ struct SiteFileTests {
              "panels":[{"id":"panel_a","name":"Main panel","roomId":null,"rowCount":1,"slotsPerRow":12,"switches":[
                {"id":"sw_a","code":"FI1","type":"rcd","rating":"40 A 30 mA","label":"","row":1,"slots":2,"rcdId":null,"things":[]},
                {"id":"sw_b","code":"F1","type":"breaker","rating":"B16","label":"Kitchen","row":1,"slots":1,"rcdId":"sw_a",
-                "things":[{"id":"thing_a","roomId":"room_k","name":"Sockets","kind":"socket"}]}]}],
-             "cabinets":[{"id":"cab_a","name":"Cabinet","roomId":null,"portCount":8,"ports":[{"n":3,"roomId":"room_k","jack":"Counter","device":"","poe":false}]}]}
+                "things":[{"id":"thing_a","roomId":"room_k","name":"Sockets","kind":"socket"}]}]}]}
             """
         let index = SiteIndex(try SiteFile.import(Data(json.utf8)))
-        #expect(index.rcd(protecting: index.sw(id: "sw_b")!)?.code == "FI1")
-        #expect(index.port(cabinetID: "cab_a", n: 3)?.jack == "Counter")
+        #expect(index.feeder(of: index.sw(id: "sw_b")!)?.code == "FI1")
         #expect(index.contents(ofRoom: "room_k")?.breakers.map(\.sw.code) == ["F1"])
     }
 
     @Test func versionDefaultsToZeroAndRoundTrips() throws {
         let json =
-            #"{"schemaVersion":1,"id":"s","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z","floors":[],"panels":[],"cabinets":[]}"#
+            #"{"schemaVersion":1,"id":"s","name":"Home","updatedAt":"2026-12-01T09:00:00.000Z","floors":[],"panels":[]}"#
         #expect(try SiteFile.import(Data(json.utf8)).version == 0)
         var site = SeedData.gardenHouse
         site.version = 7
@@ -120,38 +112,23 @@ struct SiteIndexTests {
         #expect(index.location(of: index.sw(key: "f1")!) == "Top row, 4th from the left")
     }
 
-    @Test func rcdProtectsItsBreakers() {
-        let codes = index.breakers(protectedBy: index.sw(key: "fi1")!).map(\.code)
+    @Test func switchFeedsOthers() {
+        let codes = index.switches(fedBy: index.sw(key: "fi1")!).map(\.code)
         #expect(codes == ["F1", "F2", "F3", "F4", "F5", "F6", "F7"])
-        #expect(index.rcd(protecting: index.sw(key: "f16")!) == nil)
+        #expect(index.feeder(of: index.sw(key: "f16")!) == nil)
     }
 
-    @Test func roomContentsGroupByBreakerAndPorts() {
+    @Test func roomContentsGroupByBreaker() {
         let kitchen = index.contents(ofRoom: "room_kitchen")!
         #expect(kitchen.room.name == "Kitchen")
         #expect(kitchen.floor?.name == "Ground floor")
         #expect(kitchen.breakers.map(\.sw.code) == ["F1", "F2", "F3", "F4", "F5"])
-        #expect(kitchen.ports.map(\.port.n) == [10])
         #expect(index.contents(ofRoom: "room_nowhere") == nil)
     }
 
-    @Test func targetsResolveFromKeys() {
-        guard case .sw(let sw) = index.target(forKey: "F4") else {
-            Issue.record("F4 not found")
-            return
-        }
-        #expect(sw.label == "Oven")
-        guard case .port("cab_main", 9, let port) = index.target(forKey: "p9") else {
-            Issue.record("p9 not found")
-            return
-        }
-        #expect(port?.poe == true)
-        guard case .port("cab_main", 20, nil) = index.target(forKey: "p20") else {
-            Issue.record("spare port not found")
-            return
-        }
-        #expect(index.target(forKey: "p25") == nil)
-        #expect(index.target(forKey: "x9") == nil)
+    @Test func switchesResolveFromKeys() {
+        #expect(index.sw(key: "F4")?.label == "Oven")
+        #expect(index.sw(key: "x9") == nil)
     }
 }
 
@@ -164,15 +141,9 @@ struct MultiPanelTests {
         second.switches = [
             Switch(
                 id: "sw_attic_f1", code: "F1", type: .breaker, rating: "B16", label: "Attic", row: 1, slots: 1,
-                rcdId: "sw_gh_fi1", things: [])
+                feederId: "sw_gh_fi1", things: [])
         ]
         site.panels.append(second)
-        site.cabinets.append(
-            Cabinet(
-                id: "cab_attic", name: "Attic switch", roomId: nil, portCount: 8,
-                ports: [
-                    Port(n: 2, roomId: "room_gh_storage", jack: "Wall", device: "Camera", poe: true)
-                ]))
         return SiteIndex(site)
     }()
 
@@ -188,19 +159,8 @@ struct MultiPanelTests {
         #expect(index.location(of: index.sw(id: "sw_attic_f1")!) == "Attic panel, far left")
     }
 
-    @Test func rcdMustBeInTheSamePanel() {
-        #expect(index.rcd(protecting: index.sw(id: "sw_attic_f1")!) == nil)
-        #expect(index.breakers(protectedBy: index.sw(id: "sw_gh_fi1")!).map(\.id) == ["sw_gh_f1", "sw_gh_f2"])
-    }
-
-    @Test func secondCabinetPortsHaveTheirOwnKeys() {
-        #expect(index.key(forPort: 2, cabinetID: "cab_attic") == "cab-attic-p2")
-        #expect(index.key(forPort: 1, cabinetID: "cab_garden") == "p1")
-        guard case .port("cab_attic", 2, let port) = index.target(forKey: "cab-attic-p2") else {
-            Issue.record("attic port not found")
-            return
-        }
-        #expect(port?.device == "Camera")
-        #expect(index.search("camera").map(\.feed) == [.port(cabinetID: "cab_attic", n: 2)])
+    @Test func aSwitchFeedsAcrossPanels() {
+        #expect(index.feeder(of: index.sw(id: "sw_attic_f1")!)?.id == "sw_gh_fi1")
+        #expect(index.switches(fedBy: index.sw(id: "sw_gh_fi1")!).map(\.id) == ["sw_gh_f1", "sw_gh_f2", "sw_attic_f1"])
     }
 }

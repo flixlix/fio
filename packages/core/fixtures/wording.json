@@ -559,7 +559,7 @@
               "code": "F17",
               "type": "breaker",
               "rating": "B16",
-              "label": "Network cabinet",
+              "label": "Utility room sockets",
               "row": 3,
               "slots": 1,
               "rcdId": null,
@@ -567,7 +567,7 @@
                 {
                   "id": "thing_seed039",
                   "roomId": "room_utility",
-                  "name": "Network cabinet sockets",
+                  "name": "Wall sockets",
                   "kind": "socket"
                 }
               ]
@@ -606,114 +606,6 @@
               "slots": 1,
               "rcdId": "sw_fi2",
               "things": []
-            }
-          ]
-        }
-      ],
-      "cabinets": [
-        {
-          "id": "cab_main",
-          "name": "Network cabinet",
-          "roomId": "room_utility",
-          "portCount": 24,
-          "ports": [
-            {
-              "n": 1,
-              "roomId": "room_living",
-              "jack": "TV wall left",
-              "device": "TV",
-              "poe": false
-            },
-            {
-              "n": 2,
-              "roomId": "room_living",
-              "jack": "TV wall right",
-              "device": "Game console",
-              "poe": false
-            },
-            {
-              "n": 3,
-              "roomId": "room_living",
-              "jack": "Ceiling",
-              "device": "Wi-Fi access point",
-              "poe": true
-            },
-            {
-              "n": 4,
-              "roomId": "room_office",
-              "jack": "Desk left",
-              "device": "Desktop PC",
-              "poe": false
-            },
-            {
-              "n": 5,
-              "roomId": "room_office",
-              "jack": "Desk right",
-              "device": "Docking station",
-              "poe": false
-            },
-            {
-              "n": 6,
-              "roomId": "room_office",
-              "jack": "Window",
-              "device": "Printer",
-              "poe": false
-            },
-            {
-              "n": 7,
-              "roomId": "room_bedroom",
-              "jack": "Bedside",
-              "device": "",
-              "poe": false
-            },
-            {
-              "n": 8,
-              "roomId": "room_kids",
-              "jack": "Desk",
-              "device": "Laptop dock",
-              "poe": false
-            },
-            {
-              "n": 9,
-              "roomId": "room_landing",
-              "jack": "Ceiling",
-              "device": "Wi-Fi access point",
-              "poe": true
-            },
-            {
-              "n": 10,
-              "roomId": "room_kitchen",
-              "jack": "Counter",
-              "device": "Smart speaker",
-              "poe": false
-            },
-            {
-              "n": 11,
-              "roomId": "room_terrace",
-              "jack": "Eaves",
-              "device": "Camera garden",
-              "poe": true
-            },
-            {
-              "n": 12,
-              "roomId": "room_hall",
-              "jack": "Front door",
-              "device": "Video doorbell",
-              "poe": true
-            },
-            {
-              "n": 13,
-              "roomId": "room_workshop",
-              "jack": "Workbench",
-              "device": "",
-              "poe": false
-            },
-            {
-              "n": 14,
-              "roomId": "room_utility",
-              "jack": "Heat pump",
-              "device": "Heat pump gateway",
-              "poe": false
             }
           ]
         }
@@ -843,7 +735,7 @@
       {
         "id": "sw_f17",
         "position": "Bottom row, 6th from the left.",
-        "feeds": "Network cabinet",
+        "feeds": "Utility room sockets",
         "fromFirst": "bottom row, 6th from the left"
       },
       {
@@ -1067,114 +959,6 @@
                   "kind": "appliance"
                 }
               ]
-            }
-          ]
-        }
-      ],
-      "cabinets": [
-        {
-          "id": "cab_main",
-          "name": "Network cabinet",
-          "roomId": "room_utility",
-          "portCount": 24,
-          "ports": [
-            {
-              "n": 1,
-              "roomId": "room_living",
-              "jack": "TV wall left",
-              "device": "TV",
-              "poe": false
-            },
-            {
-              "n": 2,
-              "roomId": "room_living",
-              "jack": "TV wall right",
-              "device": "Game console",
-              "poe": false
-            },
-            {
-              "n": 3,
-              "roomId": "room_living",
-              "jack": "Ceiling",
-              "device": "Wi-Fi access point",
-              "poe": true
-            },
-            {
-              "n": 4,
-              "roomId": "room_office",
-              "jack": "Desk left",
-              "device": "Desktop PC",
-              "poe": false
-            },
-            {
-              "n": 5,
-              "roomId": "room_office",
-              "jack": "Desk right",
-              "device": "Docking station",
-              "poe": false
-            },
-            {
-              "n": 6,
-              "roomId": "room_office",
-              "jack": "Window",
-              "device": "Printer",
-              "poe": false
-            },
-            {
-              "n": 7,
-              "roomId": "room_bedroom",
-              "jack": "Bedside",
-              "device": "",
-              "poe": false
-            },
-            {
-              "n": 8,
-              "roomId": "room_kids",
-              "jack": "Desk",
-              "device": "Laptop dock",
-              "poe": false
-            },
-            {
-              "n": 9,
-              "roomId": "room_landing",
-              "jack": "Ceiling",
-              "device": "Wi-Fi access point",
-              "poe": true
-            },
-            {
-              "n": 10,
-              "roomId": "room_kitchen",
-              "jack": "Counter",
-              "device": "Smart speaker",
-              "poe": false
-            },
-            {
-              "n": 11,
-              "roomId": "room_terrace",
-              "jack": "Eaves",
-              "device": "Camera garden",
-              "poe": true
-            },
-            {
-              "n": 12,
-              "roomId": "room_hall",
-              "jack": "Front door",
-              "device": "Video doorbell",
-              "poe": true
-            },
-            {
-              "n": 13,
-              "roomId": "room_workshop",
-              "jack": "Workbench",
-              "device": "",
-              "poe": false
-            },
-            {
-              "n": 14,
-              "roomId": "room_utility",
-              "jack": "Heat pump",
-              "device": "Heat pump gateway",
-              "poe": false
             }
           ]
         }
@@ -1785,7 +1569,7 @@
               "code": "F17",
               "type": "breaker",
               "rating": "B16",
-              "label": "Network cabinet",
+              "label": "Utility room sockets",
               "row": 3,
               "slots": 1,
               "rcdId": null,
@@ -1793,7 +1577,7 @@
                 {
                   "id": "thing_seed039",
                   "roomId": "room_utility",
-                  "name": "Network cabinet sockets",
+                  "name": "Wall sockets",
                   "kind": "socket"
                 }
               ]
@@ -2319,7 +2103,7 @@
                 {
                   "id": "thing_seed039_garage",
                   "roomId": "room_utility",
-                  "name": "Network cabinet sockets",
+                  "name": "Wall sockets",
                   "kind": "socket"
                 }
               ]
@@ -2358,114 +2142,6 @@
               "slots": 1,
               "rcdId": "sw_fi2_garage",
               "things": []
-            }
-          ]
-        }
-      ],
-      "cabinets": [
-        {
-          "id": "cab_main",
-          "name": "Network cabinet",
-          "roomId": "room_utility",
-          "portCount": 24,
-          "ports": [
-            {
-              "n": 1,
-              "roomId": "room_living",
-              "jack": "TV wall left",
-              "device": "TV",
-              "poe": false
-            },
-            {
-              "n": 2,
-              "roomId": "room_living",
-              "jack": "TV wall right",
-              "device": "Game console",
-              "poe": false
-            },
-            {
-              "n": 3,
-              "roomId": "room_living",
-              "jack": "Ceiling",
-              "device": "Wi-Fi access point",
-              "poe": true
-            },
-            {
-              "n": 4,
-              "roomId": "room_office",
-              "jack": "Desk left",
-              "device": "Desktop PC",
-              "poe": false
-            },
-            {
-              "n": 5,
-              "roomId": "room_office",
-              "jack": "Desk right",
-              "device": "Docking station",
-              "poe": false
-            },
-            {
-              "n": 6,
-              "roomId": "room_office",
-              "jack": "Window",
-              "device": "Printer",
-              "poe": false
-            },
-            {
-              "n": 7,
-              "roomId": "room_bedroom",
-              "jack": "Bedside",
-              "device": "",
-              "poe": false
-            },
-            {
-              "n": 8,
-              "roomId": "room_kids",
-              "jack": "Desk",
-              "device": "Laptop dock",
-              "poe": false
-            },
-            {
-              "n": 9,
-              "roomId": "room_landing",
-              "jack": "Ceiling",
-              "device": "Wi-Fi access point",
-              "poe": true
-            },
-            {
-              "n": 10,
-              "roomId": "room_kitchen",
-              "jack": "Counter",
-              "device": "Smart speaker",
-              "poe": false
-            },
-            {
-              "n": 11,
-              "roomId": "room_terrace",
-              "jack": "Eaves",
-              "device": "Camera garden",
-              "poe": true
-            },
-            {
-              "n": 12,
-              "roomId": "room_hall",
-              "jack": "Front door",
-              "device": "Video doorbell",
-              "poe": true
-            },
-            {
-              "n": 13,
-              "roomId": "room_workshop",
-              "jack": "Workbench",
-              "device": "",
-              "poe": false
-            },
-            {
-              "n": 14,
-              "roomId": "room_utility",
-              "jack": "Heat pump",
-              "device": "Heat pump gateway",
-              "poe": false
             }
           ]
         }
@@ -2595,7 +2271,7 @@
       {
         "id": "sw_f17",
         "position": "Main panel, bottom row, 6th from the left.",
-        "feeds": "Network cabinet",
+        "feeds": "Utility room sockets",
         "fromFirst": "bottom row, 6th from the left"
       },
       {
@@ -2625,7 +2301,7 @@
       {
         "id": "sw_fi1_garage",
         "position": "Garage, row 1 of 5, 3rd from the left.",
-        "feeds": "",
+        "feeds": "Feeds F1 to F7",
         "fromFirst": "2 to the right"
       },
       {
@@ -2655,7 +2331,7 @@
       {
         "id": "sw_fi2_garage",
         "position": "Garage, row 2 of 5, far left.",
-        "feeds": "",
+        "feeds": "Feeds F8 to F15 and F19",
         "fromFirst": "row 2 of 5, far left"
       },
       {
@@ -2733,7 +2409,7 @@
       {
         "id": "sw_f17_garage",
         "position": "Garage, row 3 of 5, 6th from the left.",
-        "feeds": "Network cabinet sockets",
+        "feeds": "Wall sockets",
         "fromFirst": "row 3 of 5, 6th from the left"
       },
       {

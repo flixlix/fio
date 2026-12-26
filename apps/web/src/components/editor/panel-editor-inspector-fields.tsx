@@ -1,22 +1,13 @@
 import * as React from "react"
-import { switchName, switchTypeLabels, switchTypes } from "@workspace/core"
-import type { Panel, Switch, SwitchType } from "@workspace/core"
+import { switchTypeLabels, switchTypes } from "@workspace/core"
+import type { Switch, SwitchType } from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   Field,
-  FieldDescription,
   FieldLabel,
   FieldLegend,
   FieldSet,
 } from "@workspace/ui/components/field"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -35,65 +26,28 @@ const ratingChoices: Record<SwitchType, string[]> = {
   other: ["Type 2", "Type 1+2"],
 }
 
-const NO_RCD = "none"
-
-export function CodeAndLabel({
-  panel,
-  sw,
-  update,
-}: FieldProps & { panel: Panel }) {
-  return (
-    <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
-      <Field>
-        <FieldLabel htmlFor="switch-code">Code</FieldLabel>
-        <CommitInput
-          id="switch-code"
-          value={sw.code}
-          autoCapitalize="characters"
-          onCommit={(code) => {
-            const clash = panel.switches.some(
-              (m) =>
-                m.id !== sw.id &&
-                m.code.toUpperCase() === code.trim().toUpperCase()
-            )
-            if (!clash) update({ code: code.trim() }, "code")
-          }}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="switch-label">Label</FieldLabel>
-        <CommitInput
-          id="switch-label"
-          allowEmpty
-          value={sw.label}
-          placeholder={sw.type === "breaker" ? "e.g. Kitchen sockets" : ""}
-          onCommit={(label) => {
-            update({ label }, "label")
-          }}
-        />
-      </Field>
-    </div>
-  )
-}
+const typeChoices = switchTypes.filter((type) => type !== "breaker")
 
 export function TypeField({ sw, update }: FieldProps) {
-  const value = React.useMemo(() => [sw.type], [sw.type])
+  const value = React.useMemo(
+    () => (sw.type === "breaker" ? [] : [sw.type]),
+    [sw.type]
+  )
   return (
     <FieldSet>
-      <FieldLegend variant="label">Type</FieldLegend>
+      <FieldLegend variant="label">Type, if you want</FieldLegend>
       <ToggleGroup
         variant="outline"
         spacing={0}
-        deselectable={false}
         value={value}
         onValueChange={(v) => {
-          const type = switchTypes.find((t) => t === v[0]) ?? sw.type
+          const type = switchTypes.find((t) => t === v[0]) ?? "breaker"
           if (type !== sw.type) update({ type })
         }}
         aria-label="Type"
         className="w-full"
       >
-        {switchTypes.map((t) => (
+        {typeChoices.map((t) => (
           <ToggleGroupItem key={t} value={t} className="flex-1">
             {switchTypeLabels[t]}
           </ToggleGroupItem>
@@ -106,7 +60,7 @@ export function TypeField({ sw, update }: FieldProps) {
 export function RatingField({ sw, update }: FieldProps) {
   return (
     <Field>
-      <FieldLabel htmlFor="switch-rating">Rating</FieldLabel>
+      <FieldLabel htmlFor="switch-rating">Strength</FieldLabel>
       <CommitInput
         id="switch-rating"
         allowEmpty
@@ -129,51 +83,6 @@ export function RatingField({ sw, update }: FieldProps) {
           </Button>
         ))}
       </div>
-    </Field>
-  )
-}
-
-export function RcdField({ panel, sw, update }: FieldProps & { panel: Panel }) {
-  const rcds = panel.switches.filter((m) => m.type === "rcd")
-  const items = React.useMemo(
-    () => [
-      { value: NO_RCD, label: "No RCD" },
-      ...panel.switches
-        .filter((m) => m.type === "rcd")
-        .map((r) => ({ value: r.id, label: switchName(r) })),
-    ],
-    [panel.switches]
-  )
-  return (
-    <Field>
-      <FieldLabel>Behind RCD</FieldLabel>
-      <Select
-        items={items}
-        value={sw.rcdId ?? NO_RCD}
-        onValueChange={(v) => {
-          const picked = typeof v === "string" && v !== NO_RCD && v !== ""
-          update({ rcdId: picked ? v : null })
-        }}
-      >
-        <SelectTrigger aria-label="Behind RCD" className="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value={NO_RCD}>No RCD</SelectItem>
-            {rcds.map((r) => (
-              <SelectItem key={r.id} value={r.id}>
-                {switchName(r)}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-      {rcds.length === 0 && (
-        <FieldDescription>
-          Add an RCD like FI1 to the panel first.
-        </FieldDescription>
-      )}
     </Field>
   )
 }
