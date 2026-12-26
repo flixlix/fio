@@ -8,7 +8,6 @@ struct RowPhoto: View {
 
     @State private var width: CGFloat = 0
     private let height: CGFloat = 130
-    private let tallest: CGFloat = 150
     private let margin = 0.25
 
     private var area: CGRect {
@@ -29,7 +28,7 @@ struct RowPhoto: View {
 
     var body: some View {
         if let crop {
-            let scale = min(tallest / crop.size.height, max(height / crop.size.height, width / crop.size.width))
+            let scale = height / crop.size.height
             let shown = CGSize(width: crop.size.width * scale, height: crop.size.height * scale)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
