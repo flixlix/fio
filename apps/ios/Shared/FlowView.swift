@@ -125,7 +125,7 @@ struct LeadSection: View {
         } header: {
             Text(text)
                 .font(.fio(.callout))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color(.secondaryLabel))
                 .textCase(nil)
                 .listRowInsets(EdgeInsets())
         }
