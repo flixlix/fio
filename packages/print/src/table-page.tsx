@@ -4,32 +4,17 @@ import { mmToPt } from "./layout"
 import { PageFooter } from "./page-footer"
 import { QrCode } from "./qr-code"
 import { styles } from "./styles"
-import { portRows, switchRows } from "./table-rows"
+import { switchRows } from "./table-rows"
 import type { TableRow } from "./table-rows"
 
 const qrSizeMm = 40
 const headingRoom = 60
-
-type Columns = { code: string; detail: string; place?: string; feeds: string }
-
-const switchColumns: Columns = {
-  code: "Switch",
-  detail: "Rating",
-  feeds: "Feeds",
-}
-const portColumns: Columns = {
-  code: "Port",
-  detail: "Power",
-  place: "Room and jack",
-  feeds: "Device",
-}
 
 function RowView({ row }: { row: TableRow }) {
   return (
     <View style={styles.tableRow} wrap={false}>
       <Text style={styles.codeCell}>{row.code}</Text>
       <Text style={styles.colDetail}>{row.detail}</Text>
-      {"place" in row && <Text style={styles.colPlace}>{row.place}</Text>}
       <View style={styles.colFeeds}>
         {row.title !== "" && <Text style={styles.strong}>{row.title}</Text>}
         {row.lines.map((line) => (
@@ -40,15 +25,7 @@ function RowView({ row }: { row: TableRow }) {
   )
 }
 
-function Table({
-  heading,
-  columns,
-  rows,
-}: {
-  heading: string
-  columns: Columns
-  rows: TableRow[]
-}) {
+function Table({ heading, rows }: { heading: string; rows: TableRow[] }) {
   if (rows.length === 0) return null
   return (
     <View style={styles.table}>
@@ -56,12 +33,9 @@ function Table({
         {heading}
       </Text>
       <View fixed style={styles.tableHead}>
-        <Text style={styles.colCode}>{columns.code}</Text>
-        <Text style={styles.colDetail}>{columns.detail}</Text>
-        {"place" in columns && (
-          <Text style={styles.colPlace}>{columns.place}</Text>
-        )}
-        <Text style={styles.colFeeds}>{columns.feeds}</Text>
+        <Text style={styles.colCode}>Switch</Text>
+        <Text style={styles.colDetail}>Rating</Text>
+        <Text style={styles.colFeeds}>Feeds</Text>
       </View>
       {rows.map((row) => (
         <RowView key={row.key} row={row} />
@@ -106,16 +80,7 @@ export function TablePage({
         <Table
           key={panel.panel.id}
           heading={panel.panel.name}
-          columns={switchColumns}
           rows={switchRows(panel)}
-        />
-      ))}
-      {index.cabinets.map((cabinet) => (
-        <Table
-          key={cabinet.cabinet.id}
-          heading={cabinet.cabinet.name}
-          columns={portColumns}
-          rows={portRows(cabinet)}
         />
       ))}
       <PageFooter printedOn={printedOn} />

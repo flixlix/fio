@@ -3,19 +3,16 @@ import SwiftUI
 
 struct PanelView: View {
     @Environment(AppModel.self) private var model
-    @State private var boxID = ""
+    @State private var panelID = ""
 
     var body: some View {
         SiteContent { index in
             let site = index.site
-            let cabinet = index.cabinet(id: boxID) ?? (site.panels.isEmpty ? site.cabinets.first : nil)
             List {
-                if site.panels.count + site.cabinets.count > 1 {
-                    BoxPicker(site: site, selection: $boxID)
+                if site.panels.count > 1 {
+                    PanelPicker(site: site, selection: $panelID)
                 }
-                if let cabinet {
-                    CabinetSections(cabinet: cabinet, index: index)
-                } else if let panel = site.panel(id: boxID) ?? site.panels.first {
+                if let panel = site.panel(id: panelID) ?? site.panels.first {
                     if !model.usesSingleStack { MapSection(site: site, panel: panel) }
                     RowSections(panel: panel, index: index)
                         .id(panel.id)
@@ -25,14 +22,14 @@ struct PanelView: View {
             }
             .listStyle(.insetGrouped)
             .onChange(of: site.id, initial: true) {
-                boxID = site.panels.first?.id ?? site.cabinets.first?.id ?? ""
+                panelID = site.panels.first?.id ?? ""
             }
         }
         .navigationTitle("Panel")
     }
 }
 
-private struct BoxPicker: View {
+private struct PanelPicker: View {
     let site: Site
     @Binding var selection: String
 
@@ -41,10 +38,9 @@ private struct BoxPicker: View {
     var body: some View {
         let picker = Picker("Panel", selection: $selection) {
             ForEach(site.panels) { Text($0.name).tag($0.id) }
-            ForEach(site.cabinets) { Text($0.name).tag($0.id) }
         }
         Section {
-            if site.panels.count + site.cabinets.count > 3 || typeSize.isAccessibilitySize {
+            if site.panels.count > 3 || typeSize.isAccessibilitySize {
                 picker
             } else {
                 picker
@@ -125,26 +121,5 @@ private struct NoPanel: View {
             }
         }
         .listRowBackground(Color.clear)
-    }
-}
-
-private struct CabinetSections: View {
-    @Environment(AppModel.self) private var model
-    let cabinet: Cabinet
-    let index: SiteIndex
-
-    var body: some View {
-        Section {
-            PatchPanelGrid(cabinet: cabinet) { model.push(.port(cabinetID: cabinet.id, n: $0)) }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-        }
-        Section {
-            ForEach(index.allPorts.filter { $0.cabinetID == cabinet.id }) { item in
-                NavigationLink(value: Route.port(cabinetID: cabinet.id, n: item.port.n)) {
-                    PortRow(item: item, index: index)
-                }
-            }
-        }
     }
 }

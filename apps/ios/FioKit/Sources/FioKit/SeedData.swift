@@ -7,12 +7,7 @@ public enum SeedData {
     public static var sites: [Site] { [home, gardenHouse] }
 
     public static var home: Site {
-        func port(_ n: Int, _ room: String?, _ jack: String, _ device: String, _ poe: Bool = false) -> Port {
-            Port(n: n, roomId: room.map { "room_\($0)" }, jack: jack, device: device, poe: poe)
-        }
-        let switches = homeSwitches
-
-        return Site(
+        Site(
             id: homeID,
             name: "Lindenweg 12",
             updatedAt: "2026-12-01T09:00:00.000Z",
@@ -47,27 +42,7 @@ public enum SeedData {
             panels: [
                 Panel(
                     id: "panel_main", name: "Main panel", roomId: "room_utility", rowCount: 3, slotsPerRow: 12,
-                    switches: switches)
-            ],
-            cabinets: [
-                Cabinet(
-                    id: "cab_main", name: "Network cabinet", roomId: "room_utility", portCount: 24,
-                    ports: [
-                        port(1, "living", "TV wall left", "TV"),
-                        port(2, "living", "TV wall right", "Game console"),
-                        port(3, "living", "Ceiling", "Wi-Fi access point", true),
-                        port(4, "office", "Desk left", "Desktop PC"),
-                        port(5, "office", "Desk right", "Docking station"),
-                        port(6, "office", "Window", "Printer"),
-                        port(7, "bedroom", "Bedside", ""),
-                        port(8, "kids", "Desk", "Laptop dock"),
-                        port(9, "landing", "Ceiling", "Wi-Fi access point", true),
-                        port(10, "kitchen", "Counter", "Smart speaker"),
-                        port(11, "terrace", "Eaves", "Camera garden", true),
-                        port(12, "hall", "Front door", "Video doorbell", true),
-                        port(13, "workshop", "Workbench", ""),
-                        port(14, "utility", "Heat pump", "Heat pump gateway"),
-                    ])
+                    switches: homeSwitches)
             ]
         )
     }

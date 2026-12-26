@@ -42,7 +42,7 @@ public enum SiteAdoption {
     }
 
     public static func sameContent(_ a: Site, _ b: Site) -> Bool {
-        a.name == b.name && a.floors == b.floors && a.panels == b.panels && a.cabinets == b.cabinets
+        a.name == b.name && a.floors == b.floors && a.panels == b.panels
     }
 
     private static func adopt(_ site: Site, into api: FioAPI, newID: () -> SiteID) async throws -> AdoptOutcome {

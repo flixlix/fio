@@ -1,16 +1,10 @@
-import { codesInWords, portInUse } from "@workspace/core"
-import type {
-  CabinetIndex,
-  PanelIndex,
-  PanelSwitch,
-  ThingView,
-} from "@workspace/core"
+import { codesInWords } from "@workspace/core"
+import type { PanelIndex, PanelSwitch, ThingView } from "@workspace/core"
 
 export type TableRow = {
   key: string
   code: string
   detail: string
-  place?: string
   title: string
   lines: string[]
 }
@@ -40,19 +34,4 @@ export function switchRows(panel: PanelIndex): TableRow[] {
     title: sw.label,
     lines: [...cutsInWords(sw), ...byRoom(sw.things)],
   }))
-}
-
-export function portRows({ ports }: CabinetIndex): TableRow[] {
-  return ports
-    .filter((port) => portInUse(port))
-    .map((port) => ({
-      key: port.key,
-      code: String(port.n),
-      detail: port.poe ? "PoE" : "",
-      place: [port.roomId === null ? "" : port.room, port.jack]
-        .filter(Boolean)
-        .join(", "),
-      title: "",
-      lines: port.device === "" ? [] : [port.device],
-    }))
 }

@@ -11,7 +11,6 @@ export const limits = {
   text: 120,
   code: 16,
   rating: 32,
-  jack: 40,
   phone: 40,
   rows: 20,
   slots: 12,
@@ -19,7 +18,6 @@ export const limits = {
   maxSlotsPerRow: 48,
   minSlotWidthMm: 12,
   maxSlotWidthMm: 30,
-  ports: 192,
 } as const
 
 export const phoneSchema = z.string().trim().max(limits.phone)
@@ -74,22 +72,6 @@ export const panelSchema = z.object({
   switches: z.array(switchSchema),
 })
 
-export const portSchema = z.object({
-  n: z.number().int().min(1).max(limits.ports),
-  roomId: idSchema.nullable(),
-  jack: z.string().trim().max(limits.jack),
-  device: z.string().trim().max(limits.name),
-  poe: z.boolean(),
-})
-
-export const cabinetSchema = z.object({
-  id: idSchema,
-  name: nameSchema,
-  roomId: idSchema.nullable(),
-  portCount: z.number().int().min(0).max(limits.ports),
-  ports: z.array(portSchema),
-})
-
 export const siteSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   id: idSchema,
@@ -98,7 +80,6 @@ export const siteSchema = z.object({
   updatedAt: z.iso.datetime(),
   floors: z.array(floorSchema),
   panels: z.array(panelSchema),
-  cabinets: z.array(cabinetSchema),
   electricianPhone: phoneSchema.exactOptional(),
 })
 
@@ -109,8 +90,6 @@ export type Floor = z.infer<typeof floorSchema>
 export type Thing = z.infer<typeof thingSchema>
 export type Switch = z.infer<typeof switchSchema>
 export type Panel = z.infer<typeof panelSchema>
-export type Port = z.infer<typeof portSchema>
-export type Cabinet = z.infer<typeof cabinetSchema>
 export type Site = z.infer<typeof siteSchema>
 
 export const switchTypeLabels: Record<SwitchType, string> = {

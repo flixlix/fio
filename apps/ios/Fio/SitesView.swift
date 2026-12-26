@@ -87,7 +87,7 @@ struct SitesView: View {
                 Task { await model.delete(site: site.id) }
             }
         } message: {
-            Text("Its panels, switches and ports are removed from this device. This can’t be undone.")
+            Text("Its panels and switches are removed from this device. This can’t be undone.")
         }
     }
 

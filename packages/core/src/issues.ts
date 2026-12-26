@@ -1,14 +1,29 @@
 import { layoutPanel, roomIndex } from "./derive"
-import { cabinetIssues } from "./cabinet-issues"
 import { feedLinks, getsPowerFrom } from "./feeds"
 import type { Panel, Site, Switch } from "./schema"
-import type { Issue } from "./issue-types"
 import { saysEmpty } from "./unmapped"
 
 type FeedLinks = {
   links: ReturnType<typeof feedLinks>
   known: ReadonlySet<string>
   feeders: ReadonlySet<string | null>
+}
+
+export type IssueLevel = "error" | "warning"
+
+export type Issue = {
+  level: IssueLevel
+  code:
+    | "duplicate-code"
+    | "bad-feed"
+    | "missing-room"
+    | "row-overflow"
+    | "empty-breaker"
+    | "unlabelled-breaker"
+    | "duplicate-id"
+  message: string
+  panelId?: string
+  switchId?: string
 }
 
 type Labelled = { id: string; label: string }
@@ -26,7 +41,6 @@ function siteIds(site: Site): Labelled[] {
         ...m.things.map((p) => ({ id: p.id, label: `${m.code} ${p.name}` })),
       ]),
     ]),
-    ...site.cabinets.map((c) => ({ id: c.id, label: `Cabinet ${c.name}` })),
   ]
 }
 
@@ -151,6 +165,5 @@ export function siteIssues(site: Site): Issue[] {
   return [
     ...duplicateIdIssues(site),
     ...site.panels.flatMap((panel) => panelIssues(panel, rooms, links)),
-    ...site.cabinets.flatMap((cabinet) => cabinetIssues(cabinet, rooms)),
   ]
 }

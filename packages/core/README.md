@@ -11,7 +11,6 @@ A `Site` is one document that holds everything about a home:
   - `switch`: `code` (F1, FI1, Q1), `type` (`breaker` | `rcd` | `main` | `other`), `rating`, `label`, `row`, `slots`, `rcdId` (the switch that feeds this one, of any type and in any panel; see [ADR 0012](../../docs/adr/0012-any-switch-can-feed-any-other.md)) and `things[]`
   - `thing`: `name`, `kind` (`light` | `socket` | `appliance`), `roomId`
   - Switch order within a row is array order; `layoutPanel()` derives DIN slots from `slots`
-- `cabinets[]`: a network cabinet with `portCount` and sparse `ports[]` (`n`, `roomId`, `jack`, `device`, `poe`)
 - `electricianPhone`: optional, left out of public share links
 
 Schemas are zod (`siteSchema` and friends); types are inferred from them.
@@ -26,7 +25,7 @@ Every change is a serializable `Op` applied with `applyOps(site, ops)`. `opSchem
 
 ## Storage
 
-`SiteRepository` with `createMemoryRepository()` and `createLocalStorageRepository()` (in `stores.ts`). A site carries a `version` that the repository bumps on every write. `save(site)` is for creating and importing; edits go through `applyOps(siteId, { baseVersion, ops, clientMutationId })`, which applies the ops to the latest version (so non-conflicting edits from an older base still land), ignores a `clientMutationId` it has already seen, and returns `{ conflict }` with the current site when an op no longer fits. Network implementations live outside this package. `createSeedSite()` (data in `src/seed.json`) returns a realistic example: 3 floors, 14 rooms, a main switch, surge protection, 2 RCDs, 19 breakers and 14 of 24 patch ports in use.
+`SiteRepository` with `createMemoryRepository()` and `createLocalStorageRepository()` (in `stores.ts`). A site carries a `version` that the repository bumps on every write. `save(site)` is for creating and importing; edits go through `applyOps(siteId, { baseVersion, ops, clientMutationId })`, which applies the ops to the latest version (so non-conflicting edits from an older base still land), ignores a `clientMutationId` it has already seen, and returns `{ conflict }` with the current site when an op no longer fits. Network implementations live outside this package. `createSeedSite()` (data in `src/seed.json`) returns a realistic example: 3 floors, 14 rooms, a main switch, surge protection, 2 RCDs and 19 breakers.
 
 ## Fixtures for other platforms
 

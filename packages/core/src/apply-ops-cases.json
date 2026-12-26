@@ -134,30 +134,6 @@
           }
         ]
       }
-    ],
-    "cabinets": [
-      {
-        "id": "cab_a",
-        "name": "Network cabinet",
-        "roomId": "room_hall",
-        "portCount": 8,
-        "ports": [
-          {
-            "n": 1,
-            "roomId": "room_kitchen",
-            "jack": "Counter",
-            "device": "Speaker",
-            "poe": false
-          },
-          {
-            "n": 2,
-            "roomId": "room_bath",
-            "jack": "",
-            "device": "",
-            "poe": false
-          }
-        ]
-      }
     ]
   },
   "cases": [
@@ -270,7 +246,7 @@
       ]
     },
     {
-      "name": "remove room unlinks things, ports and panel",
+      "name": "remove room unlinks things and panel",
       "ops": [
         {
           "type": "room.remove",
@@ -712,95 +688,6 @@
       ]
     },
     {
-      "name": "add cabinet",
-      "ops": [
-        {
-          "type": "cabinet.add",
-          "cabinet": {
-            "id": "cab_b",
-            "name": "Attic switch",
-            "roomId": null,
-            "portCount": 8,
-            "ports": []
-          }
-        }
-      ]
-    },
-    {
-      "name": "update cabinet",
-      "ops": [
-        {
-          "type": "cabinet.update",
-          "cabinetId": "cab_a",
-          "patch": {
-            "portCount": 12,
-            "name": "Rack"
-          }
-        }
-      ]
-    },
-    {
-      "name": "remove cabinet",
-      "ops": [
-        {
-          "type": "cabinet.remove",
-          "cabinetId": "cab_a"
-        }
-      ]
-    },
-    {
-      "name": "set existing port",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 2,
-          "patch": {
-            "device": "Mirror TV",
-            "poe": true
-          }
-        }
-      ]
-    },
-    {
-      "name": "set new port keeps order",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 5,
-          "patch": {
-            "roomId": "room_hall",
-            "jack": "Door"
-          }
-        }
-      ]
-    },
-    {
-      "name": "set port beyond count grows cabinet",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 24,
-          "patch": {
-            "device": "Camera",
-            "poe": true
-          }
-        }
-      ]
-    },
-    {
-      "name": "clear ports",
-      "ops": [
-        {
-          "type": "port.clear",
-          "cabinetId": "cab_a",
-          "ns": [1, 2]
-        }
-      ]
-    },
-    {
       "name": "several ops apply in order",
       "ops": [
         {
@@ -903,17 +790,6 @@
               "things": []
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "error: port zero",
-      "ops": [
-        {
-          "type": "port.set",
-          "cabinetId": "cab_a",
-          "n": 0,
-          "patch": {}
         }
       ]
     },

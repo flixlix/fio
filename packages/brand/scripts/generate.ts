@@ -59,7 +59,7 @@ write(
     {
       name: "fio",
       short_name: "fio",
-      description: "Your electrical panel and network cabinet, mapped.",
+      description: "Your electrical panel, mapped.",
       start_url: "/",
       display: "standalone",
       background_color: "#ffffff",
@@ -94,7 +94,6 @@ write(path.join(root, "og/og-default.svg"), defaultOgImage())
 const example = siteOgImage({
   name: "Casa Rossi",
   breakers: 18,
-  ports: 24,
   rooms: 9,
 })
 write(path.join(root, "og/og-site-example.svg"), example)
