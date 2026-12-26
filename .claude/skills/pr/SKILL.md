@@ -76,4 +76,4 @@ packages/db/
 - Evidence shows only the screens that changed; give the unchanged ones as a count.
 - At most two before/after pairs: the main change. Other changed screens are named, not shown.
 - One-way doors are migrations, data deletes, public URLs, auth and anything already shipped. Name it and say why.
-- Use the domain words from GLOSSARY.md: site, panel, switch, breaker, RCD, thing, cabinet, port, share link.
+- Use the domain words from GLOSSARY.md: site, panel, switch, breaker, RCD, thing, share link.

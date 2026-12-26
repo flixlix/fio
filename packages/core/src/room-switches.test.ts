@@ -22,7 +22,7 @@ const mixed = newSwitch("F2", 1, {
 const loner = newSwitch("F3", 1)
 
 function index() {
-  const site = newSite("Home", { panel: false, cabinet: false })
+  const site = newSite("Home", { panel: false })
   site.floors = [floor]
   site.panels = [{ ...newPanel(), switches: [rcd, oven, mixed, loner] }]
   return buildSiteIndex(site)

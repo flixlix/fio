@@ -5,10 +5,10 @@ import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
 import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 
 import { MenuButton } from "@/components/menu-button"
-import { PHONE_TABS } from "@/components/site-tabs"
+import { SITE_TABS } from "@/components/site-tabs"
 import { useSite } from "@/lib/site-context"
 
-const PANEL_PATH = /^\/s\/[^/]+\/(?:panel|ports)/u
+const PANEL_PATH = /^\/s\/[^/]+\/panel/u
 const EXACT = { exact: true }
 const FIND_PATH = /^\/s\/[^/]+\/?$/u
 
@@ -22,7 +22,7 @@ export function BottomTabs() {
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-2">
-        {PHONE_TABS.map(({ to, label, icon: Icon }) => (
+        {SITE_TABS.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <Link
               to={to}

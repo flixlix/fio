@@ -6,13 +6,13 @@ The fio brand guidelines, logo files and generated icons.
 
 - **Name:** fio. Always lowercase, also at the start of a sentence. Never "Fio" or "FIO".
 - **Meaning:** "wire" in Portuguese and Italian.
-- **Product:** a web and iOS app that maps a home's electrical panel and network cabinet: what each breaker powers and where each patch port leads.
+- **Product:** a web and iOS app that maps a home's electrical panel, so you know what each breaker powers.
 - **Audience:** homeowners and renters who aren't electricians, plus the electricians and family members they share with.
 - **Look:** modern, simple, rounded.
 
 ## 2. The idea behind the mark
 
-Two wires cross, like the twisted pair inside a network cable.
+Two wires cross, like the wires twisted together inside a cable.
 
 - **Live wire:** solid, on top, ends in a filled dot. It means on, found, the one you want.
 - **Unlit wire:** faint, behind, ends in an open ring. It means off, everything else.

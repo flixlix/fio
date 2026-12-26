@@ -4,7 +4,7 @@ export type SearchPatch<T> = {
   [K in keyof T]?: Exclude<T[K], undefined> | null
 }
 
-export function hasText(value?: string) {
+function hasText(value?: string) {
   return (value ?? "") !== ""
 }
 

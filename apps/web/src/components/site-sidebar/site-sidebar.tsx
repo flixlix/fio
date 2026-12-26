@@ -16,15 +16,7 @@ import type { LinkProps } from "@/components/site-sidebar/links"
 import { SiteHeading } from "@/components/site-sidebar/site-heading"
 import { SITE_TABS } from "@/components/site-tabs"
 
-const editTabs: Tab[] = [
-  "missing",
-  "panel",
-  "breakers",
-  "rcd",
-  "network",
-  "rooms",
-  "data",
-]
+const editTabs: Tab[] = ["missing", "panel", "breakers", "rcd", "rooms", "data"]
 
 function SetupItem({ params }: { params: { siteId: string } }) {
   const render = React.useCallback(

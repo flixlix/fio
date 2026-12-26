@@ -39,37 +39,6 @@ function BreakerTable({ site }: { site: Site }) {
   )
 }
 
-function PortTable({ site }: { site: Site }) {
-  const rooms = roomIndex(site)
-  const ports = site.cabinets.flatMap((cabinet) => cabinet.ports)
-  if (ports.length === 0) return null
-  return (
-    <View style={styles.table}>
-      <View style={styles.tableHead}>
-        <Text style={styles.colCode}>Port</Text>
-        <Text style={styles.colRating}>PoE</Text>
-        <Text style={styles.colLabel}>Room and jack</Text>
-        <Text style={styles.colFeeds}>Device</Text>
-      </View>
-      {ports.map((port) => (
-        <View key={port.n} style={styles.tableRow} wrap={false}>
-          <Text style={styles.colCode}>{String(port.n)}</Text>
-          <Text style={styles.colRating}>{port.poe ? "PoE" : ""}</Text>
-          <Text style={styles.colLabel}>
-            {[
-              port.roomId === null ? "" : rooms.get(port.roomId)?.room.name,
-              port.jack,
-            ]
-              .filter(Boolean)
-              .join(", ")}
-          </Text>
-          <Text style={styles.colFeeds}>{port.device}</Text>
-        </View>
-      ))}
-    </View>
-  )
-}
-
 export function TablePage({ site, url }: { site: Site; url: string | null }) {
   return (
     <Page size="A4" style={styles.page}>
@@ -83,7 +52,6 @@ export function TablePage({ site, url }: { site: Site; url: string | null }) {
         {url !== null && <QrCode text={url} sizePt={mmToPt(qrSizeMm)} />}
       </View>
       <BreakerTable site={site} />
-      <PortTable site={site} />
     </Page>
   )
 }

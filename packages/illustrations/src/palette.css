@@ -1,7 +1,6 @@
 .art {
   --art-live: #0069a8;
   --art-on-live: #ffffff;
-  --art-socket: #42505b;
   --art-ground: #dae1e7;
   --art-cover: #e7ecf0;
   --art-edge: #c9d3db;
@@ -16,7 +15,6 @@
   --art-soft: #6b7a86;
   --art-seam: rgb(27 39 48 / 0.12);
   --art-shade: rgb(27 39 48 / 0.12);
-  --art-cable: #a9b6c0;
   --art-bezel: #1b2730;
   --art-screen: #ffffff;
   --art-cell: #e4eaef;
@@ -31,7 +29,6 @@
 :is(.dark .art, .art.dark) {
   --art-live: #00a6f4;
   --art-on-live: #061822;
-  --art-socket: #0c1114;
   --art-ground: #12181d;
   --art-cover: #232c33;
   --art-edge: #1a2127;
@@ -44,7 +41,6 @@
   --art-paper: #eef2f5;
   --art-seam: rgb(0 0 0 / 0.28);
   --art-shade: rgb(0 0 0 / 0.3);
-  --art-cable: #5a6974;
   --art-bezel: #4b5963;
   --art-screen: #1c242a;
   --art-cell: #36424b;

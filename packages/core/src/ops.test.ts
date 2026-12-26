@@ -104,17 +104,4 @@ describe("ops", () => {
     expect(things.filter((p) => p.roomId === "room_kitchen")).toStrictEqual([])
     expect(missing).toStrictEqual([])
   })
-
-  it("upserts ports and grows the cabinet", () => {
-    const next = applyOps(createSeedSite(), [
-      {
-        type: "port.set",
-        cabinetId: "cab_main",
-        n: 30,
-        patch: { device: "Camera", poe: true },
-      },
-    ])
-    expect(next.cabinets[0]?.portCount).toBe(30)
-    expect(next.cabinets[0]?.ports.at(-1)).toMatchObject({ n: 30, poe: true })
-  })
 })

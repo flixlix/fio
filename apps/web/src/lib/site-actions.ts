@@ -57,7 +57,7 @@ export function siteRemovalCopy(access: SiteAccess, name: string) {
       : "from this device"
   return {
     title: `Delete ${name}?`,
-    description: `Its panels, switches and ports are removed ${where}. This can't be undone.`,
+    description: `Its panels and switches are removed ${where}. This can't be undone.`,
     confirm: "Delete",
     pending: "Deleting…",
   }

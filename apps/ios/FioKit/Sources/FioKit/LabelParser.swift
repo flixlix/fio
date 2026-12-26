@@ -1,8 +1,10 @@
 import Foundation
 
-public enum ParsedLabel: Hashable, Sendable {
-    case sw(code: String, type: SwitchType, rating: String, label: String)
-    case port(n: Int, text: String, poe: Bool)
+public struct ParsedLabel: Hashable, Sendable {
+    public let code: String
+    public let type: SwitchType
+    public let rating: String
+    public let label: String
 }
 
 public enum LabelParser {
@@ -19,12 +21,6 @@ public enum LabelParser {
         let tokens = raw.map { $0.trimmingCharacters(in: punctuation) }
         guard let first = tokens.first else { return nil }
 
-        if let port = portNumber(first, next: tokens.dropFirst().first) {
-            let rest = tokens.dropFirst(port.consumed)
-            let poe = rest.contains { FioText.normalize($0) == "poe" }
-            return .port(n: port.n, text: text(raw.dropFirst(port.consumed)), poe: poe)
-        }
-
         let code = first.uppercased()
         guard FioText.isCodeLike(FioText.normalize(code)) else { return nil }
         var used = 1
@@ -39,22 +35,14 @@ public enum LabelParser {
             used += 1
         }
 
-        return .sw(code: code, type: switchType(forCode: code), rating: rating, label: text(raw.dropFirst(used)))
+        return ParsedLabel(
+            code: code, type: switchType(forCode: code), rating: rating, label: text(raw.dropFirst(used)))
     }
 
     static let punctuation = CharacterSet(charactersIn: ":,.-–")
 
     static func text(_ tokens: ArraySlice<String>) -> String {
         tokens.joined(separator: " ").trimmingCharacters(in: punctuation.union(.whitespaces))
-    }
-
-    static func portNumber(_ token: String, next: String?) -> (n: Int, consumed: Int)? {
-        let lower = token.lowercased()
-        if lower == "port" || lower == "p", let next, let n = Int(next), n > 0 { return (n, 2) }
-        for prefix in ["port", "p"] where lower.hasPrefix(prefix) {
-            if let n = Int(lower.dropFirst(prefix.count)), n > 0 { return (n, 1) }
-        }
-        return nil
     }
 
     public static func switchType(forCode code: String) -> SwitchType {

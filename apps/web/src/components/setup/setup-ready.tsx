@@ -19,7 +19,6 @@ const lastDelay = 5
 
 const roomsTab = { tab: "rooms" } as const
 const panelTab = { tab: "panel" } as const
-const networkTab = { tab: "network" } as const
 
 function summary(panels: Panel[]) {
   const switches = panels.reduce((n, p) => n + p.switches.length, 0)
@@ -46,14 +45,6 @@ function NextLinks({ params }: { params: { siteId: string } }) {
         className={linkClass}
       >
         Add another panel
-      </Link>
-      <Link
-        to="/edit/$siteId"
-        params={params}
-        search={networkTab}
-        className={linkClass}
-      >
-        Add a network cabinet
       </Link>
       <Link to="/s/$siteId" params={params} className={linkClass}>
         Open the home

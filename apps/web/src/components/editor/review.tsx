@@ -16,13 +16,11 @@ import {
 import { useEditor } from "@/lib/editor"
 import { downloadSite } from "@/lib/hooks"
 import { UnmappedCard } from "./unmapped-card"
-import { hasText } from "@/lib/search-params"
 
 export type IssueTarget =
   | { step: "panel"; panelId?: string }
   | { step: "breakers"; panelId?: string; switchId?: string }
   | { step: "rcd"; panelId?: string }
-  | { step: "network"; cabinetId?: string }
 
 const VISIBLE_ISSUES = 30
 
@@ -35,9 +33,6 @@ const breakerCodes = new Set<Issue["code"]>([
 function targetOf(issue: Issue): IssueTarget {
   const panel =
     typeof issue.panelId === "string" ? { panelId: issue.panelId } : {}
-  if (hasText(issue.cabinetId)) {
-    return { step: "network", cabinetId: issue.cabinetId ?? "" }
-  }
   if (issue.code === "bad-rcd") return { step: "rcd", ...panel }
   if (breakerCodes.has(issue.code)) {
     return {
@@ -106,7 +101,7 @@ function IssueList({
       <ul className="flex flex-col divide-y rounded-2xl border">
         {[...errors, ...warnings].slice(0, VISIBLE_ISSUES).map((issue, i) => (
           <IssueRow
-            key={`${issue.code}-${issue.switchId ?? issue.port ?? i}`}
+            key={`${issue.code}-${issue.switchId ?? i}`}
             issue={issue}
             onFix={onFix}
           />
@@ -136,9 +131,7 @@ export function Review({ onFix }: { onFix: (target: IssueTarget) => void }) {
         <Alert>
           <RiCheckboxCircleLine />
           <AlertTitle>Everything is filled in</AlertTitle>
-          <AlertDescription>
-            Every breaker feeds something and every port has a room.
-          </AlertDescription>
+          <AlertDescription>Every breaker feeds something.</AlertDescription>
         </Alert>
       ) : null}
       {issues.length > 0 && <IssueList issues={issues} onFix={onFix} />}

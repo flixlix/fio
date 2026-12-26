@@ -1,13 +1,4 @@
-import type {
-  Cabinet,
-  Floor,
-  Panel,
-  Port,
-  Room,
-  Site,
-  Switch,
-  Thing,
-} from "./schema"
+import type { Floor, Panel, Room, Site, Switch, Thing } from "./schema"
 
 export type SwitchPatch = Partial<
   Pick<Switch, "code" | "type" | "rating" | "label" | "slots" | "rcdId">
@@ -15,11 +6,7 @@ export type SwitchPatch = Partial<
 export type PanelPatch = Partial<
   Pick<Panel, "name" | "roomId" | "rowCount" | "slotsPerRow">
 >
-export type CabinetPatch = Partial<
-  Pick<Cabinet, "name" | "roomId" | "portCount">
->
 export type ThingPatch = Partial<Pick<Thing, "name" | "kind" | "roomId">>
-export type PortPatch = Partial<Omit<Port, "n">>
 
 export type OpPayloads = {
   "site.rename": { name: string }
@@ -59,11 +46,6 @@ export type OpPayloads = {
     toSwitchId: string
     index: number
   }
-  "cabinet.add": { cabinet: Cabinet; index?: number }
-  "cabinet.update": { cabinetId: string; patch: CabinetPatch }
-  "cabinet.remove": { cabinetId: string }
-  "port.set": { cabinetId: string; n: number; patch: PortPatch }
-  "port.clear": { cabinetId: string; ns: number[] }
 }
 
 export type OpType = keyof OpPayloads

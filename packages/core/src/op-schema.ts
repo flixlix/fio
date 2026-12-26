@@ -1,11 +1,9 @@
 import { z } from "zod"
 import {
-  cabinetSchema,
   floorSchema,
   idSchema,
   panelSchema,
   phoneSchema,
-  portSchema,
   roomSchema,
   switchSchema,
   thingSchema,
@@ -15,8 +13,6 @@ const index = z.number().int()
 const panel = panelSchema.shape
 const sw = switchSchema.shape
 const thing = thingSchema.shape
-const cabinet = cabinetSchema.shape
-const port = portSchema.shape
 const nullableId = idSchema.nullable()
 
 const site = [
@@ -143,45 +139,10 @@ const things = [
   }),
 ] as const
 
-const network = [
-  z.object({
-    type: z.literal("cabinet.add"),
-    cabinet: cabinetSchema,
-    index: index.exactOptional(),
-  }),
-  z.object({
-    type: z.literal("cabinet.update"),
-    cabinetId: idSchema,
-    patch: z.object({
-      name: cabinet.name.exactOptional(),
-      roomId: cabinet.roomId.exactOptional(),
-      portCount: cabinet.portCount.exactOptional(),
-    }),
-  }),
-  z.object({ type: z.literal("cabinet.remove"), cabinetId: idSchema }),
-  z.object({
-    type: z.literal("port.set"),
-    cabinetId: idSchema,
-    n: index,
-    patch: z.object({
-      roomId: port.roomId.exactOptional(),
-      jack: port.jack.exactOptional(),
-      device: port.device.exactOptional(),
-      poe: port.poe.exactOptional(),
-    }),
-  }),
-  z.object({
-    type: z.literal("port.clear"),
-    cabinetId: idSchema,
-    ns: z.array(index),
-  }),
-] as const
-
 export const opSchema = z.discriminatedUnion("type", [
   ...site,
   ...panels,
   ...things,
-  ...network,
 ])
 
 export const opsSchema = z.array(opSchema)

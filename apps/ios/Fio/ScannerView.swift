@@ -43,7 +43,7 @@ struct ScannerSheet: View {
             if let message {
                 Text(message).font(.fio(.subheadline))
             } else if labels.isEmpty {
-                Text("Point at the QR code on the cabinet, or at a printed label or table.")
+                Text("Point at the QR code on the panel, or at a printed label or table.")
                     .font(.fio(.subheadline))
                     .foregroundStyle(.secondary)
             } else {
@@ -83,17 +83,9 @@ struct ParsedLabelRow: View {
     let label: ParsedLabel
 
     var body: some View {
-        switch label {
-        case .sw(let code, let type, let rating, let text):
-            HStack(spacing: 10) {
-                CodeBadge(code, style: type == .rcd ? .rcd : type == .breaker ? .breaker : .neutral, size: .small)
-                Text([rating, text].filter { !$0.isEmpty }.joined(separator: " · "))
-            }
-        case .port(let n, let text, let poe):
-            HStack(spacing: 10) {
-                CodeBadge(port: n, size: .small)
-                Text(poe ? "\(text) · PoE" : text)
-            }
+        HStack(spacing: 10) {
+            CodeBadge(code: label.code)
+            Text([label.rating, label.label].filter { !$0.isEmpty }.joined(separator: " · "))
         }
     }
 }

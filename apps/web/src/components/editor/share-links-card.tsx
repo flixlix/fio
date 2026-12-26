@@ -98,7 +98,9 @@ function LinkRow({
         <span className="truncate font-medium">{link.name}</span>
         <span className="text-sm text-muted-foreground">
           Created {formatShareDate(link.createdAt)}
-          {link.visibility === "public" ? " · Hides device names" : ""}
+          {link.visibility === "public"
+            ? " · Hides the electrician's number"
+            : ""}
         </span>
       </div>
       {state === "active" ? (

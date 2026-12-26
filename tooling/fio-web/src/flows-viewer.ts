@@ -5,9 +5,7 @@ import { inSequence } from "./util"
 const viewerScreens: readonly (readonly [string, string, RegExp | null])[] = [
   ["site", viewer, null],
   ["panel", `${viewer}/panel`, null],
-  ["ports", `${viewer}/ports`, null],
   ["breaker-f7", `${viewer}/b/F7`, /voltage tester/u],
-  ["port-3", `${viewer}/p/3`, /Powered over the cable/u],
   ["room-kitchen", `${viewer}/r/kitchen`, null],
 ]
 
@@ -61,7 +59,7 @@ export const viewerFlows: readonly Flow[] = [
   },
   {
     name: "viewer",
-    summary: "Viewer pages: site, panel, ports, a breaker, a port, a room",
+    summary: "Viewer pages: site, panel, a breaker, a room",
     variants: "all",
     run: async ({ page, visit, capture }) => {
       await inSequence(viewerScreens, async ([screen, path, ready]) => {

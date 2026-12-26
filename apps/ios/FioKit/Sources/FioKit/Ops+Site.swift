@@ -106,12 +106,6 @@ extension Site {
                 }
             }
         }
-        for c in cabinets.indices {
-            if cabinets[c].roomId == roomId { cabinets[c].roomId = nil }
-            for i in cabinets[c].ports.indices where cabinets[c].ports[i].roomId == roomId {
-                cabinets[c].ports[i].roomId = nil
-            }
-        }
     }
 
     private mutating func updatePanel(_ panelId: String, _ patch: PanelPatch) throws {

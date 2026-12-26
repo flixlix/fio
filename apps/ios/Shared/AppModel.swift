@@ -9,7 +9,6 @@ enum AppTab: Hashable {
 
 enum Route: Hashable {
     case sw(String)
-    case port(cabinetID: String, n: Int)
     case room(String)
     case wholeRoom(String)
     case answer(switchID: String, thingIDs: [String])
@@ -131,17 +130,9 @@ final class AppModel {
             notice = "This code is for a home that isn’t available in the app yet."
             return
         }
-        guard let key = link.key, let index, let target = index.target(forKey: key) else { return }
-        switch target {
-        case .sw(let sw):
-            tab = .find
-            findPath = [.sw(sw.id)]
-        case .port(let cabinetID, let n, _) where usesSingleStack:
-            findPath = [.port(cabinetID: cabinetID, n: n)]
-        case .port(let cabinetID, let n, _):
-            tab = .panel
-            panelPath = [.port(cabinetID: cabinetID, n: n)]
-        }
+        guard let sw = link.key.flatMap({ index?.sw(key: $0) }) else { return }
+        tab = .find
+        findPath = [.sw(sw.id)]
     }
 
     func link(for route: Route? = nil) -> DeepLink? {
@@ -150,8 +141,6 @@ final class AppModel {
         case .sw(let id):
             guard let sw = index?.sw(id: id) else { return DeepLink(site: siteID) }
             return DeepLink(site: siteID, key: index?.key(for: sw))
-        case .port(let cabinetID, let n):
-            return DeepLink(site: siteID, key: index?.key(forPort: n, cabinetID: cabinetID))
         case .answer(let id, _):
             return link(for: .sw(id))
         case .room, .wholeRoom, .panel, .powerOut, nil:
