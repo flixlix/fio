@@ -14,8 +14,8 @@ import { useMemo } from "react"
 import { CodeBadge } from "@/components/code-badge"
 import type { CodeTone } from "@/components/code-tone"
 import { KindIcon } from "@/components/kind-icon"
-import { normalizeText } from "@workspace/core"
 import type { SiteIndex, ThingKind } from "@workspace/core"
+import { matchWords } from "@/lib/match-words"
 import { useSelection } from "@/lib/selection"
 import { useSite } from "@/lib/site-context"
 
@@ -27,14 +27,6 @@ type Option = {
   tone: CodeTone
   kind: ThingKind | null
   keywords: string[]
-}
-
-function matchAll(item: { label: string; keywords?: string[] }, query: string) {
-  const text = normalizeText([item.label, ...(item.keywords ?? [])].join(" "))
-  return normalizeText(query)
-    .split(/\s+/u)
-    .filter((token) => token !== "")
-    .every((token) => text.includes(token))
 }
 
 function thingOptions(index: SiteIndex): Option[] {
@@ -143,7 +135,7 @@ export function CommandPalette({
       description="Find a switch, room, light or socket"
       className="sm:max-w-xl"
     >
-      <Command onAction={run} filter={matchAll}>
+      <Command onAction={run} filter={matchWords}>
         <CommandInput placeholder="Bathroom light, F7…" />
         <CommandEmpty>Nothing matches.</CommandEmpty>
         <CommandList className="max-h-[min(60svh,28rem)]">
