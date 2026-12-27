@@ -59,6 +59,24 @@ import Testing
         #expect(m.index?.sw(id: "sw_f2")?.label.isEmpty == true)
     }
 
+    @Test func anAddedSwitchOpensAndARemovedOneCloses() async throws {
+        let m = make()
+        await m.start()
+        m.tab = .panel
+        let old = try #require(m.index?.sw(id: "sw_f2"))
+        let panel = try #require(m.index?.panel(of: old))
+        m.panelPath = [.sw(old.id)]
+        #expect(await m.addSwitch(row: panel.rowCount + 1, inPanel: panel.id))
+        let added = try #require(m.addedSwitchID)
+        #expect(m.panelPath == [.sw(old.id), .sw(added)])
+        #expect(m.index?.sw(id: added)?.row == panel.rowCount + 1)
+        m.findPath = [.room("room_kitchen"), .answer(switchID: old.id, thingIDs: [])]
+        #expect(await m.remove(old, from: panel))
+        #expect(m.panelPath == [.sw(added)])
+        #expect(m.findPath == [.room("room_kitchen")])
+        #expect(m.index?.sw(id: old.id) == nil)
+    }
+
     @Test func unknownSiteShowsNotice() async {
         let m = make()
         await m.open(DeepLink(site: "elsewhere"))

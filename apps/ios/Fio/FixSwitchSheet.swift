@@ -53,10 +53,10 @@ struct FixSwitchSheet: View {
                 }
             }
             Section {
-                if fill.freeSlots(inRow: sw.row) > 0
-                    || fill.switches(inRow: sw.row).contains(where: { $0.emptyBefore > 0 })
-                {
+                if panel.hasRoom(nextTo: sw, before: true) {
                     Button("Add a switch before it") { add(nextTo: sw, before: true) }
+                }
+                if panel.hasRoom(nextTo: sw, before: false) {
                     Button("Add a switch after it") { add(nextTo: sw, before: false) }
                 }
                 Button("Not a switch", role: .destructive) { remove(sw, panel) }

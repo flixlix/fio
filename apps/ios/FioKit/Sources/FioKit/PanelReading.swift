@@ -64,39 +64,3 @@ extension PanelReading {
             switches: notes)
     }
 }
-
-extension Panel {
-    public func opsToTakeOut(_ sw: Switch) -> [SiteOp] {
-        let remove = SiteOp.switchRemove(panelId: id, switchIds: [sw.id])
-        let row = switches.filter { $0.row == sw.row }
-        guard let index = row.firstIndex(where: { $0.id == sw.id }), index + 1 < row.count else { return [remove] }
-        let next = row[index + 1]
-        let gap = next.emptyBefore + sw.emptyBefore + max(1, sw.slots)
-        return [.switchUpdate(panelId: id, switchId: next.id, patch: SwitchPatch(gap: gap)), remove]
-    }
-
-    public func opsToAdd(_ new: Switch, nextTo sw: Switch?, before: Bool = false) -> [SiteOp] {
-        let old = switches.filter { $0.row == new.row }
-        var row = old
-        var added = new
-        let index = old.firstIndex { $0.id == sw?.id }.map { before ? $0 : $0 + 1 } ?? old.count
-        if index < old.count {
-            let left = max(0, old[index].emptyBefore - max(1, new.slots))
-            added.gap = before && left > 0 ? left : nil
-            row[index].gap = before || left == 0 ? nil : left
-        }
-        row.insert(added, at: index)
-        return [
-            .switchRemove(panelId: id, switchIds: old.map(\.id)),
-            .switchAdd(panelId: id, switches: row, afterId: switches.last { $0.row < new.row }?.id),
-        ]
-    }
-
-    public func opsToCountCodes(letter: String) -> [SiteOp] {
-        switches.enumerated().compactMap { index, sw in
-            let code = "\(letter)\(index + 1)"
-            guard sw.code != code else { return nil }
-            return .switchUpdate(panelId: id, switchId: sw.id, patch: SwitchPatch(code: code))
-        }
-    }
-}

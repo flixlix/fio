@@ -18,7 +18,7 @@ struct AnswerView: View {
                                 Text(room).font(.fio(.body)).foregroundStyle(.secondary)
                             }
                             Text(title(sw, index)).fioHeading(.largeTitle)
-                            if !thingIDs.isEmpty {
+                            if !picked(sw).isEmpty {
                                 Text("Switch off \(sw.label.isEmpty ? sw.code : sw.label)")
                                     .font(.fio(.title3, .medium))
                             }
@@ -41,6 +41,11 @@ struct AnswerView: View {
             } else {
                 ContentUnavailableView("Not on this panel", systemImage: "questionmark.square.dashed")
             }
+        }
+        .onAppear {
+            guard model.addedSwitchID == switchID else { return }
+            isEditing = true
+            model.addedSwitchID = nil
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -66,31 +71,36 @@ struct AnswerView: View {
             if sw.things.isEmpty {
                 NothingOnSwitch(sw: sw, panelID: panel.id, siteID: index.site.id)
             } else {
+                let picked = picked(sw)
+                let hidden = isEditing ? [] : picked
                 ThingList(
-                    title: thingIDs.isEmpty ? "Turns off" : "Also turns off",
-                    things: sw.things.filter { !thingIDs.contains($0.id) },
-                    roomID: sw.things.first { thingIDs.contains($0.id) }?.roomId, index: index)
+                    title: hidden.isEmpty ? "Turns off" : "Also turns off",
+                    things: sw.things.filter { !hidden.contains($0) },
+                    roomID: hidden.first?.roomId, index: index, isEditing: isEditing)
                 if isEditing {
-                    MoveThing(
-                        sw: sw, panel: panel,
-                        things: thingIDs.isEmpty ? sw.things : sw.things.filter { thingIDs.contains($0.id) },
-                        index: index)
+                    MoveThing(sw: sw, panel: panel, things: picked.isEmpty ? sw.things : picked, index: index)
                 }
             }
             SafetyNote()
         }
         FeedSections(sw: sw, panelID: panel.id, index: index, isEditing: isEditing)
-        if isEditing { TypeSection(sw: sw, panelID: panel.id) }
+        if isEditing {
+            TypeSection(sw: sw, panelID: panel.id)
+            SwitchDetailsSection(sw: sw, panel: panel)
+            SwitchPlaceSection(sw: sw, panel: panel)
+        }
         if sw.type == .main { SafetyNote() }
     }
 
+    private func picked(_ sw: Switch) -> [Thing] { sw.things.filter { thingIDs.contains($0.id) } }
+
     private func title(_ sw: Switch, _ index: SiteIndex) -> String {
-        let picked = sw.things.filter { thingIDs.contains($0.id) }
+        let picked = picked(sw)
         return picked.isEmpty ? index.title(of: sw) : Lookup.join(picked.map(\.name))
     }
 
     private func room(_ sw: Switch, _ index: SiteIndex) -> String? {
-        let picked = sw.things.filter { thingIDs.contains($0.id) }
+        let picked = picked(sw)
         guard let room = index.roomName(picked.first?.roomId), picked.allSatisfy({ $0.roomId == picked[0].roomId })
         else { return nil }
         return picked.contains { ShortName.of($0.name, in: room) == $0.name } ? room : nil
@@ -105,32 +115,6 @@ private struct MovedNote: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(name) is on \(code) now.").font(.fio(.headline, .semibold))
             Text("Leave \(code) off while you work.")
-        }
-    }
-}
-
-private struct ThingList: View {
-    let title: String
-    let things: [Thing]
-    let roomID: String?
-    let index: SiteIndex
-
-    var body: some View {
-        if things.isEmpty {
-            Text("Nothing else recorded.").foregroundStyle(.secondary)
-        } else {
-            let groups = index.thingsByRoom(things)
-            VStack(alignment: .leading, spacing: 16) {
-                Text(title).font(.fio(.headline, .semibold))
-                ForEach(groups) { group in
-                    VStack(alignment: .leading, spacing: 6) {
-                        if groups.count > 1 || group.id != roomID {
-                            Text(group.room ?? "No room").font(.fio(.subheadline)).foregroundStyle(.secondary)
-                        }
-                        ForEach(group.things) { Text($0.name) }
-                    }
-                }
-            }
         }
     }
 }

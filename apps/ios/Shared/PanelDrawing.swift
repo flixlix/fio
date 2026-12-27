@@ -7,6 +7,7 @@ struct PanelDrawing: View {
     let selected: Switch?
     var margin: CGFloat = 16
     let onTap: (Switch) -> Void
+    var onAdd: ((Int) -> Void)?
 
     @State private var width: CGFloat = 0
     @State private var taps = 0
@@ -46,6 +47,16 @@ struct PanelDrawing: View {
                         .accessibilityLabel("\(sw.code), \(name)")
                         .accessibilityAddTraits(sw.id == selected?.id ? .isSelected : [])
                         .id(sw.id)
+                    }
+                    .overlay(alignment: .leading) {
+                        if row.switches.isEmpty, let onAdd {
+                            Button("Add a switch") { onAdd(row.number) }
+                                .font(.fio(.body, .medium))
+                                .buttonStyle(.bordered)
+                                .buttonBorderShape(.capsule)
+                                .background(Color(.systemGroupedBackground), in: Capsule())
+                                .padding(.leading, 16)
+                        }
                     }
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel(Position.stepper(row.number, of: layout.rows.count))

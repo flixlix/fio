@@ -156,9 +156,9 @@ private struct PanelMenu: View {
                 Button("Print labels", systemImage: "printer") { model.showsLabels = true }
                 Button("Map the switches", systemImage: "checklist") { model.flow = .mapping(site.id) }
                 if site.panels.count == 1 {
-                    Button("Name and codes", systemImage: "pencil") { model.editedPanel = site.panels[0] }
+                    Button("Panel settings", systemImage: "slider.horizontal.3") { model.editedPanel = site.panels[0] }
                 } else {
-                    Menu("Name and codes", systemImage: "pencil") {
+                    Menu("Panel settings", systemImage: "slider.horizontal.3") {
                         ForEach(site.panels) { panel in
                             Button(panel.name) { model.editedPanel = panel }
                         }
