@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-The phone app can change a panel after setup: switches, codes, strength, rows and the names of things.
+Change a panel's switches, codes, rows and things on the phone after it is set up.
