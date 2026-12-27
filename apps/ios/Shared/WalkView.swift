@@ -87,25 +87,7 @@ struct WalkView: View {
                 }
 
                 if !things.isEmpty {
-                    Section {
-                        ForEach(things) { thing in
-                            Button {
-                                roomFor = thing
-                            } label: {
-                                AddedThingRow(thing: thing, room: editor.site.room(id: thing.roomId)?.name)
-                            }
-                            .tint(.primary)
-                        }
-                        .onDelete { offsets in
-                            for id in offsets.map({ things[$0].id }) {
-                                editor.perform(editor.site.opsToRemove(thingID: id))
-                            }
-                        }
-                    } header: {
-                        Text("On \(code)")
-                    } footer: {
-                        Text("Tap a thing to set its room.")
-                    }
+                    AddedThingsSection(things: things, code: code) { roomFor = $0 }
                 }
 
                 if things.isEmpty {
