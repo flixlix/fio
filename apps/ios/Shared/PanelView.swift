@@ -20,6 +20,7 @@ struct PanelView: View {
                                 selectedID = sw.id == selectedID ? nil : sw.id
                             }
                             .id(panel.id)
+                            .padding(.horizontal, -16)
                             if selected == nil {
                                 Text(
                                     panel.switches.isEmpty
