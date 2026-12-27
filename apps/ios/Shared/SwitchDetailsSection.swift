@@ -40,7 +40,8 @@ struct SwitchPlaceSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             if sides.isEmpty {
-                Text("This row is full. To add a switch, make one narrower or add slots in Panel settings.").foregroundStyle(.secondary)
+                Text("This row is full. To add a switch, make one narrower or add slots in Panel settings.")
+                    .foregroundStyle(.secondary)
             } else {
                 Menu("Add a switch next to it") {
                     ForEach(sides, id: \.self) { side in

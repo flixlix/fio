@@ -83,22 +83,22 @@ private struct RatingChoices: View {
     @Binding var rating: String
 
     var body: some View {
-ScrollViewReader { proxy in
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(choices, id: \.self) { choice in
-                    Button(choice) { rating = choice }
-                        .font(.fio(.subheadline, .medium, mono: true))
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.capsule)
-                        .tint(choice == rating ? .fioAccent : .secondary)
-                        .id(choice)
-                        .accessibilityAddTraits(choice == rating ? .isSelected : [])
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(choices, id: \.self) { choice in
+                        Button(choice) { rating = choice }
+                            .font(.fio(.subheadline, .medium, mono: true))
+                            .buttonStyle(.bordered)
+                            .buttonBorderShape(.capsule)
+                            .tint(choice == rating ? .fioAccent : .secondary)
+                            .id(choice)
+                            .accessibilityAddTraits(choice == rating ? .isSelected : [])
+                    }
                 }
             }
+            .onAppear { proxy.scrollTo(rating) }
         }
-.onAppear { proxy.scrollTo(rating) }
-}
         .contentMargins(.horizontal, 16, for: .scrollContent)
         .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
     }
