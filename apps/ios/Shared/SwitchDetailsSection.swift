@@ -40,7 +40,7 @@ struct SwitchPlaceSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             if sides.isEmpty {
-                Text("This row is full. To add a switch, make one narrower.").foregroundStyle(.secondary)
+                Text("This row is full. To add a switch, make one narrower or add slots in Panel settings.").foregroundStyle(.secondary)
             } else {
                 Menu("Add a switch next to it") {
                     ForEach(sides, id: \.self) { side in
@@ -56,14 +56,18 @@ struct SwitchPlaceSection: View {
                 }
         }
         .font(.fio(.body, .medium))
+        .multilineTextAlignment(.leading)
         .alert("That didn’t save. Try again.", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         }
     }
 
     private var consequence: String {
-        guard !sw.things.isEmpty else { return "Its place on the panel stays empty." }
-        return "\(Lookup.things(sw)) \(sw.things.count == 1 ? "goes" : "go") with it."
+        let things = sw.things.isEmpty ? "" : "\(Lookup.things(sw)) \(sw.things.count == 1 ? "goes" : "go") with it."
+        let fed = model.index?.switches(fedBy: sw) ?? []
+        let feeds = fed.isEmpty ? "" : "fio forgets that it feeds \(Lookup.codes(fed))."
+        let lost = [things, feeds].filter { !$0.isEmpty }.joined(separator: " ")
+        return lost.isEmpty ? "Its place on the panel stays empty." : lost
     }
 
     private func add(_ side: Side) {

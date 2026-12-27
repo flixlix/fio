@@ -15,7 +15,7 @@ struct ThingList: View {
             Text("Nothing else recorded.").foregroundStyle(.secondary)
         } else {
             let groups = index.thingsByRoom(things)
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: isEditing ? 28 : 16) {
                 Text(title).font(.fio(.headline, .semibold))
                 ForEach(groups) { group in
                     VStack(alignment: .leading, spacing: isEditing ? 14 : 6) {

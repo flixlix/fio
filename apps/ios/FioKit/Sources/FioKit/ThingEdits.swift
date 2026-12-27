@@ -7,6 +7,7 @@ public struct ThingEdits: Hashable, Sendable {
     public var kind: ThingKind
     public private(set) var room: Room?
 
+    private var newRoomFloorID: String?
     private let site: Site
     private let thing: Thing
 
@@ -22,7 +23,10 @@ public struct ThingEdits: Hashable, Sendable {
 
     public mutating func put(inRoom id: String?) { room = site.room(id: id) }
 
-    public mutating func put(inNewRoom name: String) { room = Room(id: FioID.make("room"), name: name) }
+    public mutating func put(inNewRoom name: String) {
+        newRoomFloorID = site.floors.first { $0.rooms.contains { $0.id == room?.id } }?.id ?? newRoomFloorID
+        room = Room(id: FioID.make("room"), name: name)
+    }
 
     public var ops: [SiteOp] {
         guard canSave, let ref = site.ref(ofThing: thing.id) else { return [] }
@@ -32,7 +36,7 @@ public struct ThingEdits: Hashable, Sendable {
             roomId: moves ? .some(room?.id) : nil)
         guard patch != ThingPatch() else { return [] }
         let isNew = room.map { site.room(id: $0.id) == nil } ?? false
-        let addRoom = isNew ? room.map { site.opsToAdd($0) } ?? [] : []
+        let addRoom = isNew ? room.map { site.opsToAdd($0, toFloor: newRoomFloorID) } ?? [] : []
         return addRoom
             + [.thingUpdate(panelId: ref.panelId, switchId: ref.switchId, thingId: thing.id, patch: patch)]
     }

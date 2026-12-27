@@ -101,6 +101,19 @@ struct ThingEditsTests {
         #expect(!out.canSave)
     }
 
+    @Test func aNewRoomGoesOnTheFloorTheThingWasOn() throws {
+        var home = site([panel(rows: 1, [sw("A1", row: 1, things: [thing("Lamp")])])])
+        home.floors = [
+            Floor(id: "floor_cellar", name: "Cellar", rooms: []),
+            Floor(id: "floor_up", name: "Upstairs", rooms: [Room(id: "room_bath", name: "Bath")]),
+        ]
+        home.panels[0].switches[0].things[0].roomId = "room_bath"
+        var edits = ThingEdits(home.panels[0].switches[0].things[0], in: home)
+        edits.put(inNewRoom: "Pantri")
+        edits.put(inNewRoom: "Pantry")
+        #expect(try home.applying(edits.ops).floors.map { $0.rooms.map(\.name) } == [[], ["Bath", "Pantry"]])
+    }
+
     @Test func aRoomGetsAFloorWhenThereIsNone() throws {
         var home = site([])
         home.floors = []

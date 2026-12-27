@@ -20,7 +20,6 @@ struct SwitchSheet: View {
                 RowStrip(
                     panel: edits.preview, row: sw.row, state: { $0.id == sw.id ? .off : .todo }, focus: sw.id
                 )
-                .allowsHitTesting(false)
                 .accessibilityHidden(true)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -84,6 +83,7 @@ private struct RatingChoices: View {
     @Binding var rating: String
 
     var body: some View {
+ScrollViewReader { proxy in
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(choices, id: \.self) { choice in
@@ -92,11 +92,14 @@ private struct RatingChoices: View {
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
                         .tint(choice == rating ? .fioAccent : .secondary)
+                        .id(choice)
                         .accessibilityAddTraits(choice == rating ? .isSelected : [])
                 }
             }
         }
-        .contentMargins(.horizontal, 20, for: .scrollContent)
+.onAppear { proxy.scrollTo(rating) }
+}
+        .contentMargins(.horizontal, 16, for: .scrollContent)
         .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
     }
 }

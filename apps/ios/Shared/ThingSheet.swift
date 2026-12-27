@@ -28,7 +28,13 @@ struct ThingSheet: View {
                     Button {
                         choosingRoom = true
                     } label: {
-                        LabeledContent("Room", value: edits.room?.name ?? "No room")
+                        LabeledContent("Room") {
+                            HStack(spacing: 8) {
+                                Text(edits.room?.name ?? "No room")
+                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
                     }
                     .tint(.primary)
                 }
