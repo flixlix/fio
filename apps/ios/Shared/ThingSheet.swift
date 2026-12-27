@@ -33,6 +33,7 @@ struct ThingSheet: View {
                                 Text(edits.room?.name ?? "No room")
                                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
                                     .foregroundStyle(.tertiary)
+                                    .accessibilityHidden(true)
                             }
                         }
                     }

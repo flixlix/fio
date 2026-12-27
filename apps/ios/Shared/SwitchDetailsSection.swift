@@ -43,10 +43,12 @@ struct SwitchPlaceSection: View {
                 Text("This row is full. To add a switch, make one narrower or add slots in Panel settings.")
                     .foregroundStyle(.secondary)
             } else {
-                Menu("Add a switch next to it") {
+                Menu {
                     ForEach(sides, id: \.self) { side in
                         Button(side.rawValue) { add(side) }
                     }
+                } label: {
+                    Text("Add a switch next to it").multilineTextAlignment(.leading)
                 }
             }
             Button("Remove \(sw.code)", role: .destructive) { confirmsRemoval = true }
@@ -57,7 +59,6 @@ struct SwitchPlaceSection: View {
                 }
         }
         .font(.fio(.body, .medium))
-        .multilineTextAlignment(.leading)
         .alert("That didn’t save. Try again.", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         }
