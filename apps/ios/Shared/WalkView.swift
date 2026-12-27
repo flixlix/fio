@@ -6,6 +6,7 @@ struct WalkView: View {
 
     private static let nameField = "name"
 
+    @Environment(AppModel.self) private var model
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
     @State private var name = ""
@@ -25,12 +26,13 @@ struct WalkView: View {
 
     private var sw: Switch? { editor.site.sw(ref) }
     private var code: String { sw?.code ?? "" }
+    private var onlyThisOne: Bool { navigator.path.dropLast().last == .nextSwitch(ref) }
     private var next: SwitchRef? {
         if case .flip = navigator.path.dropLast().last { return nil }
         return editor.progress.nextSwitch(after: ref, besides: ref.switchId)
     }
     private var goOn: String {
-        guard let next, let nextCode = editor.site.sw(next)?.code else { return "Done" }
+        guard let next, let nextCode = editor.site.sw(next)?.code else { return "" }
         return editor.progress.goesBack(to: next, from: ref) ? "Go back to \(nextCode)" : "Next: \(nextCode)"
     }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -85,31 +87,13 @@ struct WalkView: View {
                 }
 
                 if !things.isEmpty {
-                    Section {
-                        ForEach(things) { thing in
-                            Button {
-                                roomFor = thing
-                            } label: {
-                                AddedThingRow(thing: thing, room: editor.site.room(id: thing.roomId)?.name)
-                            }
-                            .tint(.primary)
-                        }
-                        .onDelete { offsets in
-                            for id in offsets.map({ things[$0].id }) {
-                                editor.perform(editor.site.opsToRemove(thingID: id))
-                            }
-                        }
-                    } header: {
-                        Text("On \(code)")
-                    } footer: {
-                        Text("Tap a thing to set its room.")
-                    }
+                    AddedThingsSection(things: things, code: code) { roomFor = $0 }
                 }
 
                 if things.isEmpty {
                     PanelWordsSection(ref: ref, words: $words)
                     Button("Much more went off") { big = ref }
-                        .modifier(BigSwitchDialog(ref: $big) { _ in navigator.pop() })
+                        .modifier(BigSwitchDialog(ref: $big) { _ in leave() })
                 }
 
                 PendingSection(ref: ref)
@@ -130,10 +114,20 @@ struct WalkView: View {
             if let room = editor.site.roomNamed(in: name) { navigator.lastRoomID = room.id }
         }
         .flowBottomBar(hidden: !trimmed.isEmpty) {
-            PrimaryButton(things.isEmpty ? "I don’t know what it turns off" : goOn) {
-                if things.isEmpty { editor.write(panelWords: words, on: ref) }
-                editor.markChecked(ref)
-                navigator.pop()
+            if things.isEmpty {
+                PrimaryButton("I don’t know what it turns off") {
+                    editor.write(panelWords: words, on: ref)
+                    editor.markChecked(ref)
+                    leave()
+                }
+            } else {
+                WalkButtons(next: next == nil ? nil : goOn, prefersDone: onlyThisOne) {
+                    editor.markChecked(ref)
+                    navigator.pop()
+                } onDone: {
+                    editor.markChecked(ref)
+                    if next == nil, !onlyThisOne { navigator.pop() } else { model.flow = nil }
+                }
             }
         }
         .confirmationDialog(
@@ -164,6 +158,10 @@ struct WalkView: View {
                 onAdd: { setRoom(editor.addRoom(named: $0), of: thing) }
             )
         }
+    }
+
+    private func leave() {
+        if onlyThisOne { model.flow = nil } else { navigator.pop() }
     }
 
     private func showName(_ proxy: ScrollViewProxy) {
