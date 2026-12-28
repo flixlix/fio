@@ -81,6 +81,7 @@ final class AppModel {
     var showsSites = false
     var wantsNewSite = false
     var movedThingID: String?
+    var addedSwitchID: String?
     var siteProblem: String?
 
     init(repository: any SiteRepository, usesSingleStack: Bool = false, defaults: UserDefaults = .standard) {

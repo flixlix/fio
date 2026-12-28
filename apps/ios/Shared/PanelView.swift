@@ -6,6 +6,7 @@ struct PanelView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var panelID = ""
     @State private var selectedID: String?
+    @State private var failed = false
 
     var body: some View {
         SiteContent { index in
@@ -16,9 +17,11 @@ struct PanelView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             if site.panels.count > 1 { PanelPicker(site: site, selection: $panelID) }
-                            PanelDrawing(panel: panel, index: index, selected: selected) { sw in
-                                selectedID = sw.id == selectedID ? nil : sw.id
-                            }
+                            PanelDrawing(
+                                panel: panel, index: index, selected: selected,
+                                onTap: { selectedID = $0.id == selectedID ? nil : $0.id },
+                                onAdd: model.usesSingleStack ? nil : { add(row: $0, to: panel) }
+                            )
                             .id(panel.id)
                             .padding(.horizontal, -16)
                             if selected == nil {
@@ -57,6 +60,13 @@ struct PanelView: View {
         .navigationTitle("Panel")
         .onChange(of: model.siteID) { selectedID = nil }
         .onChange(of: panelID) { selectedID = nil }
+        .alert("That didn’t save. Try again.", isPresented: $failed) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private func add(row: Int, to panel: Panel) {
+        Task { failed = await !model.addSwitch(row: row, inPanel: panel.id) }
     }
 
     @ViewBuilder

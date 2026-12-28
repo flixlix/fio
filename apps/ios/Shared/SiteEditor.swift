@@ -63,17 +63,8 @@ final class SiteEditor {
 
     @discardableResult
     func addRoom(named name: String, toFloor floorID: String? = nil) -> String? {
-        var ops: [SiteOp] = []
-        var target = floorID ?? site.floors.first?.id
-        if target == nil {
-            let floor = Floor(id: FioID.make("floor"), name: "Ground floor", rooms: [])
-            ops.append(.floorAdd(floor: floor))
-            target = floor.id
-        }
-        guard let target else { return nil }
         let room = Room(id: FioID.make("room"), name: name)
-        ops.append(.roomAdd(floorId: target, room: room))
-        return perform(ops) ? room.id : nil
+        return perform(site.opsToAdd(room, toFloor: floorID)) ? room.id : nil
     }
 
     func ensureFloor() {

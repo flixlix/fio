@@ -9,6 +9,8 @@ struct PanelDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
     @State private var letter: String
+    @State private var rows: Int
+    @State private var slots: Int
     @State private var failed = false
 
     init(site: Site, panel: Panel) {
@@ -16,6 +18,8 @@ struct PanelDetailsView: View {
         self.panel = panel
         _name = State(initialValue: panel.name)
         _letter = State(initialValue: site.letter(ofPanel: panel.id))
+        _rows = State(initialValue: panel.rowCount)
+        _slots = State(initialValue: panel.slotsPerRow)
     }
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -40,8 +44,16 @@ struct PanelDetailsView: View {
                         )
                     }
                 }
+                Section {
+                    Stepper(value: $rows, in: panel.allowedRows) {
+                        LabeledContent("Rows", value: "\(rows)")
+                    }
+                    Stepper(value: $slots, in: panel.allowedSlotsPerRow) {
+                        LabeledContent("Slots per row", value: "\(slots)")
+                    }
+                }
             }
-            .navigationTitle("Name and codes")
+            .navigationTitle("Panel settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -59,10 +71,12 @@ struct PanelDetailsView: View {
     }
 
     private func save() {
-        let rename: [SiteOp] =
-            trimmed == panel.name ? [] : [.panelUpdate(panelId: panel.id, patch: PanelPatch(name: trimmed))]
+        let patch = PanelPatch(
+            name: trimmed == panel.name ? nil : trimmed, rowCount: rows == panel.rowCount ? nil : rows,
+            slotsPerRow: slots == panel.slotsPerRow ? nil : slots)
+        let update: [SiteOp] = patch == PanelPatch() ? [] : [.panelUpdate(panelId: panel.id, patch: patch)]
         Task {
-            if await model.perform(rename + recoded) {
+            if await model.perform(update + recoded) {
                 dismiss()
             } else {
                 failed = true

@@ -29,13 +29,12 @@ extension KeyedDecodingContainer where K == FixtureKey {
 private struct FixtureOp: Decodable {
     static let supported: Set<String> = [
         "site.rename", "electrician.set", "floor.add", "floor.rename", "room.add", "room.remove",
-        "panel.add", "panel.update", "switch.add", "switch.update", "switch.remove",
+        "panel.add", "panel.update", "switch.add", "switch.update", "switch.remove", "switch.move",
         "rcd.assign", "thing.add", "thing.update", "thing.remove", "thing.move",
     ]
 
     static let notPorted: Set<String> = [
         "floor.move", "floor.remove", "room.rename", "room.move", "panel.remove",
-        "switch.move",
     ]
 
     let type: String
@@ -66,6 +65,10 @@ private struct FixtureOp: Decodable {
                 .switchUpdate(panelId: try c.value("panelId"), switchId: try c.value("switchId"), patch: $0)
             }
         case "switch.remove": .switchRemove(panelId: try c.value("panelId"), switchIds: try c.value("switchIds"))
+        case "switch.move":
+            .switchMove(
+                panelId: try c.value("panelId"), switchId: try c.value("switchId"), row: try c.value("row"),
+                index: try c.value("index"))
         case "rcd.assign":
             .rcdAssign(
                 panelId: try c.value("panelId"), feederId: try c.optional("rcdId"), switchIds: try c.value("switchIds"))

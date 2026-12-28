@@ -39,6 +39,9 @@ extension Site {
             let ids = Set(switchIds)
             panels[p].switches.removeAll { ids.contains($0.id) }
             releaseFed(by: ids)
+        case .switchMove(let panelId, let switchId, let row, let index):
+            let (p, _) = try switchIndex(panelId, switchId)
+            panels[p].moveSwitch(switchId, toRow: max(1, row), at: index)
         case .rcdAssign(let panelId, let feederId, let switchIds):
             try assignFeeder(feederId, panelId: panelId, switchIds: switchIds)
         case .thingAdd(let panelId, let switchId, let things):
@@ -163,6 +166,19 @@ extension Site {
 }
 
 extension Panel {
+    fileprivate mutating func moveSwitch(_ id: String, toRow row: Int, at index: Int) {
+        guard let from = switches.firstIndex(where: { $0.id == id }) else { return }
+        var sw = switches.remove(at: from)
+        sw.row = row
+        sw.gap = nil
+        rowCount = max(rowCount, row)
+        let inRow = switches.indices.filter { switches[$0].row == row }
+        let end = inRow.last.map { $0 + 1 } ?? switches.firstIndex { $0.row > row } ?? switches.count
+        let place = max(0, index)
+        switches.insert(sw, at: place < inRow.count ? inRow[place] : end)
+        sortSwitches()
+    }
+
     mutating func sortSwitches() {
         let order = Dictionary(uniqueKeysWithValues: switches.enumerated().map { ($1.id, $0) })
         switches.sort { a, b in
