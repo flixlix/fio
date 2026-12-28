@@ -2,6 +2,16 @@ import SwiftUI
 
 struct CheckRowStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
+        CheckRow(configuration: configuration)
+    }
+}
+
+private struct CheckRow: View {
+    let configuration: ToggleStyleConfiguration
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
         Button {
             configuration.isOn.toggle()
         } label: {
@@ -14,6 +24,7 @@ struct CheckRowStyle: ToggleStyle {
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
+            .opacity(isEnabled ? 1 : 0.4)
         }
         .accessibilityRepresentation {
             Toggle(isOn: configuration.$isOn) { configuration.label }

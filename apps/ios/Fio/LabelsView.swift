@@ -59,7 +59,8 @@ private struct LabelsContent: View {
         let sheet = sheet
         List {
             PrintChoices(
-                labels: $wantsLabels, table: $wantsTable, code: $wantsCode, isSignedIn: account.isSignedIn, note: codeNote)
+                labels: $wantsLabels, table: $wantsTable, code: $wantsCode, isSignedIn: account.isSignedIn,
+                note: codeNote)
             PrintedBefore(site: site)
             let unnamed = sheet.unnamedCodes
             if wantsLabels, !unnamed.isEmpty {

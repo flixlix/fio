@@ -77,7 +77,7 @@ private struct StripBars: View {
 }
 
 private struct TableBars: View {
-    private static let feeds: [CGFloat] = [34, 26, 42, 22, 32, 38]
+    private static let feeds: [CGFloat] = [34, 26, 40, 22, 32, 38]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3.5) {

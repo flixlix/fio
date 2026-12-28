@@ -39,13 +39,19 @@ private struct PrintChoiceLabel<Drawing: View>: View {
     let help: String
     @ViewBuilder let drawing: Drawing
 
+    @Environment(\.dynamicTypeSize) private var textSize
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        let layout =
+            textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        layout {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                 Text(help).font(.fio(.footnote)).foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             drawing.frame(width: 112).accessibilityHidden(true)
         }
         .padding(.vertical, 4)
