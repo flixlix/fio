@@ -18,7 +18,7 @@ enum LabelsPDF {
             ?? .systemFont(ofSize: size, weight: weight.systemWeight)
     }
 
-    static func make(site: Site, link: URL?) -> Data {
+    static func make(site: Site, labels: Bool = true, table: Bool = true, link: URL?) -> Data {
         let format = UIGraphicsPDFRendererFormat()
         format.documentInfo = [
             kCGPDFContextTitle as String: "\(site.name) labels",
@@ -26,8 +26,8 @@ enum LabelsPDF {
         ]
         let renderer = UIGraphicsPDFRenderer(bounds: portrait, format: format)
         return renderer.pdfData { context in
-            drawStrips(LabelSheet(site: site), in: context)
-            drawTable(SiteIndex(site), link: link, in: context)
+            if labels { drawStrips(LabelSheet(site: site), in: context) }
+            if table { drawTable(SiteIndex(site), link: link, in: context) }
         }
     }
 

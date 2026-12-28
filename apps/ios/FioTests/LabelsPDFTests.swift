@@ -16,6 +16,17 @@ import UIKit
         #expect(PDFDocument(data: pdf())?.string?.contains("Scan the code") == true)
     }
 
+    @Test func printsOnlyThePartsYouPick() throws {
+        let strips = try #require(
+            PDFDocument(data: LabelsPDF.make(site: SeedData.home, table: false, link: nil))?.string)
+        #expect(strips.contains("Cut out each strip"))
+        #expect(!strips.contains("Rating"))
+        let table = try #require(
+            PDFDocument(data: LabelsPDF.make(site: SeedData.home, labels: false, link: nil))?.string)
+        #expect(!table.contains("Cut out each strip"))
+        #expect(table.contains("Rating"))
+    }
+
     @Test(arguments: [CGSize(width: 595.28, height: 841.89), CGSize(width: 612, height: 792)])
     func printsAtActualSizeOnAnyPaper(paper: CGSize) throws {
         let source = try #require(PDFDocument(data: pdf())?.page(at: 0))

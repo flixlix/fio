@@ -75,7 +75,7 @@ export function LabelsCard({ site }: { site: Site }) {
   const download = async () => {
     setBusy(true)
     try {
-      await downloadLabels(site, null)
+      await downloadLabels(site, { labels: true, table: false, url: null })
     } catch {
       toast.error("Couldn't make the labels.")
     } finally {

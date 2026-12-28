@@ -34,7 +34,7 @@ const rules: readonly Rule[] = [
   { pattern: /^apps\/web\/src\/routes\/account\.tsx$/u, flows: ["legal"] },
   {
     pattern:
-      /^apps\/web\/src\/(?:lib\/(?:share-links|home-link)|components\/editor\/(?:share-card|stop-sharing-button|sign-in-to-share-card|labels-card|row-width-field|data-card))/u,
+      /^apps\/web\/src\/(?:lib\/(?:share-links|home-link)|components\/editor\/(?:share-card|stop-sharing-button|sign-in-to-share-card|labels-card|print-choices|print-drawings|row-width-field|data-card))/u,
     flows: ["labels", "share-link", "label-link"],
   },
   {

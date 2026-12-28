@@ -1,11 +1,36 @@
 import { readFileSync } from "node:fs"
 
-import type { Page } from "playwright-core"
+import type { Locator, Page } from "playwright-core"
 
-import type { Flow } from "./types"
+import type { Flow, FlowContext } from "./types"
 import { site, viewer } from "./flow-paths"
 
 const pdfMagic = "%PDF-"
+const drawingInset = 50
+const downloadName = /^Download (?:PDF|labels)$/u
+
+async function clickDrawing(choice: Locator) {
+  const box = choice.locator("xpath=ancestor::div[2]")
+  const size = await box.boundingBox()
+  if (!size) throw new Error("The print choice has no box")
+  const position = { x: size.width - drawingInset, y: size.height / 2 }
+  await box.click({ position })
+  if (!(await choice.isChecked())) {
+    throw new Error("Clicking the drawing didn't turn the choice on")
+  }
+}
+
+async function pickParts({ page, capture }: FlowContext) {
+  const labels = page.getByRole("checkbox", { name: "Labels" })
+  const table = page.getByRole("checkbox", { name: "Table" })
+  if ((await labels.count()) === 0) return
+  await page.getByText("Strips to cut out").click()
+  await capture("without-labels")
+  await table.click()
+  await capture("nothing-picked")
+  await clickDrawing(table)
+  await clickDrawing(labels)
+}
 
 async function showSections(page: Page) {
   const sections = page.getByRole("navigation", { name: "Home sections" })
@@ -136,9 +161,11 @@ export const editorFlows: readonly Flow[] = [
     summary:
       "Open the editor's Data tab, measure a row and download the labels PDF",
     variants: "all",
-    run: async ({ page, visit, capture }) => {
+    run: async (context) => {
+      const { page, visit, capture } = context
       await visit(`/edit/${site}?tab=data`)
       await capture("data")
+      await pickParts(context)
       const width = page.getByRole("textbox", { name: /row 1/u })
       if ((await width.count()) > 0) {
         await width.fill("213")
@@ -147,7 +174,7 @@ export const editorFlows: readonly Flow[] = [
       }
       const [download] = await Promise.all([
         page.waitForEvent("download"),
-        page.getByRole("button", { name: "Download labels" }).click(),
+        page.getByRole("button", { name: downloadName }).click(),
       ])
       const file = await download.path()
       const header = readFileSync(file).subarray(0, pdfMagic.length)
@@ -157,7 +184,7 @@ export const editorFlows: readonly Flow[] = [
       if (header.toString("latin1") !== pdfMagic) {
         throw new Error("The download is not a PDF")
       }
-      await page.getByRole("button", { name: "Download labels" }).waitFor()
+      await page.getByRole("button", { name: downloadName }).waitFor()
       await capture("labels-downloaded")
     },
   },

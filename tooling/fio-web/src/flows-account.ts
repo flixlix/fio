@@ -113,7 +113,9 @@ export const accountFlows: readonly Flow[] = [
     signedIn: true,
     run: async ({ page, visit, capture }) => {
       await visit(`/edit/${site}?tab=data`)
-      const button = page.getByRole("button", { name: "Download labels" })
+      const button = page.getByRole("button", {
+        name: /^Download (?:PDF|labels)$/u,
+      })
       const stop = page.getByRole("button", { name: "Stop sharing" })
       const sent: string[] = []
       page.on("request", (request) => {

@@ -1,18 +1,19 @@
 import { Document } from "@react-pdf/renderer"
 import type { SiteIndex } from "@workspace/core"
 import type { LabelFonts } from "./fonts"
+import type { LabelsPdfParts } from "./render"
 import { StripsPage } from "./strips-page"
 import { TablePage } from "./table-page"
 
 export function LabelsDocument({
   index,
   fonts,
-  url,
+  parts: { labels, table, url },
   printedOn,
 }: {
   index: SiteIndex
   fonts: LabelFonts
-  url: string | null
+  parts: LabelsPdfParts
   printedOn: string
 }) {
   return (
@@ -22,8 +23,10 @@ export function LabelsDocument({
       producer="fio"
       pdfVersion="1.7"
     >
-      <StripsPage index={index} fonts={fonts} printedOn={printedOn} />
-      <TablePage index={index} url={url} printedOn={printedOn} />
+      {labels && (
+        <StripsPage index={index} fonts={fonts} printedOn={printedOn} />
+      )}
+      {table && <TablePage index={index} url={url} printedOn={printedOn} />}
     </Document>
   )
 }
