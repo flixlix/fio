@@ -47,7 +47,10 @@ function Strip({ cells }: { cells: readonly CellWidth[] }) {
       {cells.map((width, i) => (
         <div
           key={`${String(i)}-${width}`}
-          className={cn("flex flex-col gap-0.75 p-0.75", cellWidths[width])}
+          className={cn(
+            "flex flex-col gap-0.75 p-0.75 @md:gap-1 @md:p-1",
+            cellWidths[width]
+          )}
         >
           <div className={cn(dark, "w-1.5")} />
           <div className={light} />
@@ -71,7 +74,7 @@ function TableRow({ feeds }: { feeds: string }) {
 
 export function LabelsDrawing() {
   return (
-    <Sheet className="aspect-[297/210] w-28">
+    <Sheet className="aspect-[297/210] w-28 justify-between @md:w-40">
       <div className={cn(dark, "w-8")} />
       {strips.map((cells) => (
         <Strip key={cells.join("-")} cells={cells} />
@@ -80,7 +83,7 @@ export function LabelsDrawing() {
   )
 }
 
-export function TableDrawing({ qr }: { qr: boolean }) {
+function TableSheet({ qr }: { qr: boolean }) {
   return (
     <Sheet className="aspect-[210/297] w-20">
       <div className="flex justify-between">
@@ -92,10 +95,7 @@ export function TableDrawing({ qr }: { qr: boolean }) {
         <svg
           viewBox="0 0 17 17"
           fillRule="evenodd"
-          className={cn(
-            "size-6 fill-foreground/70 transition-opacity duration-150 motion-reduce:transition-none",
-            !qr && "opacity-0"
-          )}
+          className={cn("size-6 fill-foreground/70", !qr && "opacity-0")}
         >
           <path d={qrPath} />
         </svg>
@@ -107,4 +107,12 @@ export function TableDrawing({ qr }: { qr: boolean }) {
       </div>
     </Sheet>
   )
+}
+
+export function TableDrawing() {
+  return <TableSheet qr={false} />
+}
+
+export function TableWithCodeDrawing() {
+  return <TableSheet qr />
 }

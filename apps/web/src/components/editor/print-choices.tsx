@@ -1,17 +1,43 @@
 import * as React from "react"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Label } from "@workspace/ui/components/label"
-import { hasContent } from "@workspace/ui/lib/nodes"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { LabelsDrawing, TableDrawing } from "./print-drawings"
+import {
+  LabelsDrawing,
+  TableDrawing,
+  TableWithCodeDrawing,
+} from "./print-drawings"
 
 export type PrintParts = { labels: boolean; table: boolean; qr: boolean }
 
-function Box({ children }: { children: React.ReactNode }) {
+function Box({
+  used,
+  drawing: Drawing,
+  children,
+}: {
+  used: boolean
+  drawing: React.ComponentType
+  children: React.ReactNode
+}) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border transition-colors has-data-checked:border-primary/50">
-      {children}
+    <div
+      className={cn(
+        "relative flex items-center gap-4 rounded-2xl border p-4 transition-[border-color,scale] duration-150 ease-out active:scale-[0.99] motion-reduce:active:scale-100",
+        used ? "border-primary/50" : "hover:border-foreground/20"
+      )}
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-4 self-start">
+        {children}
+      </div>
+      <div
+        className={cn(
+          "transition-opacity duration-150 ease-out",
+          !used && "opacity-40"
+        )}
+      >
+        <Drawing />
+      </div>
     </div>
   )
 }
@@ -21,7 +47,6 @@ function Choice({
   help,
   checked,
   disabled = false,
-  children,
   className,
   onChange,
 }: {
@@ -29,30 +54,29 @@ function Choice({
   help: string
   checked: boolean
   disabled?: boolean
-  children?: React.ReactNode
-  className?: string
+  className: string
   onChange: (checked: boolean) => void
 }) {
   const id = React.useId()
   return (
     <Label
       className={cn(
-        "items-start gap-3 p-4 leading-snug transition-colors has-focus-visible:bg-muted/50",
-        disabled ? "opacity-50" : "cursor-pointer hover:bg-muted/50",
+        "items-start gap-3 leading-snug",
+        disabled ? "opacity-50" : "cursor-pointer",
         className
       )}
     >
       <Checkbox
         aria-labelledby={id}
         aria-describedby={`${id}-help`}
-        className="mt-px"
+        className="z-10 mt-px"
         checked={checked}
         disabled={disabled}
         onCheckedChange={(next) => {
           onChange(next === true)
         }}
       />
-      <span className="flex flex-1 flex-col gap-1">
+      <span className="relative z-10 flex flex-1 flex-col gap-1">
         <span id={id}>{title}</span>
         <span
           id={`${id}-help`}
@@ -61,19 +85,11 @@ function Choice({
           {help}
         </span>
       </span>
-      {hasContent(children) && (
-        <span
-          className={cn(
-            "flex w-28 shrink-0 justify-center transition-opacity duration-150 motion-reduce:transition-none",
-            !checked && "opacity-40"
-          )}
-        >
-          {children}
-        </span>
-      )}
     </Label>
   )
 }
+
+const wholeBox = "after:absolute after:inset-0 after:rounded-2xl"
 
 export function PrintChoices({
   parts,
@@ -84,46 +100,48 @@ export function PrintChoices({
   canShare: boolean
   onChange: (parts: PrintParts) => void
 }) {
+  const withCode = canShare && parts.qr
   return (
-    <div className="grid gap-3 md:grid-cols-2">
-      <Box>
-        <Choice
-          title="Labels"
-          help="Strips to cut out and stick under your switches."
-          checked={parts.labels}
-          className="flex-1"
-          onChange={(labels) => {
-            onChange({ ...parts, labels })
-          }}
-        >
-          <LabelsDrawing />
-        </Choice>
-      </Box>
-      <Box>
-        <Choice
-          title="Table"
-          help="Every switch and what it feeds, for the panel door."
-          checked={parts.table}
-          className="flex-1"
-          onChange={(table) => {
-            onChange({ ...parts, table })
-          }}
-        >
-          <TableDrawing qr={canShare && parts.qr} />
-        </Choice>
-        {canShare && (
+    <div className="@container">
+      <div className="grid gap-3 @3xl:grid-cols-2">
+        <Box used={parts.labels} drawing={LabelsDrawing}>
           <Choice
-            title="With a QR code"
-            help="Anyone who scans it can look things up, but not change them."
-            checked={parts.qr}
-            disabled={!parts.table}
-            className="ml-11 border-t pl-0"
-            onChange={(qr) => {
-              onChange({ ...parts, qr })
+            title="Labels"
+            help="Strips to cut out and stick under your switches."
+            checked={parts.labels}
+            className={wholeBox}
+            onChange={(labels) => {
+              onChange({ ...parts, labels })
             }}
           />
-        )}
-      </Box>
+        </Box>
+        <Box
+          used={parts.table}
+          drawing={withCode ? TableWithCodeDrawing : TableDrawing}
+        >
+          <Choice
+            title="Table"
+            help="Every switch and what it feeds, for the panel door."
+            checked={parts.table}
+            className={wholeBox}
+            onChange={(table) => {
+              onChange({ ...parts, table })
+            }}
+          />
+          {canShare && (
+            <Choice
+              title="With a QR code"
+              help="Scan it to look things up."
+              checked={parts.qr}
+              disabled={!parts.table}
+              className="relative z-10 -m-2 ml-5 rounded-lg p-2 transition-colors not-has-disabled:hover:bg-muted/50"
+              onChange={(qr) => {
+                onChange({ ...parts, qr })
+              }}
+            />
+          )}
+        </Box>
+      </div>
     </div>
   )
 }
