@@ -1,12 +1,24 @@
 import { readFileSync } from "node:fs"
 
-import type { Page } from "playwright-core"
+import type { Locator, Page } from "playwright-core"
 
 import type { Flow, FlowContext } from "./types"
 import { site, viewer } from "./flow-paths"
 
 const pdfMagic = "%PDF-"
+const drawingInset = 50
 const downloadName = /^Download (?:PDF|labels)$/u
+
+async function clickDrawing(choice: Locator) {
+  const box = choice.locator("xpath=ancestor::div[2]")
+  const size = await box.boundingBox()
+  if (!size) throw new Error("The print choice has no box")
+  const position = { x: size.width - drawingInset, y: size.height / 2 }
+  await box.click({ position })
+  if (!(await choice.isChecked())) {
+    throw new Error("Clicking the drawing didn't turn the choice on")
+  }
+}
 
 async function pickParts({ page, capture }: FlowContext) {
   const labels = page.getByRole("checkbox", { name: "Labels" })
@@ -16,8 +28,8 @@ async function pickParts({ page, capture }: FlowContext) {
   await capture("without-labels")
   await table.click()
   await capture("nothing-picked")
-  await table.click()
-  await labels.click()
+  await clickDrawing(table)
+  await clickDrawing(labels)
 }
 
 async function showSections(page: Page) {

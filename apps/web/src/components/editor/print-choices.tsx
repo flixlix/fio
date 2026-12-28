@@ -32,7 +32,7 @@ function Box({
       </div>
       <div
         className={cn(
-          "transition-opacity duration-150 ease-out",
+          "pointer-events-none transition-opacity duration-150 ease-out",
           !used && "opacity-40"
         )}
       >
