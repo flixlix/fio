@@ -1,9 +1,11 @@
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldLabel,
+  FieldTitle,
 } from "@workspace/ui/components/field"
-import { Switch } from "@workspace/ui/components/switch"
 
 import type { PrintParts } from "./print-preview"
 
@@ -35,26 +37,28 @@ export function PrintChoices({
   onChange: (parts: PrintParts) => void
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2">
       {choices
         .filter(({ part }) => canShare || part !== "qr")
         .map(({ part, title, help }) => (
-          <Field key={part} orientation="horizontal">
-            <div className="flex flex-1 flex-col gap-1">
-              <FieldLabel htmlFor={`print-${part}`}>{title}</FieldLabel>
-              <FieldDescription id={`print-${part}-help`}>
-                {help}
-              </FieldDescription>
-            </div>
-            <Switch
-              id={`print-${part}`}
-              aria-describedby={`print-${part}-help`}
-              checked={parts[part]}
-              onCheckedChange={(checked) => {
-                onChange({ ...parts, [part]: checked })
-              }}
-            />
-          </Field>
+          <FieldLabel key={part} className="cursor-pointer">
+            <Field orientation="horizontal">
+              <Checkbox
+                aria-labelledby={`print-${part}`}
+                aria-describedby={`print-${part}-help`}
+                checked={parts[part]}
+                onCheckedChange={(checked) => {
+                  onChange({ ...parts, [part]: checked })
+                }}
+              />
+              <FieldContent>
+                <FieldTitle id={`print-${part}`}>{title}</FieldTitle>
+                <FieldDescription id={`print-${part}-help`}>
+                  {help}
+                </FieldDescription>
+              </FieldContent>
+            </Field>
+          </FieldLabel>
         ))}
     </div>
   )

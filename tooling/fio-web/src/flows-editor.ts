@@ -9,8 +9,8 @@ const pdfMagic = "%PDF-"
 const downloadName = /^Download (?:PDF|labels)$/u
 
 async function pickParts({ page, capture }: FlowContext) {
-  const labels = page.getByRole("switch", { name: "Labels" })
-  const table = page.getByRole("switch", { name: "Table" })
+  const labels = page.getByRole("checkbox", { name: "Labels" })
+  const table = page.getByRole("checkbox", { name: "Table" })
   if ((await labels.count()) === 0) return
   await labels.click()
   await capture("without-labels")

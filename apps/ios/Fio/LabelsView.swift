@@ -131,11 +131,14 @@ private struct LabelsContent: View {
                 .listRowBackground(Color.clear)
         }
         Section {
-            Toggle("Labels", isOn: $wantsLabels)
-            Toggle("Table", isOn: $wantsTable)
-            if account.isSignedIn {
-                Toggle("QR code", isOn: $wantsCode)
+            Group {
+                Toggle("Labels", isOn: $wantsLabels)
+                Toggle("Table", isOn: $wantsTable)
+                if account.isSignedIn {
+                    Toggle("QR code", isOn: $wantsCode)
+                }
             }
+            .toggleStyle(CheckRowStyle())
         } footer: {
             Text(codeNote)
         }
