@@ -17,7 +17,6 @@ import UIKit
     }
 
     @Test func printsOnlyThePartsYouPick() throws {
-        let link = URL(string: "https://app.fio.how/s/QKO91G1KfGaeEazrzcOxHG")
         let strips = try #require(
             PDFDocument(data: LabelsPDF.make(site: SeedData.home, table: false, link: nil))?.string)
         #expect(strips.contains("Cut out each strip"))
@@ -26,11 +25,6 @@ import UIKit
             PDFDocument(data: LabelsPDF.make(site: SeedData.home, labels: false, link: nil))?.string)
         #expect(!table.contains("Cut out each strip"))
         #expect(table.contains("Rating"))
-        let code = try #require(
-            PDFDocument(data: LabelsPDF.make(site: SeedData.home, labels: false, table: false, link: link)))
-        #expect(code.pageCount == 1)
-        #expect(code.string?.contains("Scan the code") == true)
-        #expect(code.string?.contains("Rating") == false)
     }
 
     @Test(arguments: [CGSize(width: 595.28, height: 841.89), CGSize(width: 612, height: 792)])

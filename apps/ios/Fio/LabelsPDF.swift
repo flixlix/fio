@@ -27,9 +27,7 @@ enum LabelsPDF {
         let renderer = UIGraphicsPDFRenderer(bounds: portrait, format: format)
         return renderer.pdfData { context in
             if labels { drawStrips(LabelSheet(site: site), in: context) }
-            if table || link != nil {
-                drawDoorPage(SiteIndex(site), table: table, link: link, in: context)
-            }
+            if table { drawTable(SiteIndex(site), link: link, in: context) }
         }
     }
 

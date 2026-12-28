@@ -16,40 +16,33 @@ import { downloadLabels } from "@/lib/labels"
 import { remoteRepository, repositoryMode } from "@/lib/repository"
 import { homeLinkUrl } from "@/lib/home-link"
 import { PrintChoices } from "./print-choices"
-import { PrintPreview } from "./print-preview"
-import type { PrintParts } from "./print-preview"
+import type { PrintParts } from "./print-choices"
 import { RowWidthFields } from "./row-width-field"
 
 async function qrUrl(
   site: Site,
-  { labels, table, qr }: PrintParts,
+  wanted: boolean,
   onLinkCreated: () => void
 ): Promise<string | null> {
-  if (!qr) return null
+  if (!wanted) return null
   try {
     await remoteRepository().flush()
     const url = await homeLinkUrl(site.id)
     onLinkCreated()
     return url
   } catch {
-    toast.error(
-      labels || table
-        ? "Couldn't add the QR code. The rest is fine without it."
-        : "Couldn't make the QR code. Try again."
-    )
+    toast.error("Couldn't add the QR code. The rest is fine without it.")
     return null
   }
 }
 
 async function makePrint(
   site: Site,
-  parts: PrintParts,
+  { labels, table, qr }: PrintParts,
   onLinkCreated: () => void
 ) {
-  const { labels, table } = parts
-  const url = await qrUrl(site, parts, onLinkCreated)
-  if (!labels && !table && url === null) return
   try {
+    const url = await qrUrl(site, table && qr, onLinkCreated)
     await downloadLabels(site, { labels, table, url })
   } catch {
     toast.error("Couldn't make the PDF.")
@@ -71,7 +64,7 @@ export function LabelsCard({
   })
   const [busy, setBusy] = React.useState(false)
   const hasSwitches = site.panels.some((panel) => panel.switches.length > 0)
-  const hasPages = parts.qr || (hasSwitches && (parts.labels || parts.table))
+  const hasPages = hasSwitches && (parts.labels || parts.table)
   const download = async () => {
     setBusy(true)
     await makePrint(site, parts, onLinkCreated)
@@ -84,10 +77,7 @@ export function LabelsCard({
         <CardDescription>Choose what goes on paper.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        <div className="grid items-center gap-5 md:grid-cols-2">
-          <PrintPreview {...parts} />
-          <PrintChoices parts={parts} canShare={canShare} onChange={setParts} />
-        </div>
+        <PrintChoices parts={parts} canShare={canShare} onChange={setParts} />
         {parts.labels && <RowWidthFields panels={site.panels} />}
         <Button
           className="self-start"

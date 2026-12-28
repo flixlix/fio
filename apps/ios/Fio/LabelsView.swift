@@ -39,7 +39,7 @@ private struct LabelsContent: View {
     @State private var isSavingWidth = false
     @FocusState private var isMeasuring: Bool
 
-    private var printsCode: Bool { account.isSignedIn && wantsCode }
+    private var printsCode: Bool { account.isSignedIn && wantsTable && wantsCode }
     private var sheet: LabelSheet { LabelSheet(site: site) }
     private var renderKey: String { "\(site.version) \(wantsLabels) \(wantsTable) \(printsCode)" }
     private var isReady: Bool { rendered == renderKey && pdf != nil && !isSavingWidth }
@@ -58,7 +58,8 @@ private struct LabelsContent: View {
     @ViewBuilder private var sections: some View {
         let sheet = sheet
         List {
-            choices
+            PrintChoices(
+                labels: $wantsLabels, table: $wantsTable, code: $wantsCode, isSignedIn: account.isSignedIn, note: codeNote)
             PrintedBefore(site: site)
             let unnamed = sheet.unnamedCodes
             if wantsLabels, !unnamed.isEmpty {
@@ -125,25 +126,6 @@ private struct LabelsContent: View {
         .task(id: renderKey) { await render() }
     }
 
-    @ViewBuilder private var choices: some View {
-        Section {
-            PrintPreview(labels: wantsLabels, table: wantsTable, code: printsCode)
-                .listRowBackground(Color.clear)
-        }
-        Section {
-            Group {
-                Toggle("Labels", isOn: $wantsLabels)
-                Toggle("Table", isOn: $wantsTable)
-                if account.isSignedIn {
-                    Toggle("QR code", isOn: $wantsCode)
-                }
-            }
-            .toggleStyle(CheckRowStyle())
-        } footer: {
-            Text(codeNote)
-        }
-    }
-
     private var codeNote: String {
         guard account.isSignedIn else {
             return "Sign in to add a QR code that opens a read-only view of this home, for anyone who scans it."
@@ -166,7 +148,7 @@ private struct LabelsContent: View {
         let key = renderKey
         let link = await codeLink()
         guard !Task.isCancelled else { return }
-        guard (wantsLabels && !sheet.strips.isEmpty) || wantsTable || link != nil else {
+        guard (wantsLabels && !sheet.strips.isEmpty) || wantsTable else {
             pdf = nil
             rendered = key
             return

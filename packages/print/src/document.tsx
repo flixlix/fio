@@ -26,14 +26,7 @@ export function LabelsDocument({
       {labels && (
         <StripsPage index={index} fonts={fonts} printedOn={printedOn} />
       )}
-      {(table || url !== null) && (
-        <TablePage
-          index={index}
-          table={table}
-          url={url}
-          printedOn={printedOn}
-        />
-      )}
+      {table && <TablePage index={index} url={url} printedOn={printedOn} />}
     </Document>
   )
 }

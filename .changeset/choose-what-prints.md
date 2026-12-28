@@ -2,4 +2,4 @@
 "web": minor
 ---
 
-Pick the labels, the table or the QR code to print, with a small preview of the pages.
+Pick the labels, the table and its QR code before you print, with a small drawing of each page.

@@ -12,7 +12,7 @@ async function pickParts({ page, capture }: FlowContext) {
   const labels = page.getByRole("checkbox", { name: "Labels" })
   const table = page.getByRole("checkbox", { name: "Table" })
   if ((await labels.count()) === 0) return
-  await labels.click()
+  await page.getByText("Strips to cut out").click()
   await capture("without-labels")
   await table.click()
   await capture("nothing-picked")

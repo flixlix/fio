@@ -5,7 +5,7 @@ struct CheckRowStyle: ToggleStyle {
         Button {
             configuration.isOn.toggle()
         } label: {
-            HStack(spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
                     .font(.title2)
                     .foregroundStyle(configuration.isOn ? Color.fioAccent : Color.secondary)

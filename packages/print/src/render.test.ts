@@ -36,7 +36,5 @@ describe("labels PDF", () => {
     expect(new Set(strips)).toStrictEqual(new Set([landscape]))
     const table = await pagesOf({ labels: false, table: true, url: null })
     expect(new Set(table)).toStrictEqual(new Set([portrait]))
-    const code = await pagesOf({ labels: false, table: false, url })
-    expect(code).toStrictEqual([portrait])
   })
 })
