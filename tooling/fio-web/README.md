@@ -83,7 +83,7 @@ Screens are deterministic (fixed clock, seeded state, reduced motion), so unchan
 | panel-list   | `/panel?view=list`                                          |
 | edit-panel   | panel → Edit panel → rename F11 → pick what FI1 feeds       |
 | edit-labels  | panel → Edit labels → rename F11 → Capitalize → save        |
-| labels       | editor → Data → measure a row → Download labels             |
+| labels       | editor → Data → pick parts → measure → Download             |
 | backup       | Settings: download a backup → restore it → delete question  |
 | label-link   | signed in: download twice, one share link → stop (`--db`)   |
 | crawl        | every same-origin link from `/` (phone, light)              |

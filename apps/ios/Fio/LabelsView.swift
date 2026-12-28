@@ -27,6 +27,8 @@ private struct LabelsContent: View {
 
     @Environment(AppModel.self) private var model
     @Environment(Account.self) private var account
+    @AppStorage("labels.strips") private var wantsLabels = true
+    @AppStorage("labels.table") private var wantsTable = true
     @AppStorage("labels.qrCode") private var wantsCode = true
     @State private var codeProblem: String?
     @State private var panelID = ""
@@ -37,9 +39,10 @@ private struct LabelsContent: View {
     @State private var isSavingWidth = false
     @FocusState private var isMeasuring: Bool
 
+    private var printsCode: Bool { account.isSignedIn && wantsCode }
     private var sheet: LabelSheet { LabelSheet(site: site) }
-    private var renderKey: String { "\(site.version) \(wantsCode)" }
-    private var isReady: Bool { rendered == renderKey && !isSavingWidth }
+    private var renderKey: String { "\(site.version) \(wantsLabels) \(wantsTable) \(printsCode)" }
+    private var isReady: Bool { rendered == renderKey && pdf != nil && !isSavingWidth }
     private var panel: Panel? { site.panels.first { $0.id == panelID } ?? site.panels.first }
 
     var body: some View {
@@ -55,12 +58,10 @@ private struct LabelsContent: View {
     @ViewBuilder private var sections: some View {
         let sheet = sheet
         List {
-            LeadSection(
-                "Strips to cut out and stick under each row, plus a page with the QR code and the full table for the panel door."
-            )
+            choices
             PrintedBefore(site: site)
             let unnamed = sheet.unnamedCodes
-            if !unnamed.isEmpty {
+            if wantsLabels, !unnamed.isEmpty {
                 Section {
                     Label(
                         "\(Lookup.join(unnamed)) \(unnamed.count == 1 ? "has" : "have") nothing on \(unnamed.count == 1 ? "it" : "them") yet, so \(unnamed.count == 1 ? "it prints" : "they print") with the code only.",
@@ -68,7 +69,7 @@ private struct LabelsContent: View {
                     Button("Map \(unnamed.count == 1 ? "it" : "them") first") { mapFirst() }
                 }
             }
-            if let panel {
+            if wantsLabels, let panel {
                 Section {
                     if site.panels.count > 1 {
                         Picker("Panel", selection: $panelID) {
@@ -94,13 +95,6 @@ private struct LabelsContent: View {
                     )
                     .id(panel.id)
                 }
-            }
-            Section {
-                if account.isSignedIn {
-                    Toggle("Add QR code", isOn: $wantsCode)
-                }
-            } footer: {
-                Text(codeNote)
             }
         }
         .listStyle(.insetGrouped)
@@ -131,6 +125,22 @@ private struct LabelsContent: View {
         .task(id: renderKey) { await render() }
     }
 
+    @ViewBuilder private var choices: some View {
+        Section {
+            PrintPreview(labels: wantsLabels, table: wantsTable, code: printsCode)
+                .listRowBackground(Color.clear)
+        }
+        Section {
+            Toggle("Labels", isOn: $wantsLabels)
+            Toggle("Table", isOn: $wantsTable)
+            if account.isSignedIn {
+                Toggle("QR code", isOn: $wantsCode)
+            }
+        } footer: {
+            Text(codeNote)
+        }
+    }
+
     private var codeNote: String {
         guard account.isSignedIn else {
             return "Sign in to add a QR code that opens a read-only view of this home, for anyone who scans it."
@@ -140,7 +150,7 @@ private struct LabelsContent: View {
 
     private func codeLink() async -> URL? {
         codeProblem = nil
-        guard account.isSignedIn, wantsCode else { return nil }
+        guard printsCode else { return nil }
         do {
             return try await model.labelLink(for: site.id, using: account)
         } catch {
@@ -153,7 +163,12 @@ private struct LabelsContent: View {
         let key = renderKey
         let link = await codeLink()
         guard !Task.isCancelled else { return }
-        let data = LabelsPDF.make(site: site, link: link)
+        guard (wantsLabels && !sheet.strips.isEmpty) || wantsTable || link != nil else {
+            pdf = nil
+            rendered = key
+            return
+        }
+        let data = LabelsPDF.make(site: site, labels: wantsLabels, table: wantsTable, link: link)
         pdf = data
         let name = site.name.isEmpty ? "fio" : site.name.replacingOccurrences(of: "/", with: "-")
         let url = FileManager.default.temporaryDirectory.appending(path: "\(name) labels.pdf")
@@ -176,8 +191,9 @@ private struct LabelsContent: View {
         controller.printPageRenderer = ActualSizePrinter(pdf: pdf)
         let site = site
         let model = model
+        let printsNames = wantsLabels || wantsTable
         _ = controller.present(animated: true) { _, completed, _ in
-            guard completed else { return }
+            guard completed, printsNames else { return }
             Task { @MainActor in model.recordPrint(of: site) }
         }
     }

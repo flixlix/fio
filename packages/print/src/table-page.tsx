@@ -66,23 +66,26 @@ function Header({ name, url }: { name: string; url: string | null }) {
 
 export function TablePage({
   index,
+  table,
   url,
   printedOn,
 }: {
   index: SiteIndex
+  table: boolean
   url: string | null
   printedOn: string
 }) {
   return (
     <Page size="A4" style={styles.page}>
       <Header name={index.name} url={url} />
-      {index.panels.map((panel) => (
-        <Table
-          key={panel.panel.id}
-          heading={panel.panel.name}
-          rows={switchRows(panel)}
-        />
-      ))}
+      {table &&
+        index.panels.map((panel) => (
+          <Table
+            key={panel.panel.id}
+            heading={panel.panel.name}
+            rows={switchRows(panel)}
+          />
+        ))}
       <PageFooter printedOn={printedOn} />
     </Page>
   )

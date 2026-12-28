@@ -9,7 +9,9 @@ extension LabelsPDF {
         var width: CGFloat
     }
 
-    static func drawTable(_ index: SiteIndex, link: URL?, in context: UIGraphicsPDFRendererContext) {
+    static func drawDoorPage(
+        _ index: SiteIndex, table: Bool, link: URL?, in context: UIGraphicsPDFRendererContext
+    ) {
         let margin = mm(14)
         let width = portrait.width - margin * 2
         context.beginPage(withBounds: portrait, pageInfo: [:])
@@ -38,6 +40,7 @@ extension LabelsPDF {
         let safetyHeight = height(of: safety, width: headWidth)
         safety.draw(in: CGRect(x: margin, y: y, width: headWidth, height: safetyHeight))
         y = max(y + safetyHeight, image == nil ? 0 : qrRect.maxY) + mm(8)
+        guard table else { return }
 
         let switchColumns = [
             Column(title: "Switch", width: mm(18)),

@@ -8,68 +8,52 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import {
-  Field,
-  FieldDescription,
-  FieldLabel,
-} from "@workspace/ui/components/field"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { Switch } from "@workspace/ui/components/switch"
 import { toast } from "@workspace/ui/components/toast"
 import { RiPrinterLine } from "@remixicon/react"
 
 import { downloadLabels } from "@/lib/labels"
 import { remoteRepository, repositoryMode } from "@/lib/repository"
 import { homeLinkUrl } from "@/lib/home-link"
+import { PrintChoices } from "./print-choices"
+import { PrintPreview } from "./print-preview"
+import type { PrintParts } from "./print-preview"
 import { RowWidthFields } from "./row-width-field"
 
 async function qrUrl(
   site: Site,
-  wanted: boolean,
+  { labels, table, qr }: PrintParts,
   onLinkCreated: () => void
 ): Promise<string | null> {
-  if (!wanted) return null
+  if (!qr) return null
   try {
     await remoteRepository().flush()
     const url = await homeLinkUrl(site.id)
     onLinkCreated()
     return url
   } catch {
-    toast.error("Couldn't add the QR code. The labels are fine without it.")
+    toast.error(
+      labels || table
+        ? "Couldn't add the QR code. The rest is fine without it."
+        : "Couldn't make the QR code. Try again."
+    )
     return null
   }
 }
 
-async function makeLabels(
+async function makePrint(
   site: Site,
-  withQr: boolean,
+  parts: PrintParts,
   onLinkCreated: () => void
 ) {
+  const { labels, table } = parts
+  const url = await qrUrl(site, parts, onLinkCreated)
+  if (!labels && !table && url === null) return
   try {
-    await downloadLabels(site, await qrUrl(site, withQr, onLinkCreated))
+    await downloadLabels(site, { labels, table, url })
   } catch {
-    toast.error("Couldn't make the labels.")
+    toast.error("Couldn't make the PDF.")
   }
-}
-
-function QrSwitch({
-  checked,
-  onChange,
-}: {
-  checked: boolean
-  onChange: (checked: boolean) => void
-}) {
-  return (
-    <Field orientation="horizontal">
-      <div className="flex flex-col gap-1">
-        <FieldLabel htmlFor="labels-qr">Add a QR code</FieldLabel>
-        <FieldDescription>
-          Anyone who scans it can look things up, but not change them.
-        </FieldDescription>
-      </div>
-      <Switch id="labels-qr" checked={checked} onCheckedChange={onChange} />
-    </Field>
-  )
 }
 
 export function LabelsCard({
@@ -79,28 +63,35 @@ export function LabelsCard({
   site: Site
   onLinkCreated: () => void
 }) {
-  const signedIn = repositoryMode() === "remote"
-  const [withQr, setWithQr] = React.useState(true)
+  const canShare = repositoryMode() === "remote"
+  const [parts, setParts] = React.useState<PrintParts>({
+    labels: true,
+    table: true,
+    qr: canShare,
+  })
   const [busy, setBusy] = React.useState(false)
+  const hasSwitches = site.panels.some((panel) => panel.switches.length > 0)
+  const hasPages = parts.qr || (hasSwitches && (parts.labels || parts.table))
   const download = async () => {
     setBusy(true)
-    await makeLabels(site, signedIn && withQr, onLinkCreated)
+    await makePrint(site, parts, onLinkCreated)
     setBusy(false)
   }
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Labels</CardTitle>
-        <CardDescription>
-          Strips to stick under your switches, and a list for the panel door.
-        </CardDescription>
+        <CardTitle>Print</CardTitle>
+        <CardDescription>Choose what goes on paper.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <RowWidthFields panels={site.panels} />
-        {signedIn && <QrSwitch checked={withQr} onChange={setWithQr} />}
+      <CardContent className="flex flex-col gap-5">
+        <div className="grid items-center gap-5 md:grid-cols-2">
+          <PrintPreview {...parts} />
+          <PrintChoices parts={parts} canShare={canShare} onChange={setParts} />
+        </div>
+        {parts.labels && <RowWidthFields panels={site.panels} />}
         <Button
           className="self-start"
-          disabled={busy}
+          disabled={busy || !hasPages}
           onClick={() => {
             void download()
           }}
@@ -110,7 +101,7 @@ export function LabelsCard({
           ) : (
             <RiPrinterLine data-icon="inline-start" />
           )}
-          Download labels
+          Download PDF
         </Button>
       </CardContent>
     </Card>
