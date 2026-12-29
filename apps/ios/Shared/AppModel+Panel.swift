@@ -13,9 +13,19 @@ extension AppModel {
 
     func remove(_ sw: Switch, from panel: Panel) async -> Bool {
         guard await perform(panel.opsToTakeOut(sw)) else { return false }
-        findPath.removeAll { $0.switchID == sw.id }
-        panelPath.removeAll { $0.switchID == sw.id }
+        leavePages(of: [sw.id])
         return true
+    }
+
+    func remove(_ panel: Panel) async -> Bool {
+        guard await perform([.panelRemove(panelId: panel.id)]) else { return false }
+        leavePages(of: Set(panel.switches.map(\.id)))
+        return true
+    }
+
+    private func leavePages(of switchIDs: Set<String>) {
+        findPath.removeAll { $0.switchID.map(switchIDs.contains) == true }
+        panelPath.removeAll { $0.switchID.map(switchIDs.contains) == true }
     }
 }
 

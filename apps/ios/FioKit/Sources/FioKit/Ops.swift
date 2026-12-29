@@ -61,6 +61,7 @@ public enum SiteOp: Hashable, Sendable {
     case roomRemove(roomId: String)
     case panelAdd(panel: Panel, index: Int? = nil)
     case panelUpdate(panelId: String, patch: PanelPatch)
+    case panelRemove(panelId: String)
     case switchAdd(panelId: String, switches: [Switch], afterId: String? = nil)
     case switchUpdate(panelId: String, switchId: String, patch: SwitchPatch)
     case switchRemove(panelId: String, switchIds: [String])
@@ -81,6 +82,7 @@ public enum SiteOp: Hashable, Sendable {
         case .roomRemove: "room.remove"
         case .panelAdd: "panel.add"
         case .panelUpdate: "panel.update"
+        case .panelRemove: "panel.remove"
         case .switchAdd: "switch.add"
         case .switchUpdate: "switch.update"
         case .switchRemove: "switch.remove"
