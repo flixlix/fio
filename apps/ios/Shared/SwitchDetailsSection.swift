@@ -27,6 +27,7 @@ struct SwitchPlaceSection: View {
     let panel: Panel
 
     @Environment(AppModel.self) private var model
+    @State private var isMoving = false
     @State private var confirmsRemoval = false
     @State private var failed = false
 
@@ -39,6 +40,12 @@ struct SwitchPlaceSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
+            Button {
+                isMoving = true
+            } label: {
+                Text("Move \(sw.code) to another spot").multilineTextAlignment(.leading)
+            }
+            .sheet(isPresented: $isMoving) { MoveSwitchSheet(sw: sw, panel: panel) }
             if sides.isEmpty {
                 Text("This row is full. To add a switch, make one narrower or add slots in Panel settings.")
                     .foregroundStyle(.secondary)

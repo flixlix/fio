@@ -8,6 +8,7 @@ struct PanelDrawing: View {
     var margin: CGFloat = 16
     let onTap: (Switch) -> Void
     var onAdd: ((Int) -> Void)?
+    var spots: PanelSpots?
 
     @State private var width: CGFloat = 0
     @State private var taps = 0
@@ -35,7 +36,9 @@ struct PanelDrawing: View {
         ScrollView(.horizontal) {
             VStack(spacing: padding) {
                 ForEach(layout.rows) { row in
-                    PanelDrawingRow(row: row, columns: layout.columns, height: rowHeight, inset: rowInset) { sw in
+                    PanelDrawingRow(
+                        row: row, columns: layout.columns, height: rowHeight, inset: rowInset, spots: spots
+                    ) { sw in
                         let name = index.name(of: sw)
                         Button {
                             taps += 1
@@ -44,7 +47,9 @@ struct PanelDrawing: View {
                             PanelTile(sw: sw, name: name, look: look(of: sw, connected))
                         }
                         .buttonStyle(PressableStyle())
+                        .disabled(spots.map { !$0.canTrade(sw) } ?? false)
                         .accessibilityLabel("\(sw.code), \(name)")
+                        .accessibilityHint(spots?.canTrade(sw) == true ? "Trades places" : "")
                         .accessibilityAddTraits(sw.id == selected?.id ? .isSelected : [])
                         .id(sw.id)
                     }
@@ -81,7 +86,7 @@ struct PanelDrawing: View {
             width = $0
         }
         .overlay(alignment: .trailing) {
-            if scrolls, atStart, selected == nil {
+            if scrolls, atStart, selected == nil || spots != nil {
                 MoreToTheRight { withAnimation(.snappy) { position.scrollTo(x: visible * 0.8) } }
                     .transition(.opacity)
             }
@@ -93,26 +98,9 @@ struct PanelDrawing: View {
 
     private func look(of sw: Switch, _ connected: Set<String>) -> PanelTile.Look {
         if sw.id == selected?.id { return .selected }
+        if let spots { return spots.canTrade(sw) ? .plain : .faded }
         if connected.isEmpty { return .plain }
         return connected.contains(sw.id) ? .connected : .faded
-    }
-}
-
-private struct MoreToTheRight: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "chevron.right")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Color.fioAccent)
-                .frame(width: .fioTapTarget, height: .fioTapTarget)
-                .background(.regularMaterial, in: Circle())
-                .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
-        }
-        .buttonStyle(.plain)
-        .padding(.trailing, 6)
-        .accessibilityLabel("Show more switches to the right")
     }
 }
 
@@ -121,29 +109,27 @@ private struct PanelDrawingRow<Tile: View>: View {
     let columns: Int
     let height: CGFloat
     let inset: CGFloat
+    let spots: PanelSpots?
     @ViewBuilder let tile: (Switch) -> Tile
 
     var body: some View {
         DINRailLayout(columns: columns) {
             ForEach(row.switches) { placed in
-                emptySlots(placed.sw.emptyBefore)
+                emptySlots(from: placed.slot - placed.sw.emptyBefore, count: placed.sw.emptyBefore)
                 tile(placed.sw)
                     .frame(height: height)
                     .layoutValue(key: SwitchSlots.self, value: max(1, placed.sw.slots))
             }
-            emptySlots(columns - row.usedSlots)
+            emptySlots(from: row.usedSlots + 1, count: columns - row.usedSlots)
         }
         .frame(maxWidth: .infinity, minHeight: height)
         .padding(inset)
         .background(Color(.systemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
-    private func emptySlots(_ count: Int) -> some View {
-        ForEach(0..<max(0, count), id: \.self) { _ in
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(Color(.separator).opacity(0.5), lineWidth: 1)
-                .frame(height: height)
-                .accessibilityHidden(true)
+    private func emptySlots(from first: Int, count: Int) -> some View {
+        ForEach(first..<first + max(0, count), id: \.self) { slot in
+            EmptySlot(row: row.number, slot: slot, spots: spots).frame(height: height)
         }
     }
 }

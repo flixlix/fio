@@ -81,6 +81,11 @@ extension Site {
 extension SiteIndex {
     public func switches(fedBy sw: Switch) -> [Switch] { fedByID[sw.id] ?? [] }
 
+    public func switches(fedFrom panel: Panel) -> [Switch] {
+        let own = Set(panel.switches.map(\.id))
+        return switches.filter { !own.contains($0.id) && $0.feederId.map(own.contains) == true }
+    }
+
     public func feeder(of sw: Switch) -> Switch? {
         guard !Site.chain(above: sw.id, in: feederIDs).contains(sw.id) else { return nil }
         return sw.feederId.flatMap { self.sw(id: $0) }

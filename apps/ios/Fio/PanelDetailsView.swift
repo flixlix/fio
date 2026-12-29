@@ -11,6 +11,7 @@ struct PanelDetailsView: View {
     @State private var letter: String
     @State private var rows: Int
     @State private var slots: Int
+    @State private var confirmsDeletion = false
     @State private var failed = false
 
     init(site: Site, panel: Panel) {
@@ -52,6 +53,16 @@ struct PanelDetailsView: View {
                         LabeledContent("Slots per row", value: "\(slots)")
                     }
                 }
+                Section {
+                    Button("Delete panel", role: .destructive) { confirmsDeletion = true }
+                        .confirmationDialog(
+                            "Delete \(panel.name)?", isPresented: $confirmsDeletion, titleVisibility: .visible
+                        ) {
+                            Button("Delete", role: .destructive, action: delete)
+                        } message: {
+                            Text(consequence)
+                        }
+                }
             }
             .navigationTitle("Panel settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -68,6 +79,31 @@ struct PanelDetailsView: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private var consequence: String {
+        let devices = panel.switches.reduce(0) { $0 + $1.things.count }
+        let gone = [
+            panel.switches.isEmpty ? "" : panel.switches.count == 1 ? "1 switch" : "\(panel.switches.count) switches",
+            devices == 0 ? "" : plural(devices, "device"),
+        ].filter { !$0.isEmpty }
+        let fed = model.index?.switches(fedFrom: panel) ?? []
+        return [
+            gone.isEmpty
+                ? "" : "\(Lookup.join(gone)) \(panel.switches.count + devices == 1 ? "goes" : "go") with it.",
+            fed.isEmpty ? "" : "fio forgets that it feeds \(Lookup.codes(fed)).",
+            "This can’t be undone.",
+        ].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    private func delete() {
+        Task {
+            if await model.remove(panel) {
+                dismiss()
+            } else {
+                failed = true
+            }
+        }
     }
 
     private func save() {

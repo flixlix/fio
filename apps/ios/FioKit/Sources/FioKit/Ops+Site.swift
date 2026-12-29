@@ -30,6 +30,9 @@ extension Site {
             panels.insert(panel, at: Self.clamp(index, panels.count))
         case .panelUpdate(let panelId, let patch):
             try updatePanel(panelId, patch)
+        case .panelRemove(let panelId):
+            let panel = panels.remove(at: try panelIndex(panelId))
+            releaseFed(by: Set(panel.switches.map(\.id)))
         case .switchAdd(let panelId, let switches, let afterId):
             try addSwitches(panelId, switches, afterId: afterId)
         case .switchUpdate(let panelId, let switchId, let patch):
@@ -166,7 +169,7 @@ extension Site {
 }
 
 extension Panel {
-    fileprivate mutating func moveSwitch(_ id: String, toRow row: Int, at index: Int) {
+    mutating func moveSwitch(_ id: String, toRow row: Int, at index: Int) {
         guard let from = switches.firstIndex(where: { $0.id == id }) else { return }
         var sw = switches.remove(at: from)
         sw.row = row

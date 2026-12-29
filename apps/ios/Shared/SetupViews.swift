@@ -11,6 +11,7 @@ struct StartView: View {
     @State private var roomID: String?
     @State private var panelID: String?
     @State private var choosingRoom = false
+    @State private var isNewHome = true
     @State private var loaded = false
 
     private var trimmedHome: String { home.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -42,7 +43,7 @@ struct StartView: View {
                 }
             }
         }
-        .navigationTitle(isFirstPanel ? "New home" : "Another panel")
+        .navigationTitle(isNewHome ? "New home" : isFirstPanel ? "Set up a panel" : "Another panel")
         .flowChrome()
         .flowBottomBar {
             PrimaryButton("Continue", action: next)
@@ -66,6 +67,7 @@ struct StartView: View {
         guard !loaded else { return }
         loaded = true
         home = editor.site.name
+        isNewHome = editor.isDraft
         letter = editor.site.letter(ofPanel: nil)
     }
 
