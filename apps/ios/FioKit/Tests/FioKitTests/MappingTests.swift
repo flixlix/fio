@@ -121,14 +121,13 @@ struct MappingTests {
     @Test func nextSwitchSkipsMappedAndTheMainSwitch() {
         let m = Mapping(site: site([p]), state: MappingState())
         #expect(m.nextSwitch(after: nil)?.switchId == "sw_a2")
-        #expect(m.totalCount() == 6)
-        #expect(m.mappedCount() == 2)
+        #expect(m.tally() == MappingProgress(labelled: 0, tried: 1, total: 5))
     }
 
-    @Test func checkedButEmptyCountsAsMapped() {
+    @Test func checkedButEmptyCountsAsTried() {
         let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a2", "sw_a4", "sw_a5"]))
         #expect(m.nextSwitch(after: nil)?.switchId == "sw_a6")
-        #expect(m.mappedCount() == 5)
+        #expect(m.tally().tried == 4)
     }
 
     @Test func nextSwitchFinishesOnePanelThenOffersTheNext() {
@@ -143,13 +142,38 @@ struct MappingTests {
         #expect(fresh.nextSwitch(after: nil)?.switchId == "sw_a2")
     }
 
-    @Test func spareCountsAsMapped() {
+    @Test func spareNeedsNoTrying() {
         var spare = sw("A1", row: 1)
         spare.label = "Spare"
         let m = Mapping(site: site([panel(rows: 1, [spare, sw("A2", row: 1)])]), state: MappingState())
-        #expect(m.mappedCount() == 1)
+        #expect(m.tally().total == 1)
         #expect(m.nextSwitch(after: nil)?.switchId == "sw_a2")
-        #expect(m.open == [.notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a2"), code: "A2")])
+        #expect(m.open == [.notTried(SwitchRef(panelId: "panel_a", switchId: "sw_a2"), code: "A2")])
+    }
+
+    @Test func aLabelFromAPhotoIsNotATry() {
+        var oven = sw("A2", row: 1)
+        oven.label = "Oven"
+        var lights = sw("A3", row: 1)
+        lights.label = "Lights"
+        let home = site([panel(rows: 1, [sw("A1", .main, row: 1), oven, lights])])
+        let m = Mapping(site: home, state: MappingState())
+        #expect(m.tally().title == "2 labelled, 0 of 2 tried")
+        #expect(m.nextSwitch(after: nil)?.switchId == "sw_a2")
+        #expect(m.open.count == 2)
+        let one = Mapping(site: home, state: MappingState(checked: ["sw_a2"]))
+        #expect(one.tally().title == "2 labelled, 1 of 2 tried")
+        #expect(one.nextSwitch(after: nil)?.switchId == "sw_a3")
+        let all = Mapping(site: home, state: MappingState(checked: ["sw_a2", "sw_a3"]))
+        #expect(all.tally().title == "2 of 2 tried")
+        #expect(all.nextSwitch(after: nil) == nil)
+    }
+
+    @Test func nothingFoundCountsAsTriedOnAnyPhone() {
+        var empty = sw("A1", row: 1)
+        empty.label = "Nothing found"
+        let m = Mapping(site: site([panel(rows: 1, [empty])]), state: MappingState())
+        #expect(m.tally() == MappingProgress(labelled: 0, tried: 1, total: 1))
     }
 
     @Test func flipOrderPutsHunchFirstThenUnmappedThenMappedThenRCDsAndMain() {
@@ -173,10 +197,10 @@ struct MappingTests {
         let m = Mapping(site: site([p]), state: MappingState(checked: ["sw_a4"], pending: [thing]))
         #expect(
             m.open == [
-                .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a2"), code: "A2"),
+                .notTried(SwitchRef(panelId: "panel_a", switchId: "sw_a2"), code: "A2"),
                 .nothingAttached(SwitchRef(panelId: "panel_a", switchId: "sw_a4"), code: "A4"),
-                .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a5"), code: "A5"),
-                .notChecked(SwitchRef(panelId: "panel_a", switchId: "sw_a6"), code: "A6"),
+                .notTried(SwitchRef(panelId: "panel_a", switchId: "sw_a5"), code: "A5"),
+                .notTried(SwitchRef(panelId: "panel_a", switchId: "sw_a6"), code: "A6"),
                 .thingWithoutSwitch(thing),
             ])
     }

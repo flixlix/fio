@@ -3,7 +3,7 @@ import SwiftUI
 
 enum SwitchState {
     case todo
-    case mapped
+    case done
     case off
     case dimmed
 }
@@ -38,7 +38,7 @@ struct SwitchTile: View {
     private var ink: Color {
         switch state {
         case .off: .fioAccent
-        case .todo, .mapped: .primary.opacity(0.7)
+        case .todo, .done: .primary.opacity(0.7)
         case .dimmed: Color(.tertiaryLabel)
         }
     }
@@ -47,7 +47,7 @@ struct SwitchTile: View {
         let kind = sw.type == .breaker ? "" : ", \(sw.type.title)"
         switch state {
         case .off: return "\(sw.code)\(kind), selected"
-        case .mapped: return "\(sw.code)\(kind), mapped"
+        case .done: return "\(sw.code)\(kind), done"
         case .todo, .dimmed: return "\(sw.code)\(kind)"
         }
     }

@@ -45,21 +45,18 @@ struct NextSwitchView: View {
 
     var body: some View {
         let progress = editor.progress
-        let total = progress.totalCount()
-        let mapped = progress.mappedCount()
+        let tried = progress.tally()
         let ref = target
         let panel = ref.flatMap { editor.site.panel(id: $0.panelId) }
         let sw = ref.flatMap { editor.site.sw($0) }
         let finishedPanel = panelChange(to: ref)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                ProgressHeader(
-                    title: switchesUnknown(total - mapped),
-                    value: Double(mapped) / Double(max(1, total))
-                )
+                ProgressHeader(title: tried.title, value: tried.fraction)
                 if let finishedPanel, let panel {
+                    if let previous, let code = editor.site.sw(previous)?.code { BackOn(code: code) }
                     DoneCard(
-                        title: progress.mappedCount(in: finishedPanel) == progress.totalCount(in: finishedPanel)
+                        title: progress.tally(in: finishedPanel).isDone
                             ? "\(finishedPanel.name) is done" : "Next panel",
                         text: "Go to \(panel.name) and keep going.")
                 } else if let ref, let panel, let sw {
@@ -80,7 +77,7 @@ struct NextSwitchView: View {
                         focus: sw.id
                     )
                     Text("Then walk around and see what went dark.").font(.fio(.body))
-                    if mapped == 0, previous == nil { SaveWorkNote() }
+                    if tried.tried == 0, previous == nil { SaveWorkNote() }
                 } else {
                     if let previous, let code = editor.site.sw(previous)?.code { BackOn(code: code) }
                     DoneCard(
@@ -122,7 +119,7 @@ struct NextSwitchView: View {
 
     private func panelChange(to ref: SwitchRef?) -> Panel? {
         guard let ref, let panelID, ref.panelId != panelID, picked == nil else { return nil }
-        guard let previous = editor.site.panel(id: panelID), editor.progress.totalCount(in: previous) > 0 else {
+        guard let previous = editor.site.panel(id: panelID), editor.progress.tally(in: previous).total > 0 else {
             return nil
         }
         return previous

@@ -18,7 +18,7 @@ struct FindView: View {
         }
         .navigationTitle(model.index?.site.name ?? "fio")
         .searchable(
-            text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
+            text: $model.query, isPresented: $model.isSearching, placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Light, socket, room or switch"
         )
         .autocorrectionDisabled()
@@ -27,18 +27,25 @@ struct FindView: View {
 
     @ViewBuilder
     private func start(_ index: SiteIndex) -> some View {
-        if index.entries.isEmpty {
+        let canAdd = !model.usesSingleStack && !index.switches.isEmpty
+        if index.entries.isEmpty, index.site.roomNames.isEmpty || !canAdd {
             NothingMapped(index: index)
         }
         ForEach(index.site.floors) { floor in
-            let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter { !$0.breakers.isEmpty }
+            let rooms = floor.rooms.compactMap { index.contents(ofRoom: $0.id) }.filter {
+                canAdd || !$0.breakers.isEmpty
+            }
             if !rooms.isEmpty {
                 Section {
                     ForEach(rooms, id: \.room.id) { contents in
-                        NavigationLink(value: Route.room(contents.room.id)) {
-                            CodeRow(
-                                title: contents.room.name,
-                                code: contents.breakers.map(\.sw.code).joined(separator: ", "))
+                        if contents.breakers.isEmpty {
+                            EmptyRoomRow(room: contents.room, siteID: index.site.id)
+                        } else {
+                            NavigationLink(value: Route.room(contents.room.id)) {
+                                CodeRow(
+                                    title: contents.room.name,
+                                    code: contents.breakers.map(\.sw.code).joined(separator: ", "))
+                            }
                         }
                     }
                 } header: {
@@ -56,12 +63,45 @@ struct FindView: View {
                 }
             }
         }
+        if canAdd {
+            Section {
+                Button("Add a room", systemImage: "plus") { model.flow = .rooms(index.site.id) }
+            }
+        }
         if model.usesSingleStack, !index.site.panels.isEmpty {
             Section {
                 NavigationLink("Look at the panel", value: Route.panel)
                 NavigationLink("The power is out", value: Route.powerOut)
             }
         }
+    }
+}
+
+private struct EmptyRoomRow: View {
+    @Environment(AppModel.self) private var model
+    let room: Room
+    let siteID: SiteID
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var layout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+    }
+
+    var body: some View {
+        Button {
+            model.flow = .addThing(siteID, roomID: room.id)
+        } label: {
+            layout {
+                Text(room.name).foregroundStyle(Color.primary)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                Text("Add a device").font(.fio(.subheadline, .medium))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("\(room.name), add a device")
     }
 }
 

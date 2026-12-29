@@ -11,14 +11,14 @@ struct MappingOrderTests {
         let home = site([panel(rows: 2, top + bottom)])
         func at(_ n: Int) -> SwitchRef { SwitchRef(panelId: "panel_a", switchId: "sw_a\(n)") }
         let m = Mapping(site: home, state: MappingState())
-        #expect(m.totalCount() == 17)
+        #expect(m.tally().total == 17)
         #expect(m.nextSwitch(after: at(14), besides: "sw_a14") == at(16))
         #expect(m.nextSwitch(after: at(15), besides: "sw_a15") == at(16))
         #expect(!m.goesBack(to: at(16), from: at(15)))
         let done = Mapping(site: home, state: MappingState(checked: ["sw_a16"], feedsOthers: ["sw_a17"]))
         #expect(done.nextSwitch(after: at(17)) == at(9))
         #expect(done.goesBack(to: at(9), from: at(17)))
-        #expect(done.mappedCount() == 16)
+        #expect(done.tally().tried == 16)
         #expect(!done.open.contains { $0 == .nothingAttached(at(17), code: "A17") })
     }
 

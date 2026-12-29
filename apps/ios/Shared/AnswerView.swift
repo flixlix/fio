@@ -127,7 +127,10 @@ private struct NothingOnSwitch: View {
 
     private var note: String {
         if sw.isNothingFound || sw.label.isEmpty { return "Nobody knows yet what it turns off." }
-        return sw.isSpare ? "Nothing is on it." : "This is the label on the panel. Nobody has tried it yet."
+        if sw.isSpare { return "Nothing is on it." }
+        return model.wasTried(sw)
+            ? "This is the label on the panel. Nobody knows yet what it turns off."
+            : "This is the label on the panel. Nobody has tried it yet."
     }
 
     var body: some View {

@@ -19,12 +19,12 @@ extension SiteIndex {
         [sw.label, sw.type.name, feeds(sw)].first { !$0.isEmpty } ?? "No label"
     }
 
-    public func turnsOff(_ sw: Switch) -> String {
+    public func turnsOff(_ sw: Switch, tried: Bool = false) -> String {
         if sw.type == .main { return "Everything on this panel" }
         if !sw.things.isEmpty { return Lookup.things(sw) }
         guard mapsThings(sw) else { return "" }
         if sw.isSpare { return "Nothing" }
-        return sw.isNothingFound || sw.label.isEmpty ? "Nobody knows yet" : "Nobody has tried it yet"
+        return tried || sw.isNothingFound || sw.label.isEmpty ? "Nobody knows yet" : "Nobody has tried it yet"
     }
 
     public func connected(to sw: Switch) -> Set<String> {

@@ -116,7 +116,7 @@ final class SiteEditor {
     }
 
     func state(of sw: Switch) -> SwitchState {
-        progress.isMapped(sw) ? .mapped : .todo
+        progress.needsTrying(sw) ? .todo : .done
     }
 
     private func save() {
@@ -151,6 +151,12 @@ final class FlowNavigator {
     var path: [FlowStep] = []
     var lastRoomID: String?
     var introDone = false
+    var switchedOff: SwitchRef?
+    var asksBackOn = false
+
+    func leave(_ model: AppModel) {
+        if switchedOff == nil { model.flow = nil } else { asksBackOn = true }
+    }
 
     func push(_ step: FlowStep) {
         path.append(step)

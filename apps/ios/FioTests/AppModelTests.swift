@@ -46,6 +46,36 @@ import Testing
         #expect(clip.findPath == [.sw("sw_f1")])
     }
 
+    @Test func tappingATabGoesBackToItsList() async {
+        let m = make()
+        await m.start()
+        m.findPath = [.room("room_kitchen")]
+        m.query = "oven"
+        m.isSearching = true
+        m.panelPath = [.sw("sw_f1")]
+        m.tap(.panel)
+        #expect(m.tab == .panel)
+        #expect(m.panelPath.isEmpty)
+        #expect(!m.isSearching)
+        #expect(m.findPath == [.room("room_kitchen")])
+        m.tap(.find)
+        #expect(m.findPath.isEmpty)
+        #expect(m.query.isEmpty)
+    }
+
+    @Test func leavingAsksAboutASwitchThatIsOff() {
+        let m = make()
+        m.flow = .mapping(SeedData.homeID)
+        let navigator = FlowNavigator()
+        navigator.switchedOff = SwitchRef(panelId: "panel_main", switchId: "sw_f1")
+        navigator.leave(m)
+        #expect(navigator.asksBackOn)
+        #expect(m.flow != nil)
+        navigator.switchedOff = nil
+        navigator.leave(m)
+        #expect(m.flow == nil)
+    }
+
     @Test func movingAThingOpensItsNewSwitch() async throws {
         let m = make()
         await m.start()

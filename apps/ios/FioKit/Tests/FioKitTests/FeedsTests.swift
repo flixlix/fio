@@ -58,7 +58,7 @@ struct FeedsTests {
 
     @Test func aSwitchThatFeedsOthersIsNotAskedAbout() {
         let mapping = Mapping(site: home, state: MappingState())
-        #expect(codes(mapping.switches.filter { !mapping.isMapped($0) }) == ["A3", "A4", "B1"])
+        #expect(codes(mapping.switches.filter(mapping.needsTrying)) == ["A3", "A4", "B1"])
         #expect(mapping.flipOrder().map(\.switchId) == ["sw_a3", "sw_a4", "sw_b1", "sw_a2", "sw_a1"])
     }
 

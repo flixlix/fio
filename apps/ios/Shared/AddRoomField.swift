@@ -3,10 +3,10 @@ import SwiftUI
 
 struct AddRoomField: View {
     let suggestions: [String]
+    @Binding var text: String
     var startsFocused = false
     let onPick: (String) -> Void
 
-    @State private var text = ""
     @FocusState private var focused: Bool
 
     private var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }

@@ -114,20 +114,19 @@ public struct Mapping: Sendable {
 
     public var switches: [Switch] { site.panels.flatMap(switches(in:)) }
 
-    public func isMapped(_ sw: Switch) -> Bool {
-        !sw.things.isEmpty || !sw.label.isEmpty || state.checked.contains(sw.id) || saysWhatItFeeds(sw)
+    public func needsTrying(_ sw: Switch) -> Bool { asksToBeTried(sw) && !wasTried(sw) }
+
+    private func asksToBeTried(_ sw: Switch) -> Bool { site.mapsThings(sw) && !sw.isSpare }
+
+    private func wasTried(_ sw: Switch) -> Bool {
+        !sw.things.isEmpty || sw.isNothingFound || state.checked.contains(sw.id) || state.feedsOthers.contains(sw.id)
     }
 
-    private func saysWhatItFeeds(_ sw: Switch) -> Bool {
-        !site.mapsThings(sw) || state.feedsOthers.contains(sw.id)
-    }
-
-    public func mappedCount(in panel: Panel? = nil) -> Int {
-        (panel.map(switches(in:)) ?? switches).filter(isMapped).count
-    }
-
-    public func totalCount(in panel: Panel? = nil) -> Int {
-        (panel.map(switches(in:)) ?? switches).count
+    public func tally(in panel: Panel? = nil) -> MappingProgress {
+        let asked = (panel.map(switches(in:)) ?? switches).filter(asksToBeTried)
+        return MappingProgress(
+            labelled: asked.filter { !$0.panelWords.isEmpty }.count, tried: asked.filter(wasTried).count,
+            total: asked.count)
     }
 
     public func nextSwitch(
@@ -139,7 +138,7 @@ public struct Mapping: Sendable {
             let all = switches(in: panel)
             let here = all.firstIndex { $0.id == last?.switchId } ?? 0
             return (all[here...] + all[..<here])
-                .filter { !isMapped($0) && $0.id != current }
+                .filter { needsTrying($0) && $0.id != current }
                 .map { SwitchRef(panelId: panel.id, switchId: $0.id) }
         }
         return left.first
@@ -158,14 +157,14 @@ public struct Mapping: Sendable {
         let all = site.panels.flatMap { panel in switches(in: panel).map { (panel, $0) } }
         let rest = all.filter { $0.1.id != hunch?.switchId }
         let single = rest.filter { !cutsOthers($0.1) && $0.1.slots <= 1 }
-        let unmapped = single.filter { !isMapped($0.1) }
+        let untried = single.filter { needsTrying($0.1) }
         let mapped = single.filter { !$0.1.things.isEmpty }
-        let empty = single.filter { $0.1.things.isEmpty && isMapped($0.1) }
+        let empty = single.filter { $0.1.things.isEmpty && !needsTrying($0.1) }
         let wide = rest.filter { !cutsOthers($0.1) && $0.1.slots > 1 }
         let byWidth = Set(wide.map(\.1.slots)).sorted().flatMap { slots in wide.filter { $0.1.slots == slots } }
         let cutting = rest.filter { cutsOthers($0.1) }
         let last = cutting.filter { $0.1.type != .main } + cutting.filter { $0.1.type == .main }
-        var order = (unmapped + mapped + empty + byWidth + last).map {
+        var order = (untried + mapped + empty + byWidth + last).map {
             SwitchRef(panelId: $0.0.id, switchId: $0.1.id)
         }
         if let hunch, all.contains(where: { $0.1.id == hunch.switchId }) { order.insert(hunch, at: 0) }
@@ -190,7 +189,7 @@ public struct Mapping: Sendable {
     }
 
     public enum Open: Hashable, Sendable {
-        case notChecked(SwitchRef, code: String)
+        case notTried(SwitchRef, code: String)
         case nothingAttached(SwitchRef, code: String)
         case thingWithoutSwitch(PendingThing)
     }
@@ -198,12 +197,15 @@ public struct Mapping: Sendable {
     public var open: [Open] {
         var items: [Open] = []
         for panel in site.panels {
-            for sw in switches(in: panel) where sw.things.isEmpty && !sw.isSpare && !saysWhatItFeeds(sw) {
+            for sw in switches(in: panel)
+            where sw.things.isEmpty && asksToBeTried(sw)
+                && !state.feedsOthers.contains(sw.id)
+            {
                 let ref = SwitchRef(panelId: panel.id, switchId: sw.id)
                 items.append(
-                    isMapped(sw)
-                        ? .nothingAttached(ref, code: sw.code)
-                        : .notChecked(ref, code: sw.code))
+                    needsTrying(sw)
+                        ? .notTried(ref, code: sw.code)
+                        : .nothingAttached(ref, code: sw.code))
             }
         }
         return items + state.pending.map(Open.thingWithoutSwitch)

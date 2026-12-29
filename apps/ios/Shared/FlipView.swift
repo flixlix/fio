@@ -87,7 +87,7 @@ struct FlipView: View {
         .flowBottomBar {
             switch outcome {
             case .found(let found):
-                PrimaryButton("Done") { model.flow = nil }
+                PrimaryButton("Done") { navigator.leave(model) }
                 SecondaryButton("Something else went off too") { navigator.push(.walk(found)) }
                 SecondaryButton("Check another thing", action: another)
             case .bigSwitch:
@@ -113,7 +113,14 @@ struct FlipView: View {
                 order = editor.progress.flipOrder(hunch: hunch)
                 if order.isEmpty { outcome = .notFound }
             }
+            noteSwitchedOff()
         }
+        .onChange(of: attempt, noteSwitchedOff)
+        .onChange(of: outcome, noteSwitchedOff)
+    }
+
+    private func noteSwitchedOff() {
+        navigator.switchedOff = outcome == nil ? current : nil
     }
 
     private func yes(_ ref: SwitchRef?, _ sw: Switch?) {

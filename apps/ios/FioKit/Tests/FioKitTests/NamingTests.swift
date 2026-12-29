@@ -3,6 +3,14 @@ import Testing
 @testable import FioKit
 
 struct NamingTests {
+    @Test func aTriedSwitchIsNotCalledUntried() {
+        var spareRoom = sw("A1", row: 1)
+        spareRoom.label = "Reserva"
+        let index = SiteIndex(site([panel(rows: 1, [spareRoom])]))
+        #expect(index.turnsOff(spareRoom) == "Nobody has tried it yet")
+        #expect(index.turnsOff(spareRoom, tried: true) == "Nobody knows yet")
+    }
+
     private static func with(_ sw: Switch, label: String = "", things: [String] = [], fedBy feeder: String? = nil)
         -> Switch
     {
@@ -40,7 +48,7 @@ struct NamingTests {
 
     @Test func saysWhatEachSwitchTurnsOff() {
         #expect(
-            each(index.turnsOff) == [
+            each({ index.turnsOff($0) }) == [
                 "Everything on this panel", "", "Hall light and Bell", "Nobody has tried it yet", "Kettle",
                 "Nobody knows yet", "Nobody knows yet",
             ])

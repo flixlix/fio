@@ -53,14 +53,6 @@ extension SwitchType {
     }
 }
 
-func switchesUnknown(_ count: Int) -> String {
-    switch count {
-    case 0: "No unknown switches left"
-    case 1: "1 switch still unknown"
-    default: "\(count) switches still unknown"
-    }
-}
-
 func plural(_ count: Int, _ word: String) -> String {
     "\(count) \(count == 1 ? word : word + "s")"
 }
