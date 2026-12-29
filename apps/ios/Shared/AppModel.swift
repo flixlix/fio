@@ -196,11 +196,11 @@ final class AppModel {
 
     func tap(_ tab: AppTab) {
         self.tab = tab
+        isSearching = false
         switch tab {
         case .find:
             findPath = []
             query = ""
-            isSearching = false
         case .panel:
             panelPath = []
         }

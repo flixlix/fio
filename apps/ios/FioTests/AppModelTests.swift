@@ -51,10 +51,12 @@ import Testing
         await m.start()
         m.findPath = [.room("room_kitchen")]
         m.query = "oven"
+        m.isSearching = true
         m.panelPath = [.sw("sw_f1")]
         m.tap(.panel)
         #expect(m.tab == .panel)
         #expect(m.panelPath.isEmpty)
+        #expect(!m.isSearching)
         #expect(m.findPath == [.room("room_kitchen")])
         m.tap(.find)
         #expect(m.findPath.isEmpty)
