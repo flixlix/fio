@@ -48,7 +48,7 @@ struct NamingTests {
 
     @Test func saysWhatEachSwitchTurnsOff() {
         #expect(
-            each(index.turnsOff) == [
+            each({ index.turnsOff($0) }) == [
                 "Everything on this panel", "", "Hall light and Bell", "Nobody has tried it yet", "Kettle",
                 "Nobody knows yet", "Nobody knows yet",
             ])
