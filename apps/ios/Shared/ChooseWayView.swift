@@ -1,0 +1,91 @@
+import FioKit
+import SwiftUI
+
+struct ChooseWayView: View {
+    var celebratesSetup = false
+
+    @Environment(SiteEditor.self) private var editor
+    @Environment(FlowNavigator.self) private var navigator
+
+    var body: some View {
+        let progress = editor.progress.tally()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if progress.hasStarted {
+                    ProgressHeader(title: progress.title, value: progress.fraction)
+                } else if let panel = editor.site.panels.last {
+                    ReadyNote(text: "\(panel.name) is ready", celebrates: celebratesSetup)
+                }
+                Text("Where do you want to start?")
+                    .fioHeading(.title2)
+
+                if editor.progress.switches.isEmpty {
+                    Text("This panel has no switches yet. Add them on the Panel tab first.")
+                        .font(.fio(.callout))
+                        .foregroundStyle(.secondary)
+                } else {
+                    WayCard(
+                        title: "At the panel",
+                        text: "Switch one off and note everything that goes dark. Best for the whole home.",
+                        symbol: "square.grid.3x2"
+                    ) { navigator.push(.nextSwitch(nil)) }
+                    WayCard(
+                        title: "At a socket or light",
+                        text: "Flip switches until it goes off. Best for one quick answer.",
+                        symbol: "lightbulb"
+                    ) { navigator.push(.name(nil)) }
+                    if progress.hasStarted {
+                        Button("See what’s left") { navigator.push(.review) }
+                            .font(.fio(.body, .medium))
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Map the switches")
+        .navigationBarTitleDisplayMode(.inline)
+        .flowChrome()
+    }
+}
+
+private struct ReadyNote: View {
+    let text: String
+    let celebrates: Bool
+
+    @State private var shown = false
+
+    var body: some View {
+        DoneNote(text: text, celebrates: shown)
+            .font(.fio(.subheadline, .medium))
+            .foregroundStyle(.secondary)
+            .onAppear { if celebrates { shown = true } }
+    }
+}
+
+private struct WayCard: View {
+    let title: String
+    let text: String
+    let symbol: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Image(systemName: symbol).foregroundStyle(Color.fioAccent)
+                    Text(title).font(.fio(.title3, .semibold))
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                }
+                Text(text).font(.fio(.body)).foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(ShrinkOnPress())
+    }
+}

@@ -18,7 +18,7 @@ struct FindView: View {
         }
         .navigationTitle(model.index?.site.name ?? "fio")
         .searchable(
-            text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
+            text: $model.query, isPresented: $model.isSearching, placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Light, socket, room or switch"
         )
         .autocorrectionDisabled()
@@ -82,15 +82,23 @@ private struct EmptyRoomRow: View {
     let room: Room
     let siteID: SiteID
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var layout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+    }
+
     var body: some View {
         Button {
             model.flow = .addThing(siteID, roomID: room.id)
         } label: {
-            HStack(spacing: 12) {
+            layout {
                 Text(room.name).foregroundStyle(Color.primary)
-                Spacer(minLength: 8)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                 Text("Add a device").font(.fio(.subheadline, .medium))
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .accessibilityLabel("\(room.name), add a device")

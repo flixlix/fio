@@ -52,6 +52,8 @@ final class AppModel {
     var findPath: [Route] = []
     var panelPath: [Route] = []
     var query = ""
+    var isSearching = false
+    private var mappingChanges = 0
     var notice: String?
     var flow: Flow?
     var showsLabels = false
@@ -165,6 +167,7 @@ final class AppModel {
     }
 
     func mappingState(for site: SiteID) -> MappingState {
+        _ = mappingChanges
         guard let data = defaults.data(forKey: StorageKeys.mapping(site)),
             let state = try? JSONDecoder().decode(MappingState.self, from: data)
         else { return MappingState() }
@@ -174,6 +177,11 @@ final class AppModel {
     func setMappingState(_ state: MappingState, for site: SiteID) {
         guard let data = try? JSONEncoder().encode(state) else { return }
         defaults.set(data, forKey: StorageKeys.mapping(site))
+        mappingChanges += 1
+    }
+
+    func wasTried(_ sw: Switch) -> Bool {
+        siteID.map { mappingState(for: $0).checked.contains(sw.id) } ?? false
     }
 
     func printRecord(for site: SiteID) -> PrintRecord? {
@@ -192,6 +200,7 @@ final class AppModel {
         case .find:
             findPath = []
             query = ""
+            isSearching = false
         case .panel:
             panelPath = []
         }

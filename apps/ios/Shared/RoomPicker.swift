@@ -8,6 +8,7 @@ struct RoomPicker: View {
     let onAdd: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @State private var newRoom = ""
 
     private var rooms: [Room] { site.floors.flatMap(\.rooms) }
 
@@ -15,7 +16,8 @@ struct RoomPicker: View {
         NavigationStack {
             List {
                 Section {
-                    AddRoomField(suggestions: site.roomNames, startsFocused: rooms.isEmpty, onPick: pickOrAdd)
+                    AddRoomField(
+                        suggestions: site.roomNames, text: $newRoom, startsFocused: rooms.isEmpty, onPick: pickOrAdd)
                 }
                 ForEach(site.floors.filter { !$0.rooms.isEmpty }) { floor in
                     Section(site.floors.count > 1 ? floor.name : "Rooms") {

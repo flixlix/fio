@@ -6,6 +6,7 @@ struct SwitchCard: View {
     let index: SiteIndex
     let onOpen: () -> Void
 
+    @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var title: String { index.title(of: sw) }
@@ -26,7 +27,7 @@ struct SwitchCard: View {
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    line("Turns off", index.turnsOff(sw))
+                    line("Turns off", index.turnsOff(sw, tried: model.wasTried(sw)))
                     line("Feeds", Lookup.codes(index.switches(fedBy: sw)))
                     line("Fed by", index.feeder(of: sw).map(name) ?? "")
                 }

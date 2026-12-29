@@ -11,6 +11,7 @@ struct RoomsSetupView: View {
     @State private var renamingFloorID: String?
     @State private var addingFloor = false
     @State private var floorName = ""
+    @State private var typed: [String: String] = [:]
 
     var body: some View {
         Form {
@@ -24,11 +25,10 @@ struct RoomsSetupView: View {
                         let ids = offsets.map { floor.rooms[$0].id }
                         editor.perform(ids.map { SiteOp.roomRemove(roomId: $0) })
                     }
-                    AddRoomField(suggestions: suggestions(for: floor)) { name in
-                        if !Suggest.isExact(name, in: floor.rooms.map(\.name)) {
-                            editor.addRoom(named: name, toFloor: floor.id)
-                        }
-                    }
+                    AddRoomField(
+                        suggestions: suggestions(for: floor),
+                        text: Binding(get: { typed[floor.id] ?? "" }, set: { typed[floor.id] = $0 })
+                    ) { add($0, to: floor) }
                 } header: {
                     if editor.site.floors.count > 1 {
                         HStack {
@@ -58,9 +58,15 @@ struct RoomsSetupView: View {
         .flowChrome()
         .flowBottomBar {
             if isLastStep {
-                PrimaryButton("Done") { navigator.leave(model) }
+                PrimaryButton("Done") {
+                    addTyped()
+                    navigator.leave(model)
+                }
             } else {
-                PrimaryButton(editor.site.roomNames.isEmpty ? "Skip" : "Continue") { navigator.push(.choose) }
+                PrimaryButton(editor.site.roomNames.isEmpty && !hasTyped ? "Skip" : "Continue") {
+                    addTyped()
+                    navigator.push(.choose)
+                }
             }
         }
         .alert(
@@ -88,6 +94,22 @@ struct RoomsSetupView: View {
         .onAppear { editor.ensureFloor() }
     }
 
+    private var hasTyped: Bool { typed.values.contains { !trim($0).isEmpty } }
+
+    private func trim(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func add(_ name: String, to floor: Floor) {
+        if !Suggest.isExact(name, in: floor.rooms.map(\.name)) { editor.addRoom(named: name, toFloor: floor.id) }
+    }
+
+    private func addTyped() {
+        for floor in editor.site.floors {
+            let name = trim(typed[floor.id] ?? "")
+            if !name.isEmpty { add(name, to: floor) }
+        }
+        typed = [:]
+    }
+
     private var roomsInUse: Set<String> {
         Set(editor.site.panels.flatMap(\.switches).flatMap(\.things).compactMap(\.roomId))
     }
@@ -95,94 +117,5 @@ struct RoomsSetupView: View {
     private func suggestions(for floor: Floor) -> [String] {
         let here = Set(floor.rooms.map { FioText.normalize($0.name) })
         return editor.site.roomNames.filter { !here.contains(FioText.normalize($0)) }
-    }
-}
-
-struct ChooseWayView: View {
-    var celebratesSetup = false
-
-    @Environment(SiteEditor.self) private var editor
-    @Environment(FlowNavigator.self) private var navigator
-
-    var body: some View {
-        let progress = editor.progress.tally()
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if progress.hasStarted {
-                    ProgressHeader(title: progress.title, value: progress.fraction)
-                } else if let panel = editor.site.panels.last {
-                    ReadyNote(text: "\(panel.name) is ready", celebrates: celebratesSetup)
-                }
-                Text("Where do you want to start?")
-                    .fioHeading(.title2)
-
-                if editor.progress.switches.isEmpty {
-                    Text("This panel has no switches yet. Add them on the Panel tab first.")
-                        .font(.fio(.callout))
-                        .foregroundStyle(.secondary)
-                } else {
-                    WayCard(
-                        title: "At the panel",
-                        text: "Switch one off and note everything that goes dark. Best for the whole home.",
-                        symbol: "square.grid.3x2"
-                    ) { navigator.push(.nextSwitch(nil)) }
-                    WayCard(
-                        title: "At a socket or light",
-                        text: "Flip switches until it goes off. Best for one quick answer.",
-                        symbol: "lightbulb"
-                    ) { navigator.push(.name(nil)) }
-                    if progress.hasStarted {
-                        Button("See what’s left") { navigator.push(.review) }
-                            .font(.fio(.body, .medium))
-                    }
-                }
-            }
-            .padding(20)
-        }
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle("Map the switches")
-        .navigationBarTitleDisplayMode(.inline)
-        .flowChrome()
-    }
-}
-
-private struct ReadyNote: View {
-    let text: String
-    let celebrates: Bool
-
-    @State private var shown = false
-
-    var body: some View {
-        DoneNote(text: text, celebrates: shown)
-            .font(.fio(.subheadline, .medium))
-            .foregroundStyle(.secondary)
-            .onAppear { if celebrates { shown = true } }
-    }
-}
-
-private struct WayCard: View {
-    let title: String
-    let text: String
-    let symbol: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Image(systemName: symbol).foregroundStyle(Color.fioAccent)
-                    Text(title).font(.fio(.title3, .semibold))
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                }
-                Text(text).font(.fio(.body)).foregroundStyle(.secondary)
-            }
-            .multilineTextAlignment(.leading)
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-        .buttonStyle(ShrinkOnPress())
     }
 }
