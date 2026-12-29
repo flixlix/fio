@@ -32,6 +32,9 @@ struct MoveSwitchSheet: View {
                     .padding(.vertical, 16)
                 }
                 .onAppear { proxy.scrollTo(sw.id, anchor: .center) }
+                .onChange(of: spot) {
+                    withAnimation(.fioSettle) { proxy.scrollTo(sw.id) }
+                }
             }
             .animation(.fioSettle, value: spot)
             .background(Color(.systemGroupedBackground))

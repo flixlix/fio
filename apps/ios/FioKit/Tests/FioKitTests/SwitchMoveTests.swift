@@ -96,6 +96,16 @@ struct SwitchMoveTests {
         #expect(places(try saved(move, home)) == ["A5 1.1", "A2 1.4", "A3 1.5", "A4 1.6", "A1 2.1"])
     }
 
+    @Test func aWiderOneAtTheEndUsesTheEmptySlotsBeforeIt() throws {
+        var last = sw("A2", row: 1)
+        last.gap = 4
+        let home = site([panel(rows: 2, width: 6, [sw("A1", row: 1), last, sw("A3", row: 2, slots: 3)])])
+        let top = home.panels[0]
+        var move = SwitchMove(top.switches[1], in: top)
+        move.trade(with: top.switches[2])
+        #expect(places(try saved(move, home)) == ["A1 1.1", "A3 1.4", "A2 2.1"])
+    }
+
     @Test func aFullRowTakesNoWiderSwitch() {
         let top = panel(
             rows: 2, width: 3,

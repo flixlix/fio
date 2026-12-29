@@ -114,13 +114,18 @@ extension PlacedSwitch {
 extension [Switch] {
     fileprivate mutating func widen(after index: Int, by extra: Int) {
         var extra = extra
-        for next in indices where next > index && self[next].row == self[index].row && extra != 0 {
-            let gap = self[next].emptyBefore
-            let left = Swift.max(0, gap - extra)
-            extra -= gap - left
-            if left != gap { self[next].gap = left > 0 ? left : nil }
-            if extra < 0 { extra = 0 }
+        let row = indices.filter { self[$0].row == self[index].row }
+        for next in row.filter({ $0 > index }) where extra != 0 { narrowGap(before: next, by: &extra) }
+        for previous in row.filter({ $0 <= index }).reversed() where extra > 0 {
+            narrowGap(before: previous, by: &extra)
         }
+    }
+
+    private mutating func narrowGap(before index: Int, by extra: inout Int) {
+        let gap = self[index].emptyBefore
+        let left = Swift.max(0, gap - extra)
+        extra -= gap - left
+        if left != gap { self[index].gap = left > 0 ? left : nil }
     }
 }
 
