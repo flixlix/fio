@@ -9,7 +9,7 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var model = model
-        TabView(selection: $model.tab) {
+        TabView(selection: Binding(get: { model.tab }, set: { model.tap($0) })) {
             Tab("Rooms", systemImage: "house", value: AppTab.find) {
                 NavigationStack(path: $model.findPath) {
                     FindView().browseChrome { SiteMenu(isScanning: $isScanning) }

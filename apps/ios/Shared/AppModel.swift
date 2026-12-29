@@ -30,27 +30,6 @@ enum StorageKeys {
     static func printed(_ site: SiteID) -> String { "printed.\(site)" }
 }
 
-enum Flow: Hashable, Identifiable {
-    case setup(SiteID?)
-    case mapping(SiteID)
-    case mapNext(SiteID, SwitchRef? = nil)
-
-    var id: String {
-        switch self {
-        case .setup(let site): "setup-\(site ?? "new")"
-        case .mapping(let site): "mapping-\(site)"
-        case .mapNext(let site, let ref): "map-next-\(site)-\(ref?.switchId ?? "")"
-        }
-    }
-
-    var siteID: SiteID? {
-        switch self {
-        case .setup(let site): site
-        case .mapping(let site), .mapNext(let site, _): site
-        }
-    }
-}
-
 enum AppDependencies {
     static let repository: any SiteRepository = InMemorySiteRepository()
 }
@@ -205,6 +184,17 @@ final class AppModel {
     func recordPrint(of site: Site, at date: Date = Date()) {
         guard let data = try? JSONEncoder().encode(PrintRecord(version: site.version, date: date)) else { return }
         defaults.set(data, forKey: StorageKeys.printed(site.id))
+    }
+
+    func tap(_ tab: AppTab) {
+        self.tab = tab
+        switch tab {
+        case .find:
+            findPath = []
+            query = ""
+        case .panel:
+            panelPath = []
+        }
     }
 
     func resetNavigation() {

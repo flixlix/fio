@@ -4,14 +4,21 @@ import SwiftUI
 struct RoomView: View {
     let roomID: String
 
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         SiteContent { index in
             if let contents = index.contents(ofRoom: roomID) {
                 List {
                     if contents.breakers.isEmpty {
-                        ContentUnavailableView(
-                            "Nothing recorded in \(contents.room.name)", systemImage: "square.dashed"
-                        )
+                        ContentUnavailableView {
+                            Label("Nothing recorded in \(contents.room.name)", systemImage: "square.dashed")
+                        } actions: {
+                            if !model.usesSingleStack, !index.switches.isEmpty {
+                                Button("Add a device") { model.flow = .addThing(index.site.id, roomID: roomID) }
+                                    .buttonStyle(.borderedProminent)
+                            }
+                        }
                         .listRowBackground(Color.clear)
                     } else {
                         Section {

@@ -7,16 +7,18 @@ struct MappingReviewView: View {
     @Environment(FlowNavigator.self) private var navigator
 
     var body: some View {
-        let progress = editor.progress
-        let total = progress.totalCount()
-        let mapped = progress.mappedCount()
-        let open = progress.open
-        let left = total - mapped
+        let progress = editor.progress.tally()
+        let open = editor.progress.open
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(switchesUnknown(left)).fioHeading(.title2)
-                    Text(summary(left: left)).font(.fio(.callout)).foregroundStyle(.secondary)
+                    Text(progress.title).fioHeading(.title2)
+                    Text(
+                        progress.isDone
+                            ? "Each one has been switched off and checked."
+                            : "Switch each one off once to see what it really turns off."
+                    )
+                    .font(.fio(.callout)).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.clear)
             }
@@ -30,25 +32,21 @@ struct MappingReviewView: View {
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
         .flowBottomBar {
-            PrimaryButton("Done") { model.flow = nil }
+            PrimaryButton("Done") { navigator.leave(model) }
         }
     }
 
-    private func summary(left: Int) -> String {
-        switch left {
-        case 0: "Each one has a label or something on it."
-        case 1: "It often feeds something outside or rarely used."
-        default: "They often feed something outside or rarely used."
-        }
+    private func label(of ref: SwitchRef) -> String {
+        let words = editor.site.sw(ref)?.panelWords ?? ""
+        return words.isEmpty ? "It has no label." : "Its label says “\(words)”."
     }
 
     @ViewBuilder
     private func card(_ item: Mapping.Open) -> some View {
         switch item {
-        case .notChecked(let ref, let code):
+        case .notTried(let ref, let code):
             OpenCard(
-                title: "\(code) isn’t checked yet", text: "Switch it off and note what goes dark.",
-                action: "Map \(code)"
+                title: "\(code) hasn’t been tried yet", text: label(of: ref), action: "Try \(code)"
             ) {
                 navigator.push(.nextSwitch(ref))
             }

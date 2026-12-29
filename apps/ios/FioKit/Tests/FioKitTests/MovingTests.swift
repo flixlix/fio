@@ -77,8 +77,8 @@ struct MovingTests {
         #expect(named.sw(g1)?.label == "Reserva")
         #expect(named.sw(g1)?.things.isEmpty == true)
         #expect(named.opsToMarkNothingFound(g1).isEmpty)
-        let mapping = Mapping(site: named, state: MappingState())
-        #expect(named.sw(g1).map(mapping.isMapped) == true)
+        let mapping = Mapping(site: named, state: MappingState(checked: [g1.switchId]))
+        #expect(named.sw(g1).map(mapping.needsTrying) == false)
         #expect(mapping.open.contains(.nothingAttached(g1, code: named.sw(g1)?.code ?? "")))
     }
 

@@ -2,6 +2,9 @@ import FioKit
 import SwiftUI
 
 struct RoomsSetupView: View {
+    var isLastStep = false
+
+    @Environment(AppModel.self) private var model
     @Environment(SiteEditor.self) private var editor
     @Environment(FlowNavigator.self) private var navigator
 
@@ -15,7 +18,7 @@ struct RoomsSetupView: View {
             ForEach(editor.site.floors) { floor in
                 Section {
                     ForEach(floor.rooms) { room in
-                        Text(room.name)
+                        Text(room.name).deleteDisabled(roomsInUse.contains(room.id))
                     }
                     .onDelete { offsets in
                         let ids = offsets.map { floor.rooms[$0].id }
@@ -54,7 +57,11 @@ struct RoomsSetupView: View {
         .navigationBarTitleDisplayMode(.inline)
         .flowChrome()
         .flowBottomBar {
-            PrimaryButton(editor.site.roomNames.isEmpty ? "Skip" : "Continue") { navigator.push(.choose) }
+            if isLastStep {
+                PrimaryButton("Done") { navigator.leave(model) }
+            } else {
+                PrimaryButton(editor.site.roomNames.isEmpty ? "Skip" : "Continue") { navigator.push(.choose) }
+            }
         }
         .alert(
             "Rename floor",
@@ -81,6 +88,10 @@ struct RoomsSetupView: View {
         .onAppear { editor.ensureFloor() }
     }
 
+    private var roomsInUse: Set<String> {
+        Set(editor.site.panels.flatMap(\.switches).flatMap(\.things).compactMap(\.roomId))
+    }
+
     private func suggestions(for floor: Floor) -> [String] {
         let here = Set(floor.rooms.map { FioText.normalize($0.name) })
         return editor.site.roomNames.filter { !here.contains(FioText.normalize($0)) }
@@ -94,22 +105,18 @@ struct ChooseWayView: View {
     @Environment(FlowNavigator.self) private var navigator
 
     var body: some View {
-        let progress = editor.progress
-        let total = progress.totalCount()
-        let mapped = progress.mappedCount()
+        let progress = editor.progress.tally()
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if mapped > 0 {
-                    ProgressHeader(
-                        title: switchesUnknown(total - mapped),
-                        value: Double(mapped) / Double(max(1, total)))
+                if progress.hasStarted {
+                    ProgressHeader(title: progress.title, value: progress.fraction)
                 } else if let panel = editor.site.panels.last {
                     ReadyNote(text: "\(panel.name) is ready", celebrates: celebratesSetup)
                 }
                 Text("Where do you want to start?")
                     .fioHeading(.title2)
 
-                if total == 0 {
+                if editor.progress.switches.isEmpty {
                     Text("This panel has no switches yet. Add them on the Panel tab first.")
                         .font(.fio(.callout))
                         .foregroundStyle(.secondary)
@@ -124,7 +131,7 @@ struct ChooseWayView: View {
                         text: "Flip switches until it goes off. Best for one quick answer.",
                         symbol: "lightbulb"
                     ) { navigator.push(.name(nil)) }
-                    if mapped > 0 {
+                    if progress.hasStarted {
                         Button("See what’s left") { navigator.push(.review) }
                             .font(.fio(.body, .medium))
                     }

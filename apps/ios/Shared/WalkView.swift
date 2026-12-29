@@ -110,6 +110,7 @@ struct WalkView: View {
         .toolbarBackground(Color(.systemGroupedBackground), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .flowChrome()
+        .onAppear { navigator.switchedOff = ref }
         .onChange(of: name) {
             if let room = editor.site.roomNamed(in: name) { navigator.lastRoomID = room.id }
         }
@@ -126,7 +127,7 @@ struct WalkView: View {
                     navigator.pop()
                 } onDone: {
                     editor.markChecked(ref)
-                    if next == nil, !onlyThisOne { navigator.pop() } else { model.flow = nil }
+                    if next == nil, !onlyThisOne { navigator.pop() } else { navigator.leave(model) }
                 }
             }
         }
@@ -161,7 +162,7 @@ struct WalkView: View {
     }
 
     private func leave() {
-        if onlyThisOne { model.flow = nil } else { navigator.pop() }
+        if onlyThisOne { navigator.leave(model) } else { navigator.pop() }
     }
 
     private func showName(_ proxy: ScrollViewProxy) {

@@ -36,6 +36,7 @@ struct FlowView: View {
                 } message: {
                     Text(editor.problem ?? "")
                 }
+                .modifier(BackOnAlert(code: navigator.switchedOff.flatMap { editor.site.sw($0) }?.code))
             } else {
                 ProgressView()
             }
@@ -44,6 +45,10 @@ struct FlowView: View {
         .task {
             guard editor == nil else { return }
             if case .mapNext(_, let ref) = flow { navigator.path = [.nextSwitch(ref)] }
+            if case .addThing(_, let roomID) = flow {
+                navigator.lastRoomID = roomID
+                navigator.path = [.name(nil)]
+            }
             editor = await model.makeEditor(for: flow)
         }
     }
@@ -52,7 +57,8 @@ struct FlowView: View {
     private var root: some View {
         switch flow {
         case .setup: StartView()
-        case .mapping, .mapNext: ChooseWayView()
+        case .mapping, .mapNext, .addThing: ChooseWayView()
+        case .rooms: RoomsSetupView(isLastStep: true)
         }
     }
 
@@ -115,7 +121,7 @@ private struct FlowChrome: ViewModifier {
 
     private func leave() {
         guard editor.isDraft, model.sites.isEmpty else {
-            model.flow = nil
+            navigator.leave(model)
             return
         }
         navigator.path = []
