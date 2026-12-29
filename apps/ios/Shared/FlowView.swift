@@ -28,6 +28,7 @@ struct FlowView: View {
                     root
                         .navigationDestination(for: FlowStep.self) { destination($0) }
                 }
+                .modifier(BackOnAlert(code: navigator.switchedOff.flatMap { editor.site.sw($0) }?.code))
                 .environment(editor)
                 .environment(navigator)
                 .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
@@ -36,7 +37,6 @@ struct FlowView: View {
                 } message: {
                     Text(editor.problem ?? "")
                 }
-                .modifier(BackOnAlert(code: navigator.switchedOff.flatMap { editor.site.sw($0) }?.code))
             } else {
                 ProgressView()
             }
