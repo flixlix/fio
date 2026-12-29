@@ -33,7 +33,7 @@ struct MoveSwitchSheet: View {
                 }
                 .onAppear { proxy.scrollTo(sw.id, anchor: .center) }
                 .onChange(of: spot) {
-                    withAnimation(.fioSettle) { proxy.scrollTo(sw.id) }
+                    withAnimation(.fioSettle) { proxy.scrollTo(sw.id, anchor: .center) }
                 }
             }
             .animation(.fioSettle, value: spot)
